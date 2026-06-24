@@ -1,4 +1,10 @@
 package com.example.demo.entity;
 
-import jakarta.persistence.*;
+import jakarta
 
+@Entity
+@Table(name="users")
+public  class SystemUser{
+    @Id
+
+}
