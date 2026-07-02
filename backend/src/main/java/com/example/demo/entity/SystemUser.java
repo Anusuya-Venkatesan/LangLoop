@@ -1,39 +1,33 @@
-package com.example.demo.entity;
+package com.langloop.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name="system_user")
-public class SystemUser{
+@Table(name = "system_user")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SystemUser {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    public SystemUser(Long id, String username) {
-        this.id = id;
-        this.username = username;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getUsername() {
-        
-        return username;
-    }
-
+    @NotNull
+    @Column(nullable = false, unique = true)
     private String username;
+
+    @NotNull
+    @Column(nullable = false)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
 }
