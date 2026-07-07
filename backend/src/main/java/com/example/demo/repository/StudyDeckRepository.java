@@ -1,5 +1,12 @@
 package com.example.demo.repository;
 
-public class StudyDeckRepository {
-    
+import com.example.demo.entity.StudyDeck;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface StudyDeckRepository extends JpaRepository<StudyDeck, Long> {
+
+    List<StudyDeck> findByUserUserId(Long userId);
+
 }
