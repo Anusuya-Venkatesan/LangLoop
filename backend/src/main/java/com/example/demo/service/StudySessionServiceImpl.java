@@ -13,17 +13,28 @@ public class StudySessionServiceImpl implements StudySessionService {
     @Autowired
     private StudySessionRepository studySessionRepository;
 
+
     @Override
     public List<StudySession> getAllSessions() {
         return studySessionRepository.findAll();
     }
 
+
     @Override
-    public void finishSession(Long id) {
+    public StudySession startSession(Long userId) {
+
+        StudySession session = new StudySession();
+
+        return studySessionRepository.save(session);
+    }
+
+
+    @Override
+    public StudySession finishSession(Long id) {
 
         StudySession session = studySessionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Study session not found"));
 
-        studySessionRepository.save(session);
+        return studySessionRepository.save(session);
     }
 }
