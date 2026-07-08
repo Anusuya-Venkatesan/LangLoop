@@ -4,6 +4,7 @@ import com.example.demo.dto.DeckRequestDto;
 import com.example.demo.entity.StudyDeck;
 import com.example.demo.repository.StudyDeckRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public class DeckManagementServiceImpl implements DeckManagementService {
     private StudyDeckRepository studyDeckRepository;
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','LINGUIST')")
     public StudyDeck createDeck(DeckRequestDto dto) {
 
         StudyDeck deck = new StudyDeck();
@@ -35,6 +37,7 @@ public class DeckManagementServiceImpl implements DeckManagementService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','LINGUIST')")
     public StudyDeck updateDeck(Long id, DeckRequestDto dto) {
 
         StudyDeck deck = studyDeckRepository.findById(id).orElse(null);
@@ -49,6 +52,7 @@ public class DeckManagementServiceImpl implements DeckManagementService {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteDeck(Long id) {
         studyDeckRepository.deleteById(id);
     }
