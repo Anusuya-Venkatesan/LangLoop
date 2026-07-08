@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 public class AnalyticsController {
 
     @GetMapping("/progress")
-    @PreAuthorize("hasAnyRole('ADMIN','LINGUIST')")
+    @PreAuthorize("hasAuthority('LINGUIST')")
     public ResponseEntity<ProgressResponseDto> getProgress() {
 
         ProgressResponseDto dto = new ProgressResponseDto(
