@@ -4,13 +4,14 @@ import com.example.demo.entity.LanguageTrack;
 import com.example.demo.service.LanguageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/languages")
-@CrossOrigin("*")
+@CrossOrigin(origins = "*")
 public class LanguageController {
 
     @Autowired
@@ -21,6 +22,7 @@ public class LanguageController {
         return ResponseEntity.ok(languageService.getAllLanguages());
     }
 
+    @PreAuthorize("hasRole('LINGUIST')")
     @PostMapping
     public ResponseEntity<LanguageTrack> addLanguage(
             @RequestBody LanguageTrack languageTrack) {
