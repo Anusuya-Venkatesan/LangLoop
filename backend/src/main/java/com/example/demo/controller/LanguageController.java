@@ -17,14 +17,16 @@ public class LanguageController {
     @Autowired
     private LanguageService languageService;
 
+    @PreAuthorize("hasRole('LINGUIST')")
     @GetMapping
     public ResponseEntity<List<LanguageTrack>> getLanguages() {
         return ResponseEntity.ok(languageService.getAllLanguages());
     }
 
+    @PreAuthorize("hasRole('LINGUIST')")
     @PostMapping
-    @PreAuthorize("hasAuthority('LINGUIST')")
-    public ResponseEntity<LanguageTrack> addLanguage(@RequestBody LanguageTrack languageTrack) {
+    public ResponseEntity<LanguageTrack> addLanguage(
+            @RequestBody LanguageTrack languageTrack) {
         return ResponseEntity.ok(languageService.addLanguage(languageTrack));
     }
 }

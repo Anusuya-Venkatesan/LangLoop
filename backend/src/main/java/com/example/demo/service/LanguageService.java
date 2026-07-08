@@ -12,5 +12,4 @@ public interface LanguageService {
 
     @PreAuthorize("hasRole('LINGUIST')")
     LanguageTrack addLanguage(LanguageTrack languageTrack);
-
 }
