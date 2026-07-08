@@ -17,4 +17,15 @@ public class StudySessionServiceImpl implements StudySessionService {
     public List<StudySession> getAllSessions() {
         return studySessionRepository.findAll();
     }
+
+    @Override
+    public void finishSession(Long id) {
+
+        StudySession session = studySessionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Study session not found"));
+
+        session.setCompleted(true);
+
+        studySessionRepository.save(session);
+    }
 }
