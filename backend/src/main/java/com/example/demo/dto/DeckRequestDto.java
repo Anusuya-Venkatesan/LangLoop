@@ -1,13 +1,35 @@
 package com.example.demo.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.validation.constraints.NotBlank;
 
-@Getter
-@Setter
 public class DeckRequestDto {
 
-    private String deckName;
+    @NotBlank
+    private String title;
+
     private String description;
 
+    public DeckRequestDto() {
+    }
+
+    public DeckRequestDto(String title, String description) {
+        this.title = title;
+        this.description = description;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 }
