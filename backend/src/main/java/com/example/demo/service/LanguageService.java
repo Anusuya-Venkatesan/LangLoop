@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface LanguageService {
 
-    @PreAuthorize("hasRole('LINGUIST')")
+    @PreAuthorize("hasAuthority('LINGUIST')")
     List<LanguageTrack> getAllLanguages();
 
-    @PreAuthorize("hasRole('LINGUIST')")
+    @PreAuthorize("hasAuthority('LINGUIST')")
     LanguageTrack addLanguage(LanguageTrack languageTrack);
 }

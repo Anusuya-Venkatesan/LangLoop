@@ -11,7 +11,7 @@ import java.util.List;
 public class LanguageServiceImpl implements LanguageService {
 
     @Override
-    @PreAuthorize("hasRole('LINGUIST')")
+    @PreAuthorize("hasAuthority('LINGUIST')")
     public List<LanguageTrack> getAllLanguages() {
         return new ArrayList<>();
     }
