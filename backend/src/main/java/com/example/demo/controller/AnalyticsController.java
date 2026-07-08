@@ -10,12 +10,16 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = "*")
 public class AnalyticsController {
 
-    @PreAuthorize("hasRole('LINGUIST')")
     @GetMapping("/progress")
+    @PreAuthorize("hasAnyRole('ADMIN','LINGUIST')")
     public ResponseEntity<ProgressResponseDto> getProgress() {
 
-        ProgressResponseDto dto =
-                new ProgressResponseDto(0, 0, 0, 0);
+        ProgressResponseDto dto = new ProgressResponseDto(
+                0,
+                0,
+                0,
+                0
+        );
 
         return ResponseEntity.ok(dto);
     }
