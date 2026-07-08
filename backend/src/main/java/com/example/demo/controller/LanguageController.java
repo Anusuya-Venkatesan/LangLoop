@@ -22,11 +22,9 @@ public class LanguageController {
         return ResponseEntity.ok(languageService.getAllLanguages());
     }
 
-    @PreAuthorize("hasRole('LINGUIST')")
     @PostMapping
-    public ResponseEntity<LanguageTrack> addLanguage(
-            @RequestBody LanguageTrack languageTrack) {
-
+    @PreAuthorize("hasAuthority('LINGUIST')")
+    public ResponseEntity<LanguageTrack> addLanguage(@RequestBody LanguageTrack languageTrack) {
         return ResponseEntity.ok(languageService.addLanguage(languageTrack));
     }
 }
