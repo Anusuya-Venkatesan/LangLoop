@@ -1,24 +1,18 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
-import java.util.List;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "study_decks")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class StudyDeck {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long deckId;
+    private Long id;
 
-    @Column(nullable = false)
-    private String deckName;
+    @NotBlank
+    private String title;
 
     private String description;
 
@@ -26,6 +20,45 @@ public class StudyDeck {
     @JoinColumn(name = "user_id")
     private SystemUser user;
 
-    @OneToMany(mappedBy = "studyDeck", cascade = CascadeType.ALL)
-    private List<Flashcard> flashcards;
+    public StudyDeck() {
+    }
+
+    public StudyDeck(Long id, String title, String description, SystemUser user) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.user = user;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public SystemUser getUser() {
+        return user;
+    }
+
+    public void setUser(SystemUser user) {
+        this.user = user;
+    }
 }
