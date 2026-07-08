@@ -34,17 +34,31 @@ public class StudySessionServiceImpl implements StudySessionService {
     public SessionResultDto finishSession(Long sessionId) {
 
         StudySession session = studySessionRepository.findById(sessionId)
-                .orElseThrow(() -> 
-                    new RuntimeException("Study session not found")
+                .orElseThrow(() ->
+                        new RuntimeException("Study session not found")
                 );
 
-        SessionResultDto result = new SessionResultDto();
+        int cardsReviewed = session.getCardsReviewed() == null 
+                ? 0 
+                : session.getCardsReviewed();
 
-        result.setSessionId(session.getId());
-        result.setCardsReviewed(session.getCardsReviewed());
-        result.setCorrectAnswers(session.getCorrectAnswers());
+        int correctAnswers = session.getCorrectAnswers() == null 
+                ? 0 
+                : session.getCorrectAnswers();
 
-        return result;
+
+        double accuracy = 0;
+
+        if (cardsReviewed > 0) {
+            accuracy = ((double) correctAnswers / cardsReviewed) * 100;
+        }
+
+
+        return new SessionResultDto(
+                cardsReviewed,
+                correctAnswers,
+                accuracy
+        );
     }
 
 
