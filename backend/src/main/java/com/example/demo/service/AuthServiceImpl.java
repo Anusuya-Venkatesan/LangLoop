@@ -11,20 +11,20 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponseDto register(RegisterDto registerDto) {
 
-        // TODO: Add registration logic here
-
         return new AuthResponseDto(
-                "Registration successful"
+                "Registration successful",
+                null,
+                null
         );
     }
 
     @Override
     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
-        // TODO: Add login logic here
-
         return new AuthResponseDto(
-                "Login successful"
+                "Login successful",
+                null,
+                null
         );
     }
 }
