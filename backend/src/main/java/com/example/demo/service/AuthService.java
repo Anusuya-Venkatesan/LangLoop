@@ -6,8 +6,7 @@ import com.example.demo.dto.RegisterDto;
 
 public interface AuthService {
 
-    AuthResponseDto register(RegisterDto dto);
+    AuthResponseDto register(RegisterDto registerDto);
 
-    AuthResponseDto login(AuthRequestDto dto);
-
+    AuthResponseDto login(AuthRequestDto authRequestDto);
 }

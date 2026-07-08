@@ -1,20 +1,19 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.DeckRequestDto;
-import com.example.demo.dto.DeckResponseDto;
+import com.example.demo.entity.StudyDeck;
 
 import java.util.List;
 
 public interface DeckManagementService {
 
-    List<DeckResponseDto> getAllDecks();
+    StudyDeck createDeck(DeckRequestDto deckRequestDto);
 
-    DeckResponseDto getDeckById(Long id);
+    List<StudyDeck> getAllDecks();
 
-    DeckResponseDto createDeck(DeckRequestDto dto);
+    StudyDeck getDeckById(Long id);
 
-    DeckResponseDto updateDeck(Long id, DeckRequestDto dto);
+    StudyDeck updateDeck(Long id, DeckRequestDto deckRequestDto);
 
     void deleteDeck(Long id);
-
 }
