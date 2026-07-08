@@ -12,12 +12,14 @@ public class StudyDeck {
     private Long id;
 
     @NotBlank
+    @Column(nullable = false, length = 100)
     private String title;
 
+    @Column(nullable = false, length = 500)
     private String description;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private SystemUser user;
 
     public StudyDeck() {
