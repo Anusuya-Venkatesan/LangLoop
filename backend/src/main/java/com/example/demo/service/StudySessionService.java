@@ -1,14 +1,16 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.SessionResultDto;
-import com.example.demo.dto.StudySessionResponseDto;
+import com.example.demo.entity.StudySession;
 
 import java.util.List;
 
 public interface StudySessionService {
 
-    StudySessionResponseDto completeSession(SessionResultDto dto);
+    StudySession startSession(Long userId);
 
-    List<StudySessionResponseDto> getUserSessions(Long userId);
+    SessionResultDto finishSession(Long sessionId);
+
+    List<StudySession> getAllSessions();
 
 }

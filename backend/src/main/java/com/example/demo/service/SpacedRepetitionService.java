@@ -1,15 +1,11 @@
 package com.example.demo.service;
 
-import com.example.demo.entity.RetentionMetric;
+import com.example.demo.entity.Flashcard;
 
 import java.util.List;
 
 public interface SpacedRepetitionService {
 
-    void updateRetentionMetric(Long userId,
-                               Long cardId,
-                               Integer quality);
-
-    List<RetentionMetric> getDueReviews(Long userId);
+    List<Flashcard> getDueFlashcards(Long userId);
 
 }
