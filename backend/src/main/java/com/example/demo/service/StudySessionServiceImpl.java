@@ -24,8 +24,6 @@ public class StudySessionServiceImpl implements StudySessionService {
         StudySession session = studySessionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Study session not found"));
 
-        session.setCompleted(true);
-
         studySessionRepository.save(session);
     }
 }
