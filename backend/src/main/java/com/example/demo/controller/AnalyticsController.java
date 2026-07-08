@@ -2,13 +2,15 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.ProgressResponseDto;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/analytics")
-@CrossOrigin("*")
+@CrossOrigin(origins = "*")
 public class AnalyticsController {
 
+    @PreAuthorize("hasRole('LINGUIST')")
     @GetMapping("/progress")
     public ResponseEntity<ProgressResponseDto> getProgress() {
 
