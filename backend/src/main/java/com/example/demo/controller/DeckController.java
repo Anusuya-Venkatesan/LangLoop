@@ -5,36 +5,42 @@ import com.example.demo.entity.StudyDeck;
 import com.example.demo.service.DeckManagementService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/decks")
-@CrossOrigin("*")
+@CrossOrigin(origins = "*")
 public class DeckController {
 
     @Autowired
     private DeckManagementService deckManagementService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public ResponseEntity<StudyDeck> createDeck(
-            @Valid @RequestBody DeckRequestDto dto) {
+    public ResponseEntity<StudyDeck> createDeck(@Valid @RequestBody DeckRequestDto dto) {
 
-        return ResponseEntity.ok(deckManagementService.createDeck(dto));
+        StudyDeck deck = deckManagementService.createDeck(dto);
+        return new ResponseEntity<>(deck, HttpStatus.OK);
     }
 
     @GetMapping
     public ResponseEntity<List<StudyDeck>> getAllDecks() {
+
         return ResponseEntity.ok(deckManagementService.getAllDecks());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<StudyDeck> getDeck(@PathVariable Long id) {
+    public ResponseEntity<StudyDeck> getDeckById(@PathVariable Long id) {
+
         return ResponseEntity.ok(deckManagementService.getDeckById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<StudyDeck> updateDeck(
             @PathVariable Long id,
@@ -43,11 +49,11 @@ public class DeckController {
         return ResponseEntity.ok(deckManagementService.updateDeck(id, dto));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteDeck(@PathVariable Long id) {
 
         deckManagementService.deleteDeck(id);
-
         return ResponseEntity.ok("Deck deleted successfully");
     }
 }
