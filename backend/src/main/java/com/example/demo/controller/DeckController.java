@@ -20,7 +20,7 @@ public class DeckController {
     @Autowired
     private DeckManagementService deckManagementService;
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('LINGUIST')")
     @PostMapping
     public ResponseEntity<StudyDeck> createDeck(@Valid @RequestBody DeckRequestDto dto) {
 
