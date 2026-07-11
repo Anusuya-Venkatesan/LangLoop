@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "flashcards")
-public class Flashcard {
+public class FlashCard {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,10 +21,10 @@ public class Flashcard {
     @JoinColumn(name = "deck_id")
     private StudyDeck deck;
 
-    public Flashcard() {
+    public FlashCard() {
     }
 
-    public Flashcard(Long id, String question, String answer, StudyDeck deck) {
+    public FlashCard(Long id, String question, String answer, StudyDeck deck) {
         this.id = id;
         this.question = question;
         this.answer = answer;
