@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface FlashcardRepository extends JpaRepository<FlashCard, Long> {
+public interface FlashcardRepository extends JpaRepository<Flashcard, Long> {
 
     List<Flashcard> findByDeck(StudyDeck deck);
 
