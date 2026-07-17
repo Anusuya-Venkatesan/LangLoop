@@ -1,6 +1,6 @@
 package com.example.demo.service;
 
-import com.example.demo.entity.FlashCard;
+import com.example.demo.entity.Flashcard;
 
 import java.util.List;
 
