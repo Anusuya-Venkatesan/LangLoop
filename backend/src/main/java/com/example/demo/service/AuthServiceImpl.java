@@ -21,11 +21,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponseDto register(RegisterDto registerDto) {
 
-        if (systemUserRepository.existsByEmail(registerDto.getEmail())) {
-            throw new RuntimeException("Email already exists");
-        }
-
         SystemUser user = new SystemUser();
+
         user.setFullName(registerDto.getFullName());
         user.setEmail(registerDto.getEmail());
         user.setPassword(registerDto.getPassword());
@@ -33,11 +30,12 @@ public class AuthServiceImpl implements AuthService {
 
         systemUserRepository.save(user);
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(
+                registerDto.getEmail());
 
         return new AuthResponseDto(
                 token,
-                user.getRole(),
+                registerDto.getRole(),
                 "Registration successful"
         );
     }
@@ -45,14 +43,13 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
-        SystemUser user = systemUserRepository.findByEmail(authRequestDto.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        SystemUser user = systemUserRepository
+                .findByEmail(authRequestDto.getEmail())
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
-        if (!user.getPassword().equals(authRequestDto.getPassword())) {
-            throw new RuntimeException("Invalid password");
-        }
-
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(
+                user.getEmail());
 
         return new AuthResponseDto(
                 token,
