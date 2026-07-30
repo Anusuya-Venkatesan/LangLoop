@@ -34,7 +34,7 @@ public class AuthServiceImpl implements AuthService {
 
         return new AuthResponseDto(
                 token,
-                "ADMIN",
+                "USER",
                 "Login successful"
         );
     }
