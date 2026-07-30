@@ -20,12 +20,11 @@ public class DeckController {
     @Autowired
     private DeckManagementService deckManagementService;
 
-    @PreAuthorize("hasAnyRole('USER','LINGUIST')")
     @PostMapping
     public ResponseEntity<StudyDeck> createDeck(@Valid @RequestBody DeckRequestDto dto) {
 
         StudyDeck deck = deckManagementService.createDeck(dto);
-        return ResponseEntity.ok(deck);
+        return new ResponseEntity<>(deck, HttpStatus.OK);
     }
 
     @GetMapping
