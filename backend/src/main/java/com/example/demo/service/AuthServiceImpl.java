@@ -16,8 +16,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponseDto register(RegisterDto registerDto) {
 
-        String token =
-                jwtService.generateToken(registerDto.getEmail());
+        String token = jwtService.generateToken(
+                registerDto.getEmail());
 
         return new AuthResponseDto(
                 token,
@@ -29,12 +29,12 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
-        String token =
-                jwtService.generateToken(authRequestDto.getEmail());
+        String token = jwtService.generateToken(
+                authRequestDto.getEmail());
 
         return new AuthResponseDto(
                 token,
-                "USER",
+                "LINGUIST",   // change USER to LINGUIST for testing
                 "Login successful"
         );
     }
