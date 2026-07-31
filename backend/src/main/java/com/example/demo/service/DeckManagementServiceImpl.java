@@ -23,15 +23,27 @@ private SystemUserRepository systemUserRepository;
     private StudyDeckRepository studyDeckRepository;
 
     @Override
-    @PreAuthorize("hasAnyRole('ADMIN','LINGUIST')")
-    public StudyDeck createDeck(DeckRequestDto dto) {
+@PreAuthorize("hasAnyRole('ADMIN','LINGUIST')")
+public StudyDeck createDeck(DeckRequestDto dto) {
 
-        StudyDeck deck = new StudyDeck();
-        deck.setTitle(dto.getTitle());
-        deck.setDescription(dto.getDescription());
+    Authentication authentication =
+            SecurityContextHolder.getContext().getAuthentication();
 
-        return studyDeckRepository.save(deck);
-    }
+    String email = authentication.getName();
+
+    SystemUser user = systemUserRepository
+            .findByEmail(email)
+            .orElseThrow(() ->
+                    new RuntimeException("User not found"));
+
+    StudyDeck deck = new StudyDeck();
+
+    deck.setTitle(dto.getTitle());
+    deck.setDescription(dto.getDescription());
+    deck.setUser(user);
+
+    return studyDeckRepository.save(deck);
+}
 
     @Override
     public List<StudyDeck> getAllDecks() {
