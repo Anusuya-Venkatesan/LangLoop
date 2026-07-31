@@ -6,11 +6,18 @@ import com.example.demo.repository.StudyDeckRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import com.example.demo.entity.SystemUser;
+import com.example.demo.repository.SystemUserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 
 @Service
 public class DeckManagementServiceImpl implements DeckManagementService {
+
+    @Autowired
+private SystemUserRepository systemUserRepository;
 
     @Autowired
     private StudyDeckRepository studyDeckRepository;
