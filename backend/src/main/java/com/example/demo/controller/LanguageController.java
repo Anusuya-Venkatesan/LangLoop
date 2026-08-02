@@ -17,7 +17,7 @@ public class LanguageController {
     @Autowired
     private LanguageService languageService;
 
-    @PreAuthorize("hasAuthority('LINGUIST')")
+    @PreAuthorize("hasAuthority("ROLE_LINGUIST")")
     @GetMapping
     public ResponseEntity<List<LanguageTrack>> getLanguages() {
         return ResponseEntity.ok(languageService.getAllLanguages());
