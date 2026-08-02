@@ -23,7 +23,9 @@ public class SystemUserDetailsService implements UserDetailsService {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
-                
+                //line
+                System.out.println("Database Role = " + user.getRole());
+System.out.println("Spring Authority = ROLE_" + user.getRole());
 
         return new User(
                 user.getEmail(),
