@@ -1,3 +1,65 @@
+// package com.example.demo.config;
+
+// import com.example.demo.service.SystemUserDetailsService;
+// import jakarta.servlet.FilterChain;
+// import jakarta.servlet.ServletException;
+// import jakarta.servlet.http.HttpServletRequest;
+// import jakarta.servlet.http.HttpServletResponse;
+// import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+// import org.springframework.security.core.context.SecurityContextHolder;
+// import org.springframework.security.core.userdetails.UserDetails;
+// import org.springframework.stereotype.Component;
+// import org.springframework.web.filter.OncePerRequestFilter;
+
+// import java.io.IOException;
+
+// @Component
+// public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+//     @Autowired
+//     private JwtService jwtService;
+
+//     @Autowired
+//     private SystemUserDetailsService userDetailsService;
+
+//     @Override
+//     protected void doFilterInternal(
+//             HttpServletRequest request,
+//             HttpServletResponse response,
+//             FilterChain filterChain)
+//             throws ServletException, IOException {
+
+//         String header = request.getHeader("Authorization");
+
+//         if (header != null && header.startsWith("Bearer ")) {
+
+//             String token = header.substring(7);
+
+//             if (jwtService.validateToken(token)) {
+
+//                 String username =
+//                         jwtService.extractUsername(token);
+
+//                 UserDetails userDetails =
+//                         userDetailsService.loadUserByUsername(username);
+
+                       
+//                 UsernamePasswordAuthenticationToken auth =
+//                         new UsernamePasswordAuthenticationToken(
+//                                 userDetails,
+//                                 null,
+//                                 userDetails.getAuthorities());
+
+//                 SecurityContextHolder.getContext()
+//                         .setAuthentication(auth);
+//             }
+//         }
+
+//         filterChain.doFilter(request, response);
+//     }
+// }
+
 package com.example.demo.config;
 
 import com.example.demo.service.SystemUserDetailsService;
@@ -38,25 +100,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (jwtService.validateToken(token)) {
 
-                String username =
-                        jwtService.extractUsername(token);
+                String username = jwtService.extractUsername(token);
 
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(username);
 
-                        //add line
-                        System.out.println("Authorities = " + userDetails.getAuthorities());
-                        SecurityContextHolder.getContext().setAuthentication(auth);
-                        System.out.println("Authentication = "+ SecurityContextHolder.getContext().getAuthentication());
+                // Debug
+                System.out.println("Username = " + username);
+                System.out.println("Authorities = " + userDetails.getAuthorities());
 
+                // Create Authentication object
                 UsernamePasswordAuthenticationToken auth =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
                                 null,
                                 userDetails.getAuthorities());
 
-                SecurityContextHolder.getContext()
-                        .setAuthentication(auth);
+                // Set Authentication
+                SecurityContextHolder.getContext().setAuthentication(auth);
+
+                // Debug
+                System.out.println("Authentication = "
+                        + SecurityContextHolder.getContext().getAuthentication());
             }
         }
 
