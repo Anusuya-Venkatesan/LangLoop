@@ -1,7 +1,7 @@
-import authReducer from "../../slices/authSlice";
-import deckReducer from "../../slices/deckSlice";
-import languageReducer from "../../slices/languageSlice";
-import studyReducer from "../../slices/studySlice";
+import authReducer from "../../store/slices/authSlice";
+import deckReducer from "../../store/slices/deckSlice";
+import languageReducer from "../../store/slices/languageSlice";
+import studyReducer from "../../store/slices/studySlice";
 const store = configureStore({
   reducer: {
     auth: authReducer,
