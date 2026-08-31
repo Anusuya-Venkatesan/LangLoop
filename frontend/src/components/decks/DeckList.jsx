@@ -8,7 +8,6 @@ function DeckList() {
   const [decks, setDecks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const fetchDecks = useCallback(async () => {
     try {
@@ -17,14 +16,19 @@ function DeckList() {
 
       const response = await api.get("/decks");
 
-      setDecks(
-        Array.isArray(response.data)
-          ? response.data
-          : []
-      );
+      const data = response.data;
+
+      if (Array.isArray(data)) {
+        setDecks(data);
+      } else if (Array.isArray(data?.content)) {
+        setDecks(data.content);
+      } else {
+        setDecks([]);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
+          err.response?.data ||
           "Failed to load decks."
       );
     } finally {
@@ -39,18 +43,16 @@ function DeckList() {
   const handleDelete = async (id) => {
     try {
       setError("");
-      setSuccess("");
 
-      const response = await api.delete(`/decks/${id}`);
+      const response = await api.delete(
+        `/decks/${id}`
+      );
 
-      const message =
-        typeof response.data === "string"
-          ? response.data
-          : response.data?.message ||
-            "StudyDeck deleted successfully.";
-
-      setSuccess(message);
-      alert(message);
+      alert(
+        response.data?.message ||
+          response.data ||
+          "StudyDeck deleted successfully."
+      );
 
       setDecks((currentDecks) =>
         currentDecks.filter(
@@ -60,6 +62,7 @@ function DeckList() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
+          err.response?.data ||
           "Failed to delete deck."
       );
     }
@@ -87,8 +90,8 @@ function DeckList() {
       <h1>Study Decks</h1>
 
       {error && (
-        <div role="alert">
-          <p>{error}</p>
+        <div>
+          <p role="alert">{error}</p>
 
           <button
             type="button"
@@ -99,15 +102,18 @@ function DeckList() {
         </div>
       )}
 
-      {success && (
-        <p role="status">
-          {success}
-        </p>
-      )}
-
       {decks.length === 0 ? (
         <div>
           <p>No decks available.</p>
+
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/decks/create")
+            }
+          >
+            Create Deck
+          </button>
         </div>
       ) : (
         <div>
@@ -121,7 +127,9 @@ function DeckList() {
 
               <p>
                 Public:{" "}
-                {deck.isPublic ? "Yes" : "No"}
+                {deck.isPublic
+                  ? "Yes"
+                  : "No"}
               </p>
 
               <button
