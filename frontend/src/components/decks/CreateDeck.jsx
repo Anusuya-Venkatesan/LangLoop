@@ -1,53 +1,115 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
 
 function CreateDeck() {
   const navigate = useNavigate();
+  const { id } = useParams();
+
+  const titleInputRef = useRef(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [isPublic, setIsPublic] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const isEditMode = Boolean(id);
+
+  useEffect(() => {
+    if (!isEditMode) {
+      return;
+    }
+
+    const fetchDeck = async () => {
+      try {
+        setFetching(true);
+        setError("");
+
+        const response = await api.get(`/decks/${id}`);
+        const deck = response.data;
+
+        setTitle(deck?.title || "");
+        setDescription(deck?.description || "");
+        setIsPublic(
+          deck?.isPublic === true || deck?.public === true
+        );
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Failed to load deck."
+        );
+      } finally {
+        setFetching(false);
+      }
+    };
+
+    fetchDeck();
+  }, [id, isEditMode]);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
     setError("");
     setSuccess("");
 
+    if (!title.trim()) {
+      setError("Title is required.");
+      return;
+    }
+
+    const deckData = {
+      title: title.trim(),
+      description: description.trim(),
+      isPublic: isPublic,
+    };
+
     try {
-      const response = await api.post("/decks", {
-        title,
-        description,
-        isPublic,
-      });
+      setLoading(true);
 
-      setSuccess(
-        response.data?.message ||
-          response.data ||
-          "StudyDeck created successfully."
-      );
+      if (isEditMode) {
+        await api.put(`/decks/${id}`, deckData);
 
-      setTitle("");
-      setDescription("");
-      setIsPublic(false);
+        setSuccess("StudyDeck updated successfully.");
 
-      setTimeout(() => {
-        navigate("/decks");
-      }, 500);
+        setTimeout(() => {
+          navigate("/decks");
+        }, 500);
+      } else {
+        await api.post("/decks", deckData);
+
+        setSuccess("StudyDeck created successfully.");
+
+        setTitle("");
+        setDescription("");
+        setIsPublic(false);
+      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Failed to create deck."
+          "Failed to save deck."
       );
+    } finally {
+      setLoading(false);
     }
   };
 
+  const handleCancel = () => {
+    navigate("/decks");
+  };
+
+  if (fetching) {
+    return <p>Loading deck...</p>;
+  }
+
   return (
     <div>
-      <h1>Create Study Deck</h1>
+      <h1>
+        {isEditMode ? "Edit Study Deck" : "Create Study Deck"}
+      </h1>
 
       {error && (
         <p role="alert">
@@ -72,7 +134,10 @@ function CreateDeck() {
             name="title"
             type="text"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(event) =>
+              setTitle(event.target.value)
+            }
+            ref={titleInputRef}
             required
           />
         </div>
@@ -86,8 +151,8 @@ function CreateDeck() {
             id="description"
             name="description"
             value={description}
-            onChange={(e) =>
-              setDescription(e.target.value)
+            onChange={(event) =>
+              setDescription(event.target.value)
             }
           />
         </div>
@@ -102,19 +167,26 @@ function CreateDeck() {
             name="isPublic"
             type="checkbox"
             checked={isPublic}
-            onChange={(e) =>
-              setIsPublic(e.target.checked)
+            onChange={(event) =>
+              setIsPublic(event.target.checked)
             }
           />
         </div>
 
-        <button type="submit">
-          Create Deck
+        <button
+          type="submit"
+          disabled={loading}
+        >
+          {loading
+            ? "Saving..."
+            : isEditMode
+            ? "Update Deck"
+            : "Create Deck"}
         </button>
 
         <button
           type="button"
-          onClick={() => navigate("/decks")}
+          onClick={handleCancel}
         >
           Cancel
         </button>
