@@ -10,7 +10,6 @@ const initialState = {
 
 const studySlice = createSlice({
   name: "study",
-
   initialState,
 
   reducers: {
@@ -37,6 +36,7 @@ const studySlice = createSlice({
     clearStudy: (state) => {
       state.currentSession = null;
       state.result = null;
+      state.error = null;
     },
   },
 });

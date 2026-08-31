@@ -7,8 +7,7 @@ const initialState = {
 };
 
 const languageSlice = createSlice({
-  name: "languages",
-
+  name: "language",
   initialState,
 
   reducers: {
@@ -27,6 +26,10 @@ const languageSlice = createSlice({
     setError: (state, action) => {
       state.error = action.payload;
     },
+
+    clearError: (state) => {
+      state.error = null;
+    },
   },
 });
 
@@ -35,6 +38,7 @@ export const {
   addLanguage,
   setLoading,
   setError,
+  clearError,
 } = languageSlice.actions;
 
 export default languageSlice.reducer;
