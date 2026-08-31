@@ -2,24 +2,24 @@ import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { login } from "../../store/slices/authSlice";
-import { loginUser } from "../../services/api";
+import api from "../../services/api";
 
 function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
 
     try {
-      const response = await loginUser({
-        email,
-        password,
+      const response = await api.post("/auth/login", {
+        email: username,
+        password: password,
       });
 
       const data = response.data;
@@ -31,14 +31,21 @@ function Login() {
         login({
           token: data.token,
           role: data.role,
-          email: email,
+          email: username,
         })
       );
 
       navigate("/dashboard");
     } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
+        dispatch({ type: "auth/logout" });
+      }
+
       setError(
-        err.response?.data?.message || "Login failed"
+        err.response?.data?.message ||
+          "Invalid username or password"
       );
     }
   };
@@ -47,18 +54,18 @@ function Login() {
     <div>
       <h1>Login</h1>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <div role="alert">{error}</div>}
 
       <form onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="username">Username</label>
 
           <input
-            id="email"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            id="username"
+            name="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
             required
           />
         </div>
@@ -81,7 +88,10 @@ function Login() {
         </button>
       </form>
 
-      <button onClick={() => navigate("/register")}>
+      <button
+        type="button"
+        onClick={() => navigate("/register")}
+      >
         Register
       </button>
     </div>
