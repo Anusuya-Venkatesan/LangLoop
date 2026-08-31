@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import api from "../../services/api";
 
 function DeckDetails() {
@@ -7,166 +10,278 @@ function DeckDetails() {
   const navigate = useNavigate();
 
   const [deck, setDeck] = useState(null);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [isPublic, setIsPublic] = useState(false);
+
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchDeck = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await api.get(`/decks/${id}`);
-
-      setDeck(response.data);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.response?.data ||
-          "Failed to load deck."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const isEditMode =
+    window.location.pathname.endsWith("/edit");
 
   useEffect(() => {
+    const loadDeck = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(`/decks/${id}`);
+
+        const data = response.data;
+
+        setDeck(data);
+        setTitle(data?.title || "");
+        setDescription(data?.description || "");
+        setIsPublic(
+          Boolean(
+            data?.isPublic ??
+            data?.public ??
+            false
+          )
+        );
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Failed to load deck."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
     if (id) {
-      fetchDeck();
+      loadDeck();
     }
   }, [id]);
 
+  const handleTitleChange = (event) => {
+    setTitle(event.target.value);
+  };
+
+  const handleDescriptionChange = (event) => {
+    setDescription(event.target.value);
+  };
+
+  const handlePublicChange = (event) => {
+    setIsPublic(event.target.checked);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const payload = {
+        title,
+        description,
+        isPublic,
+      };
+
+      if (isEditMode) {
+        const response = await api.put(
+          `/decks/${id}`,
+          payload
+        );
+
+        setDeck(response.data || payload);
+
+        alert(
+          response.data?.message ||
+            "StudyDeck updated successfully."
+        );
+      } else {
+        const response = await api.post(
+          "/decks",
+          payload
+        );
+
+        alert(
+          response.data?.message ||
+            response.data ||
+            "StudyDeck created successfully."
+        );
+
+        navigate("/decks");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Failed to save deck."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleEdit = () => {
+    navigate(`/decks/${id}/edit`);
+  };
+
   if (loading) {
-    return (
-      <div>
-        <h1>Deck Details</h1>
-        <p>Loading deck...</p>
-      </div>
-    );
+    return <p>Loading deck...</p>;
   }
 
-  if (error) {
+  if (error && !deck && isEditMode) {
     return (
       <div>
-        <h1>Deck Details</h1>
-
         <p role="alert">{error}</p>
 
         <button
-          type="button"
-          onClick={fetchDeck}
+          onClick={() => window.location.reload()}
         >
           Retry
         </button>
-
-        <button
-          type="button"
-          onClick={() => navigate("/decks")}
-        >
-          Back to Decks
-        </button>
       </div>
     );
   }
 
-  if (!deck) {
+  if (!isEditMode) {
+    if (!deck) {
+      return (
+        <div>
+          <p role="alert">
+            Deck not found.
+          </p>
+
+          <button
+            onClick={() => window.location.reload()}
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+
     return (
       <div>
-        <h1>Deck Details</h1>
-        <p>No deck found.</p>
-
-        <button
-          type="button"
-          onClick={() => navigate("/decks")}
-        >
-          Back to Decks
-        </button>
-      </div>
-    );
-  }
-
-  const flashcards = Array.isArray(deck.flashcards)
-    ? deck.flashcards
-    : [];
-
-  return (
-    <div>
-      <h1>Deck Details</h1>
-
-      <div>
-        <h2>{deck.title}</h2>
+        <h1>{deck.title}</h1>
 
         <p>
-          {deck.description || "No description available."}
+          {deck.description || ""}
         </p>
 
         <p>
-          Public: {deck.isPublic ? "Yes" : "No"}
+          Public:{" "}
+          {deck.isPublic ? "Yes" : "No"}
         </p>
 
-        <p>
-          Flashcards: {flashcards.length}
-        </p>
-      </div>
-
-      <div>
-        <h2>Flashcards</h2>
-
-        {flashcards.length === 0 ? (
-          <p>No flashcards available.</p>
-        ) : (
+        {Array.isArray(deck.flashcards) && (
           <div>
-            {flashcards.map((flashcard, index) => (
-              <div
-                key={
-                  flashcard.id ||
-                  flashcard._id ||
-                  index
-                }
-              >
-                <p>
-                  <strong>
-                    Question:
-                  </strong>{" "}
-                  {flashcard.question ||
-                    flashcard.front ||
-                    flashcard.term ||
-                    ""}
-                </p>
+            <h2>Flashcards</h2>
 
-                <p>
-                  <strong>
-                    Answer:
-                  </strong>{" "}
-                  {flashcard.answer ||
-                    flashcard.back ||
-                    flashcard.definition ||
-                    ""}
-                </p>
-              </div>
-            ))}
+            {deck.flashcards.length === 0 ? (
+              <p>No flashcards available.</p>
+            ) : (
+              deck.flashcards.map(
+                (card, index) => (
+                  <div key={card.id || index}>
+                    <p>
+                      {card.question ||
+                        card.front ||
+                        ""}
+                    </p>
+
+                    <p>
+                      {card.answer ||
+                        card.back ||
+                        ""}
+                    </p>
+                  </div>
+                )
+              )
+            )}
           </div>
         )}
-      </div>
 
-      <div>
-        <button
-          type="button"
-          onClick={() =>
-            navigate(`/decks/${id}/edit`)
-          }
-        >
+        <button onClick={handleEdit}>
           Edit
         </button>
 
         <button
-          type="button"
-          onClick={() =>
-            navigate("/decks")
-          }
+          onClick={() => navigate("/decks")}
         >
-          Back to Decks
+          Back
         </button>
       </div>
+    );
+  }
+
+  return (
+    <div>
+      <h1>
+        {deck ? "Edit Study Deck" : "Create Study Deck"}
+      </h1>
+
+      {error && (
+        <p role="alert">{error}</p>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="title">
+            Title
+          </label>
+
+          <input
+            id="title"
+            name="title"
+            type="text"
+            value={title}
+            onChange={handleTitleChange}
+            required
+            autoFocus
+          />
+        </div>
+
+        <div>
+          <label htmlFor="description">
+            Description
+          </label>
+
+          <textarea
+            id="description"
+            name="description"
+            value={description}
+            onChange={handleDescriptionChange}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="isPublic">
+            Public
+          </label>
+
+          <input
+            id="isPublic"
+            name="isPublic"
+            type="checkbox"
+            checked={isPublic}
+            onChange={handlePublicChange}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+        >
+          {saving
+            ? "Saving..."
+            : isEditMode && deck
+            ? "Update Deck"
+            : "Create Deck"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate("/decks")}
+        >
+          Cancel
+        </button>
+      </form>
     </div>
   );
 }
