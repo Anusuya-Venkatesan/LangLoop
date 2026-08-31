@@ -8,8 +8,7 @@ const initialState = {
 };
 
 const deckSlice = createSlice({
-  name: "decks",
-
+  name: "deck",
   initialState,
 
   reducers: {
@@ -31,7 +30,7 @@ const deckSlice = createSlice({
       }
     },
 
-    deleteDeck: (state, action) => {
+    removeDeck: (state, action) => {
       state.decks = state.decks.filter(
         (deck) => deck.id !== action.payload
       );
@@ -48,6 +47,10 @@ const deckSlice = createSlice({
     setError: (state, action) => {
       state.error = action.payload;
     },
+
+    clearError: (state) => {
+      state.error = null;
+    },
   },
 });
 
@@ -55,10 +58,11 @@ export const {
   setDecks,
   addDeck,
   updateDeck,
-  deleteDeck,
+  removeDeck,
   setSelectedDeck,
   setLoading,
   setError,
+  clearError,
 } = deckSlice.actions;
 
 export default deckSlice.reducer;
