@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 
@@ -9,49 +9,46 @@ function DeckList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchDecks = useCallback(async () => {
+  const fetchDecks = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await api.get("/decks");
 
-      const data = response.data;
+      const data = Array.isArray(response.data)
+        ? response.data
+        : [];
 
-      if (Array.isArray(data)) {
-        setDecks(data);
-      } else if (Array.isArray(data?.content)) {
-        setDecks(data.content);
-      } else {
-        setDecks([]);
-      }
+      setDecks(data);
     } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
+        localStorage.removeItem("username");
+      }
+
       setError(
         err.response?.data?.message ||
-          err.response?.data ||
           "Failed to load decks."
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     fetchDecks();
-  }, [fetchDecks]);
+  }, []);
 
   const handleDelete = async (id) => {
     try {
       setError("");
 
-      const response = await api.delete(
-        `/decks/${id}`
-      );
+      const response = await api.delete(`/decks/${id}`);
 
       alert(
-        response.data?.message ||
-          response.data ||
-          "StudyDeck deleted successfully."
+        response.data || "StudyDeck deleted successfully."
       );
 
       setDecks((currentDecks) =>
@@ -62,27 +59,13 @@ function DeckList() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          err.response?.data ||
           "Failed to delete deck."
       );
     }
   };
 
-  const handleView = (id) => {
-    navigate(`/decks/${id}`);
-  };
-
-  const handleEdit = (id) => {
-    navigate(`/decks/${id}/edit`);
-  };
-
   if (loading) {
-    return (
-      <div>
-        <h1>Study Decks</h1>
-        <p>Loading decks...</p>
-      </div>
-    );
+    return <p>Loading decks...</p>;
   }
 
   return (
@@ -93,10 +76,7 @@ function DeckList() {
         <div>
           <p role="alert">{error}</p>
 
-          <button
-            type="button"
-            onClick={fetchDecks}
-          >
+          <button onClick={fetchDecks}>
             Retry
           </button>
         </div>
@@ -106,12 +86,7 @@ function DeckList() {
         <div>
           <p>No decks available.</p>
 
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/decks/create")
-            }
-          >
+          <button onClick={() => navigate("/decks/create")}>
             Create Deck
           </button>
         </div>
@@ -127,31 +102,26 @@ function DeckList() {
 
               <p>
                 Public:{" "}
-                {deck.isPublic
-                  ? "Yes"
-                  : "No"}
+                {deck.isPublic ? "Yes" : "No"}
               </p>
 
               <button
-                type="button"
                 onClick={() =>
-                  handleView(deck.id)
+                  navigate(`/decks/${deck.id}`)
                 }
               >
                 View
               </button>
 
               <button
-                type="button"
                 onClick={() =>
-                  handleEdit(deck.id)
+                  navigate(`/decks/${deck.id}/edit`)
                 }
               >
                 Edit
               </button>
 
               <button
-                type="button"
                 onClick={() =>
                   handleDelete(deck.id)
                 }
