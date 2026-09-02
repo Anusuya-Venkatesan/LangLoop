@@ -1,10 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  token: localStorage.getItem("token") || null,
-  role: localStorage.getItem("role") || null,
+  token: localStorage.getItem("langloop_token") || null,
+  role: localStorage.getItem("langloop_role") || null,
   user: null,
-  isAuthenticated: !!localStorage.getItem("token"),
+  isAuthenticated: !!localStorage.getItem("langloop_token"),
 };
 
 const authSlice = createSlice({
@@ -13,23 +13,37 @@ const authSlice = createSlice({
 
   reducers: {
     loginSuccess: (state, action) => {
-      state.token = action.payload.token;
-      state.role = action.payload.role;
-      state.user = action.payload.user || null;
+      const payload = action.payload || {};
+
+      state.token = payload.token || null;
+      state.role = payload.role || null;
+      state.user = payload.user || null;
       state.isAuthenticated = true;
 
-      localStorage.setItem("token", action.payload.token);
-      localStorage.setItem("role", action.payload.role);
+      if (payload.token) {
+        localStorage.setItem("langloop_token", payload.token);
+      }
+
+      if (payload.role) {
+        localStorage.setItem("langloop_role", payload.role);
+      }
     },
 
     registerSuccess: (state, action) => {
-      state.token = action.payload.token;
-      state.role = action.payload.role;
-      state.user = action.payload.user || null;
+      const payload = action.payload || {};
+
+      state.token = payload.token || null;
+      state.role = payload.role || null;
+      state.user = payload.user || null;
       state.isAuthenticated = true;
 
-      localStorage.setItem("token", action.payload.token);
-      localStorage.setItem("role", action.payload.role);
+      if (payload.token) {
+        localStorage.setItem("langloop_token", payload.token);
+      }
+
+      if (payload.role) {
+        localStorage.setItem("langloop_role", payload.role);
+      }
     },
 
     logout: (state) => {
@@ -38,6 +52,10 @@ const authSlice = createSlice({
       state.user = null;
       state.isAuthenticated = false;
 
+      localStorage.removeItem("langloop_token");
+      localStorage.removeItem("langloop_role");
+
+      // Remove old keys too, if they exist
       localStorage.removeItem("token");
       localStorage.removeItem("role");
     },
@@ -45,6 +63,31 @@ const authSlice = createSlice({
     setUser: (state, action) => {
       state.user = action.payload;
     },
+  },
+
+  extraReducers: (builder) => {
+    builder.addCase("auth/login/fulfilled", (state, action) => {
+      const payload = action.payload || {};
+
+      // Supports either:
+      // { username, role }
+      // OR
+      // { user: { username, role }, token }
+      const user = payload.user || payload;
+
+      state.user = user;
+      state.role = user.role || payload.role || null;
+      state.token = payload.token || user.token || null;
+      state.isAuthenticated = true;
+
+      if (state.token) {
+        localStorage.setItem("langloop_token", state.token);
+      }
+
+      if (state.role) {
+        localStorage.setItem("langloop_role", state.role);
+      }
+    });
   },
 });
 
