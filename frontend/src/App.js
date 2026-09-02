@@ -5,7 +5,8 @@ import Navbar from "./components/layout/Navbar";
 import Login from "./components/auth/Login";
 import Register from "./components/auth/Register";
 import Dashboard from "./components/dashboard/Dashboard";
-import DeckDetails from "./components/study/DeckDetails";
+
+import DeckDetails from "./components/decks/DeckDetails";
 
 function App() {
   return (
