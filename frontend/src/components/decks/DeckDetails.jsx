@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
 
 function DeckDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const titleRef = useRef(null);
 
@@ -13,9 +12,7 @@ function DeckDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [editing, setEditing] = useState(
-    location.pathname.endsWith("/edit")
-  );
+  const [editing, setEditing] = useState(false);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -38,12 +35,14 @@ function DeckDetails() {
 
       setTitle(data.title || "");
       setDescription(data.description || "");
+
       setLanguageTrack(
         data.languageTrack?.id ||
-        data.languageTrack ||
-        data.languageId ||
-        ""
+          data.languageTrack ||
+          data.languageId ||
+          ""
       );
+
       setIsPublic(Boolean(data.isPublic));
 
       setFlashcards(
@@ -52,7 +51,7 @@ function DeckDetails() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Failed to load deck details."
+          "Failed to load deck details."
       );
     } finally {
       setLoading(false);
@@ -68,10 +67,6 @@ function DeckDetails() {
       titleRef.current.focus();
     }
   }, [editing]);
-
-  const handleEdit = () => {
-    setEditing(true);
-  };
 
   const handleAddFlashcard = () => {
     if (!front.trim() || !back.trim()) {
@@ -106,11 +101,12 @@ function DeckDetails() {
       alert("StudyDeck updated successfully.");
 
       setEditing(false);
+
       await fetchDeck();
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Failed to update deck."
+          "Failed to update deck."
       );
     }
   };
@@ -135,12 +131,58 @@ function DeckDetails() {
     return <p>Deck not found.</p>;
   }
 
-  if (editing) {
-    return (
-      <div>
-        <h1>Edit StudyDeck</h1>
+  return (
+    <div>
+      {!editing ? (
+        <>
+          <h1>{deck.title}</h1>
 
+          <p>{deck.description}</p>
+
+          <p>
+            Public: {deck.isPublic ? "Yes" : "No"}
+          </p>
+
+          <h2>Flashcards</h2>
+
+          {flashcards.length === 0 ? (
+            <p>No flashcards available.</p>
+          ) : (
+            <div>
+              {flashcards.map((card, index) => (
+                <div key={card.id || index}>
+                  <p>
+                    <strong>Front:</strong>{" "}
+                    {card.front}
+                  </p>
+
+                  <p>
+                    <strong>Back:</strong>{" "}
+                    {card.back}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+          >
+            Edit
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/decks")}
+          >
+            Back
+          </button>
+        </>
+      ) : (
         <form onSubmit={handleUpdate}>
+          <h1>Edit StudyDeck</h1>
+
           <div>
             <label htmlFor="deck-title">
               Deck Title
@@ -151,7 +193,9 @@ function DeckDetails() {
               ref={titleRef}
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) =>
+                setTitle(e.target.value)
+              }
               required
             />
           </div>
@@ -164,7 +208,9 @@ function DeckDetails() {
             <textarea
               id="deck-description"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) =>
+                setDescription(e.target.value)
+              }
             />
           </div>
 
@@ -176,18 +222,37 @@ function DeckDetails() {
             <select
               id="language-track"
               value={languageTrack}
-              onChange={(e) => setLanguageTrack(e.target.value)}
+              onChange={(e) =>
+                setLanguageTrack(e.target.value)
+              }
             >
               <option value="">
                 Select Language
               </option>
 
-              <option value="1">English</option>
-              <option value="2">Spanish</option>
-              <option value="3">French</option>
-              <option value="4">German</option>
-              <option value="5">Tamil</option>
-              <option value="6">Hindi</option>
+              <option value="1">
+                English
+              </option>
+
+              <option value="2">
+                Spanish
+              </option>
+
+              <option value="3">
+                French
+              </option>
+
+              <option value="4">
+                German
+              </option>
+
+              <option value="5">
+                Tamil
+              </option>
+
+              <option value="6">
+                Hindi
+              </option>
             </select>
           </div>
 
@@ -197,7 +262,9 @@ function DeckDetails() {
                 id="public-deck"
                 type="checkbox"
                 checked={isPublic}
-                onChange={(e) => setIsPublic(e.target.checked)}
+                onChange={(e) =>
+                  setIsPublic(e.target.checked)
+                }
               />
 
               Make this deck public
@@ -218,7 +285,9 @@ function DeckDetails() {
               type="text"
               placeholder="e.g., Hello"
               value={front}
-              onChange={(e) => setFront(e.target.value)}
+              onChange={(e) =>
+                setFront(e.target.value)
+              }
             />
           </div>
 
@@ -232,7 +301,9 @@ function DeckDetails() {
               type="text"
               placeholder="e.g., Hola"
               value={back}
-              onChange={(e) => setBack(e.target.value)}
+              onChange={(e) =>
+                setBack(e.target.value)
+              }
             />
           </div>
 
@@ -272,56 +343,7 @@ function DeckDetails() {
             Cancel
           </button>
         </form>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <h1>{deck.title}</h1>
-
-      <p>{deck.description}</p>
-
-      <p>
-        Public:{" "}
-        {deck.isPublic ? "Yes" : "No"}
-      </p>
-
-      <h2>Flashcards</h2>
-
-      {flashcards.length === 0 ? (
-        <p>No flashcards available.</p>
-      ) : (
-        <div>
-          {flashcards.map((card, index) => (
-            <div key={card.id || index}>
-              <p>
-                <strong>Front:</strong>{" "}
-                {card.front}
-              </p>
-
-              <p>
-                <strong>Back:</strong>{" "}
-                {card.back}
-              </p>
-            </div>
-          ))}
-        </div>
       )}
-
-      <button
-        type="button"
-        onClick={handleEdit}
-      >
-        Edit
-      </button>
-
-      <button
-        type="button"
-        onClick={() => navigate("/decks")}
-      >
-        Back
-      </button>
     </div>
   );
 }
