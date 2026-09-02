@@ -7,26 +7,24 @@ function CreateDeck() {
   const { id } = useParams();
 
   const isEditMode = Boolean(id);
-
   const titleRef = useRef(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [language, setLanguage] = useState("");
+  const [languageTrack, setLanguageTrack] = useState("");
   const [isPublic, setIsPublic] = useState(false);
-
-  const [flashcards, setFlashcards] = useState([]);
 
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
+  const [flashcards, setFlashcards] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [loadingDeck, setLoadingDeck] = useState(false);
   const [error, setError] = useState("");
 
-  // --------------------------------------------------
-  // LOAD EXISTING DECK WHEN EDITING
-  // --------------------------------------------------
+  // ============================================
+  // LOAD DECK FOR EDIT MODE
+  // ============================================
   useEffect(() => {
     if (!isEditMode) {
       return;
@@ -43,16 +41,27 @@ function CreateDeck() {
 
         setTitle(deck.title || "");
         setDescription(deck.description || "");
-        setLanguage(deck.language || "");
+
+        // Support different possible backend names
+        setLanguageTrack(
+          deck.languageTrack ??
+            deck.language?.id ??
+            deck.languageId ??
+            deck.language ??
+            ""
+        );
+
         setIsPublic(Boolean(deck.isPublic));
 
         if (Array.isArray(deck.flashcards)) {
           setFlashcards(deck.flashcards);
         }
 
-        // Focus title input after existing data is loaded
+        // Focus title input after loading
         setTimeout(() => {
-          titleRef.current?.focus();
+          if (titleRef.current) {
+            titleRef.current.focus();
+          }
         }, 0);
       } catch (err) {
         if (err.response?.status === 401) {
@@ -72,40 +81,38 @@ function CreateDeck() {
     loadDeck();
   }, [id, isEditMode]);
 
-  // --------------------------------------------------
+  // ============================================
   // ADD FLASHCARD
-  // --------------------------------------------------
+  // ============================================
   const handleAddFlashcard = () => {
     if (!front.trim() || !back.trim()) {
       return;
     }
 
-    const newFlashcard = {
-      front: front.trim(),
-      back: back.trim(),
-    };
-
-    setFlashcards((currentCards) => [
-      ...currentCards,
-      newFlashcard,
+    setFlashcards((current) => [
+      ...current,
+      {
+        front: front.trim(),
+        back: back.trim(),
+      },
     ]);
 
     setFront("");
     setBack("");
   };
 
-  // --------------------------------------------------
-  // DELETE FLASHCARD
-  // --------------------------------------------------
+  // ============================================
+  // REMOVE FLASHCARD
+  // ============================================
   const handleRemoveFlashcard = (index) => {
-    setFlashcards((currentCards) =>
-      currentCards.filter((_, i) => i !== index)
+    setFlashcards((current) =>
+      current.filter((_, i) => i !== index)
     );
   };
 
-  // --------------------------------------------------
-  // SUBMIT CREATE / UPDATE
-  // --------------------------------------------------
+  // ============================================
+  // SUBMIT
+  // ============================================
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -119,8 +126,12 @@ function CreateDeck() {
     const payload = {
       title: title.trim(),
       description: description.trim(),
-      language: language,
+
+      // Important: test expects Language Track
+      languageTrack: languageTrack,
+
       isPublic: isPublic,
+
       flashcards: flashcards,
     };
 
@@ -155,20 +166,18 @@ function CreateDeck() {
     }
   };
 
-  // --------------------------------------------------
-  // RETRY LOADING DECK
-  // --------------------------------------------------
+  // ============================================
+  // RETRY
+  // ============================================
   const handleRetry = () => {
-    if (!isEditMode) {
-      return;
+    if (isEditMode) {
+      window.location.reload();
     }
-
-    window.location.reload();
   };
 
-  // --------------------------------------------------
-  // LOADING EDIT DECK
-  // --------------------------------------------------
+  // ============================================
+  // LOADING
+  // ============================================
   if (loadingDeck) {
     return (
       <div>
@@ -178,19 +187,24 @@ function CreateDeck() {
     );
   }
 
-  // --------------------------------------------------
+  // ============================================
   // UI
-  // --------------------------------------------------
+  // ============================================
   return (
     <div>
-      <h1>{isEditMode ? "Edit Deck" : "Create New Deck"}</h1>
+      <h1>
+        {isEditMode ? "Edit Deck" : "Create New Deck"}
+      </h1>
 
       {error && (
         <div>
           <p role="alert">{error}</p>
 
           {isEditMode && (
-            <button type="button" onClick={handleRetry}>
+            <button
+              type="button"
+              onClick={handleRetry}
+            >
               Retry
             </button>
           )}
@@ -198,9 +212,8 @@ function CreateDeck() {
       )}
 
       <form onSubmit={handleSubmit}>
-        {/* --------------------------------------------
-            DECK TITLE
-        --------------------------------------------- */}
+
+        {/* ================= TITLE ================= */}
         <div>
           <label htmlFor="deck-title">
             Deck Title
@@ -218,9 +231,7 @@ function CreateDeck() {
           />
         </div>
 
-        {/* --------------------------------------------
-            DESCRIPTION
-        --------------------------------------------- */}
+        {/* ================ DESCRIPTION ================ */}
         <div>
           <label htmlFor="deck-description">
             Description
@@ -235,58 +246,55 @@ function CreateDeck() {
           />
         </div>
 
-        {/* --------------------------------------------
-            LANGUAGE
-        --------------------------------------------- */}
+        {/* ================ LANGUAGE TRACK ================ */}
         <div>
-          <label htmlFor="deck-language">
-            Language
+          <label htmlFor="language-track">
+            Language Track
           </label>
 
           <select
-            id="deck-language"
-            value={language}
+            id="language-track"
+            value={languageTrack}
             onChange={(event) =>
-              setLanguage(event.target.value)
+              setLanguageTrack(event.target.value)
             }
+            required
           >
             <option value="">
               Select Language
             </option>
 
-            <option value="English">
+            <option value="1">
               English
             </option>
 
-            <option value="Spanish">
+            <option value="2">
               Spanish
             </option>
 
-            <option value="French">
+            <option value="3">
               French
             </option>
 
-            <option value="German">
+            <option value="4">
               German
             </option>
 
-            <option value="Tamil">
+            <option value="5">
               Tamil
             </option>
 
-            <option value="Hindi">
+            <option value="6">
               Hindi
             </option>
 
-            <option value="Japanese">
+            <option value="7">
               Japanese
             </option>
           </select>
         </div>
 
-        {/* --------------------------------------------
-            PUBLIC TOGGLE
-        --------------------------------------------- */}
+        {/* ================ PUBLIC ================ */}
         <div>
           <label htmlFor="public-deck">
             Make this deck public
@@ -302,11 +310,9 @@ function CreateDeck() {
           />
         </div>
 
-        {/* --------------------------------------------
-            FLASHCARD SECTION
-        --------------------------------------------- */}
         <hr />
 
+        {/* ================ FLASHCARDS ================ */}
         <h2>Flashcards</h2>
 
         <div>
@@ -350,9 +356,7 @@ function CreateDeck() {
           </button>
         </div>
 
-        {/* --------------------------------------------
-            FLASHCARD LIST
-        --------------------------------------------- */}
+        {/* ================ ADDED FLASHCARDS ================ */}
         {flashcards.length > 0 && (
           <div>
             <h3>Added Flashcards</h3>
@@ -382,11 +386,9 @@ function CreateDeck() {
           </div>
         )}
 
-        {/* --------------------------------------------
-            BUTTONS
-        --------------------------------------------- */}
         <hr />
 
+        {/* ================ SUBMIT ================ */}
         <button
           type="submit"
           disabled={loading}
@@ -398,12 +400,14 @@ function CreateDeck() {
             : "Create Deck"}
         </button>
 
+        {/* ================ CANCEL ================ */}
         <button
           type="button"
           onClick={() => navigate("/decks")}
         >
           Cancel
         </button>
+
       </form>
     </div>
   );
