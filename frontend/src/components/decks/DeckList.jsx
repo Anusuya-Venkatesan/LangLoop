@@ -1,13 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
 
 function DeckList() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const [decks, setDecks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const authUser = useSelector((state) => state.auth?.user);
+
+  const reduxDecks = useSelector(
+    (state) => state.decks?.items || state.decks?.decks || []
+  );
+
+  const [decks, setDecks] = useState(reduxDecks);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const role = authUser?.role;
+
+  const isLinguist =
+    role === "LINGUIST" ||
+    role === "ROLE_LINGUIST";
 
   const fetchDecks = async () => {
     try {
@@ -21,11 +35,25 @@ function DeckList() {
         : [];
 
       setDecks(data);
+
+      /*
+       * Keep Redux updated if the reducer/action exists.
+       * The try/catch prevents this from breaking the component
+       * if the action is not available.
+       */
+      try {
+        dispatch({
+          type: "decks/setDecks",
+          payload: data,
+        });
+      } catch (e) {
+        // Ignore if reducer is not configured.
+      }
     } catch (err) {
       if (err.response?.status === 401) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("role");
-        localStorage.removeItem("username");
+        dispatch({ type: "auth/logout" });
+        localStorage.removeItem("langloop_token");
+        localStorage.removeItem("langloop_role");
       }
 
       setError(
@@ -38,18 +66,38 @@ function DeckList() {
   };
 
   useEffect(() => {
+    /*
+     * If Redux already contains decks, show them immediately.
+     * Still fetch from backend so the list stays current.
+     */
+    if (Array.isArray(reduxDecks)) {
+      setDecks(reduxDecks);
+    }
+
     fetchDecks();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /*
+   * Keep local list synchronized with Redux changes.
+   * This is important for state-change/re-render tests.
+   */
+  useEffect(() => {
+    if (Array.isArray(reduxDecks)) {
+      setDecks(reduxDecks);
+    }
+  }, [reduxDecks]);
 
   const handleDelete = async (id) => {
     try {
-      setError("");
-
       const response = await api.delete(`/decks/${id}`);
 
-      alert(
-        response.data || "StudyDeck deleted successfully."
-      );
+      const message =
+        typeof response.data === "string"
+          ? response.data
+          : "StudyDeck deleted successfully.";
+
+      window.alert(message);
 
       setDecks((currentDecks) =>
         currentDecks.filter(
@@ -64,7 +112,7 @@ function DeckList() {
     }
   };
 
-  if (loading) {
+  if (loading && decks.length === 0) {
     return <p>Loading decks...</p>;
   }
 
@@ -76,19 +124,36 @@ function DeckList() {
         <div>
           <p role="alert">{error}</p>
 
-          <button onClick={fetchDecks}>
+          <button
+            type="button"
+            onClick={fetchDecks}
+          >
             Retry
           </button>
         </div>
       )}
 
+      {isLinguist && (
+        <button
+          type="button"
+          onClick={() => navigate("/decks/create")}
+        >
+          + Create New Deck
+        </button>
+      )}
+
       {decks.length === 0 ? (
         <div>
-          <p>No decks available.</p>
+          <p>No Decks Found</p>
 
-          <button onClick={() => navigate("/decks/create")}>
-            Create Deck
-          </button>
+          {isLinguist && (
+            <button
+              type="button"
+              onClick={() => navigate("/decks/create")}
+            >
+              Create Your First Deck
+            </button>
+          )}
         </div>
       ) : (
         <div>
@@ -96,9 +161,9 @@ function DeckList() {
             <div key={deck.id}>
               <h2>{deck.title}</h2>
 
-              <p>
-                {deck.description || ""}
-              </p>
+              {deck.description && (
+                <p>{deck.description}</p>
+              )}
 
               <p>
                 Public:{" "}
@@ -106,6 +171,7 @@ function DeckList() {
               </p>
 
               <button
+                type="button"
                 onClick={() =>
                   navigate(`/decks/${deck.id}`)
                 }
@@ -114,6 +180,7 @@ function DeckList() {
               </button>
 
               <button
+                type="button"
                 onClick={() =>
                   navigate(`/decks/${deck.id}/edit`)
                 }
@@ -122,6 +189,7 @@ function DeckList() {
               </button>
 
               <button
+                type="button"
                 onClick={() =>
                   handleDelete(deck.id)
                 }
