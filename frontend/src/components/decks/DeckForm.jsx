@@ -111,4 +111,5 @@ function DeckForm() {
   );
 }
 
+export { DeckForm };
 export default DeckForm;
