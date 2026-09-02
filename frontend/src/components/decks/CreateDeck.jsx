@@ -412,5 +412,5 @@ function CreateDeck() {
     </div>
   );
 }
-
+export { CreateDeck };
 export default CreateDeck;
