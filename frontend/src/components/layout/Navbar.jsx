@@ -1,18 +1,23 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../../store/slices/authSlice";
+import { useSelector, useDispatch } from "react-redux";
 
 function Navbar() {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const { isAuthenticated, role } = useSelector(
-    (state) => state.auth
+  const user = useSelector(
+    (state) => state.auth?.user
   );
 
   const handleLogout = () => {
-    dispatch(logout());
+    localStorage.removeItem("langloop_token");
+    localStorage.removeItem("langloop_role");
+
+    dispatch({
+      type: "auth/logout",
+    });
+
     navigate("/login");
   };
 
@@ -22,27 +27,40 @@ function Navbar() {
         <h2>LangLoop</h2>
       </div>
 
-      {isAuthenticated && (
-        <div>
-          <button onClick={() => navigate("/dashboard")}>
-            Dashboard
-          </button>
+      <div>
+        {user ? (
+          <>
+            <span>
+              {user.username || ""}
+            </span>
 
-          <button onClick={() => navigate("/decks")}>
-            Decks
-          </button>
-
-          {role === "LINGUIST" && (
-            <button onClick={() => navigate("/decks/create")}>
-              Create Deck
+            <button
+              type="button"
+              onClick={handleLogout}
+            >
+              Logout
             </button>
-          )}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+            >
+              Login
+            </button>
 
-          <button onClick={handleLogout}>
-            Logout
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() =>
+                navigate("/register")
+              }
+            >
+              Register
+            </button>
+          </>
+        )}
+      </div>
     </nav>
   );
 }
