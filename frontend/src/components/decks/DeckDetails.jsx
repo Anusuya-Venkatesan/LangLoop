@@ -69,21 +69,47 @@ function DeckDetails() {
     }
   }, [editing]);
 
-  const handleAddFlashcard = () => {
-    if (!front.trim() || !back.trim()) {
-      return;
-    }
+  const handleAddFlashcard = async () => {
+  if (!front.trim() || !back.trim()) {
+    return;
+  }
 
-    const newCard = {
+  try {
+    const payload = {
+      frontText: front.trim(),
+      backText: back.trim(),
+    };
+
+    const response = await api.post(
+      `/decks/${id}/cards`,
+      payload
+    );
+
+    const newCard = response.data || {
+      frontText: front.trim(),
+      backText: back.trim(),
       front: front.trim(),
       back: back.trim(),
     };
 
-    setFlashcards((current) => [...current, newCard]);
+    setFlashcards((current) => [
+      ...current,
+      {
+        ...newCard,
+        front: newCard.front || newCard.frontText,
+        back: newCard.back || newCard.backText,
+      },
+    ]);
 
     setFront("");
     setBack("");
-  };
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        "Failed to add flashcard."
+    );
+  }
+};
 
   const handleUpdate = async (event) => {
     event.preventDefault();
