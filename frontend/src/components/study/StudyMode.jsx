@@ -232,9 +232,12 @@ function StudyMode() {
       <h1>Study Mode</h1>
 
       <p>
-        Card {currentIndex + 1} of {flashcards.length}
-      </p>
+  Q{currentIndex + 1}
+</p>
 
+<p>
+  Card {currentIndex + 1} of {flashcards.length}
+</p>
       <p>
         Score: {score}
       </p>
