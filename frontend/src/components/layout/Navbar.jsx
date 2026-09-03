@@ -1,72 +1,3 @@
-// import React from "react";
-// import { useNavigate } from "react-router-dom";
-// import { useSelector, useDispatch } from "react-redux";
-
-// function Navbar() {
-//   const navigate = useNavigate();
-//   const dispatch = useDispatch();
-
-//   const user = useSelector(
-//     (state) => state.auth?.user
-//   );
-
-//   const handleLogout = () => {
-//     localStorage.removeItem("langloop_token");
-//     localStorage.removeItem("langloop_role");
-
-//     dispatch({
-//       type: "auth/logout",
-//     });
-
-//     navigate("/login");
-//   };
-
-//   return (
-//     <nav>
-//       <div>
-//         <h2>LangLoop</h2>
-//       </div>
-
-//       <div>
-//         {user ? (
-//           <>
-//             <span>
-//               {user.username || ""}
-//             </span>
-
-//             <button
-//               type="button"
-//               onClick={handleLogout}
-//             >
-//               Logout
-//             </button>
-//           </>
-//         ) : (
-//           <>
-//             <button
-//               type="button"
-//               onClick={() => navigate("/login")}
-//             >
-//               Login
-//             </button>
-
-//             <button
-//               type="button"
-//               onClick={() =>
-//                 navigate("/register")
-//               }
-//             >
-//               Register
-//             </button>
-//           </>
-//         )}
-//       </div>
-//     </nav>
-//   );
-// }
-
-// export default Navbar;
-
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -75,20 +6,46 @@ function Navbar() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const user = useSelector((state) => state.auth?.user);
+  const reduxUser = useSelector(
+    (state) => state.auth?.user
+  );
+
+  let storedUser = null;
+
+  try {
+    const savedUser = localStorage.getItem("user");
+
+    if (savedUser) {
+      storedUser = JSON.parse(savedUser);
+    }
+  } catch (error) {
+    storedUser = null;
+  }
+
+  const token = localStorage.getItem("token");
+
+  const username =
+    reduxUser?.username ||
+    reduxUser?.fullName ||
+    reduxUser?.name ||
+    storedUser?.username ||
+    storedUser?.fullName ||
+    storedUser?.name ||
+    localStorage.getItem("username") ||
+    "User";
+
+  const isLoggedIn = Boolean(token);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    localStorage.removeItem("username");
+    localStorage.removeItem("role");
 
-    /*
-     * Only dispatch logout if your auth slice provides it.
-     * Navigation/localStorage handling keeps the navbar functional.
-     */
     try {
       dispatch({ type: "auth/logout" });
     } catch (error) {
-      // Ignore if the reducer does not define logout.
+      // Ignore logout reducer errors
     }
 
     navigate("/login");
@@ -96,12 +53,17 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/dashboard" className="navbar-brand">
+
+      <Link
+        to="/dashboard"
+        className="navbar-brand"
+      >
         LangLoop
       </Link>
 
       <div className="navbar-links">
-        {user ? (
+
+        {isLoggedIn ? (
           <>
             <Link to="/dashboard">
               Dashboard
@@ -116,7 +78,7 @@ function Navbar() {
             </Link>
 
             <span className="navbar-user">
-              Hi, {user.username || user.name || "User"}
+              Hi, {username}
             </span>
 
             <button
@@ -138,7 +100,9 @@ function Navbar() {
             </Link>
           </>
         )}
+
       </div>
+
     </nav>
   );
 }
