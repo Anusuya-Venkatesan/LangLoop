@@ -1114,3 +1114,105 @@ textarea {
     padding: 34px 23px;
   }
 }
+/* =========================================================
+   LANGLOOP LOGO
+========================================================= */
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: white;
+  text-decoration: none;
+
+  font-size: 21px;
+  font-weight: 800;
+
+  letter-spacing: -0.7px;
+
+  transition: opacity 0.2s ease;
+}
+
+.navbar-brand:hover {
+  opacity: 0.92;
+}
+
+
+/* Logo container */
+
+.langloop-logo {
+  position: relative;
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #6366f1,
+      #8b5cf6
+    );
+
+  box-shadow:
+    0 5px 15px rgba(99, 102, 241, 0.35);
+
+  overflow: hidden;
+}
+
+
+/* L */
+
+.logo-l {
+  position: relative;
+  z-index: 2;
+
+  color: white;
+
+  font-size: 19px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  transform: translateX(-2px);
+}
+
+
+/* Loop arrow */
+
+.logo-loop {
+  position: absolute;
+
+  right: 4px;
+  bottom: 3px;
+
+  color: #c4b5fd;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  transform: rotate(-25deg);
+}
+
+
+/* Brand name */
+
+.langloop-name {
+  color: #ffffff;
+
+  font-size: 21px;
+
+  font-weight: 800;
+
+  letter-spacing: -0.7px;
+}
+
+.langloop-name span {
+  color: #a5b4fc;
+}
