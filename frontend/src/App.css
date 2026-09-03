@@ -1403,3 +1403,15 @@ textarea {
   }
 
 }
+
+.navbar::before,
+.navbar::after {
+  display: none !important;
+  content: none !important;
+}
+
+.navbar-brand::before,
+.navbar-brand::after {
+  display: none !important;
+  content: none !important;
+}
