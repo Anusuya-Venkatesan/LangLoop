@@ -133,25 +133,7 @@ textarea {
   letter-spacing: -0.7px;
 }
 
-.navbar-brand::before {
-  content: "";
 
-  width: 9px;
-  height: 9px;
-
-  margin-right: 9px;
-
-  border-radius: 50%;
-
-  background: linear-gradient(
-    135deg,
-    #818cf8,
-    #a78bfa
-  );
-
-  box-shadow:
-    0 0 12px rgba(129, 140, 248, 0.7);
-}
 
 
 /* Navigation links */
