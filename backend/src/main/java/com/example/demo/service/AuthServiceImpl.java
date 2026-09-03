@@ -1,3 +1,63 @@
+// // package com.example.demo.service;
+
+// // import com.example.demo.config.JwtService;
+// // import com.example.demo.dto.AuthRequestDto;
+// // import com.example.demo.dto.AuthResponseDto;
+// // import com.example.demo.dto.RegisterDto;
+// // import com.example.demo.entity.SystemUser;
+// // import com.example.demo.repository.SystemUserRepository;
+// // import org.springframework.beans.factory.annotation.Autowired;
+// // import org.springframework.stereotype.Service;
+
+// // @Service
+// // public class AuthServiceImpl implements AuthService {
+
+// //     @Autowired
+// //     private JwtService jwtService;
+
+// //     @Autowired
+// //     private SystemUserRepository systemUserRepository;
+
+// //     @Override
+// //     public AuthResponseDto register(RegisterDto registerDto) {
+
+// //         SystemUser user = new SystemUser();
+
+// //         user.setFullName(registerDto.getFullName());
+// //         user.setEmail(registerDto.getEmail());
+// //         user.setPassword(registerDto.getPassword());
+// //         user.setRole(registerDto.getRole());
+
+// //         systemUserRepository.save(user);
+
+// //         String token = jwtService.generateToken(
+// //                 registerDto.getEmail());
+
+// //         return new AuthResponseDto(
+// //                 token,
+// //                 registerDto.getRole(),
+// //                 "Registration successful"
+// //         );
+// //     }
+
+// //     @Override
+// //     public AuthResponseDto login(AuthRequestDto authRequestDto) {
+
+// //         SystemUser user = systemUserRepository
+// //         .findByUsername(authRequestDto.getUsername())
+// //         .orElseThrow(() ->
+// //                 new RuntimeException("User not found"));
+// //         String token = jwtService.generateToken(
+// //                 user.getEmail());
+
+// //         return new AuthResponseDto(
+// //                 token,
+// //                 user.getRole(),
+// //                 "Login successful"
+// //         );
+// //     }
+// // }
+
 // package com.example.demo.service;
 
 // import com.example.demo.config.JwtService;
@@ -23,6 +83,10 @@
 
 //         SystemUser user = new SystemUser();
 
+//         // Save username
+//         user.setUsername(registerDto.getUsername());
+
+//         // Save the remaining details
 //         user.setFullName(registerDto.getFullName());
 //         user.setEmail(registerDto.getEmail());
 //         user.setPassword(registerDto.getPassword());
@@ -31,7 +95,8 @@
 //         systemUserRepository.save(user);
 
 //         String token = jwtService.generateToken(
-//                 registerDto.getEmail());
+//                 registerDto.getUsername()
+//         );
 
 //         return new AuthResponseDto(
 //                 token,
@@ -44,11 +109,13 @@
 //     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
 //         SystemUser user = systemUserRepository
-//         .findByUsername(authRequestDto.getUsername())
-//         .orElseThrow(() ->
-//                 new RuntimeException("User not found"));
+//                 .findByUsername(authRequestDto.getUsername())
+//                 .orElseThrow(() ->
+//                         new RuntimeException("User not found"));
+
 //         String token = jwtService.generateToken(
-//                 user.getEmail());
+//                 user.getUsername()
+//         );
 
 //         return new AuthResponseDto(
 //                 token,
@@ -66,6 +133,7 @@ import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.repository.SystemUserRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -78,41 +146,81 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private SystemUserRepository systemUserRepository;
 
+    // =========================
+    // REGISTER
+    // =========================
     @Override
     public AuthResponseDto register(RegisterDto registerDto) {
+
+        String username = registerDto.getUsername();
+
+        // Use fullName as fallback if username is empty
+        if (username == null || username.trim().isEmpty()) {
+            username = registerDto.getFullName();
+        }
+
+        // Check username
+        if (username == null || username.trim().isEmpty()) {
+            throw new RuntimeException("Username is required");
+        }
+
+        // Check whether username already exists
+        if (systemUserRepository.existsByUsername(username)) {
+            throw new RuntimeException("Username already exists");
+        }
+
+        // Check whether email already exists
+        if (systemUserRepository.existsByEmail(registerDto.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
 
         SystemUser user = new SystemUser();
 
         // Save username
-        user.setUsername(registerDto.getUsername());
+        user.setUsername(username.trim());
 
-        // Save the remaining details
-        user.setFullName(registerDto.getFullName());
+        // Your UI uses username as the user's name
+        user.setFullName(username.trim());
+
+        // Save email
         user.setEmail(registerDto.getEmail());
+
+        // Save password
         user.setPassword(registerDto.getPassword());
+
+        // Save role
         user.setRole(registerDto.getRole());
 
+        // Save user to database
         systemUserRepository.save(user);
 
-        String token = jwtService.generateToken(
-                registerDto.getUsername()
-        );
+        // Generate JWT using username
+        String token = jwtService.generateToken(username.trim());
 
         return new AuthResponseDto(
                 token,
-                registerDto.getRole(),
+                user.getRole(),
                 "Registration successful"
         );
     }
 
+    // =========================
+    // LOGIN
+    // =========================
     @Override
     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
         SystemUser user = systemUserRepository
                 .findByUsername(authRequestDto.getUsername())
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new RuntimeException("Invalid username or password"));
 
+        // Check password
+        if (!user.getPassword().equals(authRequestDto.getPassword())) {
+            throw new RuntimeException("Invalid username or password");
+        }
+
+        // Generate JWT using username
         String token = jwtService.generateToken(
                 user.getUsername()
         );
