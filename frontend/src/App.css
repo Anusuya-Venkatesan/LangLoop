@@ -1,4 +1,4 @@
-.App {
+/* .App {
   text-align: center;
 }
 
@@ -34,5 +34,518 @@
   }
   to {
     transform: rotate(360deg);
+  }
+} */
+/* ================================
+   LangLoop - Global Portal UI
+   ================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f5f7f6;
+  color: #17201d;
+}
+
+/* ================================
+   NAVBAR
+   ================================ */
+
+.navbar {
+  height: 64px;
+  background: #111615;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-brand {
+  color: white;
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.navbar-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.navbar-links a:hover {
+  opacity: 0.8;
+}
+
+.navbar-user {
+  color: white;
+  font-size: 14px;
+}
+
+.navbar-logout {
+  border: none;
+  background: #e94b35;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.navbar-logout:hover {
+  background: #d83d29;
+}
+
+/* ================================
+   MAIN CONTAINER
+   ================================ */
+
+.page-container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 45px 0;
+}
+
+/* ================================
+   AUTH PAGES
+   ================================ */
+
+.auth-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 70px 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 38px 40px;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+  text-align: center;
+  font-size: 25px;
+  margin: 0 0 30px;
+  color: #18201e;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  color: #26312e;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #d6dedb;
+  border-radius: 5px;
+  font-size: 14px;
+  outline: none;
+  background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.1);
+}
+
+.primary-button {
+  width: 100%;
+  border: none;
+  background: #0878df;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  background: #0668c4;
+}
+
+.secondary-button {
+  border: 1px solid #aeb8b4;
+  background: white;
+  color: #26312e;
+  padding: 10px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 13px;
+  color: #555;
+}
+
+.auth-footer a {
+  color: #1769aa;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.error-message {
+  background: #fff0ef;
+  color: #c62828;
+  border: 1px solid #f3c1bd;
+  padding: 10px 12px;
+  border-radius: 5px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+/* ================================
+   PAGE HEADINGS
+   ================================ */
+
+.page-title {
+  font-size: 30px;
+  margin: 0 0 10px;
+}
+
+.page-subtitle {
+  color: #68736f;
+  margin-bottom: 30px;
+}
+
+/* ================================
+   DASHBOARD
+   ================================ */
+
+.dashboard-header {
+  margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.dashboard-header p {
+  color: #68736f;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #1976d2;
+}
+
+.stat-card:nth-child(2) {
+  border-left-color: #32b56a;
+}
+
+.stat-card:nth-child(3) {
+  border-left-color: #e0a600;
+}
+
+.stat-card-title {
+  font-size: 13px;
+  color: #68736f;
+  margin-bottom: 10px;
+}
+
+.stat-card-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.study-section {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+}
+
+.study-section h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+.study-section p {
+  color: #68736f;
+}
+
+.full-width-button {
+  width: 100%;
+}
+
+/* ================================
+   DECK LIST
+   ================================ */
+
+.deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.deck-card {
+  background: white;
+  border-radius: 8px;
+  padding: 22px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+}
+
+.deck-card h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.deck-card p {
+  color: #68736f;
+  font-size: 14px;
+}
+
+.deck-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ================================
+   DECK DETAILS
+   ================================ */
+
+.deck-details-header {
+  background: white;
+  padding: 28px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+}
+
+.deck-details-header h1 {
+  margin: 0 0 10px;
+}
+
+.deck-details-header p {
+  color: #68736f;
+}
+
+.mastery-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #d8f3df;
+  color: #19733c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.flashcard-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+}
+
+.flashcard-table-container,
+.add-flashcard-card {
+  background: white;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+}
+
+.flashcard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.flashcard-table th,
+.flashcard-table td {
+  text-align: left;
+  padding: 13px 10px;
+  border-bottom: 1px solid #e8ecea;
+  font-size: 14px;
+}
+
+.flashcard-table th {
+  font-weight: 700;
+}
+
+.status-active {
+  display: inline-block;
+  background: #d9ebff;
+  color: #1467ad;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ================================
+   STUDY MODE
+   ================================ */
+
+.study-page {
+  min-height: calc(100vh - 64px);
+  padding: 50px 20px;
+}
+
+.study-card {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 10px;
+  padding: 35px;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.study-question {
+  font-size: 14px;
+  color: #68736f;
+}
+
+.study-front {
+  font-size: 30px;
+  margin: 35px 0;
+}
+
+.study-answer {
+  background: #f3f7f5;
+  padding: 20px;
+  border-radius: 7px;
+  margin-bottom: 20px;
+}
+
+.study-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+/* ================================
+   GENERAL BUTTONS
+   ================================ */
+
+button {
+  font-family: inherit;
+}
+
+.danger-button {
+  background: #e94b35;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.success-button {
+  background: #24a148;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* ================================
+   RESPONSIVE
+   ================================ */
+
+@media (max-width: 850px) {
+  .stats-grid,
+  .deck-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flashcard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar {
+    padding: 0 20px;
+  }
+
+  .navbar-links {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    height: auto;
+    min-height: 64px;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .navbar-links {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .auth-page {
+    padding: 35px 15px;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .page-container {
+    width: 94%;
+    padding: 30px 0;
   }
 }
