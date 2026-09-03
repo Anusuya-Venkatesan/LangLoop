@@ -321,7 +321,6 @@
 // }
 
 // export default Register;
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
@@ -330,7 +329,6 @@ function Register() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    fullName: "",
     username: "",
     email: "",
     password: "",
@@ -357,7 +355,21 @@ function Register() {
     setLoading(true);
 
     try {
-      await api.post("/auth/register", formData);
+      /*
+       * Backend requires fullName.
+       * Since the UI should contain only Username,
+       * use the username value as fullName.
+       */
+      const registerData = {
+        fullName: formData.username,
+        username: formData.username,
+        email: formData.email,
+        password: formData.password,
+        nativeLanguage: formData.nativeLanguage,
+        role: formData.role,
+      };
+
+      await api.post("/auth/register", registerData);
 
       navigate("/login");
     } catch (err) {
@@ -397,23 +409,6 @@ function Register() {
         )}
 
         <form onSubmit={handleSubmit}>
-
-          {/* Full Name */}
-          <div className="form-group">
-            <label htmlFor="fullName">
-              Full Name
-            </label>
-
-            <input
-              id="fullName"
-              name="fullName"
-              type="text"
-              placeholder="Enter full name"
-              value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
-          </div>
 
           {/* Username */}
           <div className="form-group">
@@ -526,7 +521,6 @@ function Register() {
             </select>
           </div>
 
-          {/* Register */}
           <button
             type="submit"
             className="primary-button"
