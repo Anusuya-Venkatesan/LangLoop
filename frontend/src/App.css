@@ -2,7 +2,7 @@
    LANGLOOP - GLOBAL STYLES
    ========================================= */
 
-* {
+* /* /*{
   box-sizing: border-box;
 }
 
@@ -23,7 +23,7 @@ body {
    NAVBAR
    ========================================= */
 
-.navbar {
+/* /*.navbar {
   width: 100%;
   height: 58px;
   background: #050505;
@@ -92,7 +92,7 @@ body {
    MAIN PAGE CONTAINER
    ========================================= */
 
-.page-container {
+/* /*.page-container {
   width: 92%;
   max-width: 1200px;
   margin: 0 auto;
@@ -103,7 +103,7 @@ body {
    AUTH PAGES
    ========================================= */
 
-.auth-page {
+/* /*.auth-page {
   min-height: calc(100vh - 58px);
 
   display: flex;
@@ -258,7 +258,7 @@ body {
    PAGE HEADINGS
    ========================================= */
 
-.page-title {
+/* /*.page-title {
   font-size: 30px;
   margin: 0 0 10px;
 }
@@ -272,7 +272,7 @@ body {
    DASHBOARD
    ========================================= */
 
-.dashboard-header {
+/* /*.dashboard-header {
   margin-bottom: 25px;
 }
 
@@ -348,7 +348,7 @@ body {
 
 /* Ready to study */
 
-.study-section {
+/* /*.study-section {
   background: transparent;
 
   padding: 0;
@@ -382,7 +382,7 @@ body {
    DECK LIST
    ========================================= */
 
-.deck-header {
+/* /*.deck-header {
   display: flex;
 
   align-items: center;
