@@ -1220,178 +1220,38 @@ textarea {
   color: #a5b4fc;
 }
 
-/* ================================
-   FLASHCARD DECKS PAGE
-   ================================ */
 
-.decks-page {
-  min-height: calc(100vh - 68px);
-  background: #ffffff;
-  padding: 42px 40px;
-  box-sizing: border-box;
-}
+<div className="decks-page">
+  <div className="decks-container">
 
-.decks-container {
-  max-width: 1150px;
-  margin: 0 auto;
-}
+    <h1>Flashcard Decks</h1>
 
-.decks-page h1 {
-  margin: 0 0 12px;
-  color: #111111;
-  font-size: 32px;
-  font-weight: 700;
-}
+    <p>
+      Browse community collections or master your personal decks.
+    </p>
 
-.decks-page > p {
-  margin: 0 0 42px;
-  color: #555555;
-  font-size: 15px;
-}
+    <div className="deck-grid">
 
+      <div className="deck-card">
+        <h2>Basic Greetings</h2>
 
-/* DECK CARDS */
+        <p>Common greetings in Spanish for beginners</p>
 
-.deck-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
+        <p>By English</p>
 
-.deck-card {
-  background: #ffffff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+        <div className="deck-meta">
+          <span>🟨 3 cards</span>
+          <span>📚 BEGINNER</span>
+        </div>
 
-  padding: 24px;
+        <div className="deck-actions">
+          <button className="clone-button">
+            Clone to My Decks
+          </button>
+        </div>
+      </div>
 
-  min-height: 190px;
-  box-sizing: border-box;
+    </div>
 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.deck-card h2 {
-  margin: 0 0 14px;
-
-  color: #111111;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.deck-card p {
-  margin: 0 0 12px;
-
-  color: #666666;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-
-/* DECK INFORMATION */
-
-.deck-meta {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-
-  margin-top: 14px;
-
-  color: #555555;
-  font-size: 13px;
-}
-
-
-/* BUTTONS */
-
-.deck-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  margin-top: 22px;
-}
-
-
-/* BLUE BUTTON */
-
-.study-button,
-.clone-button {
-  background: #0066cc;
-  color: white;
-
-  border: none;
-  border-radius: 4px;
-
-  padding: 10px 20px;
-
-  font-size: 13px;
-  font-weight: 600;
-
-  cursor: pointer;
-}
-
-.study-button:hover,
-.clone-button:hover {
-  background: #0052a3;
-}
-
-
-/* MANAGE CARDS */
-
-.manage-button {
-  background: white;
-  color: #222222;
-
-  border: 1px solid #999999;
-  border-radius: 4px;
-
-  padding: 10px 16px;
-
-  font-size: 13px;
-  font-weight: 600;
-
-  cursor: pointer;
-}
-
-
-/* DELETE */
-
-.delete-button {
-  background: white;
-  color: #c0392b;
-
-  border: 1px solid #c0392b;
-  border-radius: 4px;
-
-  padding: 10px 16px;
-
-  font-size: 13px;
-  font-weight: 600;
-
-  cursor: pointer;
-}
-
-.delete-button:hover {
-  background: #c0392b;
-  color: white;
-}
-
-
-/* RESPONSIVE */
-
-@media (max-width: 900px) {
-  .deck-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .decks-page {
-    padding: 30px 20px;
-  }
-
-  .deck-grid {
-    grid-template-columns: 1fr;
-  }
-}
+  </div>
+</div>
