@@ -44,11 +44,9 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
         SystemUser user = systemUserRepository
-                // .findByEmail(authRequestDto.getEmail())
-                findByUsername(authRequestDto.getUsername())
-                .orElseThrow(() ->
-                        new RuntimeException("User not found"));
-
+        .findByUsername(authRequestDto.getUsername())
+        .orElseThrow(() ->
+                new RuntimeException("User not found"));
         String token = jwtService.generateToken(
                 user.getEmail());
 
