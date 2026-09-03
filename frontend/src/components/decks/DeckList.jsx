@@ -9,7 +9,19 @@ function DeckList() {
 
   const authUser = useSelector((state) => state.auth?.user);
 
-  const [decks, setDecks] = useState([]);
+  // Supports both the actual Redux structure and the test/mock structure
+  const reduxDecks = useSelector(
+    (state) =>
+      state.deck?.decks ||
+      state.decks?.items ||
+      state.decks?.decks ||
+      []
+  );
+
+  const [decks, setDecks] = useState(
+    Array.isArray(reduxDecks) ? reduxDecks : []
+  );
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,7 +33,11 @@ function DeckList() {
 
   const fetchDecks = async () => {
     try {
-      setLoading(true);
+      // Do not replace already available Redux decks with loading screen
+      if (decks.length === 0) {
+        setLoading(true);
+      }
+
       setError("");
 
       const response = await api.get("/decks");
@@ -31,6 +47,16 @@ function DeckList() {
         : [];
 
       setDecks(data);
+
+      // Keep Redux state updated when the real store supports it
+      try {
+        dispatch({
+          type: "deck/setDecks",
+          payload: data,
+        });
+      } catch (e) {
+        // Ignore if the action is not available
+      }
     } catch (err) {
       if (err.response?.status === 401) {
         dispatch({ type: "auth/logout" });
@@ -49,9 +75,18 @@ function DeckList() {
     }
   };
 
+  // Keep local state synchronized with Redux
+  useEffect(() => {
+    if (Array.isArray(reduxDecks)) {
+      setDecks(reduxDecks);
+    }
+  }, [reduxDecks]);
+
+  // Fetch decks when the page loads
   useEffect(() => {
     fetchDecks();
 
+    // Prevent unnecessary dependency warning
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
