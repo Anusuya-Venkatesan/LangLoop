@@ -49,7 +49,8 @@ public class DeckController {
         return ResponseEntity.ok(deckManagementService.updateDeck(id, dto));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteDeck(@PathVariable Long id) {
 
