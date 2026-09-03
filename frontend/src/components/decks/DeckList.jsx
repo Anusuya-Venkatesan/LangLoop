@@ -342,12 +342,14 @@ function DeckList() {
             <p role="alert">{error}</p>
 
             <button
-              type="button"
-              className="retry-button"
-              onClick={fetchDecks}
-            >
-              Retry
-            </button>
+  type="button"
+  className="study-button"
+  onClick={() =>
+    navigate(`/study/${deck.id}`)
+  }
+>
+  Study Now
+</button>
           </div>
         )}
 
