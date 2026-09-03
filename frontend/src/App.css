@@ -610,7 +610,7 @@ textarea {
   cursor: pointer;
 
   box-shadow:
-    0 6px 16px rgba(79, 70, 229, 0.20);
+    0 6px 16px #4f46e533;
 
   transition:
     transform 0.2s ease,
