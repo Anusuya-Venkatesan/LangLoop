@@ -1114,41 +1114,50 @@ textarea {
     padding: 34px 23px;
   }
 }
-/* =========================================================
-   LANGLOOP LOGO
-========================================================= */
-/* =========================================================
-   LANGLOOP LOGO
-========================================================= */
+/* =========================================
+   LANGLOOP NAVBAR
+========================================= */
+
+.navbar {
+  height: 68px;
+  width: 100%;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 42px;
+
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Brand */
 
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 
-  color: white;
   text-decoration: none;
 
-  font-size: 21px;
-  font-weight: 800;
+  color: #ffffff;
 
-  letter-spacing: -0.7px;
-
-  transition: opacity 0.2s ease;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
 }
 
-.navbar-brand:hover {
-  opacity: 0.92;
-}
-
-
-/* Logo container */
+/* Interactive L Logo */
 
 .langloop-logo {
-  position: relative;
-
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
 
   display: flex;
   align-items: center;
@@ -1156,230 +1165,322 @@ textarea {
 
   border-radius: 10px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #6366f1,
-      #8b5cf6
-    );
-
-  box-shadow:
-    0 5px 15px rgba(99, 102, 241, 0.35);
-
-  overflow: hidden;
-}
-
-
-/* L */
-
-.logo-l {
-  position: relative;
-  z-index: 2;
-
-  color: white;
-
-  font-size: 19px;
-  font-weight: 800;
-
-  line-height: 1;
-
-  transform: translateX(-2px);
-}
-
-
-/* Loop arrow */
-
-.logo-loop {
-  position: absolute;
-
-  right: 4px;
-  bottom: 3px;
-
-  color: #c4b5fd;
-
-  font-size: 13px;
-  font-weight: 800;
-
-  transform: rotate(-25deg);
-}
-
-
-/* Brand name */
-
-.langloop-name {
-  color: #ffffff;
+  background: #ffffff;
+  color: #111827;
 
   font-size: 21px;
-
   font-weight: 800;
 
-  letter-spacing: -0.7px;
+  transition:
+    transform 0.2s ease,
+    border-radius 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.langloop-name span {
-  color: #a5b4fc;
+/* Logo interaction */
+
+.navbar-brand:hover .langloop-logo {
+  transform: translateY(-2px) rotate(-4deg);
+
+  border-radius: 13px;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 18px rgba(37, 99, 235, 0.35);
 }
+
+.langloop-name {
+  transition: opacity 0.2s ease;
+}
+
+.navbar-brand:hover .langloop-name {
+  opacity: 0.9;
+}
+
+/* Navbar links */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-links a {
+  position: relative;
+
+  padding: 9px 14px;
+
+  color: #d1d5db;
+
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  border-radius: 7px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.navbar-links a:hover {
+  color: #ffffff;
+  background: #1f2937;
+}
+
+/* Active-looking navigation */
+
+.navbar-links a::after {
+  content: "";
+
+  position: absolute;
+
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+
+  height: 2px;
+
+  background: #2563eb;
+
+  transform: scaleX(0);
+
+  transition: transform 0.2s ease;
+}
+
+.navbar-links a:hover::after {
+  transform: scaleX(1);
+}
+
+/* Username */
+
+.navbar-user {
+  margin-left: 10px;
+  padding-left: 18px;
+
+  border-left: 1px solid #374151;
+
+  color: #e5e7eb;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Logout */
+
+.navbar-logout {
+  margin-left: 8px;
+
+  padding: 8px 15px;
+
+  background: transparent;
+
+  color: #f87171;
+
+  border: 1px solid #7f1d1d;
+
+  border-radius: 7px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.navbar-logout:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
 
 /* =========================================
-   FLASHCARD DECKS
-   ========================================= */
+   DECKS PAGE
+========================================= */
 
 .decks-page {
   min-height: calc(100vh - 68px);
-  background: #ffffff;
-  padding: 42px 40px;
+
+  background: #f8fafc;
+
+  padding: 48px 40px 70px;
+
   box-sizing: border-box;
 }
 
 .decks-container {
-  max-width: 1150px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
-
-/* PAGE TITLE */
+/* Header */
 
 .decks-page h1 {
   margin: 0;
 
-  color: #111111;
+  color: #111827;
 
-  font-size: 32px;
-  font-weight: 700;
+  font-size: 34px;
+  font-weight: 750;
+
+  letter-spacing: -0.8px;
 }
 
 .decks-subtitle {
-  margin: 14px 0 42px;
+  margin: 10px 0 34px;
 
-  color: #555555;
+  color: #64748b;
 
   font-size: 15px;
+  line-height: 1.6;
 }
 
 
 /* =========================================
-   ERROR
-   ========================================= */
-
-.decks-error {
-  margin-bottom: 25px;
-
-  padding: 15px 18px;
-
-  border: 1px solid #e5e5e5;
-  border-radius: 6px;
-
-  background: #fafafa;
-}
-
-.decks-error p {
-  margin: 0 0 10px;
-
-  color: #c0392b;
-
-  font-size: 14px;
-}
-
-.retry-button {
-  background: #ffffff;
-
-  color: #333333;
-
-  border: 1px solid #999999;
-
-  border-radius: 4px;
-
-  padding: 8px 16px;
-
-  cursor: pointer;
-}
-
-
-/* =========================================
-   CREATE DECK
-   ========================================= */
+   CREATE BUTTON
+========================================= */
 
 .create-deck-area {
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
 .create-deck-button {
-  background: #0066cc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #2563eb;
 
   color: #ffffff;
 
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
 
-  padding: 10px 18px;
+  padding: 11px 18px;
 
   font-size: 14px;
   font-weight: 600;
 
   cursor: pointer;
+
+  box-shadow:
+    0 3px 8px rgba(37, 99, 235, 0.18);
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .create-deck-button:hover {
-  background: #005bb5;
+  background: #1d4ed8;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 6px 14px rgba(37, 99, 235, 0.22);
 }
 
 
 /* =========================================
    DECK GRID
-   ========================================= */
+========================================= */
 
 .deck-grid {
   display: grid;
 
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 
-  gap: 24px;
+  gap: 22px;
 }
 
 
 /* =========================================
    DECK CARD
-   ========================================= */
+========================================= */
 
 .deck-card {
-  background: #ffffff;
+  position: relative;
 
-  border: 1px solid #e1e1e1;
+  display: flex;
+  flex-direction: column;
 
-  border-radius: 8px;
+  min-height: 245px;
 
-  padding: 24px;
-
-  min-height: 205px;
+  padding: 25px;
 
   box-sizing: border-box;
 
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.04);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
+
+.deck-card:hover {
+  transform: translateY(-3px);
+
+  border-color: #cbd5e1;
+
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+
+/* Card title */
 
 .deck-card h2 {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
 
-  color: #111111;
+  color: #111827;
 
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
+
+  letter-spacing: -0.2px;
 }
 
-.deck-description {
-  margin: 0 0 12px;
 
-  color: #666666;
+/* Description */
+
+.deck-description {
+  margin: 0 0 15px;
+
+  color: #64748b;
 
   font-size: 14px;
 
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-.deck-owner {
-  margin: 0 0 15px;
 
-  color: #777777;
+/* Owner */
+
+.deck-owner {
+  margin: auto 0 17px;
+
+  color: #94a3b8;
 
   font-size: 13px;
 }
@@ -1387,24 +1488,34 @@ textarea {
 
 /* =========================================
    CARD META
-   ========================================= */
+========================================= */
 
 .deck-meta {
   display: flex;
-
   align-items: center;
 
-  gap: 18px;
+  gap: 9px;
 
-  color: #555555;
+  margin-bottom: 19px;
+}
 
-  font-size: 13px;
+.deck-meta span {
+  padding: 5px 9px;
+
+  background: #f1f5f9;
+
+  color: #475569;
+
+  border-radius: 5px;
+
+  font-size: 12px;
+  font-weight: 600;
 }
 
 
 /* =========================================
-   BUTTON AREA
-   ========================================= */
+   CARD ACTIONS
+========================================= */
 
 .deck-actions {
   display: flex;
@@ -1413,116 +1524,155 @@ textarea {
 
   gap: 8px;
 
-  margin-top: 22px;
+  flex-wrap: wrap;
 }
 
+.study-button,
+.manage-button,
+.delete-button {
+  border-radius: 7px;
 
-/* STUDY NOW */
+  padding: 9px 13px;
 
-.study-button {
-  background: #0066cc;
-
-  color: #ffffff;
-
-  border: none;
-
-  border-radius: 4px;
-
-  padding: 10px 20px;
-
-  font-size: 13px;
-
+  font-size: 12px;
   font-weight: 600;
 
   cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.study-button:hover,
+.manage-button:hover,
+.delete-button:hover {
+  transform: translateY(-1px);
+}
+
+
+/* Study */
+
+.study-button {
+  background: #2563eb;
+
+  color: #ffffff;
+
+  border: 1px solid #2563eb;
 }
 
 .study-button:hover {
-  background: #005bb5;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
 }
 
 
-/* MANAGE CARDS */
+/* Manage */
 
 .manage-button {
   background: #ffffff;
 
-  color: #222222;
+  color: #334155;
 
-  border: 1px solid #999999;
-
-  border-radius: 4px;
-
-  padding: 10px 15px;
-
-  font-size: 13px;
-
-  font-weight: 600;
-
-  cursor: pointer;
+  border: 1px solid #cbd5e1;
 }
 
 .manage-button:hover {
-  background: #f5f5f5;
+  background: #f8fafc;
+
+  border-color: #94a3b8;
 }
 
 
-/* DELETE */
+/* Delete */
 
 .delete-button {
   background: #ffffff;
 
-  color: #c0392b;
+  color: #dc2626;
 
-  border: 1px solid #c0392b;
-
-  border-radius: 4px;
-
-  padding: 10px 15px;
-
-  font-size: 13px;
-
-  font-weight: 600;
-
-  cursor: pointer;
+  border: 1px solid #fecaca;
 }
 
 .delete-button:hover {
-  background: #c0392b;
+  background: #fef2f2;
 
-  color: #ffffff;
+  border-color: #f87171;
 }
 
 
 /* =========================================
-   NO DECKS
-   ========================================= */
+   EMPTY STATE
+========================================= */
 
 .no-decks {
-  padding: 50px 20px;
+  padding: 65px 30px;
 
   text-align: center;
 
-  color: #555555;
-
-  border: 1px solid #e5e5e5;
-
-  border-radius: 8px;
-
   background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 12px;
+
+  color: #64748b;
 }
 
 .no-decks p {
-  margin-bottom: 20px;
+  margin: 0 0 20px;
+
+  font-size: 15px;
+}
+
+
+/* =========================================
+   ERROR
+========================================= */
+
+.decks-error {
+  margin-bottom: 25px;
+
+  padding: 15px 18px;
+
+  background: #ffffff;
+
+  border: 1px solid #fecaca;
+
+  border-radius: 8px;
+}
+
+.decks-error p {
+  margin: 0 0 10px;
+
+  color: #dc2626;
+
+  font-size: 14px;
+}
+
+.retry-button {
+  background: #ffffff;
+
+  color: #334155;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 6px;
+
+  padding: 8px 14px;
+
+  cursor: pointer;
 }
 
 
 /* =========================================
    LOADING
-   ========================================= */
+========================================= */
 
 .decks-loading {
-  color: #666666;
+  color: #64748b;
 
   font-size: 15px;
 }
@@ -1530,24 +1680,68 @@ textarea {
 
 /* =========================================
    RESPONSIVE
-   ========================================= */
+========================================= */
 
-@media (max-width: 950px) {
+@media (max-width: 1000px) {
   .deck-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .navbar {
+    padding: 0 25px;
+  }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 700px) {
+  .navbar {
+    height: auto;
+    min-height: 68px;
+
+    padding: 12px 18px;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+  }
+
+  .navbar-links {
+    width: 100%;
+
+    overflow-x: auto;
+
+    padding-bottom: 2px;
+  }
+
+  .navbar-user {
+    margin-left: 5px;
+    padding-left: 10px;
+  }
+
   .decks-page {
-    padding: 30px 20px;
+    padding: 32px 20px 50px;
   }
 
   .deck-grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 450px) {
+  .navbar-links a {
+    padding: 8px 9px;
+  }
+
+  .navbar-user {
+    display: none;
+  }
 
   .deck-actions {
-    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .study-button,
+  .manage-button,
+  .delete-button {
+    flex: 1;
   }
 }

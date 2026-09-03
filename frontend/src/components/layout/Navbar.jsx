@@ -34,7 +34,6 @@ function Navbar() {
     localStorage.getItem("username") ||
     "User";
 
-  // Treat Redux user as logged in too.
   const isLoggedIn = Boolean(token || reduxUser);
 
   const handleLogout = () => {
@@ -46,39 +45,25 @@ function Navbar() {
     localStorage.removeItem("langloop_role");
 
     try {
-      dispatch({
-        type: "auth/logout",
-      });
-    } catch (error) {
-      // Ignore logout reducer errors
-    }
+      dispatch({ type: "auth/logout" });
+    } catch (error) {}
 
     navigate("/login");
   };
 
   return (
     <nav className="navbar">
-      <Link
-        to="/dashboard"
-        className="navbar-brand"
-      >
-        LangLoop
+      <Link to="/dashboard" className="navbar-brand">
+        <span className="langloop-logo">L</span>
+        <span className="langloop-name">LangLoop</span>
       </Link>
 
       <div className="navbar-links">
         {isLoggedIn ? (
           <>
-            <Link to="/dashboard">
-              Dashboard
-            </Link>
-
-            <Link to="/decks">
-              Decks
-            </Link>
-
-            <Link to="/study/1">
-              Study
-            </Link>
+            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/decks">Decks</Link>
+            <Link to="/study/1">Study</Link>
 
             <span className="navbar-user">
               Hi, {username}
@@ -94,13 +79,8 @@ function Navbar() {
           </>
         ) : (
           <>
-            <Link to="/login">
-              Login
-            </Link>
-
-            <Link to="/register">
-              Register
-            </Link>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
           </>
         )}
       </div>
