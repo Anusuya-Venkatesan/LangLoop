@@ -6,9 +6,7 @@ function Navbar() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const reduxUser = useSelector(
-    (state) => state.auth?.user
-  );
+  const reduxUser = useSelector((state) => state.auth?.user);
 
   let storedUser = null;
 
@@ -54,51 +52,49 @@ function Navbar() {
   return (
     <nav className="navbar">
 
-      <Link
-        to="/dashboard"
-        className="navbar-brand"
-      >
-        LangLoop
+      {/* LEFT SIDE - LOGO */}
+      <Link to="/dashboard" className="navbar-brand">
+        <span className="langloop-logo">L</span>
+        <span>LangLoop</span>
       </Link>
 
-      <div className="navbar-links">
+      {/* RIGHT SIDE - NAVIGATION */}
+      {isLoggedIn && (
+        <div className="navbar-links">
 
-        {isLoggedIn ? (
-          <>
-            <Link to="/dashboard">
-              Dashboard
-            </Link>
+          <Link to="/dashboard">
+            Dashboard
+          </Link>
 
-            <Link to="/decks">
-              Decks
-            </Link>
+          <Link to="/decks">
+            Decks
+          </Link>
 
-            <Link to="/study/1">
-              Study
-            </Link>
+          <Link to="/study/1">
+            Study
+          </Link>
 
-            <span className="navbar-user">
-              Hi, {username}
-            </span>
+          <span className="navbar-user">
+            Hi, {username}
+          </span>
 
-            <button
-              type="button"
-              className="navbar-logout"
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-           <Link to="/dashboard" className="navbar-brand">
-  <span className="langloop-logo">L</span>
-  <span>LangLoop</span>
-</Link>
-          </>
-        )}
+          <button
+            type="button"
+            className="navbar-logout"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
 
-      </div>
+        </div>
+      )}
+
+      {!isLoggedIn && (
+        <div className="navbar-links">
+          <Link to="/login">Login</Link>
+          <Link to="/register">Register</Link>
+        </div>
+      )}
 
     </nav>
   );
