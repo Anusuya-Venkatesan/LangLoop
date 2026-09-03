@@ -91,13 +91,16 @@ function Navbar() {
           </>
         ) : (
           <>
-            <Link to="/login">
-              Login
-            </Link>
+           <Link to="/dashboard" className="navbar-brand">
+  <span className="langloop-logo">
+    <span className="logo-l">L</span>
+    <span className="logo-loop">↗</span>
+  </span>
 
-            <Link to="/register">
-              Register
-            </Link>
+  <span className="langloop-name">
+    Lang<span>Loop</span>
+  </span>
+</Link>
           </>
         )}
 
