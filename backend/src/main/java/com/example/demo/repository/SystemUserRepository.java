@@ -29,9 +29,3 @@ public interface SystemUserRepository extends JpaRepository<SystemUser, Long> {
 
     boolean existsByEmail(String email);
 }
-
-Optional<SystemUser> findByUsername(String username);
-
-boolean existsByUsername(String username);
-
-boolean existsByEmail(String email);
