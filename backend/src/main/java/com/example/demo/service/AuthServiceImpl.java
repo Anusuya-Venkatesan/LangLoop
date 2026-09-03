@@ -44,7 +44,8 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponseDto login(AuthRequestDto authRequestDto) {
 
         SystemUser user = systemUserRepository
-                .findByEmail(authRequestDto.getEmail())findByUsername(authRequestDto.getUsername())
+                // .findByEmail(authRequestDto.getEmail())
+                findByUsername(authRequestDto.getUsername())
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
