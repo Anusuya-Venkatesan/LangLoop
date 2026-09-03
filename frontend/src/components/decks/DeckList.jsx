@@ -204,4 +204,7 @@ function DeckList() {
   );
 }
 
+// export default DeckList;
+
+export { DeckList };
 export default DeckList;
