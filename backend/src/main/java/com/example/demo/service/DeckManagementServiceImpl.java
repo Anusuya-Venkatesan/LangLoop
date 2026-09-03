@@ -71,8 +71,8 @@ public StudyDeck createDeck(DeckRequestDto dto) {
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
-    public void deleteDeck(Long id) {
-        studyDeckRepository.deleteById(id);
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
+public void deleteDeck(Long id) {
+    studyDeckRepository.deleteById(id);
+}
 }
