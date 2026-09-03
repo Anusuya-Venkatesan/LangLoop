@@ -1221,37 +1221,142 @@ textarea {
 }
 
 
-<div className="decks-page">
-  <div className="decks-container">
+.decks-page {
+  min-height: calc(100vh - 68px);
+  background: #ffffff;
+  padding: 40px;
+  box-sizing: border-box;
+}
 
-    <h1>Flashcard Decks</h1>
+.decks-container {
+  max-width: 1150px;
+  margin: 0 auto;
+}
 
-    <p>
-      Browse community collections or master your personal decks.
-    </p>
+.decks-page h1 {
+  margin: 0;
+  color: #111111;
+  font-size: 32px;
+  font-weight: 700;
+}
 
-    <div className="deck-grid">
+.decks-page > .decks-container > p {
+  margin-top: 14px;
+  margin-bottom: 42px;
+  color: #555555;
+  font-size: 15px;
+}
 
-      <div className="deck-card">
-        <h2>Basic Greetings</h2>
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
 
-        <p>Common greetings in Spanish for beginners</p>
+.deck-card {
+  background: #ffffff;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  padding: 24px;
+  min-height: 205px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.05);
+}
 
-        <p>By English</p>
+.deck-card h2 {
+  margin: 0 0 14px;
+  color: #111111;
+  font-size: 18px;
+  font-weight: 700;
+}
 
-        <div className="deck-meta">
-          <span>🟨 3 cards</span>
-          <span>📚 BEGINNER</span>
-        </div>
+.deck-card p {
+  margin: 0 0 13px;
+  color: #666666;
+  font-size: 14px;
+  line-height: 1.5;
+}
 
-        <div className="deck-actions">
-          <button className="clone-button">
-            Clone to My Decks
-          </button>
-        </div>
-      </div>
+.deck-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  color: #555555;
+  font-size: 13px;
+}
 
-    </div>
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}
 
-  </div>
-</div>
+.study-button,
+.clone-button {
+  background: #0066cc;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.study-button:hover,
+.clone-button:hover {
+  background: #005bb5;
+}
+
+.manage-button {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #999999;
+  border-radius: 4px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manage-button:hover {
+  background: #f5f5f5;
+}
+
+.delete-button {
+  background: #ffffff;
+  color: #d64535;
+  border: 1px solid #d64535;
+  border-radius: 4px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background: #d64535;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .deck-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .decks-page {
+    padding: 25px 20px;
+  }
+
+  .deck-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .deck-actions {
+    flex-wrap: wrap;
+  }
+}
