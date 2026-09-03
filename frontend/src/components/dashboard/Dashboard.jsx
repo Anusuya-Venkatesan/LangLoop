@@ -1,47 +1,174 @@
-import React from "react";
-import { useSelector } from "react-redux";
+// import React from "react";
+// import { useSelector } from "react-redux";
+
+// function Dashboard() {
+//   const decks = useSelector((state) => state.deck?.decks || []);
+
+//   const totalDecks = decks.length;
+
+//   const totalFlashcards = decks.reduce((total, deck) => {
+//     if (Array.isArray(deck.flashcards)) {
+//       return total + deck.flashcards.length;
+//     }
+
+//     return total;
+//   }, 0);
+
+//   const completedSessions = 0;
+//   const retentionScore = 0;
+
+//   return (
+//     <div>
+//       <h1>Dashboard</h1>
+
+//       <div>
+//         <div>
+//           <h3>Total Decks</h3>
+//           <p>{totalDecks}</p>
+//         </div>
+
+//         <div>
+//           <h3>Total Flashcards</h3>
+//           <p>{totalFlashcards}</p>
+//         </div>
+
+//         <div>
+//           <h3>Completed Sessions</h3>
+//           <p>{completedSessions}</p>
+//         </div>
+
+//         <div>
+//           <h3>Retention Score</h3>
+//           <p>{retentionScore}</p>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+
+// export default Dashboard;
+
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Navbar from "../../components/Navbar/Navbar";
+import api from "../../services/api";
 
 function Dashboard() {
-  const decks = useSelector((state) => state.deck?.decks || []);
+  const navigate = useNavigate();
 
-  const totalDecks = decks.length;
+  const [username, setUsername] = useState("User");
+  const [stats, setStats] = useState({
+    totalDecks: 0,
+    masteredCards: 0,
+    dailyStreak: 0,
+  });
 
-  const totalFlashcards = decks.reduce((total, deck) => {
-    if (Array.isArray(deck.flashcards)) {
-      return total + deck.flashcards.length;
+  useEffect(() => {
+    // Get logged-in username
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser) {
+      try {
+        const user = JSON.parse(storedUser);
+
+        setUsername(
+          user.username ||
+          user.fullName ||
+          user.name ||
+          "User"
+        );
+      } catch (error) {
+        console.error("Could not read stored user:", error);
+      }
     }
 
-    return total;
-  }, 0);
+    // Get username saved during login
+    const storedUsername = localStorage.getItem("username");
 
-  const completedSessions = 0;
-  const retentionScore = 0;
+    if (storedUsername) {
+      setUsername(storedUsername);
+    }
+
+    loadDashboardData();
+  }, []);
+
+  const loadDashboardData = async () => {
+    try {
+      const response = await api.get("/decks");
+
+      const decks = Array.isArray(response.data)
+        ? response.data
+        : response.data?.decks || [];
+
+      setStats((previous) => ({
+        ...previous,
+        totalDecks: decks.length,
+      }));
+    } catch (error) {
+      console.log("Dashboard data could not be loaded.");
+    }
+  };
+
+  const handleStartSession = () => {
+    navigate("/study");
+  };
 
   return (
-    <div>
-      <h1>Dashboard</h1>
+    <div className="dashboard-page">
+      <Navbar />
 
-      <div>
-        <div>
-          <h3>Total Decks</h3>
-          <p>{totalDecks}</p>
-        </div>
+      <main className="dashboard-container">
 
-        <div>
-          <h3>Total Flashcards</h3>
-          <p>{totalFlashcards}</p>
-        </div>
+        {/* Welcome Section */}
+        <section className="dashboard-welcome">
+          <h1>Hello, {username}!</h1>
+          <p>Welcome back to your language journey.</p>
+        </section>
 
-        <div>
-          <h3>Completed Sessions</h3>
-          <p>{completedSessions}</p>
-        </div>
+        {/* Statistics */}
+        <section className="dashboard-stats">
 
-        <div>
-          <h3>Retention Score</h3>
-          <p>{retentionScore}</p>
-        </div>
-      </div>
+          <div className="dashboard-stat-card stat-blue">
+            <span className="stat-label">Total Decks</span>
+            <strong className="stat-value">
+              {stats.totalDecks}
+            </strong>
+          </div>
+
+          <div className="dashboard-stat-card stat-green">
+            <span className="stat-label">Mastered Cards</span>
+            <strong className="stat-value">
+              {stats.masteredCards}
+            </strong>
+          </div>
+
+          <div className="dashboard-stat-card stat-yellow">
+            <span className="stat-label">Daily Streak</span>
+            <strong className="stat-value">
+              {stats.dailyStreak} Days
+            </strong>
+          </div>
+
+        </section>
+
+        {/* Ready to Study */}
+        <section className="ready-study-section">
+          <h2>Ready to study?</h2>
+
+          <p>
+            You have 0 cards waiting for review.
+          </p>
+
+          <button
+            type="button"
+            className="start-session-button"
+            onClick={handleStartSession}
+          >
+            Start Session
+          </button>
+        </section>
+
+      </main>
     </div>
   );
 }
