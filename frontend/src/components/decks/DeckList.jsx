@@ -123,7 +123,6 @@ function DeckList() {
       {error && (
         <div>
           <p role="alert">{error}</p>
-
           <button
             type="button"
             onClick={fetchDecks}
