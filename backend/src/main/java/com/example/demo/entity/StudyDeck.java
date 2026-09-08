@@ -89,9 +89,15 @@ public class StudyDeck {
     @Column(nullable = false, length = 500)
     private String description;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private SystemUser user;
+    // @ManyToOne
+    // @JoinColumn(name = "user_id", nullable = false)
+    // private SystemUser user;
+    @JsonBackReference
+@ManyToOne
+@JoinColumn(name = "deck_id")
+private StudyDeck deck;
+
+
 
     @JsonManagedReference
     @OneToMany(
