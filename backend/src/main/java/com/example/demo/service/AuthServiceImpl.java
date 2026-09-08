@@ -125,6 +125,115 @@
 //     }
 // }
 
+// package com.example.demo.service;
+
+// import com.example.demo.config.JwtService;
+// import com.example.demo.dto.AuthRequestDto;
+// import com.example.demo.dto.AuthResponseDto;
+// import com.example.demo.dto.RegisterDto;
+// import com.example.demo.entity.SystemUser;
+// import com.example.demo.repository.SystemUserRepository;
+
+// import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.stereotype.Service;
+
+// @Service
+// public class AuthServiceImpl implements AuthService {
+
+//     @Autowired
+//     private JwtService jwtService;
+
+//     @Autowired
+//     private SystemUserRepository systemUserRepository;
+
+//     // =========================
+//     // REGISTER
+//     // =========================
+//     @Override
+//     public AuthResponseDto register(RegisterDto registerDto) {
+
+//         String username = registerDto.getUsername();
+
+//         // Use fullName as fallback if username is empty
+//         if (username == null || username.trim().isEmpty()) {
+//             username = registerDto.getFullName();
+//         }
+
+//         // Check username
+//         if (username == null || username.trim().isEmpty()) {
+//             throw new RuntimeException("Username is required");
+//         }
+
+//         // Check whether username already exists
+//         if (systemUserRepository.existsByUsername(username)) {
+//             throw new RuntimeException("Username already exists");
+//         }
+
+//         // Check whether email already exists
+//         if (systemUserRepository.existsByEmail(registerDto.getEmail())) {
+//             throw new RuntimeException("Email already exists");
+//         }
+
+//         SystemUser user = new SystemUser();
+
+//         // Save username
+//         user.setUsername(username.trim());
+
+//         // Your UI uses username as the user's name
+//         user.setFullName(username.trim());
+
+//         // Save email
+//         user.setEmail(registerDto.getEmail());
+
+//         // Save password
+//         user.setPassword(registerDto.getPassword());
+
+//         // Save role
+//         user.setRole(registerDto.getRole());
+
+//         // Save user to database
+//         systemUserRepository.save(user);
+
+//         // Generate JWT using username
+//         String token = jwtService.generateToken(username.trim());
+
+//         return new AuthResponseDto(
+//                 token,
+//                 user.getRole(),
+//                 "Registration successful"
+//         );
+//     }
+
+//     // =========================
+//     // LOGIN
+//     // =========================
+//     @Override
+//     public AuthResponseDto login(AuthRequestDto authRequestDto) {
+
+//         SystemUser user = systemUserRepository
+//                 .findByUsername(authRequestDto.getUsername())
+//                 .orElseThrow(() ->
+//                         new RuntimeException("Invalid username or password"));
+
+//         // Check password
+//         if (!user.getPassword().equals(authRequestDto.getPassword())) {
+//             throw new RuntimeException("Invalid username or password");
+//         }
+
+//         // Generate JWT using username
+//         String token = jwtService.generateToken(
+//                 user.getUsername()
+//         );
+
+//         return new AuthResponseDto(
+//                 token,
+//                 user.getRole(),
+//                 "Login successful"
+//         );
+//     }
+// }
+
+
 package com.example.demo.service;
 
 import com.example.demo.config.JwtService;
@@ -165,7 +274,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // Check whether username already exists
-        if (systemUserRepository.existsByUsername(username)) {
+        if (systemUserRepository.existsByUsername(username.trim())) {
             throw new RuntimeException("Username already exists");
         }
 
@@ -179,8 +288,8 @@ public class AuthServiceImpl implements AuthService {
         // Save username
         user.setUsername(username.trim());
 
-        // Your UI uses username as the user's name
-        user.setFullName(username.trim());
+        // Save full name
+        user.setFullName(registerDto.getFullName());
 
         // Save email
         user.setEmail(registerDto.getEmail());
@@ -194,11 +303,16 @@ public class AuthServiceImpl implements AuthService {
         // Save user to database
         systemUserRepository.save(user);
 
-        // Generate JWT using username
-        String token = jwtService.generateToken(username.trim());
+        /*
+         * IMPORTANT:
+         * Do NOT generate JWT during registration.
+         *
+         * JWT should only be generated after
+         * successful authentication during login.
+         */
 
         return new AuthResponseDto(
-                token,
+                null,
                 user.getRole(),
                 "Registration successful"
         );
@@ -220,7 +334,10 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Invalid username or password");
         }
 
-        // Generate JWT using username
+        /*
+         * JWT IS GENERATED ONLY AFTER
+         * SUCCESSFUL LOGIN.
+         */
         String token = jwtService.generateToken(
                 user.getUsername()
         );
