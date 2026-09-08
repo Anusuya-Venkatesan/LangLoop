@@ -546,36 +546,51 @@ function DeckDetails() {
      UPDATE DECK
   ========================================================= */
   const handleUpdate = async (event) => {
-    event.preventDefault();
+  event.preventDefault();
 
-    try {
-      setError("");
+  if (!title.trim()) {
+    setError("Deck title is required.");
+    return;
+  }
 
-      const payload = {
-        title: title.trim(),
-        description: description.trim(),
-        languageTrack: languageTrack,
-        isPublic: isPublic,
-        flashcards: flashcards,
-      };
+  try {
+    setError("");
 
-      await api.put(`/decks/${id}`, payload);
+    const payload = {
+      title: title.trim(),
+      description: description.trim(),
+    };
 
-      alert("StudyDeck updated successfully.");
+    const response = await api.put(
+      `/decks/${id}`,
+      payload
+    );
 
-      setEditing(false);
+    // Update local deck immediately
+    setDeck(response.data);
 
-      await fetchDeck();
-    } catch (err) {
-      console.error("Failed to update deck:", err);
+    setEditing(false);
 
+    await fetchDeck();
+
+    alert("StudyDeck updated successfully.");
+  } catch (err) {
+    console.error("Update deck error:", err);
+
+    if (err.response?.status === 403) {
+      setError(
+        "You do not have permission to update this deck."
+      );
+    } else if (err.response?.status === 404) {
+      setError("Deck not found.");
+    } else {
       setError(
         err.response?.data?.message ||
-          "Failed to update deck."
+        "Failed to update deck."
       );
     }
-  };
-
+  }
+};
   /* =========================================================
      DELETE / CARD ACTION
      
