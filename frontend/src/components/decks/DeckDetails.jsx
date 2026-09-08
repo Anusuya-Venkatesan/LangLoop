@@ -760,6 +760,9 @@
 // export { DeckDetails };
 // export default DeckDetails;
 
+
+
+
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
@@ -785,8 +788,6 @@ function DeckDetails() {
 
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
-  const [pronunciation, setPronunciation] = useState("");
-  const [exampleSentence, setExampleSentence] = useState("");
 
   /* =========================================================
      FETCH DECK
@@ -859,23 +860,15 @@ function DeckDetails() {
     front:
       card.front ||
       card.frontText ||
+      card.question ||
       card.source ||
       "",
 
     back:
       card.back ||
       card.backText ||
+      card.answer ||
       card.translation ||
-      "",
-
-    pronunciation:
-      card.pronunciation ||
-      card.pronunciationText ||
-      "",
-
-    exampleSentence:
-      card.exampleSentence ||
-      card.example ||
       "",
   });
 
@@ -884,55 +877,47 @@ function DeckDetails() {
   ========================================================= */
 
   const handleAddFlashcard = async () => {
-  if (!front.trim() || !back.trim()) {
-    setError("Question and Answer are required.");
-    return;
-  }
+    if (!front.trim() || !back.trim()) {
+      setError("Question and Answer are required.");
+      return;
+    }
 
-  try {
-    setError("");
+    try {
+      setError("");
 
-    const payload = {
-      question: front.trim(),
-      answer: back.trim(),
-    };
+      const payload = {
+        question: front.trim(),
+        answer: back.trim(),
+      };
 
-    const response = await api.post(
-      `/decks/${id}/cards`,
-      payload
-    );
+      const response = await api.post(
+        `/decks/${id}/cards`,
+        payload
+      );
 
-    const newCard = normalizeCard(response.data);
+      const newCard = normalizeCard(response.data || payload);
 
-    setFlashcards((current) => [
-      ...current,
-      newCard,
-    ]);
+      setFlashcards((current) => [
+        ...current,
+        newCard,
+      ]);
 
-    setFront("");
-    setBack("");
-    setPronunciation("");
-    setExampleSentence("");
+      setFront("");
+      setBack("");
 
-  } catch (err) {
-    console.error("Add flashcard error:", err);
+    } catch (err) {
+      console.error("Add flashcard error:", err);
 
-    setError(
-      err.response?.data?.message ||
-        "Failed to add flashcard."
-    );
-  }
-};
+      setError(
+        err.response?.data?.message ||
+          err.response?.data ||
+          "Failed to add flashcard."
+      );
+    }
+  };
 
   /* =========================================================
      UPDATE DECK
-     
-     IMPORTANT:
-     DeckRequestDto contains only:
-       - title
-       - description
-     
-     So ONLY send those two fields.
   ========================================================= */
 
   const handleUpdate = async (event) => {
@@ -951,36 +936,38 @@ function DeckDetails() {
         description: description.trim(),
       };
 
-      console.log("Updating deck:", payload);
-
       const response = await api.put(
         `/decks/${id}`,
         payload
       );
 
-      const updatedDeck = response.data;
+      const updatedDeck = response.data || {};
 
       setDeck((current) => ({
         ...current,
         ...updatedDeck,
-        title: updatedDeck?.title || title.trim(),
+        title:
+          updatedDeck.title ||
+          title.trim(),
         description:
-          updatedDeck?.description ||
+          updatedDeck.description ||
           description.trim(),
       }));
 
       setTitle(
-        updatedDeck?.title || title.trim()
+        updatedDeck.title ||
+          title.trim()
       );
 
       setDescription(
-        updatedDeck?.description ||
+        updatedDeck.description ||
           description.trim()
       );
 
       setEditing(false);
 
       alert("StudyDeck updated successfully.");
+
     } catch (err) {
       console.error("Update deck error:", err);
 
@@ -1013,6 +1000,7 @@ function DeckDetails() {
       alert("Deck deleted successfully.");
 
       navigate("/decks");
+
     } catch (err) {
       console.error("Delete deck error:", err);
 
@@ -1036,7 +1024,17 @@ function DeckDetails() {
       return;
     }
 
-    navigate(`/decks/${id}/study`);
+    /*
+      IMPORTANT:
+      App.jsx uses:
+
+      /study/:deckId
+
+      Therefore StudyMode must be opened using:
+      /study/${id}
+    */
+
+    navigate(`/study/${id}`);
   };
 
   /* =========================================================
@@ -1047,10 +1045,12 @@ function DeckDetails() {
     return (
       <main className="deck-details-page">
         <div className="deck-details-container">
+
           <div className="deck-details-loading">
             <div className="deck-details-spinner"></div>
             <p>Loading deck...</p>
           </div>
+
         </div>
       </main>
     );
@@ -1064,7 +1064,9 @@ function DeckDetails() {
     return (
       <main className="deck-details-page">
         <div className="deck-details-container">
+
           <div className="deck-details-error">
+
             <h2>Unable to Load Deck</h2>
 
             <p role="alert">
@@ -1086,7 +1088,9 @@ function DeckDetails() {
             >
               ← Back to Decks
             </button>
+
           </div>
+
         </div>
       </main>
     );
@@ -1098,6 +1102,7 @@ function DeckDetails() {
 
   return (
     <main className="deck-details-page">
+
       <div className="deck-details-container">
 
         {/* =====================================================
@@ -1125,12 +1130,14 @@ function DeckDetails() {
           <div className="deck-details-heading">
 
             <div>
+
               <h1>{deck.title}</h1>
 
               <p>
                 {deck.description ||
                   "Study and manage your flashcards."}
               </p>
+
             </div>
 
             <span className="deck-study-badge">
@@ -1150,7 +1157,9 @@ function DeckDetails() {
 
             <span>
               Public:{" "}
-              {deck.isPublic ? "Yes" : "No"}
+              {deck.isPublic
+                ? "Yes"
+                : "No"}
             </span>
 
           </div>
@@ -1222,6 +1231,7 @@ function DeckDetails() {
             <div className="flashcard-list-header">
 
               <div>
+
                 <h2>
                   Current Flashcards ({flashcards.length})
                 </h2>
@@ -1229,6 +1239,7 @@ function DeckDetails() {
                 <p>
                   Manage the flashcards in this deck.
                 </p>
+
               </div>
 
             </div>
@@ -1328,29 +1339,33 @@ function DeckDetails() {
               </div>
 
               <div>
-                <h2>Add New Flashcard</h2>
+
+                <h2>
+                  Add New Flashcard
+                </h2>
 
                 <p>
                   Add a new card to this deck.
                 </p>
+
               </div>
 
             </div>
 
             <div className="flashcard-form">
 
-              {/* FRONT */}
+              {/* QUESTION */}
 
               <div className="form-group">
 
                 <label htmlFor="front">
-                  Front (Source)
+                  Question
                 </label>
 
                 <input
                   id="front"
                   type="text"
-                  placeholder="e.g., Hello"
+                  placeholder="e.g., What is Java?"
                   value={front}
                   onChange={(e) =>
                     setFront(e.target.value)
@@ -1359,66 +1374,22 @@ function DeckDetails() {
 
               </div>
 
-              {/* BACK */}
+              {/* ANSWER */}
 
               <div className="form-group">
 
                 <label htmlFor="back">
-                  Back (Translation)
+                  Answer
                 </label>
 
                 <input
                   id="back"
                   type="text"
-                  placeholder="e.g., Hola"
+                  placeholder="e.g., A programming language"
                   value={back}
                   onChange={(e) =>
                     setBack(e.target.value)
                   }
-                />
-
-              </div>
-
-              {/* PRONUNCIATION */}
-
-              <div className="form-group">
-
-                <label htmlFor="pronunciation">
-                  Pronunciation (Optional)
-                </label>
-
-                <input
-                  id="pronunciation"
-                  type="text"
-                  placeholder="e.g., o-la"
-                  value={pronunciation}
-                  onChange={(e) =>
-                    setPronunciation(
-                      e.target.value
-                    )
-                  }
-                />
-
-              </div>
-
-              {/* EXAMPLE */}
-
-              <div className="form-group">
-
-                <label htmlFor="example-sentence">
-                  Example Sentence
-                </label>
-
-                <textarea
-                  id="example-sentence"
-                  placeholder="Context is key..."
-                  value={exampleSentence}
-                  onChange={(e) =>
-                    setExampleSentence(
-                      e.target.value
-                    )
-                  }
-                  rows="4"
                 />
 
               </div>
@@ -1452,11 +1423,15 @@ function DeckDetails() {
             <div className="deck-edit-form-header">
 
               <div>
-                <h2>Edit StudyDeck</h2>
+
+                <h2>
+                  Edit StudyDeck
+                </h2>
 
                 <p>
                   Update your deck information.
                 </p>
+
               </div>
 
             </div>
@@ -1594,15 +1569,22 @@ function DeckDetails() {
                 type="button"
                 className="deck-cancel-button"
                 onClick={() => {
-                  setTitle(deck.title || "");
+
+                  setTitle(
+                    deck.title || ""
+                  );
+
                   setDescription(
                     deck.description || ""
                   );
+
                   setIsPublic(
                     Boolean(deck.isPublic)
                   );
+
                   setEditing(false);
                   setError("");
+
                 }}
               >
                 Cancel
@@ -1630,6 +1612,7 @@ function DeckDetails() {
         </div>
 
       </div>
+
     </main>
   );
 }
