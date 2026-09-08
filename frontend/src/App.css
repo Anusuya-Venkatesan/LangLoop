@@ -1728,3 +1728,129 @@ textarea {
   }
 }
 
+
+/* =========================================================
+   PASSWORD STRENGTH
+   ========================================================= */
+
+.password-strength {
+  margin-top: 10px;
+}
+
+.password-strength-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #64748b;
+}
+
+.password-strength-text {
+  font-weight: 700;
+}
+
+.password-strength-text.weak {
+  color: #dc2626;
+}
+
+.password-strength-text.medium {
+  color: #d97706;
+}
+
+.password-strength-text.strong {
+  color: #16a34a;
+}
+
+.password-strength-bar {
+  width: 100%;
+  height: 6px;
+
+  overflow: hidden;
+
+  background: #e2e8f0;
+  border-radius: 20px;
+}
+
+.password-strength-fill {
+  height: 100%;
+
+  border-radius: 20px;
+
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+
+.password-strength-fill.weak {
+  background: #ef4444;
+}
+
+.password-strength-fill.medium {
+  background: #f59e0b;
+}
+
+.password-strength-fill.strong {
+  background: #10b981;
+}
+
+
+/* =========================================================
+   PASSWORD REQUIREMENTS
+   ========================================================= */
+
+.password-requirements {
+  margin-top: 12px;
+  padding: 13px 15px;
+
+  background: #f8fafc;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.password-requirements p {
+  margin: 0 0 9px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.requirement {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 5px 0;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+
+  transition:
+    color 0.2s ease;
+}
+
+.requirement span {
+  width: 16px;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  text-align: center;
+}
+
+.requirement.valid {
+  color: #16a34a;
+}
+
+.requirement.valid span {
+  color: #16a34a;
+}
