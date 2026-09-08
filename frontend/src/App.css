@@ -1860,71 +1860,84 @@ textarea {
 /* =========================================================
    LANGLOOP STUDY MODE
    ========================================================= */
+/* =========================================================
+   LANGLOOP STUDY MODE
+   Matches Deck Details / LangLoop Theme
+========================================================= */
 
 .study-mode-page {
   min-height: calc(100vh - 70px);
-  background: #f6f7fb;
-  padding: 34px 40px 65px;
+
+  background: #f8fafc;
+
+  padding: 38px 40px 60px;
 }
 
 .study-mode-container {
   width: 100%;
-  max-width: 1050px;
+  max-width: 1180px;
+
   margin: 0 auto;
 }
 
+
 /* =========================================================
    BACK BUTTON
-   ========================================================= */
+========================================================= */
 
 .study-mode-back-button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 
+  margin-bottom: 28px;
   padding: 9px 14px;
-  margin-bottom: 25px;
 
   background: #ffffff;
   color: #334155;
 
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border-radius: 7px;
 
   font-size: 12px;
   font-weight: 650;
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .study-mode-back-button:hover {
   background: #f8fafc;
   border-color: #94a3b8;
+  transform: translateY(-1px);
 }
+
 
 /* =========================================================
    HEADER
-   ========================================================= */
+========================================================= */
 
 .study-mode-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
 
-  gap: 20px;
+  gap: 25px;
 
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 
 .study-mode-header h1 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
 
-  color: #0f172a;
+  color: #111827;
 
-  font-size: 29px;
-  font-weight: 800;
+  font-size: 30px;
+  font-weight: 750;
 
   letter-spacing: -0.7px;
 }
@@ -1934,11 +1947,19 @@ textarea {
 
   color: #64748b;
 
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
 }
+
+
+/* =========================================================
+   MASTERY BADGE
+========================================================= */
 
 .study-mode-badge {
   flex-shrink: 0;
+
+  margin-top: 4px;
 
   padding: 7px 13px;
 
@@ -1958,22 +1979,37 @@ textarea {
   color: #4f46e5;
 }
 
+
 /* =========================================================
-   PROGRESS
-   ========================================================= */
+   QUESTION NUMBER
+========================================================= */
+
+.study-mode-question-count {
+  margin: 0 0 10px;
+
+  color: #0f172a;
+
+  font-size: 15px;
+  font-weight: 650;
+}
+
+
+/* =========================================================
+   PROGRESS CARD
+========================================================= */
 
 .study-mode-progress-card {
-  padding: 19px 22px;
+  padding: 16px 20px;
 
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 
   background: #ffffff;
 
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 9px;
 
   box-shadow:
-    0 3px 12px rgba(15, 23, 42, 0.04);
+    0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
 .study-mode-progress-header {
@@ -1981,12 +2017,13 @@ textarea {
   align-items: center;
   justify-content: space-between;
 
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .study-mode-progress-header > div:first-child {
   display: flex;
   align-items: center;
+
   gap: 9px;
 }
 
@@ -1998,7 +2035,7 @@ textarea {
 }
 
 .study-mode-progress-header strong {
-  color: #4f46e5;
+  color: #2563eb;
 
   font-size: 13px;
   font-weight: 800;
@@ -2008,15 +2045,19 @@ textarea {
   color: #64748b;
 
   font-size: 11px;
+  font-weight: 600;
 }
 
 .study-mode-score strong {
   color: #2563eb;
 }
 
+
+/* Progress bar */
+
 .study-mode-progress-bar {
   width: 100%;
-  height: 7px;
+  height: 6px;
 
   overflow: hidden;
 
@@ -2028,11 +2069,7 @@ textarea {
 .study-mode-progress-fill {
   height: 100%;
 
-  background: linear-gradient(
-    90deg,
-    #6366f1,
-    #8b5cf6
-  );
+  background: #2563eb;
 
   border-radius: 20px;
 
@@ -2051,9 +2088,10 @@ textarea {
   font-size: 10px;
 }
 
+
 /* =========================================================
-   MAIN STUDY CARD
-   ========================================================= */
+   MAIN FLASHCARD
+========================================================= */
 
 .study-mode-card {
   overflow: hidden;
@@ -2061,22 +2099,23 @@ textarea {
   background: #ffffff;
 
   border: 1px solid #e2e8f0;
-  border-radius: 13px;
+  border-radius: 11px;
 
   box-shadow:
-    0 7px 25px rgba(15, 23, 42, 0.06);
+    0 4px 15px rgba(15, 23, 42, 0.04);
 }
 
+
 /* =========================================================
-   CARD TOP
-   ========================================================= */
+   CARD HEADER
+========================================================= */
 
 .study-mode-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  padding: 15px 21px;
+  padding: 14px 20px;
 
   background: #f8fafc;
 
@@ -2097,24 +2136,25 @@ textarea {
   align-items: center;
   justify-content: center;
 
-  width: 31px;
-  height: 31px;
+  width: 30px;
+  height: 30px;
 
   background: #eef2ff;
   color: #4f46e5;
 
-  border-radius: 8px;
+  border-radius: 7px;
 
   font-size: 10px;
   font-weight: 800;
 }
 
+
 /* =========================================================
    CARD BODY
-   ========================================================= */
+========================================================= */
 
 .study-mode-card-body {
-  min-height: 330px;
+  min-height: 300px;
 
   display: flex;
   flex-direction: column;
@@ -2122,44 +2162,49 @@ textarea {
   align-items: center;
   justify-content: center;
 
-  text-align: center;
+  padding: 45px 30px;
 
-  padding: 40px 30px;
+  text-align: center;
 }
 
 .study-mode-question-label {
-  margin: 0 0 18px;
+  margin: 0 0 15px;
 
   color: #94a3b8;
 
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .study-mode-card-body h2 {
-  max-width: 750px;
+  max-width: 800px;
 
   margin: 0;
 
-  color: #0f172a;
+  color: #111827;
 
-  font-size: 39px;
-  font-weight: 800;
-
+  font-size: 36px;
   line-height: 1.25;
 
-  letter-spacing: -0.8px;
+  font-weight: 750;
+
+  letter-spacing: -0.6px;
 }
 
-.study-mode-show-button {
-  margin-top: 30px;
 
-  padding: 11px 25px;
+/* =========================================================
+   SHOW ANSWER
+========================================================= */
+
+.study-mode-show-button {
+  margin-top: 28px;
+
+  padding: 11px 24px;
 
   background: #2563eb;
   color: #ffffff;
 
-  border: none;
+  border: 1px solid #2563eb;
   border-radius: 7px;
 
   font-size: 12px;
@@ -2168,27 +2213,34 @@ textarea {
   cursor: pointer;
 
   box-shadow:
-    0 5px 12px rgba(37, 99, 235, 0.18);
+    0 4px 10px rgba(37, 99, 235, 0.16);
 
-  transition: 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .study-mode-show-button:hover {
   background: #1d4ed8;
 
   transform: translateY(-1px);
+
+  box-shadow:
+    0 6px 14px rgba(37, 99, 235, 0.22);
 }
+
 
 /* =========================================================
    ANSWER
-   ========================================================= */
+========================================================= */
 
 .study-mode-answer {
   width: min(650px, 100%);
 
-  margin-top: 28px;
+  margin-top: 25px;
 
-  padding: 21px;
+  padding: 20px;
 
   background: #f8fafc;
 
@@ -2214,18 +2266,19 @@ textarea {
   font-weight: 800;
 }
 
+
 /* =========================================================
    ACTION AREA
-   ========================================================= */
+========================================================= */
 
 .study-mode-actions {
-  min-height: 74px;
+  min-height: 70px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: 13px 22px;
+  padding: 12px 20px;
 
   border-top: 1px solid #e2e8f0;
 }
@@ -2241,7 +2294,7 @@ textarea {
   display: flex;
   align-items: center;
 
-  gap: 13px;
+  gap: 12px;
 
   width: 100%;
   max-width: 500px;
@@ -2259,8 +2312,13 @@ textarea {
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
+
+
+/* Incorrect */
 
 .study-mode-incorrect {
   background: #ffffff;
@@ -2272,7 +2330,12 @@ textarea {
 
 .study-mode-incorrect:hover {
   background: #fef2f2;
+
+  transform: translateY(-1px);
 }
+
+
+/* Correct */
 
 .study-mode-correct {
   background: #16a34a;
@@ -2284,84 +2347,14 @@ textarea {
 
 .study-mode-correct:hover {
   background: #15803d;
+
+  transform: translateY(-1px);
 }
 
-/* =========================================================
-   INFORMATION CARDS
-   ========================================================= */
-
-.study-mode-info-grid {
-  display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
-  gap: 16px;
-
-  margin-top: 18px;
-}
-
-.study-mode-info-card {
-  display: flex;
-  align-items: flex-start;
-
-  gap: 11px;
-
-  padding: 16px;
-
-  background: #ffffff;
-
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-}
-
-.study-info-icon {
-  width: 29px;
-  height: 29px;
-
-  flex-shrink: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #ecfdf5;
-  color: #16a34a;
-
-  border-radius: 7px;
-
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.study-info-icon.purple {
-  background: #eef2ff;
-  color: #6366f1;
-}
-
-.study-mode-info-card strong {
-  display: block;
-
-  margin-bottom: 4px;
-
-  color: #334155;
-
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.study-mode-info-card p {
-  margin: 0;
-
-  color: #94a3b8;
-
-  font-size: 10px;
-
-  line-height: 1.5;
-}
 
 /* =========================================================
    EMPTY STATE
-   ========================================================= */
+========================================================= */
 
 .study-mode-empty-card {
   display: flex;
@@ -2416,22 +2409,23 @@ textarea {
   font-size: 12px;
 }
 
+
 /* =========================================================
    COMPLETE CARD
-   ========================================================= */
+========================================================= */
 
 .study-complete-card {
-  padding: 45px 30px;
+  padding: 50px 30px;
 
   background: #ffffff;
 
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 11px;
 
   text-align: center;
 
   box-shadow:
-    0 6px 20px rgba(15, 23, 42, 0.05);
+    0 5px 18px rgba(15, 23, 42, 0.05);
 }
 
 .study-complete-icon {
@@ -2469,6 +2463,9 @@ textarea {
   font-size: 12px;
 }
 
+
+/* Results */
+
 .study-results {
   display: flex;
 
@@ -2487,7 +2484,6 @@ textarea {
   background: #f8fafc;
 
   border: 1px solid #e2e8f0;
-
   border-radius: 9px;
 }
 
@@ -2503,10 +2499,13 @@ textarea {
 }
 
 .study-result-box strong {
-  color: #4f46e5;
+  color: #2563eb;
 
   font-size: 22px;
 }
+
+
+/* Complete buttons */
 
 .study-complete-actions {
   display: flex;
@@ -2530,9 +2529,10 @@ textarea {
   font-size: 11px;
 }
 
+
 /* =========================================================
    BUTTONS
-   ========================================================= */
+========================================================= */
 
 .study-mode-primary-button,
 .study-mode-secondary-button {
@@ -2546,8 +2546,12 @@ textarea {
   cursor: pointer;
 }
 
+
+/* Primary */
+
 .study-mode-primary-button {
   background: #2563eb;
+
   color: #ffffff;
 
   border: 1px solid #2563eb;
@@ -2557,8 +2561,12 @@ textarea {
   background: #1d4ed8;
 }
 
+
+/* Secondary */
+
 .study-mode-secondary-button {
   background: #ffffff;
+
   color: #334155;
 
   border: 1px solid #cbd5e1;
@@ -2568,9 +2576,10 @@ textarea {
   background: #f8fafc;
 }
 
+
 /* =========================================================
    ERROR
-   ========================================================= */
+========================================================= */
 
 .study-mode-error-card {
   padding: 50px 25px;
@@ -2617,12 +2626,13 @@ textarea {
   font-size: 12px;
 }
 
+
 /* =========================================================
    LOADING
-   ========================================================= */
+========================================================= */
 
 .study-mode-loading {
-  min-height: 420px;
+  min-height: 300px;
 
   display: flex;
   flex-direction: column;
@@ -2650,11 +2660,12 @@ textarea {
 
   border: 3px solid #e2e8f0;
 
-  border-top-color: #6366f1;
+  border-top-color: #2563eb;
 
   border-radius: 50%;
 
-  animation: study-mode-spin 0.8s linear infinite;
+  animation:
+    study-mode-spin 0.8s linear infinite;
 }
 
 @keyframes study-mode-spin {
@@ -2663,33 +2674,39 @@ textarea {
   }
 }
 
+
 /* =========================================================
    RESPONSIVE
-   ========================================================= */
+========================================================= */
 
 @media (max-width: 700px) {
 
   .study-mode-page {
-    padding: 25px 15px 45px;
+    padding: 28px 18px 45px;
   }
 
   .study-mode-header {
-    align-items: flex-start;
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .study-mode-header h1 {
+    font-size: 26px;
   }
 
   .study-mode-card-body {
-    min-height: 290px;
+    min-height: 270px;
 
     padding: 35px 20px;
   }
 
   .study-mode-card-body h2 {
-    font-size: 30px;
+    font-size: 29px;
   }
 
-  .study-mode-info-grid {
-    grid-template-columns: 1fr;
+  .study-mode-progress-header {
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .study-mode-answer-actions {
@@ -2707,7 +2724,6 @@ textarea {
 
   .study-result-box {
     width: 100%;
-    box-sizing: border-box;
   }
 
   .study-complete-actions {
