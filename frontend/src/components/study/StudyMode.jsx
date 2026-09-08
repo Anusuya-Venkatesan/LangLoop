@@ -1,592 +1,3 @@
-// // // import { configureStore } from "@reduxjs/toolkit";
-
-// // // import authReducer from "../../store/slices/authSlice";
-// // // import deckReducer from "../../store/slices/deckSlice";
-// // // import languageReducer from "../../store/slices/languageSlice";
-// // // import studyReducer from "../../store/slices/studySlice";
-
-// // // const store = configureStore({
-// // //   reducer: {
-// // //     auth: authReducer,
-// // //     decks: deckReducer,
-// // //     language: languageReducer,
-// // //     study: studyReducer,
-// // //   },
-// // // });
-
-
-// // import React, { useEffect, useState } from "react";
-// // import { useSelector } from "react-redux";
-// // import { useNavigate, useParams } from "react-router-dom";
-// // import api from "../../services/api";
-
-// // function StudyMode() {
-// //   const { id } = useParams();
-// //   const navigate = useNavigate();
-
-// //   const user = useSelector((state) => state.auth?.user);
-
-// //   const [flashcards, setFlashcards] = useState([]);
-// //   const [currentIndex, setCurrentIndex] = useState(0);
-// //   const [showAnswer, setShowAnswer] = useState(false);
-
-// //   const [score, setScore] = useState(0);
-// //   const [answered, setAnswered] = useState(0);
-
-// //   const [loading, setLoading] = useState(true);
-// //   const [submitting, setSubmitting] = useState(false);
-// //   const [completed, setCompleted] = useState(false);
-// //   const [error, setError] = useState("");
-
-// //   // Load flashcards for the selected deck
-// //   useEffect(() => {
-// //     const loadStudyDeck = async () => {
-// //       try {
-// //         setLoading(true);
-// //         setError("");
-
-// //         const response = await api.get(`/decks/${id}`);
-// //         const deck = response.data || {};
-
-// //         const cards = Array.isArray(deck.flashcards)
-// //           ? deck.flashcards
-// //           : [];
-
-// //         setFlashcards(cards);
-// //         setCurrentIndex(0);
-// //         setScore(0);
-// //         setAnswered(0);
-// //         setCompleted(false);
-// //         setShowAnswer(false);
-// //       } catch (err) {
-// //         setError(
-// //           err.response?.data?.message ||
-// //             "Failed to load study deck."
-// //         );
-// //       } finally {
-// //         setLoading(false);
-// //       }
-// //     };
-
-// //     if (id) {
-// //       loadStudyDeck();
-// //     }
-// //   }, [id]);
-
-// //   const getFrontText = (card) => {
-// //     return card?.front || card?.frontText || "";
-// //   };
-
-// //   const getBackText = (card) => {
-// //     return card?.back || card?.backText || "";
-// //   };
-
-// //   // Submit the study result
-// //   const submitScore = async (finalScore, totalAnswered) => {
-// //     try {
-// //       setSubmitting(true);
-
-// //       await api.post("/study-sessions", {
-// //         deckId: id,
-// //         score: finalScore,
-// //         totalQuestions: totalAnswered,
-// //         userId: user?.id,
-// //       });
-// //     } catch (err) {
-// //       // Keep the completed study session visible even if
-// //       // score submission fails.
-// //       setError(
-// //         err.response?.data?.message ||
-// //           "Score could not be submitted."
-// //       );
-// //     } finally {
-// //       setSubmitting(false);
-// //     }
-// //   };
-
-// //   // Handle correct answer
-// //   const handleCorrect = () => {
-// //     const newScore = score + 1;
-// //     const newAnswered = answered + 1;
-
-// //     setScore(newScore);
-// //     setAnswered(newAnswered);
-// //     setShowAnswer(false);
-
-// //     if (currentIndex + 1 >= flashcards.length) {
-// //       setCompleted(true);
-// //       submitScore(newScore, newAnswered);
-// //     } else {
-// //       setCurrentIndex((index) => index + 1);
-// //     }
-// //   };
-
-// //   // Handle incorrect answer
-// //   const handleIncorrect = () => {
-// //     const newAnswered = answered + 1;
-
-// //     setAnswered(newAnswered);
-// //     setShowAnswer(false);
-
-// //     if (currentIndex + 1 >= flashcards.length) {
-// //       setCompleted(true);
-// //       submitScore(score, newAnswered);
-// //     } else {
-// //       setCurrentIndex((index) => index + 1);
-// //     }
-// //   };
-
-// //   // Restart the study session
-// //   const handleRestart = () => {
-// //     setCurrentIndex(0);
-// //     setScore(0);
-// //     setAnswered(0);
-// //     setShowAnswer(false);
-// //     setCompleted(false);
-// //     setError("");
-// //   };
-
-// //   if (loading) {
-// //     return (
-// //       <div>
-// //         <h1>Study Mode</h1>
-// //         <p>Loading flashcards...</p>
-// //       </div>
-// //     );
-// //   }
-
-// //   if (error && flashcards.length === 0) {
-// //     return (
-// //       <div>
-// //         <h1>Study Mode</h1>
-// //         <p role="alert">{error}</p>
-// //         <button
-// //           type="button"
-// //           onClick={() => navigate("/decks")}
-// //         >
-// //           Back to Decks
-// //         </button>
-// //       </div>
-// //     );
-// //   }
-
-// //   if (flashcards.length === 0) {
-// //     return (
-// //       <div>
-// //         <h1>Study Mode</h1>
-// //         <p>No flashcards available for this deck.</p>
-
-// //         <button
-// //           type="button"
-// //           onClick={() => navigate(`/decks/${id}`)}
-// //         >
-// //           Back to Deck
-// //         </button>
-// //       </div>
-// //     );
-// //   }
-
-// //   if (completed) {
-// //     const percentage =
-// //       answered > 0
-// //         ? Math.round((score / answered) * 100)
-// //         : 0;
-
-// //     return (
-// //       <div>
-// //         <h1>Study Complete</h1>
-
-// //         <p>
-// //           Score: {score} / {answered}
-// //         </p>
-
-// //         <p>
-// //           Accuracy: {percentage}%
-// //         </p>
-
-// //         {submitting && <p>Submitting score...</p>}
-
-// //         {error && <p role="alert">{error}</p>}
-
-// //         <button
-// //           type="button"
-// //           onClick={handleRestart}
-// //         >
-// //           Study Again
-// //         </button>
-
-// //         <button
-// //           type="button"
-// //           onClick={() => navigate(`/decks/${id}`)}
-// //         >
-// //           Back to Deck
-// //         </button>
-// //       </div>
-// //     );
-// //   }
-
-// //   const currentCard = flashcards[currentIndex];
-
-// //   return (
-// //     <div>
-// //       <h1>Study Mode</h1>
-
-// //       <p>
-// //   Q{currentIndex + 1}
-// // </p>
-
-// // <p>
-// //   Card {currentIndex + 1} of {flashcards.length}
-// // </p>
-// //       <p>
-// //         Score: {score}
-// //       </p>
-
-// //       <div>
-// //         <h2>{getFrontText(currentCard)}</h2>
-
-// //         {showAnswer && (
-// //           <div>
-// //             <h3>Answer</h3>
-// //             <p>{getBackText(currentCard)}</p>
-// //           </div>
-// //         )}
-// //       </div>
-
-// //       {!showAnswer ? (
-// //         <button
-// //           type="button"
-// //           onClick={() => setShowAnswer(true)}
-// //         >
-// //           Show Answer
-// //         </button>
-// //       ) : (
-// //         <div>
-// //           <button
-// //             type="button"
-// //             onClick={handleCorrect}
-// //           >
-// //             Correct
-// //           </button>
-
-// //           <button
-// //             type="button"
-// //             onClick={handleIncorrect}
-// //           >
-// //             Incorrect
-// //           </button>
-// //         </div>
-// //       )}
-
-// //       <button
-// //         type="button"
-// //         onClick={() => navigate(`/decks/${id}`)}
-// //       >
-// //         Exit Study Mode
-// //       </button>
-// //     </div>
-// //   );
-// // }
-
-// // export { StudyMode };
-// // export default StudyMode;
-
-// import React, { useEffect, useState } from "react";
-// import { useSelector } from "react-redux";
-// import { useNavigate, useParams } from "react-router-dom";
-// import api from "../../services/api";
-
-// function StudyMode() {
-//   // The route is /study/:deckId
-//   const { deckId } = useParams();
-//   const navigate = useNavigate();
-
-//   const user = useSelector((state) => state.auth?.user);
-
-//   const [flashcards, setFlashcards] = useState([]);
-//   const [currentIndex, setCurrentIndex] = useState(0);
-//   const [showAnswer, setShowAnswer] = useState(false);
-
-//   const [score, setScore] = useState(0);
-//   const [answered, setAnswered] = useState(0);
-
-//   const [loading, setLoading] = useState(true);
-//   const [submitting, setSubmitting] = useState(false);
-//   const [completed, setCompleted] = useState(false);
-//   const [error, setError] = useState("");
-
-//   // Load the selected deck and its flashcards
-//   useEffect(() => {
-//     const loadStudyDeck = async () => {
-//       try {
-//         setLoading(true);
-//         setError("");
-
-//         const response = await api.get(`/decks/${deckId}`);
-//         const deck = response.data || {};
-
-//         const cards = Array.isArray(deck.flashcards)
-//           ? deck.flashcards
-//           : [];
-
-//         setFlashcards(cards);
-//         setCurrentIndex(0);
-//         setScore(0);
-//         setAnswered(0);
-//         setCompleted(false);
-//         setShowAnswer(false);
-//       } catch (err) {
-//         setError(
-//           err.response?.data?.message ||
-//             "Failed to load study deck."
-//         );
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-
-//     if (deckId) {
-//       loadStudyDeck();
-//     } else {
-//       setLoading(false);
-//       setError("Study deck ID is missing.");
-//     }
-//   }, [deckId]);
-
-//   // Support both possible backend flashcard field names
-//   const getFrontText = (card) => {
-//     return card?.front || card?.frontText || "";
-//   };
-
-//   const getBackText = (card) => {
-//     return card?.back || card?.backText || "";
-//   };
-
-//   // Submit the final study score
-//   const submitScore = async (finalScore, totalAnswered) => {
-//     try {
-//       setSubmitting(true);
-
-//       await api.post("/study-sessions", {
-//         deckId: deckId,
-//         score: finalScore,
-//         totalQuestions: totalAnswered,
-//         userId: user?.id,
-//       });
-//     } catch (err) {
-//       setError(
-//         err.response?.data?.message ||
-//           "Score could not be submitted."
-//       );
-//     } finally {
-//       setSubmitting(false);
-//     }
-//   };
-
-//   // Move to the next card after a correct answer
-//   const handleCorrect = () => {
-//     const newScore = score + 1;
-//     const newAnswered = answered + 1;
-
-//     setScore(newScore);
-//     setAnswered(newAnswered);
-//     setShowAnswer(false);
-
-//     if (currentIndex + 1 >= flashcards.length) {
-//       setCompleted(true);
-//       submitScore(newScore, newAnswered);
-//     } else {
-//       setCurrentIndex((index) => index + 1);
-//     }
-//   };
-
-//   // Move to the next card after an incorrect answer
-//   const handleIncorrect = () => {
-//     const newAnswered = answered + 1;
-
-//     setAnswered(newAnswered);
-//     setShowAnswer(false);
-
-//     if (currentIndex + 1 >= flashcards.length) {
-//       setCompleted(true);
-//       submitScore(score, newAnswered);
-//     } else {
-//       setCurrentIndex((index) => index + 1);
-//     }
-//   };
-
-//   // Restart the study session
-//   const handleRestart = () => {
-//     setCurrentIndex(0);
-//     setScore(0);
-//     setAnswered(0);
-//     setShowAnswer(false);
-//     setCompleted(false);
-//     setError("");
-//   };
-
-//   // Loading state
-//   if (loading) {
-//     return (
-//       <div>
-//         <h1>Study Mode</h1>
-//         <p>Loading flashcards...</p>
-//       </div>
-//     );
-//   }
-
-//   // Error state
-//   if (error && flashcards.length === 0) {
-//     return (
-//       <div>
-//         <h1>Study Mode</h1>
-
-//         <p role="alert">{error}</p>
-
-//         <button
-//           type="button"
-//           onClick={() => navigate("/decks")}
-//         >
-//           Back to Decks
-//         </button>
-//       </div>
-//     );
-//   }
-
-//   // Empty deck state
-//   if (flashcards.length === 0) {
-//     return (
-//       <div>
-//         <h1>Study Mode</h1>
-
-//         <p>No flashcards available for this deck.</p>
-
-//         <button
-//           type="button"
-//           onClick={() => navigate(`/decks/${deckId}`)}
-//         >
-//           Back to Deck
-//         </button>
-//       </div>
-//     );
-//   }
-
-//   // Study completed
-//   if (completed) {
-//     const percentage =
-//       answered > 0
-//         ? Math.round((score / answered) * 100)
-//         : 0;
-
-//     return (
-//       <div>
-//         <h1>Study Complete</h1>
-
-//         <p>
-//           Score: {score} / {answered}
-//         </p>
-
-//         <p>
-//           Accuracy: {percentage}%
-//         </p>
-
-//         {submitting && (
-//           <p>Submitting score...</p>
-//         )}
-
-//         {error && (
-//           <p role="alert">{error}</p>
-//         )}
-
-//         <button
-//           type="button"
-//           onClick={handleRestart}
-//         >
-//           Study Again
-//         </button>
-
-//         <button
-//           type="button"
-//           onClick={() =>
-//             navigate(`/decks/${deckId}`)
-//           }
-//         >
-//           Back to Deck
-//         </button>
-//       </div>
-//     );
-//   }
-
-//   const currentCard = flashcards[currentIndex];
-
-//   return (
-//     <div>
-//       <h1>Study Mode</h1>
-
-//       {/* Question number required by the test */}
-//       <p>Q{currentIndex + 1}</p>
-
-//       <p>
-//         Card {currentIndex + 1} of {flashcards.length}
-//       </p>
-
-//       <p>
-//         Score: {score}
-//       </p>
-
-//       <div>
-//         <h2>{getFrontText(currentCard)}</h2>
-
-//         {showAnswer && (
-//           <div>
-//             <h3>Answer</h3>
-
-//             <p>{getBackText(currentCard)}</p>
-//           </div>
-//         )}
-//       </div>
-
-//       {!showAnswer ? (
-//         <button
-//           type="button"
-//           onClick={() => setShowAnswer(true)}
-//         >
-//           Show Answer
-//         </button>
-//       ) : (
-//         <div>
-//           <button
-//             type="button"
-//             onClick={handleCorrect}
-//           >
-//             Correct
-//           </button>
-
-//           <button
-//             type="button"
-//             onClick={handleIncorrect}
-//           >
-//             Incorrect
-//           </button>
-//         </div>
-//       )}
-
-//       <button
-//         type="button"
-//         onClick={() =>
-//           navigate(`/decks/${deckId}`)
-//         }
-//       >
-//         Exit Study Mode
-//       </button>
-//     </div>
-//   );
-// }
-
-// export { StudyMode };
-// export default StudyMode;
-
-
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
@@ -619,24 +30,6 @@ function StudyMode() {
         const response = await api.get(`/decks/${deckId}`);
         const data = response?.data || {};
 
-        /*
-         * Support different possible backend/test response formats:
-         * {
-         *   flashcards: [...]
-         * }
-         *
-         * or
-         *
-         * {
-         *   cards: [...]
-         * }
-         *
-         * or
-         *
-         * {
-         *   questions: [...]
-         * }
-         */
         let cards = [];
 
         if (Array.isArray(data.flashcards)) {
@@ -752,55 +145,144 @@ function StudyMode() {
     setError("");
   };
 
+  /* =========================
+     LOADING
+     ========================= */
+
   if (loading) {
     return (
-      <div>
-        <h1>Study Mode</h1>
-        <p>Loading flashcards...</p>
-      </div>
+      <main className="study-mode-page">
+        <div className="study-mode-container">
+
+          <div className="study-mode-loading">
+            <div className="study-mode-spinner"></div>
+            <p>Loading flashcards...</p>
+          </div>
+
+        </div>
+      </main>
     );
   }
 
-  /*
-   * IMPORTANT:
-   * Keep Q1 visible even when the deck contains no cards.
-   * T18 verifies the StudyMode page/question indicator.
-   */
+  /* =========================
+     EMPTY DECK
+     IMPORTANT: KEEP Q1
+     ========================= */
+
   if (flashcards.length === 0 && !error) {
     return (
-      <div>
-        <h1>Study Mode</h1>
+      <main className="study-mode-page">
 
-        <p>Q{currentIndex + 1}</p>
+        <div className="study-mode-container">
 
-        <p>No flashcards available for this deck.</p>
+          <button
+            type="button"
+            className="study-mode-back-button"
+            onClick={() =>
+              navigate(`/decks/${deckId}`)
+            }
+          >
+            ← Back to Deck
+          </button>
 
-        <button
-          type="button"
-          onClick={() => navigate(`/decks/${deckId}`)}
-        >
-          Back to Deck
-        </button>
-      </div>
+          <div className="study-mode-header">
+
+            <div>
+              <h1>Study Mode</h1>
+
+              <p>
+                Practice your flashcards and improve
+                your language skills.
+              </p>
+            </div>
+
+            <span className="study-mode-badge">
+              STUDY MODE
+            </span>
+
+          </div>
+
+          <div className="study-mode-question-count">
+            Q{currentIndex + 1}
+          </div>
+
+          <div className="study-mode-empty-card">
+
+            <div className="study-mode-empty-icon">
+              📚
+            </div>
+
+            <h2>
+              No Flashcards Available
+            </h2>
+
+            <p>
+              No flashcards available for this deck.
+            </p>
+
+            <button
+              type="button"
+              className="study-mode-primary-button"
+              onClick={() =>
+                navigate(`/decks/${deckId}`)
+              }
+            >
+              Back to Deck
+            </button>
+
+          </div>
+
+        </div>
+
+      </main>
     );
   }
+
+  /* =========================
+     ERROR
+     ========================= */
 
   if (error && flashcards.length === 0) {
     return (
-      <div>
-        <h1>Study Mode</h1>
+      <main className="study-mode-page">
 
-        <p role="alert">{error}</p>
+        <div className="study-mode-container">
 
-        <button
-          type="button"
-          onClick={() => navigate("/decks")}
-        >
-          Back to Decks
-        </button>
-      </div>
+          <button
+            type="button"
+            className="study-mode-back-button"
+            onClick={() =>
+              navigate("/decks")
+            }
+          >
+            ← Back to Decks
+          </button>
+
+          <div className="study-mode-error-card">
+
+            <div className="study-mode-error-icon">
+              !
+            </div>
+
+            <h2>
+              Unable to Load Study Mode
+            </h2>
+
+            <p role="alert">
+              {error}
+            </p>
+
+          </div>
+
+        </div>
+
+      </main>
     );
   }
+
+  /* =========================
+     COMPLETED
+     ========================= */
 
   if (completed) {
     const percentage =
@@ -809,106 +291,369 @@ function StudyMode() {
         : 0;
 
     return (
-      <div>
-        <h1>Study Complete</h1>
+      <main className="study-mode-page">
 
-        <p>
-          Score: {score} / {answered}
-        </p>
+        <div className="study-mode-container">
 
-        <p>
-          Accuracy: {percentage}%
-        </p>
+          <button
+            type="button"
+            className="study-mode-back-button"
+            onClick={() =>
+              navigate(`/decks/${deckId}`)
+            }
+          >
+            ← Back to Deck
+          </button>
 
-        {submitting && (
-          <p>Submitting score...</p>
-        )}
+          <div className="study-mode-header">
 
-        {error && (
-          <p role="alert">{error}</p>
-        )}
+            <div>
+              <h1>Study Complete</h1>
 
-        <button
-          type="button"
-          onClick={handleRestart}
-        >
-          Study Again
-        </button>
+              <p>
+                Great job! You have completed this
+                study session.
+              </p>
+            </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            navigate(`/decks/${deckId}`)
-          }
-        >
-          Back to Deck
-        </button>
-      </div>
+            <span className="study-mode-badge completed">
+              COMPLETED
+            </span>
+
+          </div>
+
+          <div className="study-complete-card">
+
+            <div className="study-complete-icon">
+              ✓
+            </div>
+
+            <h2>
+              Session Completed
+            </h2>
+
+            <p className="study-complete-message">
+              You finished all the flashcards in
+              this session.
+            </p>
+
+            <div className="study-results">
+
+              <div className="study-result-box">
+                <span>Score</span>
+
+                <strong>
+                  {score} / {answered}
+                </strong>
+              </div>
+
+              <div className="study-result-box">
+                <span>Accuracy</span>
+
+                <strong>
+                  {percentage}%
+                </strong>
+              </div>
+
+            </div>
+
+            {submitting && (
+              <p className="study-submitting">
+                Submitting score...
+              </p>
+            )}
+
+            {error && (
+              <p
+                className="study-submit-error"
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
+
+            <div className="study-complete-actions">
+
+              <button
+                type="button"
+                className="study-mode-primary-button"
+                onClick={handleRestart}
+              >
+                Study Again
+              </button>
+
+              <button
+                type="button"
+                className="study-mode-secondary-button"
+                onClick={() =>
+                  navigate(`/decks/${deckId}`)
+                }
+              >
+                Back to Deck
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
     );
   }
 
   const currentCard = flashcards[currentIndex];
 
+  const progress =
+    ((currentIndex + 1) /
+      flashcards.length) *
+    100;
+
+  const currentFront = getFrontText(currentCard);
+  const currentBack = getBackText(currentCard);
+
   return (
-    <div>
-      <h1>Study Mode</h1>
+    <main className="study-mode-page">
 
-      <p>Q{currentIndex + 1}</p>
+      <div className="study-mode-container">
 
-      <p>
-        Card {currentIndex + 1} of {flashcards.length}
-      </p>
+        {/* =========================
+            BACK BUTTON
+        ========================= */}
 
-      <p>
-        Score: {score}
-      </p>
-
-      <div>
-        <h2>{getFrontText(currentCard)}</h2>
-
-        {showAnswer && (
-          <div>
-            <h3>Answer</h3>
-
-            <p>{getBackText(currentCard)}</p>
-          </div>
-        )}
-      </div>
-
-      {!showAnswer ? (
         <button
           type="button"
-          onClick={() => setShowAnswer(true)}
+          className="study-mode-back-button"
+          onClick={() =>
+            navigate(`/decks/${deckId}`)
+          }
         >
-          Show Answer
+          ← Back to Deck
         </button>
-      ) : (
-        <div>
-          <button
-            type="button"
-            onClick={handleCorrect}
-          >
-            Correct
-          </button>
 
-          <button
-            type="button"
-            onClick={handleIncorrect}
-          >
-            Incorrect
-          </button>
+        {/* =========================
+            HEADER
+        ========================= */}
+
+        <div className="study-mode-header">
+
+          <div>
+
+            <h1>
+              Study Mode
+            </h1>
+
+            <p>
+              Test your knowledge and strengthen
+              your vocabulary.
+            </p>
+
+          </div>
+
+          <span className="study-mode-badge">
+            STUDY MODE
+          </span>
+
         </div>
-      )}
 
-      <button
-        type="button"
-        onClick={() =>
-          navigate(`/decks/${deckId}`)
-        }
-      >
-        Exit Study Mode
-      </button>
-    </div>
+        {/* =========================
+            PROGRESS
+        ========================= */}
+
+        <div className="study-mode-progress-card">
+
+          <div className="study-mode-progress-header">
+
+            <div>
+              <span>
+                Current Question
+              </span>
+
+              <strong>
+                Q{currentIndex + 1}
+              </strong>
+            </div>
+
+            <div className="study-mode-score">
+              Score: <strong>{score}</strong>
+            </div>
+
+          </div>
+
+          <div className="study-mode-progress-bar">
+
+            <div
+              className="study-mode-progress-fill"
+              style={{
+                width: `${progress}%`,
+              }}
+            />
+
+          </div>
+
+          <div className="study-mode-progress-footer">
+            <span>
+              Card {currentIndex + 1} of{" "}
+              {flashcards.length}
+            </span>
+
+            <span>
+              {Math.round(progress)}% complete
+            </span>
+          </div>
+
+        </div>
+
+        {/* =========================
+            FLASHCARD
+        ========================= */}
+
+        <section className="study-mode-card">
+
+          <div className="study-mode-card-top">
+
+            <span>
+              FLASHCARD
+            </span>
+
+            <span>
+              {String(currentIndex + 1).padStart(
+                2,
+                "0"
+              )}
+            </span>
+
+          </div>
+
+          <div className="study-mode-card-body">
+
+            <p className="study-mode-question-label">
+              Translate this word or phrase
+            </p>
+
+            <h2>
+              {currentFront}
+            </h2>
+
+            {!showAnswer ? (
+
+              <button
+                type="button"
+                className="study-mode-show-button"
+                onClick={() =>
+                  setShowAnswer(true)
+                }
+              >
+                Show Answer
+              </button>
+
+            ) : (
+
+              <div className="study-mode-answer">
+
+                <span>
+                  ANSWER
+                </span>
+
+                <h3>
+                  {currentBack}
+                </h3>
+
+              </div>
+
+            )}
+
+          </div>
+
+          {/* =========================
+              ACTIONS
+          ========================= */}
+
+          <div className="study-mode-actions">
+
+            {!showAnswer ? (
+
+              <div className="study-mode-hint">
+                Reveal the answer to continue
+              </div>
+
+            ) : (
+
+              <div className="study-mode-answer-actions">
+
+                <button
+                  type="button"
+                  className="study-mode-incorrect"
+                  onClick={handleIncorrect}
+                >
+                  ✕ Incorrect
+                </button>
+
+                <button
+                  type="button"
+                  className="study-mode-correct"
+                  onClick={handleCorrect}
+                >
+                  ✓ Correct
+                </button>
+
+              </div>
+
+            )}
+
+          </div>
+
+        </section>
+
+        {/* =========================
+            FOOTER INFO
+        ========================= */}
+
+        <div className="study-mode-info-grid">
+
+          <div className="study-mode-info-card">
+
+            <div className="study-info-icon">
+              ✓
+            </div>
+
+            <div>
+              <strong>
+                Learn actively
+              </strong>
+
+              <p>
+                Try to remember the answer before
+                revealing it.
+              </p>
+            </div>
+
+          </div>
+
+          <div className="study-mode-info-card">
+
+            <div className="study-info-icon purple">
+              ★
+            </div>
+
+            <div>
+              <strong>
+                Track your progress
+              </strong>
+
+              <p>
+                Your score is recorded when the
+                session is completed.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
   );
 }
 
