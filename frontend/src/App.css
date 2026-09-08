@@ -3028,3 +3028,991 @@ textarea {
     min-height: 58px;
   }
 }
+
+
+
+/* =========================================================
+   DECK DETAILS / MANAGE CARDS
+========================================================= */
+
+.deck-details-page {
+  min-height: calc(100vh - 68px);
+
+  background:
+    radial-gradient(
+      circle at 5% 0%,
+      rgba(99, 102, 241, 0.07),
+      transparent 28%
+    ),
+    #f6f7fb;
+
+  padding: 38px 20px 60px;
+}
+
+.deck-details-container {
+  width: 92%;
+  max-width: 1250px;
+
+  margin: 0 auto;
+}
+
+
+/* =========================================================
+   TOP
+========================================================= */
+
+.deck-details-topbar {
+  margin-bottom: 28px;
+}
+
+.deck-back-button {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 10px 17px;
+
+  background: white;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
+  color: #334155;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.deck-back-button:hover {
+  background: #f8fafc;
+
+  border-color: #94a3b8;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.deck-details-header {
+  margin-bottom: 25px;
+}
+
+.deck-details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 25px;
+}
+
+.deck-details-heading h1 {
+  margin: 0 0 8px;
+
+  color: #0f172a;
+
+  font-size: 34px;
+  font-weight: 800;
+
+  letter-spacing: -0.7px;
+}
+
+.deck-details-heading p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 14px;
+}
+
+
+.deck-study-badge {
+  flex-shrink: 0;
+
+  padding: 8px 15px;
+
+  background: #dcfce7;
+  color: #15803d;
+
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 0.8px;
+}
+
+
+.deck-details-meta {
+  display: flex;
+  gap: 12px;
+
+  margin-top: 15px;
+}
+
+.deck-details-meta span {
+  padding: 6px 11px;
+
+  background: white;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   ACTION ROW
+========================================================= */
+
+.deck-action-row {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  margin-bottom: 20px;
+}
+
+
+.deck-study-button {
+  min-height: 42px;
+
+  padding: 0 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #6366f1,
+      #4f46e5
+    );
+
+  border: none;
+  border-radius: 8px;
+
+  color: white;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 15px rgba(79, 70, 229, 0.2);
+
+  transition: all 0.2s ease;
+}
+
+.deck-study-button:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 8px 20px rgba(79, 70, 229, 0.27);
+}
+
+
+.deck-edit-button {
+  min-height: 42px;
+
+  padding: 0 18px;
+
+  background: white;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
+  color: #334155;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.deck-edit-button:hover {
+  background: #f8fafc;
+
+  border-color: #94a3b8;
+}
+
+
+/* =========================================================
+   INLINE ERROR
+========================================================= */
+
+.deck-inline-error {
+  margin-bottom: 18px;
+
+  padding: 12px 15px;
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  color: #b91c1c;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   TWO COLUMN LAYOUT
+========================================================= */
+
+.flashcard-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    345px;
+
+  gap: 25px;
+
+  align-items: start;
+}
+
+
+/* =========================================================
+   CURRENT FLASHCARDS
+========================================================= */
+
+.flashcard-list-card {
+  min-height: 460px;
+
+  background: white;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+
+.flashcard-list-header {
+  padding: 25px 27px;
+
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.flashcard-list-header h2 {
+  margin: 0 0 6px;
+
+  color: #111827;
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.flashcard-list-header p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.flashcard-empty-state {
+  min-height: 360px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px;
+
+  text-align: center;
+}
+
+
+.flashcard-empty-icon {
+  width: 58px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 18px;
+
+  background: #eef2ff;
+  color: #4f46e5;
+
+  border-radius: 14px;
+
+  font-size: 30px;
+  font-weight: 700;
+}
+
+
+.flashcard-empty-state h3 {
+  margin: 0 0 7px;
+
+  color: #111827;
+
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.flashcard-empty-state p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   FLASHCARD LIST
+========================================================= */
+
+.flashcard-list {
+  padding: 8px 0;
+}
+
+
+.flashcard-item {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 19px 25px;
+
+  border-bottom: 1px solid #f1f5f9;
+
+  transition: background 0.2s ease;
+}
+
+.flashcard-item:last-child {
+  border-bottom: none;
+}
+
+.flashcard-item:hover {
+  background: #fafbff;
+}
+
+
+.flashcard-number {
+  width: 35px;
+  height: 35px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eef2ff;
+  color: #6366f1;
+
+  border-radius: 8px;
+
+  font-size: 10px;
+  font-weight: 800;
+}
+
+
+.flashcard-content {
+  flex: 1;
+
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    35px
+    1fr;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+
+.flashcard-side {
+  min-width: 0;
+}
+
+.flashcard-label {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #94a3b8;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 0.8px;
+}
+
+.flashcard-side strong {
+  display: block;
+
+  color: #1e293b;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  word-break: break-word;
+}
+
+
+.flashcard-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #a5b4fc;
+
+  font-size: 16px;
+}
+
+
+/* =========================================================
+   ADD FLASHCARD
+========================================================= */
+
+.add-flashcard-card {
+  background: white;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  padding: 25px;
+
+  box-shadow:
+    0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+
+.add-flashcard-header {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 24px;
+}
+
+
+.add-flashcard-icon {
+  width: 39px;
+  height: 39px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eef2ff;
+  color: #4f46e5;
+
+  border-radius: 9px;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+
+.add-flashcard-header h2 {
+  margin: 0 0 3px;
+
+  color: #111827;
+
+  font-size: 18px;
+  font-weight: 800;
+}
+
+
+.add-flashcard-header p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   FORMS
+========================================================= */
+
+.flashcard-form,
+.deck-edit-form {
+  width: 100%;
+}
+
+
+.form-group {
+  margin-bottom: 17px;
+}
+
+
+.form-group label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #334155;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 11px 12px;
+
+  background: white;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+
+  color: #1e293b;
+
+  font-family: inherit;
+
+  font-size: 12px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.form-group input {
+  height: 43px;
+}
+
+
+.form-group textarea {
+  resize: vertical;
+
+  min-height: 80px;
+}
+
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #a0aec0;
+}
+
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #6366f1;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+
+/* =========================================================
+   ADD BUTTON
+========================================================= */
+
+.add-card-button {
+  width: 100%;
+
+  height: 43px;
+
+  margin-top: 4px;
+
+  border: none;
+  border-radius: 7px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #3b82f6,
+      #2563eb
+    );
+
+  color: white;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.add-card-button:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 7px 18px rgba(37, 99, 235, 0.22);
+}
+
+
+/* =========================================================
+   EDIT DECK FORM
+   Hidden visually until Edit Deck is clicked.
+   It remains mounted so existing tests can access inputs.
+========================================================= */
+
+.deck-edit-form {
+  display: none;
+
+  margin-top: 25px;
+
+  padding: 27px;
+
+  background: white;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  box-shadow:
+    0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+.deck-edit-form.visible {
+  display: block;
+}
+
+
+.deck-edit-form-header {
+  margin-bottom: 22px;
+}
+
+.deck-edit-form-header h2 {
+  margin: 0 0 5px;
+
+  color: #111827;
+
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.deck-edit-form-header p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+
+.deck-edit-grid {
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    1fr;
+
+  gap: 18px;
+}
+
+
+.public-checkbox {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 3px 0 20px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+
+.public-checkbox input {
+  width: 15px;
+  height: 15px;
+
+  accent-color: #6366f1;
+}
+
+
+.deck-edit-actions {
+  display: flex;
+
+  gap: 10px;
+}
+
+
+.deck-save-button {
+  min-height: 41px;
+
+  padding: 0 18px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: #4f46e5;
+  color: white;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+.deck-cancel-button {
+  min-height: 41px;
+
+  padding: 0 18px;
+
+  background: white;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   BOTTOM
+========================================================= */
+
+.deck-bottom-actions {
+  margin-top: 22px;
+}
+
+
+.deck-secondary-button {
+  min-height: 40px;
+
+  padding: 0 17px;
+
+  background: white;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.deck-details-loading {
+  min-height: 500px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  color: #64748b;
+
+  font-size: 13px;
+}
+
+
+.deck-details-spinner {
+  width: 36px;
+  height: 36px;
+
+  margin-bottom: 14px;
+
+  border: 4px solid #e2e8f0;
+  border-top-color: #6366f1;
+
+  border-radius: 50%;
+
+  animation: deckDetailsSpin 0.8s linear infinite;
+}
+
+
+@keyframes deckDetailsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.deck-details-error {
+  max-width: 600px;
+
+  margin: 80px auto;
+
+  padding: 40px;
+
+  background: white;
+
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+
+  text-align: center;
+}
+
+
+.deck-details-error h2 {
+  margin: 0 0 10px;
+
+  color: #111827;
+
+  font-size: 21px;
+}
+
+.deck-details-error p {
+  margin: 0 0 20px;
+
+  color: #64748b;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   PRIMARY BUTTON
+========================================================= */
+
+.deck-primary-button {
+  min-height: 42px;
+
+  padding: 0 20px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: #4f46e5;
+
+  color: white;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .flashcard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .add-flashcard-card {
+    max-width: none;
+  }
+
+}
+
+
+@media (max-width: 650px) {
+
+  .deck-details-page {
+    padding: 28px 15px 45px;
+  }
+
+  .deck-details-container {
+    width: 100%;
+  }
+
+  .deck-details-heading {
+    flex-direction: column;
+  }
+
+  .deck-details-heading h1 {
+    font-size: 28px;
+  }
+
+  .deck-action-row {
+    justify-content: flex-start;
+
+    flex-wrap: wrap;
+  }
+
+  .flashcard-content {
+    grid-template-columns: 1fr;
+  }
+
+  .flashcard-divider {
+    display: none;
+  }
+
+  .flashcard-item {
+    align-items: flex-start;
+  }
+
+  .deck-edit-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+@media (max-width: 450px) {
+
+  .deck-details-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .flashcard-list-header {
+    padding: 20px;
+  }
+
+  .flashcard-item {
+    padding: 16px 18px;
+  }
+
+  .add-flashcard-card {
+    padding: 20px;
+  }
+
+}
