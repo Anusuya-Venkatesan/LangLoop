@@ -40,8 +40,10 @@ public class DeckController {
         return ResponseEntity.ok(deckManagementService.getDeckById(id));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/{id}")
+    // @PreAuthorize("hasRole('ADMIN')")
+    // @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
+@PutMapping("/{id}")
     public ResponseEntity<StudyDeck> updateDeck(
             @PathVariable Long id,
             @Valid @RequestBody DeckRequestDto dto) {
