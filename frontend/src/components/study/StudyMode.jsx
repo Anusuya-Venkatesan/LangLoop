@@ -687,160 +687,47 @@ function StudyMode() {
   const [completed, setCompleted] = useState(false);
   const [error, setError] = useState("");
 
-  /*
-   * Check whether an object looks like a flashcard.
-   */
-  const isFlashcard = (value) => {
-    if (
-      !value ||
-      typeof value !== "object" ||
-      Array.isArray(value)
-    ) {
-      return false;
-    }
-
-    const hasFront =
-      value.front != null ||
-      value.frontText != null ||
-      value.question != null ||
-      value.questionText != null;
-
-    const hasBack =
-      value.back != null ||
-      value.backText != null ||
-      value.answer != null ||
-      value.answerText != null;
-
-    return hasFront && hasBack;
-  };
-
-  /*
-   * Find flashcards from the deck response.
-   * This supports:
-   * flashcards
-   * flashCards
-   * cards
-   * questions
-   * nested deck/data objects
-   */
-  const findFlashcards = (
-    value,
-    visited = new WeakSet()
-  ) => {
-    if (!value || typeof value !== "object") {
-      return [];
-    }
-
-    if (visited.has(value)) {
-      return [];
-    }
-
-    visited.add(value);
-
-    if (Array.isArray(value)) {
-      if (
-        value.length > 0 &&
-        value.every(isFlashcard)
-      ) {
-        return value;
-      }
-
-      for (const item of value) {
-        const result = findFlashcards(
-          item,
-          visited
-        );
-
-        if (result.length > 0) {
-          return result;
-        }
-      }
-
-      return [];
-    }
-
-    const priorityKeys = [
-      "flashcards",
-      "flashCards",
-      "cards",
-      "questions",
-      "items",
-      "content",
-      "data",
-      "deck",
-    ];
-
-    for (const key of priorityKeys) {
-      if (value[key] != null) {
-        const result = findFlashcards(
-          value[key],
-          visited
-        );
-
-        if (result.length > 0) {
-          return result;
-        }
-      }
-    }
-
-    for (const key of Object.keys(value)) {
-      if (priorityKeys.includes(key)) {
-        continue;
-      }
-
-      const result = findFlashcards(
-        value[key],
-        visited
-      );
-
-      if (result.length > 0) {
-        return result;
-      }
-    }
-
-    return [];
-  };
-
-  /*
-   * Load deck and flashcards.
-   */
+  /* =========================================================
+     LOAD DECK + FLASHCARDS
+     ========================================================= */
   useEffect(() => {
     const loadStudyDeck = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await api.get(
-          `/decks/${deckId}`
-        );
-
+        const response = await api.get(`/decks/${deckId}`);
         const data = response?.data || {};
 
-        let deckData = data;
+        setDeck(data);
 
-        if (
-          data?.deck &&
-          typeof data.deck === "object" &&
-          !Array.isArray(data.deck)
-        ) {
-          deckData = data.deck;
+        let cards = [];
+
+        if (Array.isArray(data.flashcards)) {
+          cards = data.flashcards;
+        } else if (Array.isArray(data.cards)) {
+          cards = data.cards;
+        } else if (Array.isArray(data.questions)) {
+          cards = data.questions;
+        } else if (Array.isArray(data.content)) {
+          cards = data.content;
+        } else if (Array.isArray(data)) {
+          cards = data;
         }
 
-        setDeck(deckData);
-
-        const cards = findFlashcards(data);
-
         setFlashcards(cards);
-
         setCurrentIndex(0);
-        setShowAnswer(false);
         setScore(0);
         setAnswered(0);
+        setShowAnswer(false);
         setCompleted(false);
       } catch (err) {
+        console.error("Study Mode error:", err);
+
         setError(
-          err.response?.data?.message ||
-            "Failed to load study deck."
+          err?.response?.data?.message ||
+            err?.response?.data?.error ||
+            "Failed to load flashcards."
         );
       } finally {
         setLoading(false);
@@ -855,39 +742,73 @@ function StudyMode() {
     }
   }, [deckId]);
 
-  /*
-   * Get front/question text.
-   */
+  /* =========================================================
+     GET DECK TITLE
+     ========================================================= */
+  const getDeckTitle = () => {
+    return (
+      deck?.title ||
+      deck?.name ||
+      deck?.deckName ||
+      "Study Session"
+    );
+  };
+
+  /* =========================================================
+     GET FRONT
+     ========================================================= */
   const getFrontText = (card) => {
     return (
-      card?.front ??
-      card?.frontText ??
-      card?.question ??
-      card?.questionText ??
+      card?.front ||
+      card?.frontText ||
+      card?.source ||
+      card?.question ||
+      card?.questionText ||
       ""
     );
   };
 
-  /*
-   * Get back/answer text.
-   */
+  /* =========================================================
+     GET BACK
+     ========================================================= */
   const getBackText = (card) => {
     return (
-      card?.back ??
-      card?.backText ??
-      card?.answer ??
-      card?.answerText ??
+      card?.back ||
+      card?.backText ||
+      card?.translation ||
+      card?.answer ||
+      card?.answerText ||
       ""
     );
   };
 
-  /*
-   * Submit final study session.
-   */
-  const submitScore = async (
-    finalScore,
-    totalAnswered
-  ) => {
+  /* =========================================================
+     GET PRONUNCIATION
+     ========================================================= */
+  const getPronunciation = (card) => {
+    return (
+      card?.pronunciation ||
+      card?.pronunciationText ||
+      ""
+    );
+  };
+
+  /* =========================================================
+     GET EXAMPLE
+     ========================================================= */
+  const getExample = (card) => {
+    return (
+      card?.exampleSentence ||
+      card?.example ||
+      card?.sentence ||
+      ""
+    );
+  };
+
+  /* =========================================================
+     SUBMIT STUDY SCORE
+     ========================================================= */
+  const submitScore = async (finalScore, totalAnswered) => {
     try {
       setSubmitting(true);
 
@@ -898,151 +819,134 @@ function StudyMode() {
         userId: user?.id,
       });
     } catch (err) {
+      console.error("Score submission error:", err);
+
       setError(
-        err.response?.data?.message ||
-          "Study session could not be saved."
+        err?.response?.data?.message ||
+          "Score could not be submitted."
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  /*
-   * Handle Again / Hard / Good / Easy.
-   *
-   * Good and Easy = correct.
-   * Again and Hard = incorrect.
-   *
-   * Every selection automatically moves
-   * to the next flashcard.
-   */
-  const handleRating = (rating) => {
+  /* =========================================================
+     MOVE TO NEXT CARD
+     ========================================================= */
+  const moveToNextCard = (newScore) => {
     const newAnswered = answered + 1;
 
-    const isCorrect =
-      rating === "good" ||
-      rating === "easy";
-
-    const newScore = isCorrect
-      ? score + 1
-      : score;
-
     setAnswered(newAnswered);
-    setScore(newScore);
+    setShowAnswer(false);
 
-    /*
-     * Last card.
-     */
-    if (
-      currentIndex + 1 >=
-      flashcards.length
-    ) {
-      setShowAnswer(false);
+    if (currentIndex + 1 >= flashcards.length) {
+      setScore(newScore);
       setCompleted(true);
 
-      submitScore(
-        newScore,
-        newAnswered
-      );
-
-      return;
+      submitScore(newScore, newAnswered);
+    } else {
+      setScore(newScore);
+      setCurrentIndex((index) => index + 1);
     }
-
-    /*
-     * Move automatically to next card.
-     */
-    setCurrentIndex(
-      (index) => index + 1
-    );
-
-    setShowAnswer(false);
   };
 
-  /*
-   * Restart the study session.
-   */
+  /* =========================================================
+     AGAIN
+     Incorrect / needs more practice
+     ========================================================= */
+  const handleAgain = () => {
+    moveToNextCard(score);
+  };
+
+  /* =========================================================
+     HARD
+     Correct but difficult
+     ========================================================= */
+  const handleHard = () => {
+    moveToNextCard(score + 1);
+  };
+
+  /* =========================================================
+     GOOD
+     Correct
+     ========================================================= */
+  const handleGood = () => {
+    moveToNextCard(score + 1);
+  };
+
+  /* =========================================================
+     EASY
+     Correct / easy
+     ========================================================= */
+  const handleEasy = () => {
+    moveToNextCard(score + 1);
+  };
+
+  /* =========================================================
+     RESTART
+     ========================================================= */
   const handleRestart = () => {
     setCurrentIndex(0);
-    setShowAnswer(false);
     setScore(0);
     setAnswered(0);
+    setShowAnswer(false);
     setCompleted(false);
     setError("");
   };
 
-  /*
-   * Loading.
-   */
+  /* =========================================================
+     BACK TO DECKS
+     ========================================================= */
+  const handleBackToDecks = () => {
+    navigate("/decks");
+  };
+
+  /* =========================================================
+     LOADING
+     ========================================================= */
   if (loading) {
     return (
-      <main className="study-mode-page">
-        <div className="study-mode-container">
-          <div className="study-mode-loading">
-            <div className="study-mode-spinner"></div>
-            <p>Loading study session...</p>
+      <main className="study-now-page">
+        <div className="study-now-container">
+          <div className="study-now-loading">
+            <div className="study-now-spinner"></div>
+            <p>Loading flashcards...</p>
           </div>
         </div>
       </main>
     );
   }
 
-  /*
-   * Deck information.
-   */
-  const deckTitle =
-    deck?.title ||
-    deck?.name ||
-    "Study Deck";
-
-  const deckDescription =
-    deck?.description ||
-    "Practice your flashcards and improve your language skills.";
-
-  /*
-   * Error when cards could not be loaded.
-   */
-  if (
-    error &&
-    flashcards.length === 0
-  ) {
+  /* =========================================================
+     ERROR
+     ========================================================= */
+  if (error && flashcards.length === 0) {
     return (
-      <main className="study-mode-page">
-        <div className="study-mode-container">
+      <main className="study-now-page">
+        <div className="study-now-container">
 
           <button
             type="button"
-            className="study-mode-back-button"
-            onClick={() =>
-              navigate("/decks")
-            }
+            className="study-now-back-button"
+            onClick={handleBackToDecks}
           >
             ← Back to Decks
           </button>
 
-          <div className="study-mode-error-card">
+          <div className="study-now-error">
+            <div className="study-now-error-icon">!</div>
 
-            <div className="study-mode-error-icon">
-              !
-            </div>
+            <h2>Unable to Load Study Mode</h2>
 
-            <h2>
-              Unable to Load Study Session
-            </h2>
-
-            <p role="alert">
-              {error}
-            </p>
+            <p>{error}</p>
 
             <button
               type="button"
-              className="study-mode-primary-button"
-              onClick={() =>
-                navigate("/decks")
-              }
+              className="study-now-primary-button"
+              onClick={handleBackToDecks}
             >
               Back to Decks
             </button>
-
           </div>
 
         </div>
@@ -1050,73 +954,52 @@ function StudyMode() {
     );
   }
 
-  /*
-   * No flashcards.
-   *
-   * Q1 is intentionally displayed because it
-   * keeps the study screen structure visible.
-   */
+  /* =========================================================
+     EMPTY DECK
+     ========================================================= */
   if (flashcards.length === 0) {
     return (
-      <main className="study-mode-page">
-        <div className="study-mode-container">
+      <main className="study-now-page">
+        <div className="study-now-container">
 
           <button
             type="button"
-            className="study-mode-back-button"
-            onClick={() =>
-              navigate("/decks")
-            }
+            className="study-now-back-button"
+            onClick={handleBackToDecks}
           >
             ← Back to Decks
           </button>
 
-          <div className="study-session-top">
-
+          <div className="study-now-header">
             <div>
-              <h1>{deckTitle}</h1>
-
-              <p>
-                {deckDescription}
-              </p>
+              <h1>{getDeckTitle()}</h1>
+              <p>Study your flashcards and strengthen your memory.</p>
             </div>
 
-            <div className="study-card-counter">
-              Card 1 of 0
-            </div>
-
+            <span className="study-now-badge">
+              STUDY NOW
+            </span>
           </div>
 
-          <div className="study-progress-track">
-            <div
-              className="study-progress-fill"
-              style={{ width: "0%" }}
-            />
-          </div>
+          <div className="study-now-empty">
 
-          <div className="study-flashcard">
-
-            <div className="study-flashcard-label">
-              QUESTION
+            <div className="study-now-empty-icon">
+              📚
             </div>
 
-            <div className="study-question">
-              No Flashcards Available
-            </div>
+            <h2>No Flashcards Available</h2>
 
-            <p className="study-empty-message">
-              This deck does not contain any
-              flashcards yet.
+            <p>
+              This deck does not have any flashcards yet.
+              Add flashcards from Manage Cards first.
             </p>
 
             <button
               type="button"
-              className="study-mode-primary-button"
-              onClick={() =>
-                navigate("/decks")
-              }
+              className="study-now-primary-button"
+              onClick={() => navigate(`/decks/${deckId}`)}
             >
-              Back to Decks
+              Manage Cards
             </button>
 
           </div>
@@ -1126,87 +1009,71 @@ function StudyMode() {
     );
   }
 
-  /*
-   * Completed.
-   */
+  /* =========================================================
+     STUDY COMPLETE
+     ========================================================= */
   if (completed) {
     const percentage =
       answered > 0
-        ? Math.round(
-            (score / answered) * 100
-          )
+        ? Math.round((score / answered) * 100)
         : 0;
 
     return (
-      <main className="study-mode-page">
-        <div className="study-mode-container">
+      <main className="study-now-page">
+        <div className="study-now-container">
 
           <button
             type="button"
-            className="study-mode-back-button"
-            onClick={() =>
-              navigate("/decks")
-            }
+            className="study-now-back-button"
+            onClick={handleBackToDecks}
           >
             ← Back to Decks
           </button>
 
-          <div className="study-session-top">
-
+          <div className="study-now-header">
             <div>
-              <h1>{deckTitle}</h1>
+              <h1>Study Complete</h1>
 
               <p>
-                {deckDescription}
+                Great job! You completed this study session.
               </p>
             </div>
 
-            <div className="study-card-counter">
-              Complete
-            </div>
-
-          </div>
-
-          <div className="study-progress-track">
-            <div
-              className="study-progress-fill"
-              style={{ width: "100%" }}
-            />
+            <span className="study-now-badge completed">
+              COMPLETED
+            </span>
           </div>
 
           <div className="study-complete-card">
 
-            <div className="study-complete-icon">
+            <div className="study-complete-check">
               ✓
             </div>
 
-            <h2>
-              Study Session Complete
-            </h2>
+            <h2>Session Completed</h2>
 
             <p>
-              Great work! You finished all{" "}
-              {flashcards.length} flashcards.
+              You finished all {flashcards.length} flashcards.
             </p>
 
-            <div className="study-complete-stats">
+            <div className="study-result-grid">
 
-              <div>
+              <div className="study-result-item">
                 <span>Score</span>
                 <strong>
-                  {score}/{flashcards.length}
+                  {score} / {answered}
                 </strong>
               </div>
 
-              <div>
+              <div className="study-result-item">
                 <span>Accuracy</span>
                 <strong>
                   {percentage}%
                 </strong>
               </div>
 
-              <div>
-                <span>Cards</span>
+              <div className="study-result-item">
+                <span>Cards Studied</span>
                 <strong>
                   {answered}
                 </strong>
@@ -1215,16 +1082,22 @@ function StudyMode() {
             </div>
 
             {submitting && (
-              <p className="study-saving">
-                Saving your study session...
+              <p className="study-submitting">
+                Saving your progress...
               </p>
             )}
 
-            <div className="study-complete-actions">
+            {error && (
+              <p className="study-submit-error">
+                {error}
+              </p>
+            )}
+
+            <div className="study-complete-buttons">
 
               <button
                 type="button"
-                className="study-mode-primary-button"
+                className="study-now-primary-button"
                 onClick={handleRestart}
               >
                 Study Again
@@ -1232,10 +1105,8 @@ function StudyMode() {
 
               <button
                 type="button"
-                className="study-mode-secondary-button"
-                onClick={() =>
-                  navigate("/decks")
-                }
+                className="study-now-secondary-button"
+                onClick={handleBackToDecks}
               >
                 Back to Decks
               </button>
@@ -1249,228 +1120,163 @@ function StudyMode() {
     );
   }
 
-  /*
-   * Current flashcard.
-   */
-  const currentCard =
-    flashcards[currentIndex];
+  /* =========================================================
+     CURRENT CARD
+     ========================================================= */
+  const currentCard = flashcards[currentIndex];
 
-  const question =
-    getFrontText(currentCard);
-
-  const answer =
-    getBackText(currentCard);
-
-  const cardNumber =
-    currentIndex + 1;
+  const currentFront = getFrontText(currentCard);
+  const currentBack = getBackText(currentCard);
+  const pronunciation = getPronunciation(currentCard);
+  const example = getExample(currentCard);
 
   const progress =
-    (cardNumber /
-      flashcards.length) *
-    100;
+    ((currentIndex + 1) / flashcards.length) * 100;
 
   return (
-    <main className="study-mode-page">
+    <main className="study-now-page">
 
-      <div className="study-mode-container">
+      <div className="study-now-container">
 
-        {/* =========================================
-            BACK TO DECKS
-            ========================================= */}
-
+        {/* =========================
+            BACK
+        ========================= */}
         <button
           type="button"
-          className="study-mode-back-button"
-          onClick={() =>
-            navigate("/decks")
-          }
+          className="study-now-back-button"
+          onClick={handleBackToDecks}
         >
           ← Back to Decks
         </button>
 
-        {/* =========================================
-            TOP HEADER
-            ========================================= */}
-
-        <div className="study-session-top">
+        {/* =========================
+            HEADER
+        ========================= */}
+        <div className="study-now-header">
 
           <div>
-            <h1>{deckTitle}</h1>
+            <h1>{getDeckTitle()}</h1>
 
             <p>
-              {deckDescription}
+              Study your flashcards and strengthen your memory.
             </p>
           </div>
 
-          <div className="study-card-counter">
-            Card {cardNumber} of{" "}
-            {flashcards.length}
-          </div>
-
-        </div>
-
-        {/* =========================================
-            PROGRESS BAR
-            ========================================= */}
-
-        <div className="study-progress-info">
-
-          <span>
-            Study Progress
+          <span className="study-now-badge">
+            STUDY NOW
           </span>
 
-          <strong>
-            {Math.round(progress)}%
-          </strong>
-
         </div>
 
-        <div className="study-progress-track">
+        {/* =========================
+            PROGRESS
+        ========================= */}
+        <div className="study-now-progress-card">
 
-          <div
-            className="study-progress-fill"
-            style={{
-              width: `${progress}%`,
-            }}
-          />
+          <div className="study-now-progress-top">
 
-        </div>
+            <div>
+              <span>Current Card</span>
 
-        {/* =========================================
-            FLASHCARD
-            ========================================= */}
+              <strong>
+                {currentIndex + 1}
+              </strong>
+            </div>
 
-        <section className="study-flashcard">
+            <div className="study-now-progress-count">
+              {currentIndex + 1} / {flashcards.length}
+            </div>
 
-          <div className="study-flashcard-top">
+          </div>
 
-            <span className="study-flashcard-label">
-              CARD {cardNumber}
+          <div className="study-now-progress-bar">
+            <div
+              className="study-now-progress-fill"
+              style={{
+                width: `${progress}%`,
+              }}
+            />
+          </div>
+
+          <div className="study-now-progress-bottom">
+
+            <span>
+              Card {currentIndex + 1} of {flashcards.length}
             </span>
 
-            <span className="study-flashcard-status">
-              IN PROGRESS
+            <span>
+              {Math.round(progress)}% complete
             </span>
 
           </div>
 
-          <div className="study-flashcard-content">
+        </div>
 
-            <div className="study-question-label">
-              QUESTION
+        {/* =========================
+            FLASHCARD
+        ========================= */}
+        <section className="study-now-flashcard">
+
+          <div className="study-now-card-header">
+
+            <span>FLASHCARD</span>
+
+            <span>
+              {String(currentIndex + 1).padStart(2, "0")}
+            </span>
+
+          </div>
+
+          <div className="study-now-card-content">
+
+            <div className="study-now-label">
+              TRANSLATE THIS
             </div>
 
-            <h2 className="study-question">
-              {question}
+            <h2 className="study-now-front">
+              {currentFront || "No question available"}
             </h2>
 
-            {!showAnswer && (
+            {pronunciation && (
+              <p className="study-now-pronunciation">
+                / {pronunciation} /
+              </p>
+            )}
+
+            {!showAnswer ? (
 
               <button
                 type="button"
-                className="study-show-answer"
-                onClick={() =>
-                  setShowAnswer(true)
-                }
+                className="study-now-show-answer"
+                onClick={() => setShowAnswer(true)}
               >
-                <span className="study-eye">
-                  👁
-                </span>
-
+                <span>👁</span>
                 Show Answer
               </button>
 
-            )}
+            ) : (
 
-            {showAnswer && (
+              <div className="study-now-answer">
 
-              <div className="study-answer-section">
-
-                <div className="study-answer-divider" />
-
-                <div className="study-answer-label">
+                <div className="study-now-answer-label">
                   ANSWER
                 </div>
 
-                <p className="study-answer">
-                  {answer}
-                </p>
+                <h3>
+                  {currentBack || "No answer available"}
+                </h3>
 
-                {/* =================================
-                    RATING BUTTONS
-                    ================================= */}
+                {example && (
+                  <div className="study-now-example">
 
-                <div className="study-rating-title">
-                  How well did you know this?
-                </div>
+                    <span>Example</span>
 
-                <div className="study-rating-buttons">
+                    <p>
+                      {example}
+                    </p>
 
-                  <button
-                    type="button"
-                    className="study-rating-button study-again"
-                    onClick={() =>
-                      handleRating("again")
-                    }
-                  >
-                    <strong>
-                      Again
-                    </strong>
-
-                    <span>
-                      Retry soon
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="study-rating-button study-hard"
-                    onClick={() =>
-                      handleRating("hard")
-                    }
-                  >
-                    <strong>
-                      Hard
-                    </strong>
-
-                    <span>
-                      Needs practice
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="study-rating-button study-good"
-                    onClick={() =>
-                      handleRating("good")
-                    }
-                  >
-                    <strong>
-                      Good
-                    </strong>
-
-                    <span>
-                      Remembered
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="study-rating-button study-easy"
-                    onClick={() =>
-                      handleRating("easy")
-                    }
-                  >
-                    <strong>
-                      Easy
-                    </strong>
-
-                    <span>
-                      Very easy
-                    </span>
-                  </button>
-
-                </div>
+                  </div>
+                )}
 
               </div>
 
@@ -1478,44 +1284,109 @@ function StudyMode() {
 
           </div>
 
+          {/* =========================
+              ACTIONS
+          ========================= */}
+          <div className="study-now-actions">
+
+            {!showAnswer ? (
+
+              <p className="study-now-hint">
+                Think of the answer before revealing it.
+              </p>
+
+            ) : (
+
+              <>
+                <p className="study-now-rate-title">
+                  How well did you know this?
+                </p>
+
+                <div className="study-now-rating-buttons">
+
+                  <button
+                    type="button"
+                    className="study-rating-button again"
+                    onClick={handleAgain}
+                  >
+                    <strong>Again</strong>
+                    <span>Need practice</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="study-rating-button hard"
+                    onClick={handleHard}
+                  >
+                    <strong>Hard</strong>
+                    <span>Difficult</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="study-rating-button good"
+                    onClick={handleGood}
+                  >
+                    <strong>Good</strong>
+                    <span>Got it</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="study-rating-button easy"
+                    onClick={handleEasy}
+                  >
+                    <strong>Easy</strong>
+                    <span>Very easy</span>
+                  </button>
+
+                </div>
+              </>
+
+            )}
+
+          </div>
+
         </section>
 
-        {/* =========================================
-            SESSION INFO
-            ========================================= */}
+        {/* =========================
+            STUDY TIPS
+        ========================= */}
+        <div className="study-now-info-grid">
 
-        <div className="study-session-footer">
+          <div className="study-now-info-card">
 
-          <div className="study-footer-item">
-            <span>Current Score</span>
-            <strong>{score}</strong>
+            <div className="study-now-info-icon">
+              ✓
+            </div>
+
+            <div>
+              <strong>Learn actively</strong>
+
+              <p>
+                Try to remember the answer before revealing it.
+              </p>
+            </div>
+
           </div>
 
-          <div className="study-footer-item">
-            <span>Answered</span>
-            <strong>
-              {answered}
-            </strong>
-          </div>
+          <div className="study-now-info-card">
 
-          <div className="study-footer-item">
-            <span>Remaining</span>
-            <strong>
-              {flashcards.length -
-                answered}
-            </strong>
+            <div className="study-now-info-icon purple">
+              ★
+            </div>
+
+            <div>
+              <strong>Track your progress</strong>
+
+              <p>
+                Your study progress is recorded after the session.
+              </p>
+            </div>
+
           </div>
 
         </div>
-
-        {error && (
-          <div
-            className="study-mode-inline-error"
-            role="alert"
-          >
-            {error}
-          </div>
-        )}
 
       </div>
 
