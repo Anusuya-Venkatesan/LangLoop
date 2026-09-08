@@ -884,47 +884,45 @@ function DeckDetails() {
   ========================================================= */
 
   const handleAddFlashcard = async () => {
-    if (!front.trim() || !back.trim()) {
-      setError("Front and Back are required.");
-      return;
-    }
+  if (!front.trim() || !back.trim()) {
+    setError("Question and Answer are required.");
+    return;
+  }
 
-    try {
-      setError("");
+  try {
+    setError("");
 
-      const payload = {
-        frontText: front.trim(),
-        backText: back.trim(),
-      };
+    const payload = {
+      question: front.trim(),
+      answer: back.trim(),
+    };
 
-      const response = await api.post(
-        `/decks/${id}/cards`,
-        payload
-      );
+    const response = await api.post(
+      `/decks/${id}/cards`,
+      payload
+    );
 
-      const newCard = normalizeCard(
-        response.data || payload
-      );
+    const newCard = normalizeCard(response.data);
 
-      setFlashcards((current) => [
-        ...current,
-        newCard,
-      ]);
+    setFlashcards((current) => [
+      ...current,
+      newCard,
+    ]);
 
-      setFront("");
-      setBack("");
-      setPronunciation("");
-      setExampleSentence("");
-    } catch (err) {
-      console.error("Add flashcard error:", err);
+    setFront("");
+    setBack("");
+    setPronunciation("");
+    setExampleSentence("");
 
-      setError(
-        err.response?.data?.message ||
-          err.response?.data ||
-          "Failed to add flashcard."
-      );
-    }
-  };
+  } catch (err) {
+    console.error("Add flashcard error:", err);
+
+    setError(
+      err.response?.data?.message ||
+        "Failed to add flashcard."
+    );
+  }
+};
 
   /* =========================================================
      UPDATE DECK
