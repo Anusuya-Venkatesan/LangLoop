@@ -4463,3 +4463,1166 @@ main.deck-list-page .deck-empty-state {
     width: 100%;
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================================
+   LANGLOOP - MANAGE CARDS / DECK DETAILS
+   ========================================================= */
+
+.deck-details-page {
+  min-height: calc(100vh - 76px);
+  width: 100%;
+  box-sizing: border-box;
+  padding: 38px 24px 70px;
+
+  background:
+    radial-gradient(
+      circle at 8% 5%,
+      rgba(124, 58, 237, 0.08),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 92% 10%,
+      rgba(59, 130, 246, 0.07),
+      transparent 30%
+    ),
+    #f7f8fc;
+}
+
+.deck-details-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* =========================================================
+   TOP / BACK
+   ========================================================= */
+
+.deck-details-topbar {
+  margin-bottom: 25px;
+}
+
+.deck-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  height: 40px;
+  padding: 0 15px;
+
+  border: 1px solid #e2e5eb;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #475569;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+
+  transition:
+    all 0.2s ease;
+}
+
+.deck-back-button:hover {
+  color: #6d28d9;
+  border-color: #c4b5fd;
+  background: #faf8ff;
+  transform: translateX(-3px);
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.deck-details-header {
+  padding: 30px 32px;
+
+  margin-bottom: 20px;
+
+  background: #ffffff;
+
+  border: 1px solid #e7e9ef;
+  border-radius: 17px;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.055);
+}
+
+.deck-details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.deck-details-heading h1 {
+  margin: 0 0 8px;
+
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.deck-details-heading p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.deck-study-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-height: 32px;
+  padding: 0 14px;
+
+  border: 1px solid #ddd6fe;
+  border-radius: 999px;
+
+  background: #f5f3ff;
+  color: #6d28d9;
+
+  font-family: "Inter", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.deck-details-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: 22px;
+  padding-top: 17px;
+
+  border-top: 1px solid #eef0f4;
+}
+
+.deck-details-meta span {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 7px 12px;
+
+  border-radius: 7px;
+
+  background: #f8fafc;
+  color: #64748b;
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.deck-details-meta span:first-child {
+  background: #f3f0ff;
+  color: #6d28d9;
+}
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.deck-inline-error {
+  margin-bottom: 18px;
+  padding: 12px 15px;
+
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+
+  background: #fef2f2;
+  color: #dc2626;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.deck-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 25px;
+}
+
+.deck-action-row button {
+  height: 42px;
+
+  padding: 0 17px;
+
+  border-radius: 9px;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.deck-study-button {
+  border: none;
+
+  background:
+    linear-gradient(
+      135deg,
+      #6d28d9,
+      #7c3aed
+    );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 13px rgba(124, 58, 237, 0.18);
+}
+
+.deck-study-button:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 18px rgba(124, 58, 237, 0.25);
+}
+
+.deck-edit-button {
+  border: 1px solid #ddd6fe;
+
+  background: #ffffff;
+  color: #6d28d9;
+}
+
+.deck-edit-button:hover {
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+
+  transform: translateY(-2px);
+}
+
+.deck-delete-button {
+  border: 1px solid #fecaca;
+
+  background: #ffffff;
+  color: #dc2626;
+}
+
+.deck-delete-button:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   FLASHCARD MAIN LAYOUT
+   ========================================================= */
+
+.flashcard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(330px, 0.85fr);
+  gap: 20px;
+
+  align-items: start;
+}
+
+/* =========================================================
+   CURRENT FLASHCARDS CARD
+   ========================================================= */
+
+.flashcard-list-card,
+.add-flashcard-card {
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+.flashcard-list-card {
+  overflow: hidden;
+}
+
+.flashcard-list-header {
+  padding: 24px 25px;
+
+  border-bottom: 1px solid #eef0f4;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff,
+      #fcfcfe
+    );
+}
+
+.flashcard-list-header h2 {
+  margin: 0 0 5px;
+
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.flashcard-list-header p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   FLASHCARD ITEMS
+   ========================================================= */
+
+.flashcard-list {
+  padding: 8px 16px 16px;
+}
+
+.flashcard-item {
+  display: flex;
+  align-items: stretch;
+
+  padding: 17px 9px;
+
+  border-bottom: 1px solid #eef0f4;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.flashcard-item:last-child {
+  border-bottom: none;
+}
+
+.flashcard-item:hover {
+  background: #faf9ff;
+  transform: translateX(3px);
+}
+
+.flashcard-number {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+
+  width: 40px;
+
+  padding-top: 3px;
+
+  flex-shrink: 0;
+
+  color: #a78bfa;
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.flashcard-content {
+  flex: 1;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 35px minmax(0, 1fr);
+  align-items: center;
+
+  gap: 10px;
+}
+
+.flashcard-side {
+  min-width: 0;
+
+  padding: 12px 14px;
+
+  border: 1px solid #eef0f4;
+  border-radius: 9px;
+
+  background: #fafbfc;
+}
+
+.flashcard-side:first-child {
+  background: #fbfaff;
+  border-color: #eee9ff;
+}
+
+.flashcard-side strong {
+  display: block;
+
+  color: #1f2937;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 700;
+
+  word-break: break-word;
+}
+
+.flashcard-label {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #94a3b8;
+
+  font-family: "Inter", sans-serif;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.flashcard-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 35px;
+  height: 35px;
+
+  border-radius: 50%;
+
+  background: #f3f0ff;
+  color: #7c3aed;
+
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   EMPTY FLASHCARD STATE
+   ========================================================= */
+
+.flashcard-empty-state {
+  padding: 65px 25px;
+
+  text-align: center;
+}
+
+.flashcard-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 55px;
+  height: 55px;
+
+  margin: 0 auto 15px;
+
+  border-radius: 14px;
+
+  background: #f5f3ff;
+  color: #7c3aed;
+
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.flashcard-empty-state h3 {
+  margin: 0 0 7px;
+
+  color: #1f2937;
+
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.flashcard-empty-state p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+}
+
+/* =========================================================
+   ADD FLASHCARD PANEL
+   ========================================================= */
+
+.add-flashcard-card {
+  padding: 24px;
+
+  position: sticky;
+  top: 95px;
+}
+
+.add-flashcard-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding-bottom: 20px;
+
+  margin-bottom: 21px;
+
+  border-bottom: 1px solid #eef0f4;
+}
+
+.add-flashcard-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 43px;
+  height: 43px;
+
+  flex-shrink: 0;
+
+  border-radius: 11px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ede9fe,
+      #f5f3ff
+    );
+
+  color: #6d28d9;
+
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.add-flashcard-header h2 {
+  margin: 0 0 4px;
+
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.add-flashcard-header p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+}
+
+/* =========================================================
+   FORM
+   ========================================================= */
+
+.flashcard-form {
+  width: 100%;
+}
+
+.flashcard-form .form-group {
+  margin-bottom: 18px;
+}
+
+.flashcard-form label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #374151;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.flashcard-form input {
+  display: block;
+
+  width: 100%;
+  height: 46px;
+
+  box-sizing: border-box;
+
+  padding: 0 13px;
+
+  border: 1px solid #d9dde5;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.flashcard-form input::placeholder {
+  color: #a1a8b3;
+}
+
+.flashcard-form input:hover {
+  border-color: #b8a7f8;
+}
+
+.flashcard-form input:focus {
+  border-color: #7c3aed;
+
+  box-shadow:
+    0 0 0 3px rgba(124, 58, 237, 0.10);
+
+  background: #fdfcff;
+}
+
+.add-card-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 46px;
+
+  margin-top: 7px;
+
+  border: none;
+  border-radius: 9px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #6d28d9,
+      #7c3aed
+    );
+
+  color: #ffffff;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 13px rgba(124, 58, 237, 0.17);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.add-card-button:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 9px 20px rgba(124, 58, 237, 0.23);
+
+  filter: brightness(1.04);
+}
+
+.add-card-button:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   EDIT DECK FORM
+   ========================================================= */
+
+.deck-edit-form {
+  display: none;
+
+  box-sizing: border-box;
+
+  margin-top: 20px;
+  padding: 28px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+.deck-edit-form.visible {
+  display: block;
+
+  animation: editDeckAppear 0.25s ease;
+}
+
+@keyframes editDeckAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.deck-edit-form-header {
+  margin-bottom: 23px;
+}
+
+.deck-edit-form-header h2 {
+  margin: 0 0 5px;
+
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.deck-edit-form-header p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+}
+
+.deck-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
+
+.deck-edit-form .form-group {
+  margin-bottom: 18px;
+}
+
+.deck-edit-form label:not(.public-checkbox) {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #374151;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.deck-edit-form input[type="text"],
+.deck-edit-form select,
+.deck-edit-form textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border: 1px solid #d9dde5;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.deck-edit-form input[type="text"],
+.deck-edit-form select {
+  height: 46px;
+  padding: 0 13px;
+}
+
+.deck-edit-form textarea {
+  min-height: 105px;
+  padding: 12px 13px;
+
+  resize: vertical;
+}
+
+.deck-edit-form input[type="text"]:focus,
+.deck-edit-form select:focus,
+.deck-edit-form textarea:focus {
+  border-color: #7c3aed;
+
+  box-shadow:
+    0 0 0 3px rgba(124, 58, 237, 0.10);
+}
+
+/* =========================================================
+   PUBLIC CHECKBOX
+   ========================================================= */
+
+.public-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: fit-content;
+
+  margin: 5px 0 22px;
+
+  color: #475569;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.public-checkbox input {
+  width: 16px;
+  height: 16px;
+
+  accent-color: #7c3aed;
+
+  cursor: pointer;
+}
+
+/* =========================================================
+   EDIT ACTIONS
+   ========================================================= */
+
+.deck-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid #eef0f4;
+}
+
+.deck-save-button,
+.deck-cancel-button {
+  height: 43px;
+
+  padding: 0 19px;
+
+  border-radius: 8px;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.deck-save-button {
+  border: none;
+
+  background:
+    linear-gradient(
+      135deg,
+      #6d28d9,
+      #7c3aed
+    );
+
+  color: #ffffff;
+}
+
+.deck-save-button:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 7px 16px rgba(124, 58, 237, 0.20);
+}
+
+.deck-cancel-button {
+  border: 1px solid #dfe3ea;
+
+  background: #ffffff;
+  color: #475569;
+}
+
+.deck-cancel-button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+/* =========================================================
+   BOTTOM BACK
+   ========================================================= */
+
+.deck-bottom-actions {
+  display: flex;
+  justify-content: center;
+
+  margin-top: 28px;
+}
+
+.deck-secondary-button {
+  height: 40px;
+
+  padding: 0 17px;
+
+  border: 1px solid #e2e5eb;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #64748b;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.deck-secondary-button:hover {
+  color: #6d28d9;
+  border-color: #c4b5fd;
+  background: #faf8ff;
+
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.deck-details-loading {
+  min-height: 450px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 17px;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+.deck-details-spinner {
+  width: 40px;
+  height: 40px;
+
+  border: 3px solid #ede9fe;
+  border-top-color: #7c3aed;
+
+  border-radius: 50%;
+
+  animation: deckDetailsSpin 0.8s linear infinite;
+}
+
+@keyframes deckDetailsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.deck-details-loading p {
+  margin-top: 15px;
+
+  color: #64748b;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   ERROR PAGE
+   ========================================================= */
+
+.deck-details-error {
+  padding: 55px 30px;
+
+  text-align: center;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 17px;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+.deck-details-error h2 {
+  margin: 0 0 9px;
+
+  color: #111827;
+
+  font-family: "Inter", sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.deck-details-error p {
+  margin: 0 auto 22px;
+
+  max-width: 500px;
+
+  color: #64748b;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 850px) {
+  .flashcard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .add-flashcard-card {
+    position: static;
+  }
+}
+
+@media (max-width: 650px) {
+  .deck-details-page {
+    padding: 25px 13px 50px;
+  }
+
+  .deck-details-header {
+    padding: 23px 20px;
+  }
+
+  .deck-details-heading {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .deck-details-heading h1 {
+    font-size: 29px;
+  }
+
+  .deck-details-meta {
+    flex-wrap: wrap;
+  }
+
+  .deck-action-row {
+    flex-wrap: wrap;
+  }
+
+  .deck-action-row button {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .flashcard-content {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .flashcard-divider {
+    width: 28px;
+    height: 28px;
+
+    margin: 0 auto;
+
+    transform: rotate(90deg);
+  }
+
+  .flashcard-number {
+    width: 32px;
+  }
+
+  .deck-edit-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 450px) {
+  .deck-details-heading h1 {
+    font-size: 25px;
+  }
+
+  .deck-details-meta {
+    gap: 6px;
+  }
+
+  .deck-details-meta span {
+    font-size: 10px;
+  }
+
+  .deck-action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .deck-action-row button {
+    width: 100%;
+  }
+
+  .flashcard-list {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .flashcard-item {
+    padding: 14px 3px;
+  }
+
+  .flashcard-side {
+    padding: 11px;
+  }
+
+  .add-flashcard-card {
+    padding: 20px;
+  }
+}
