@@ -536,14 +536,16 @@ function DeckList() {
                 </p>
 
                 <div className="deck-card-meta">
-                  <span>
-                    🌐 {getLanguage(deck)}
-                  </span>
-
-                  <span>
-                    📚 {getCardCount(deck)} cards
-                  </span>
-                </div>
+  <span>
+    📚{" "}
+    {Array.isArray(deck.flashcards)
+      ? deck.flashcards.length
+      : Array.isArray(deck.cards)
+      ? deck.cards.length
+      : 0}{" "}
+    cards
+  </span>
+</div>
 
                 <div className="deck-card-actions">
 
