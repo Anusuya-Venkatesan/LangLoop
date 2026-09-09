@@ -885,10 +885,16 @@ function DeckDetails() {
     try {
       setError("");
 
+      // const payload = {
+      //   question: front.trim(),
+      //   answer: back.trim(),
+      // };
       const payload = {
-        question: front.trim(),
-        answer: back.trim(),
-      };
+  frontText: front.trim(),
+  backText: back.trim(),
+  question: front.trim(),
+  answer: back.trim(),
+};
 
       const response = await api.post(
         `/decks/${id}/cards`,
