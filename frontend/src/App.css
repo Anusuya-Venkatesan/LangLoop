@@ -370,7 +370,7 @@ body,
 .dashboard-workload-card {
   min-height: 250px;
   padding: 20px;
-  background: white;
+  background: rgb(226, 137, 137);
   border: 1px solid #e5e7eb;
   border-radius: 15px;
   box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
@@ -495,7 +495,7 @@ body,
     #7c3aed
   );
   border-radius: 15px;
-  color: white;
+  color: rgb(249, 248, 248);
   box-shadow: 0 8px 25px rgba(109, 40, 217, 0.18);
 }
 
