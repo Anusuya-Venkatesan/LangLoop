@@ -2034,7 +2034,7 @@ main.deck-list-page .deck-description {
 
 /* ================= CREATED BY ================= */
 
-main.deck-list-page .deck-created-by {
+.deck-list-page .deck-created-by {
   margin: 0 0 18px !important;
   padding: 0 !important;
 
@@ -2048,7 +2048,7 @@ main.deck-list-page .deck-created-by {
 
 /* ================= CARD META ================= */
 
-main.deck-list-page .deck-card-meta {
+.deck-list-page .deck-card-meta {
   width: 100% !important;
 
   display: flex !important;
@@ -2060,7 +2060,7 @@ main.deck-list-page .deck-card-meta {
   padding: 0 !important;
 }
 
-main.deck-list-page .deck-card-meta span {
+.deck-list-page .deck-card-meta span {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2087,7 +2087,7 @@ main.deck-list-page .deck-card-meta span {
 
 /* ================= BUTTON AREA ================= */
 
-main.deck-list-page .deck-card-actions {
+.deck-list-page .deck-card-actions {
   width: 100% !important;
 
   display: flex !important;
@@ -2102,7 +2102,7 @@ main.deck-list-page .deck-card-actions {
 
 /* ================= ALL BUTTONS ================= */
 
-main.deck-list-page .deck-card-actions button {
+.deck-list-page .deck-card-actions button {
   width: auto !important;
 
   height: 40px !important;
@@ -2126,7 +2126,7 @@ main.deck-list-page .deck-card-actions button {
 
 /* ================= STUDY NOW ================= */
 
-main.deck-list-page .study-deck-button {
+.deck-list-page .study-deck-button {
   min-width: 106px !important;
 
   background: #2563eb !important;
@@ -2135,7 +2135,7 @@ main.deck-list-page .study-deck-button {
   border: 1px solid #2563eb !important;
 }
 
-main.deck-list-page .study-deck-button:hover {
+.deck-list-page .study-deck-button:hover {
   background: #1d4ed8 !important;
   border-color: #1d4ed8 !important;
 }
@@ -2143,7 +2143,7 @@ main.deck-list-page .study-deck-button:hover {
 
 /* ================= MANAGE CARDS ================= */
 
-main.deck-list-page .manage-cards-button {
+.deck-list-page .manage-cards-button {
   min-width: 130px !important;
 
   background: white !important;
@@ -2152,7 +2152,7 @@ main.deck-list-page .manage-cards-button {
   border: 1px solid #cbd5e1 !important;
 }
 
-main.deck-list-page .manage-cards-button:hover {
+.deck-list-page .manage-cards-button:hover {
   background: #f8fafc !important;
   border-color: #94a3b8 !important;
 }
@@ -2160,7 +2160,7 @@ main.deck-list-page .manage-cards-button:hover {
 
 /* ================= DELETE ================= */
 
-main.deck-list-page .delete-deck-button {
+.deck-list-page .delete-deck-button {
   min-width: 76px !important;
 
   background: white !important;
@@ -2169,7 +2169,7 @@ main.deck-list-page .delete-deck-button {
   border: 1px solid #fca5a5 !important;
 }
 
-main.deck-list-page .delete-deck-button:hover {
+.deck-list-page .delete-deck-button:hover {
   background: #fef2f2 !important;
   border-color: #ef4444 !important;
 }
@@ -2177,7 +2177,7 @@ main.deck-list-page .delete-deck-button:hover {
 
 /* ================= EDIT ================= */
 
-main.deck-list-page .edit-deck-button {
+.deck-list-page .edit-deck-button {
   min-width: 55px !important;
 
   background: white !important;
@@ -2189,7 +2189,7 @@ main.deck-list-page .edit-deck-button {
 
 /* ================= EMPTY STATE ================= */
 
-main.deck-list-page .deck-empty-state {
+.deck-list-page .deck-empty-state {
   width: 100% !important;
 
   box-sizing: border-box !important;
@@ -2212,11 +2212,11 @@ main.deck-list-page .deck-empty-state {
 
 @media (max-width: 900px) {
 
-  main.deck-list-page .deck-list-container {
+  .deck-list-page .deck-list-container {
     width: calc(100% - 50px) !important;
   }
 
-  main.deck-list-page .deck-grid {
+  .deck-list-page .deck-grid {
     grid-template-columns: 1fr !important;
   }
 }
@@ -2224,11 +2224,11 @@ main.deck-list-page .deck-empty-state {
 
 @media (max-width: 600px) {
 
-  main.deck-list-page {
+ .deck-list-page {
     padding: 30px 0 50px !important;
   }
 
-  main.deck-list-page .deck-list-container {
+  .deck-list-page .deck-list-container {
     width: calc(100% - 30px) !important;
   }
 
