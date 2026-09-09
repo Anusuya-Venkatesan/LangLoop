@@ -262,7 +262,6 @@
 
 
 
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -272,16 +271,13 @@ function DeckList() {
   const navigate = useNavigate();
 
   const authUser = useSelector((state) => state.auth?.user);
-  const reduxDecks = useSelector((state) => state.decks?.items || []);
+  const reduxDecks = useSelector(
+    (state) => state.decks?.items || []
+  );
   const reduxLoading = useSelector(
     (state) => state.decks?.loading || false
   );
 
-  /*
-   * IMPORTANT:
-   * Start with Redux decks so existing Redux state is rendered
-   * immediately. This fixes T11.
-   */
   const [decks, setDecks] = useState(reduxDecks);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -311,9 +307,42 @@ function DeckList() {
     return [];
   };
 
-  /*
-   * Fetch all decks from backend.
-   */
+  const getCardCount = (deck) => {
+    if (Array.isArray(deck?.flashcards)) {
+      return deck.flashcards.length;
+    }
+
+    if (Array.isArray(deck?.cards)) {
+      return deck.cards.length;
+    }
+
+    if (typeof deck?.cardCount === "number") {
+      return deck.cardCount;
+    }
+
+    if (typeof deck?.flashcardCount === "number") {
+      return deck.flashcardCount;
+    }
+
+    return 0;
+  };
+
+  const getLanguage = (deck) => {
+    if (deck?.languageTrack) {
+      return deck.languageTrack;
+    }
+
+    if (deck?.language) {
+      return deck.language;
+    }
+
+    if (deck?.targetLanguage) {
+      return deck.targetLanguage;
+    }
+
+    return "Language";
+  };
+
   const fetchDecks = async () => {
     try {
       setLoading(true);
@@ -345,28 +374,16 @@ function DeckList() {
     }
   };
 
-  /*
-   * Fetch decks when component mounts.
-   */
   useEffect(() => {
     fetchDecks();
   }, []);
 
-  /*
-   * Keep the local list synchronized with Redux.
-   *
-   * This fixes T11 because changes to Redux deck state
-   * immediately update the rendered list.
-   */
   useEffect(() => {
     if (Array.isArray(reduxDecks)) {
       setDecks(reduxDecks);
     }
   }, [reduxDecks]);
 
-  /*
-   * Delete deck.
-   */
   const handleDelete = async (deckId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this deck?"
@@ -379,7 +396,7 @@ function DeckList() {
     try {
       await api.delete(`/decks/${deckId}`);
 
-      alert("StudyDeck deleted successfully.");
+      window.alert("StudyDeck deleted successfully.");
 
       setDecks((currentDecks) =>
         currentDecks.filter(
@@ -389,25 +406,15 @@ function DeckList() {
     } catch (err) {
       console.error("Delete deck error:", err);
 
-      alert(
+      window.alert(
         err?.response?.data?.message ||
           "Failed to delete deck."
       );
     }
   };
 
-  /*
-   * Do NOT filter decks by creator here.
-   *
-   * T17 expects the GET /decks response to be rendered
-   * exactly as returned by the API.
-   */
   const visibleDecks = decks;
 
-  /*
-   * Only show loading when there are no already-loaded
-   * Redux decks.
-   */
   if (
     (loading || reduxLoading) &&
     visibleDecks.length === 0
@@ -421,9 +428,6 @@ function DeckList() {
     );
   }
 
-  /*
-   * Error state.
-   */
   if (error && visibleDecks.length === 0) {
     return (
       <main className="deck-list-page">
@@ -450,7 +454,6 @@ function DeckList() {
     <main className="deck-list-page">
       <div className="deck-list-container">
 
-        {/* Header */}
         <section className="deck-list-header">
           <div>
             <h1>My Study Decks</h1>
@@ -474,7 +477,6 @@ function DeckList() {
           )}
         </section>
 
-        {/* Empty State */}
         {visibleDecks.length === 0 ? (
           <section className="deck-empty-state">
             <div className="deck-empty-icon">
@@ -500,7 +502,6 @@ function DeckList() {
             )}
           </section>
         ) : (
-          /* Deck Grid */
           <section className="deck-grid">
             {visibleDecks.map((deck) => (
               <article
@@ -508,42 +509,34 @@ function DeckList() {
                 className="deck-card"
               >
 
-                {/* Card Header */}
                 <div className="deck-card-header">
-                  <h2>{deck.title}</h2>
+                  <h2>
+                    {deck.title || "Untitled Deck"}
+                  </h2>
 
-                  {deck.isPublic && (
+                  {(deck.isPublic ||
+                    deck.public === true) && (
                     <span className="public-badge">
                       Public
                     </span>
                   )}
                 </div>
 
-                {/* Description */}
                 <p className="deck-description">
                   {deck.description ||
                     "No description available."}
                 </p>
 
-                {/* Metadata */}
                 <div className="deck-card-meta">
                   <span>
-                    {deck.languageTrack ||
-                      deck.language ||
-                      "Language"}
+                    🌐 {getLanguage(deck)}
                   </span>
 
                   <span>
-                    {Array.isArray(deck.flashcards)
-                      ? deck.flashcards.length
-                      : Array.isArray(deck.cards)
-                      ? deck.cards.length
-                      : 0}{" "}
-                    cards
+                    📚 {getCardCount(deck)} cards
                   </span>
                 </div>
 
-                {/* Actions */}
                 <div className="deck-card-actions">
 
                   <button
