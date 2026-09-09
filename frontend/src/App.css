@@ -2232,20 +2232,20 @@ main.deck-list-page .deck-empty-state {
     width: calc(100% - 30px) !important;
   }
 
-  main.deck-list-page .deck-list-header {
+  .deck-list-page .deck-list-header {
     flex-direction: column !important;
     align-items: flex-start !important;
   }
 
-  main.deck-list-page .deck-list-header h1 {
+  .deck-list-page .deck-list-header h1 {
     font-size: 31px !important;
   }
 
-  main.deck-list-page .deck-card {
+  .deck-list-page .deck-card {
     padding: 23px !important;
   }
 
-  main.deck-list-page .deck-card-actions {
+  .deck-list-page .deck-card-actions {
     flex-wrap: wrap !important;
   }
 }
