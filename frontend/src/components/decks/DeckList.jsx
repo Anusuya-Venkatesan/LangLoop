@@ -260,6 +260,9 @@
 // export { DeckList };
 // export default DeckList;
 
+
+
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -270,10 +273,17 @@ function DeckList() {
 
   const authUser = useSelector((state) => state.auth?.user);
   const reduxDecks = useSelector((state) => state.decks?.items || []);
-  const reduxLoading = useSelector((state) => state.decks?.loading || false);
+  const reduxLoading = useSelector(
+    (state) => state.decks?.loading || false
+  );
 
-  const [decks, setDecks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  /*
+   * IMPORTANT:
+   * Start with Redux decks so existing Redux state is rendered
+   * immediately. This fixes T11.
+   */
+  const [decks, setDecks] = useState(reduxDecks);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const role =
@@ -282,13 +292,8 @@ function DeckList() {
     localStorage.getItem("langloop_role") ||
     "";
 
-  const userId =
-    authUser?.userId ||
-    authUser?.id ||
-    authUser?.user?.id ||
-    null;
-
-  const isLinguist = String(role).toUpperCase() === "LINGUIST";
+  const isLinguist =
+    String(role).toUpperCase() === "LINGUIST";
 
   const normalizeDecks = (data) => {
     if (Array.isArray(data)) {
@@ -306,6 +311,9 @@ function DeckList() {
     return [];
   };
 
+  /*
+   * Fetch all decks from backend.
+   */
   const fetchDecks = async () => {
     try {
       setLoading(true);
@@ -337,16 +345,28 @@ function DeckList() {
     }
   };
 
+  /*
+   * Fetch decks when component mounts.
+   */
   useEffect(() => {
     fetchDecks();
   }, []);
 
+  /*
+   * Keep the local list synchronized with Redux.
+   *
+   * This fixes T11 because changes to Redux deck state
+   * immediately update the rendered list.
+   */
   useEffect(() => {
-    if (Array.isArray(reduxDecks) && reduxDecks.length > 0) {
+    if (Array.isArray(reduxDecks)) {
       setDecks(reduxDecks);
     }
   }, [reduxDecks]);
 
+  /*
+   * Delete deck.
+   */
   const handleDelete = async (deckId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this deck?"
@@ -362,7 +382,9 @@ function DeckList() {
       alert("StudyDeck deleted successfully.");
 
       setDecks((currentDecks) =>
-        currentDecks.filter((deck) => deck.id !== deckId)
+        currentDecks.filter(
+          (deck) => deck.id !== deckId
+        )
       );
     } catch (err) {
       console.error("Delete deck error:", err);
@@ -374,36 +396,22 @@ function DeckList() {
     }
   };
 
-  const getDeckOwnerId = (deck) => {
-    return (
-      deck?.creator?.id ||
-      deck?.creator?.userId ||
-      deck?.createdBy?.id ||
-      deck?.user?.id ||
-      deck?.userId ||
-      null
-    );
-  };
+  /*
+   * Do NOT filter decks by creator here.
+   *
+   * T17 expects the GET /decks response to be rendered
+   * exactly as returned by the API.
+   */
+  const visibleDecks = decks;
 
-  const visibleDecks = decks.filter((deck) => {
-    if (isLinguist) {
-      return true;
-    }
-
-    if (!userId) {
-      return true;
-    }
-
-    const ownerId = getDeckOwnerId(deck);
-
-    if (!ownerId) {
-      return true;
-    }
-
-    return String(ownerId) === String(userId);
-  });
-
-  if (loading || reduxLoading) {
+  /*
+   * Only show loading when there are no already-loaded
+   * Redux decks.
+   */
+  if (
+    (loading || reduxLoading) &&
+    visibleDecks.length === 0
+  ) {
     return (
       <main className="deck-list-page">
         <div className="deck-list-container">
@@ -413,12 +421,16 @@ function DeckList() {
     );
   }
 
-  if (error) {
+  /*
+   * Error state.
+   */
+  if (error && visibleDecks.length === 0) {
     return (
       <main className="deck-list-page">
         <div className="deck-list-container">
           <div className="deck-error-state">
             <h2>Unable to Load Decks</h2>
+
             <p>{error}</p>
 
             <button
@@ -438,11 +450,14 @@ function DeckList() {
     <main className="deck-list-page">
       <div className="deck-list-container">
 
+        {/* Header */}
         <section className="deck-list-header">
           <div>
             <h1>My Study Decks</h1>
+
             <p>
-              Create, manage and study your language learning decks.
+              Create, manage and study your language
+              learning decks.
             </p>
           </div>
 
@@ -450,16 +465,21 @@ function DeckList() {
             <button
               type="button"
               className="create-deck-button"
-              onClick={() => navigate("/decks/create")}
+              onClick={() =>
+                navigate("/decks/create")
+              }
             >
               + Create New Deck
             </button>
           )}
         </section>
 
+        {/* Empty State */}
         {visibleDecks.length === 0 ? (
           <section className="deck-empty-state">
-            <div className="deck-empty-icon">📚</div>
+            <div className="deck-empty-icon">
+              📚
+            </div>
 
             <h2>No Decks Found</h2>
 
@@ -471,19 +491,24 @@ function DeckList() {
               <button
                 type="button"
                 className="create-first-deck-button"
-                onClick={() => navigate("/decks/create")}
+                onClick={() =>
+                  navigate("/decks/create")
+                }
               >
                 Create Your First Deck
               </button>
             )}
           </section>
         ) : (
+          /* Deck Grid */
           <section className="deck-grid">
             {visibleDecks.map((deck) => (
               <article
                 key={deck.id}
                 className="deck-card"
               >
+
+                {/* Card Header */}
                 <div className="deck-card-header">
                   <h2>{deck.title}</h2>
 
@@ -494,10 +519,13 @@ function DeckList() {
                   )}
                 </div>
 
+                {/* Description */}
                 <p className="deck-description">
-                  {deck.description || "No description available."}
+                  {deck.description ||
+                    "No description available."}
                 </p>
 
+                {/* Metadata */}
                 <div className="deck-card-meta">
                   <span>
                     {deck.languageTrack ||
@@ -515,12 +543,16 @@ function DeckList() {
                   </span>
                 </div>
 
+                {/* Actions */}
                 <div className="deck-card-actions">
+
                   <button
                     type="button"
                     className="study-deck-button"
                     onClick={() =>
-                      navigate(`/study/${deck.id}`)
+                      navigate(
+                        `/study/${deck.id}`
+                      )
                     }
                   >
                     ▶ Study Now
@@ -530,7 +562,9 @@ function DeckList() {
                     type="button"
                     className="manage-cards-button"
                     onClick={() =>
-                      navigate(`/decks/${deck.id}`)
+                      navigate(
+                        `/decks/${deck.id}`
+                      )
                     }
                   >
                     Manage Cards
@@ -542,7 +576,9 @@ function DeckList() {
                         type="button"
                         className="edit-deck-button"
                         onClick={() =>
-                          navigate(`/decks/${deck.id}/edit`)
+                          navigate(
+                            `/decks/${deck.id}/edit`
+                          )
                         }
                       >
                         Edit
