@@ -260,90 +260,77 @@
 // export { DeckList };
 // export default DeckList;
 
-
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import api from "../../services/api";
 
-function DeckDetails() {
-  const { id } = useParams();
+function DeckList() {
   const navigate = useNavigate();
 
-  const [deck, setDeck] = useState(null);
-  const [flashcards, setFlashcards] = useState([]);
+  const authUser = useSelector((state) => state.auth?.user);
+  const reduxDecks = useSelector((state) => state.decks?.items || []);
+  const reduxLoading = useSelector((state) => state.decks?.loading || false);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-
-  const [front, setFront] = useState("");
-  const [back, setBack] = useState("");
-
+  const [decks, setDecks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [addingCard, setAddingCard] = useState(false);
-
-  const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
 
-  const normalizeCard = (card) => {
-    if (!card || typeof card !== "object") {
-      return {
-        id: Date.now(),
-        front: "",
-        back: "",
-      };
+  const role =
+    authUser?.role ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    "";
+
+  const userId =
+    authUser?.userId ||
+    authUser?.id ||
+    authUser?.user?.id ||
+    null;
+
+  const isLinguist = String(role).toUpperCase() === "LINGUIST";
+
+  const normalizeDecks = (data) => {
+    if (Array.isArray(data)) {
+      return data;
     }
 
-    return {
-      ...card,
-      id: card.id ?? Date.now(),
-      front:
-        card.front ??
-        card.frontText ??
-        card.question ??
-        card.questionText ??
-        "",
-      back:
-        card.back ??
-        card.backText ??
-        card.answer ??
-        card.answerText ??
-        card.translation ??
-        "",
-    };
+    if (Array.isArray(data?.decks)) {
+      return data.decks;
+    }
+
+    if (Array.isArray(data?.content)) {
+      return data.content;
+    }
+
+    return [];
   };
 
-  const fetchDeck = async () => {
+  const fetchDecks = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await api.get(`/decks/${id}`);
+      const response = await api.get("/decks");
 
-      const data = response?.data || {};
+      const fetchedDecks = normalizeDecks(response?.data);
 
-      setDeck(data);
-
-      setTitle(data.title || "");
-      setDescription(data.description || "");
-
-      const cards =
-        data.flashcards ||
-        data.flashCards ||
-        data.cards ||
-        [];
-
-      setFlashcards(
-        Array.isArray(cards)
-          ? cards.map(normalizeCard)
-          : []
-      );
+      setDecks(fetchedDecks);
     } catch (err) {
-      console.error("Fetch deck error:", err);
+      console.error("Fetch decks error:", err);
+
+      if (err?.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("langloop_token");
+        localStorage.removeItem("user");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+        localStorage.removeItem("langloop_role");
+      }
 
       setError(
-        err.response?.data?.message ||
-          "Failed to load deck details."
+        err?.response?.data?.message ||
+          "Failed to load decks."
       );
     } finally {
       setLoading(false);
@@ -351,557 +338,231 @@ function DeckDetails() {
   };
 
   useEffect(() => {
-    if (id) {
-      fetchDeck();
-    }
-  }, [id]);
+    fetchDecks();
+  }, []);
 
-  /*
-   * UPDATE DECK
-   */
-  const handleUpdate = async () => {
-    if (!title.trim()) {
-      setError("Title is required.");
+  useEffect(() => {
+    if (Array.isArray(reduxDecks) && reduxDecks.length > 0) {
+      setDecks(reduxDecks);
+    }
+  }, [reduxDecks]);
+
+  const handleDelete = async (deckId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this deck?"
+    );
+
+    if (!confirmed) {
       return;
     }
 
     try {
-      setSaving(true);
-      setError("");
+      await api.delete(`/decks/${deckId}`);
 
-      const payload = {
-        title: title.trim(),
-        description: description.trim(),
-      };
+      alert("StudyDeck deleted successfully.");
 
-      const response = await api.put(
-        `/decks/${id}`,
-        payload
-      );
-
-      const updatedDeck = response?.data || {};
-
-      setDeck((current) => ({
-        ...current,
-        ...updatedDeck,
-        title: updatedDeck.title || title.trim(),
-        description:
-          updatedDeck.description ||
-          description.trim(),
-      }));
-
-      setTitle(
-        updatedDeck.title || title.trim()
-      );
-
-      setDescription(
-        updatedDeck.description ||
-          description.trim()
-      );
-
-      setEditing(false);
-
-      window.alert(
-        "StudyDeck updated successfully."
+      setDecks((currentDecks) =>
+        currentDecks.filter((deck) => deck.id !== deckId)
       );
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Failed to update deck."
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+      console.error("Delete deck error:", err);
 
-  /*
-   * ADD FLASHCARD
-   */
-  const handleAddFlashcard = async () => {
-    if (!front.trim() || !back.trim()) {
-      setError(
-        "Question and answer are required."
-      );
-      return;
-    }
-
-    try {
-      setAddingCard(true);
-      setError("");
-
-      const payload = {
-        question: front.trim(),
-        answer: back.trim(),
-      };
-
-      const response = await api.post(
-        `/decks/${id}/cards`,
-        payload
-      );
-
-      const newCard = normalizeCard(
-        response?.data || payload
-      );
-
-      setFlashcards((current) => [
-        ...current,
-        newCard,
-      ]);
-
-      setFront("");
-      setBack("");
-
-      window.alert(
-        "Flashcard added successfully."
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Failed to add flashcard."
-      );
-    } finally {
-      setAddingCard(false);
-    }
-  };
-
-  /*
-   * DELETE DECK
-   */
-  const handleDeleteDeck = async () => {
-    try {
-      setError("");
-
-      const response = await api.delete(
-        `/decks/${id}`
-      );
-
-      const message =
-        typeof response?.data === "string"
-          ? response.data
-          : "StudyDeck deleted successfully.";
-
-      window.alert(message);
-
-      navigate("/decks");
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
+      alert(
+        err?.response?.data?.message ||
           "Failed to delete deck."
       );
     }
   };
 
-  /*
-   * DELETE FLASHCARD
-   */
-  const handleDeleteFlashcard = async (cardId) => {
-    try {
-      setError("");
-
-      await api.delete(
-        `/decks/cards/${cardId}`
-      );
-
-      setFlashcards((current) =>
-        current.filter(
-          (card) => card.id !== cardId
-        )
-      );
-
-      window.alert(
-        "Flashcard deleted successfully."
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Failed to delete flashcard."
-      );
-    }
+  const getDeckOwnerId = (deck) => {
+    return (
+      deck?.creator?.id ||
+      deck?.creator?.userId ||
+      deck?.createdBy?.id ||
+      deck?.user?.id ||
+      deck?.userId ||
+      null
+    );
   };
 
-  /*
-   * LOADING
-   */
-  if (loading) {
+  const visibleDecks = decks.filter((deck) => {
+    if (isLinguist) {
+      return true;
+    }
+
+    if (!userId) {
+      return true;
+    }
+
+    const ownerId = getDeckOwnerId(deck);
+
+    if (!ownerId) {
+      return true;
+    }
+
+    return String(ownerId) === String(userId);
+  });
+
+  if (loading || reduxLoading) {
     return (
-      <main className="deck-details-page">
-        <div className="deck-details-container">
-          <p>Loading deck details...</p>
+      <main className="deck-list-page">
+        <div className="deck-list-container">
+          <p>Loading decks...</p>
         </div>
       </main>
     );
   }
 
-  /*
-   * ERROR
-   */
-  if (!deck && error) {
+  if (error) {
     return (
-      <main className="deck-details-page">
-        <div className="deck-details-container">
-
-          <button
-            type="button"
-            className="deck-back-button"
-            onClick={() => navigate("/decks")}
-          >
-            ← Back to Decks
-          </button>
-
-          <div className="deck-error-card">
-            <h2>Unable to Load Deck</h2>
+      <main className="deck-list-page">
+        <div className="deck-list-container">
+          <div className="deck-error-state">
+            <h2>Unable to Load Decks</h2>
             <p>{error}</p>
 
             <button
               type="button"
-              onClick={fetchDeck}
+              onClick={fetchDecks}
+              className="retry-button"
             >
               Retry
             </button>
           </div>
-
         </div>
       </main>
     );
   }
 
   return (
-    <main className="deck-details-page">
-      <div className="deck-details-container">
+    <main className="deck-list-page">
+      <div className="deck-list-container">
 
-        {/* TOP BAR */}
-        <div className="deck-details-topbar">
-          <button
-            type="button"
-            className="deck-back-button"
-            onClick={() => navigate("/decks")}
-          >
-            ← Back to Decks
-          </button>
-        </div>
+        <section className="deck-list-header">
+          <div>
+            <h1>My Study Decks</h1>
+            <p>
+              Create, manage and study your language learning decks.
+            </p>
+          </div>
 
-        {/* HEADER */}
-        <section className="deck-details-header">
-
-          {editing ? (
-            <div className="deck-edit-form">
-
-              <div className="form-group">
-                <label htmlFor="deck-title">
-                  Title
-                </label>
-
-                <input
-                  id="deck-title"
-                  type="text"
-                  value={title}
-                  onChange={(e) =>
-                    setTitle(e.target.value)
-                  }
-                  placeholder="Deck title"
-                  autoFocus
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="deck-description">
-                  Description
-                </label>
-
-                <textarea
-                  id="deck-description"
-                  value={description}
-                  onChange={(e) =>
-                    setDescription(e.target.value)
-                  }
-                  placeholder="Deck description"
-                />
-              </div>
-
-              <div className="deck-edit-actions">
-
-                <button
-                  type="button"
-                  className="deck-save-button"
-                  onClick={handleUpdate}
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Saving..."
-                    : "Save Changes"}
-                </button>
-
-                <button
-                  type="button"
-                  className="deck-secondary-button"
-                  onClick={() => {
-                    setTitle(deck?.title || "");
-                    setDescription(
-                      deck?.description || ""
-                    );
-                    setEditing(false);
-                    setError("");
-                  }}
-                >
-                  Cancel
-                </button>
-
-              </div>
-
-            </div>
-          ) : (
-            <>
-              <div className="deck-details-heading">
-
-                <div>
-                  <h1>
-                    {deck?.title || "Untitled Deck"}
-                  </h1>
-
-                  <p>
-                    {deck?.description ||
-                      "Study and manage your flashcards."}
-                  </p>
-                </div>
-
-                <span className="deck-study-badge">
-                  STUDY MODE
-                </span>
-
-              </div>
-
-              <div className="deck-details-meta">
-
-                <span>
-                  {flashcards.length} flashcards
-                </span>
-
-                <span>
-                  Public:{" "}
-                  {deck?.isPublic ? "Yes" : "No"}
-                </span>
-
-              </div>
-            </>
+          {isLinguist && (
+            <button
+              type="button"
+              className="create-deck-button"
+              onClick={() => navigate("/decks/create")}
+            >
+              + Create New Deck
+            </button>
           )}
-
         </section>
 
-        {/* ERROR MESSAGE */}
-        {error && (
-          <div className="deck-error-message">
-            {error}
-          </div>
-        )}
+        {visibleDecks.length === 0 ? (
+          <section className="deck-empty-state">
+            <div className="deck-empty-icon">📚</div>
 
-        {!editing && (
-          <>
-            {/* ACTION BUTTONS */}
-            <div className="deck-action-row">
+            <h2>No Decks Found</h2>
 
+            <p>
+              You don't have any study decks yet.
+            </p>
+
+            {isLinguist && (
               <button
                 type="button"
-                className="deck-study-button"
-                onClick={() =>
-                  navigate(`/study/${id}`)
-                }
+                className="create-first-deck-button"
+                onClick={() => navigate("/decks/create")}
               >
-                ▶ Study Now
+                Create Your First Deck
               </button>
-
-              <button
-                type="button"
-                className="deck-edit-button"
-                onClick={() => {
-                  setTitle(deck?.title || "");
-                  setDescription(
-                    deck?.description || ""
-                  );
-                  setEditing(true);
-                  setError("");
-                }}
+            )}
+          </section>
+        ) : (
+          <section className="deck-grid">
+            {visibleDecks.map((deck) => (
+              <article
+                key={deck.id}
+                className="deck-card"
               >
-                ✎ Edit Deck
-              </button>
+                <div className="deck-card-header">
+                  <h2>{deck.title}</h2>
 
-              <button
-                type="button"
-                className="deck-delete-button"
-                onClick={handleDeleteDeck}
-              >
-                🗑 Delete Deck
-              </button>
-
-            </div>
-
-            {/* FLASHCARDS + ADD CARD */}
-            <section className="flashcard-layout">
-
-              {/* CURRENT FLASHCARDS */}
-              <div className="flashcard-list-card">
-
-                <div className="flashcard-list-header">
-                  <div>
-                    <h2>
-                      Current Flashcards (
-                      {flashcards.length})
-                    </h2>
-
-                    <p>
-                      Manage the flashcards in this
-                      deck.
-                    </p>
-                  </div>
+                  {deck.isPublic && (
+                    <span className="public-badge">
+                      Public
+                    </span>
+                  )}
                 </div>
 
-                {flashcards.length === 0 ? (
-                  <div className="flashcard-empty-state">
+                <p className="deck-description">
+                  {deck.description || "No description available."}
+                </p>
 
-                    <div className="flashcard-empty-icon">
-                      +
-                    </div>
+                <div className="deck-card-meta">
+                  <span>
+                    {deck.languageTrack ||
+                      deck.language ||
+                      "Language"}
+                  </span>
 
-                    <h3>
-                      No Flashcards Available
-                    </h3>
-
-                    <p>
-                      Add a flashcard using the
-                      panel on the right.
-                    </p>
-
-                  </div>
-                ) : (
-                  <div className="flashcard-items">
-
-                    {flashcards.map((card, index) => (
-                      <div
-                        key={card.id || index}
-                        className="flashcard-item"
-                      >
-
-                        <div>
-                          <span>
-                            Q{index + 1}
-                          </span>
-
-                          <strong>
-                            {card.front}
-                          </strong>
-
-                          <p>
-                            {card.back}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDeleteFlashcard(
-                              card.id
-                            )
-                          }
-                        >
-                          Delete
-                        </button>
-
-                      </div>
-                    ))}
-
-                  </div>
-                )}
-
-              </div>
-
-              {/* ADD FLASHCARD */}
-              <div className="add-flashcard-card">
-
-                <div className="add-flashcard-header">
-
-                  <div className="add-flashcard-icon">
-                    +
-                  </div>
-
-                  <div>
-                    <h2>
-                      Add New Flashcard
-                    </h2>
-
-                    <p>
-                      Add a new card to this deck.
-                    </p>
-                  </div>
-
+                  <span>
+                    {Array.isArray(deck.flashcards)
+                      ? deck.flashcards.length
+                      : Array.isArray(deck.cards)
+                      ? deck.cards.length
+                      : 0}{" "}
+                    cards
+                  </span>
                 </div>
 
-                <div className="flashcard-form">
-
-                  <div className="form-group">
-
-                    <label htmlFor="front">
-                      Question
-                    </label>
-
-                    <input
-                      id="front"
-                      type="text"
-                      value={front}
-                      onChange={(e) =>
-                        setFront(e.target.value)
-                      }
-                      placeholder="e.g., Hello"
-                    />
-
-                  </div>
-
-                  <div className="form-group">
-
-                    <label htmlFor="back">
-                      Answer
-                    </label>
-
-                    <input
-                      id="back"
-                      type="text"
-                      value={back}
-                      onChange={(e) =>
-                        setBack(e.target.value)
-                      }
-                      placeholder="e.g., Hola"
-                    />
-
-                  </div>
+                <div className="deck-card-actions">
+                  <button
+                    type="button"
+                    className="study-deck-button"
+                    onClick={() =>
+                      navigate(`/study/${deck.id}`)
+                    }
+                  >
+                    ▶ Study Now
+                  </button>
 
                   <button
                     type="button"
-                    className="add-card-button"
-                    onClick={handleAddFlashcard}
-                    disabled={addingCard}
+                    className="manage-cards-button"
+                    onClick={() =>
+                      navigate(`/decks/${deck.id}`)
+                    }
                   >
-                    {addingCard
-                      ? "Adding..."
-                      : "+ Add to Deck"}
+                    Manage Cards
                   </button>
 
+                  {isLinguist && (
+                    <>
+                      <button
+                        type="button"
+                        className="edit-deck-button"
+                        onClick={() =>
+                          navigate(`/decks/${deck.id}/edit`)
+                        }
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        className="delete-deck-button"
+                        onClick={() =>
+                          handleDelete(deck.id)
+                        }
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
                 </div>
-
-              </div>
-
-            </section>
-
-            {/* BOTTOM BACK */}
-            <div className="deck-bottom-actions">
-
-              <button
-                type="button"
-                className="deck-secondary-button"
-                onClick={() => navigate("/decks")}
-              >
-                ← Back
-              </button>
-
-            </div>
-          </>
+              </article>
+            ))}
+          </section>
         )}
 
       </div>
@@ -909,5 +570,4 @@ function DeckDetails() {
   );
 }
 
-export { DeckDetails };
-export default DeckDetails;
+export default DeckList;
