@@ -1748,3 +1748,44 @@ body,
     font-size: 26px !important;
   }
 }
+
+
+
+
+
+
+
+
+
+/* Password strength inside password box */
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 100px !important;
+}
+
+.password-strength {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  pointer-events: none;
+}
+
+.password-strength.weak {
+  color: #ef4444;
+}
+
+.password-strength.medium {
+  color: #f59e0b;
+}
+
+.password-strength.strong {
+  color: #16a34a;
+}
