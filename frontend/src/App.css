@@ -565,7 +565,7 @@ body,
   display: flex;
   flex-direction: column;
   padding: 20px;
-  background: white;
+  background: rgba(165, 197, 248, 0.924);
   border: 1px solid #e5e7eb;
   border-radius: 15px;
   box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
