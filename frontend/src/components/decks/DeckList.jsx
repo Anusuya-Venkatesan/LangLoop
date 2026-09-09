@@ -536,6 +536,20 @@ function DeckList() {
                 </p>
 
                 <div className="deck-card-meta">
+  <span
+    className={`deck-level-badge ${
+      deck.level
+        ? deck.level.toLowerCase()
+        : "beginner"
+    }`}
+  >
+    {deck.level?.toLowerCase() === "advanced"
+      ? "🔴 Advanced"
+      : deck.level?.toLowerCase() === "intermediate"
+      ? "🟡 Intermediate"
+      : "🟢 Beginner"}
+  </span>
+
   <span>
     📚{" "}
     {Array.isArray(deck.flashcards)
