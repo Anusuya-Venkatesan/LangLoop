@@ -22,7 +22,7 @@ body,
 
 .dashboard-page {
   min-height: calc(100vh - 68px);
-  padding: 35px 20px 55px;
+  padding: 35px 100px 55px;
   background:
     radial-gradient(
       circle at 5% 0%,
