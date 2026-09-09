@@ -77,7 +77,6 @@
 // }
 // }
 
-
 package com.example.demo.service;
 
 import com.example.demo.dto.DeckRequestDto;
@@ -87,7 +86,6 @@ import com.example.demo.repository.StudyDeckRepository;
 import com.example.demo.repository.SystemUserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -109,7 +107,6 @@ public class DeckManagementServiceImpl
     // =========================================================
 
     @Override
-    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
     public StudyDeck createDeck(DeckRequestDto dto) {
 
         Authentication authentication =
@@ -123,9 +120,7 @@ public class DeckManagementServiceImpl
                 systemUserRepository
                         .findByEmail(email)
                         .orElseThrow(() ->
-                                new RuntimeException(
-                                        "User not found"
-                                )
+                                new RuntimeException("User not found")
                         );
 
         StudyDeck deck = new StudyDeck();
@@ -143,7 +138,6 @@ public class DeckManagementServiceImpl
 
     @Override
     public List<StudyDeck> getAllDecks() {
-
         return studyDeckRepository.findAll();
     }
 
@@ -164,7 +158,6 @@ public class DeckManagementServiceImpl
     // =========================================================
 
     @Override
-    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
     public StudyDeck updateDeck(
             Long id,
             DeckRequestDto dto) {
@@ -189,7 +182,6 @@ public class DeckManagementServiceImpl
     // =========================================================
 
     @Override
-    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
     public void deleteDeck(Long id) {
 
         StudyDeck deck =
