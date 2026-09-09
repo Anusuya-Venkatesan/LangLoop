@@ -378,11 +378,17 @@ function DeckList() {
     fetchDecks();
   }, []);
 
+  // useEffect(() => {
+  //   if (Array.isArray(reduxDecks)) {
+  //     setDecks(reduxDecks);
+  //   }
+  // }, [reduxDecks]);
+
   useEffect(() => {
-    if (Array.isArray(reduxDecks)) {
-      setDecks(reduxDecks);
-    }
-  }, [reduxDecks]);
+  if (Array.isArray(reduxDecks) && reduxDecks.length > 0) {
+    setDecks(reduxDecks);
+  }
+}, [reduxDecks]);
 
   const handleDelete = async (deckId) => {
     const confirmed = window.confirm(
