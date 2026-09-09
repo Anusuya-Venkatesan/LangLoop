@@ -2258,3 +2258,493 @@ body,
     width: 100% !important;
   }
 }
+
+
+
+
+
+/* =========================================================
+   DECKS PAGE - FINAL OVERRIDE
+========================================================= */
+
+main.deck-list-page {
+  width: 100% !important;
+  min-height: calc(100vh - 76px) !important;
+  padding: 48px 30px 70px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  background: #f7f9fc !important;
+}
+
+main.deck-list-page .deck-list-container {
+  width: 100% !important;
+  max-width: 1050px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+
+/* ================= HEADER ================= */
+
+main.deck-list-page .deck-list-header {
+  width: 100% !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  margin: 0 0 40px !important;
+  padding: 0 !important;
+  gap: 30px !important;
+}
+
+main.deck-list-page .deck-list-header h1 {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+
+  color: #0f172a !important;
+
+  font-family: "Inter", sans-serif !important;
+  font-size: 38px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+
+  letter-spacing: -1px !important;
+}
+
+main.deck-list-page .deck-list-header p {
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: #52729b !important;
+
+  font-family: "Inter", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
+
+
+/* ================= CREATE BUTTON ================= */
+
+main.deck-list-page .create-deck-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: auto !important;
+  height: 42px !important;
+
+  padding: 0 18px !important;
+  margin: 0 !important;
+
+  background: #2563eb !important;
+  color: #ffffff !important;
+
+  border: none !important;
+  border-radius: 7px !important;
+
+  font-family: "Inter", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+
+  cursor: pointer !important;
+}
+
+
+/* ================= GRID ================= */
+
+main.deck-list-page .deck-grid {
+  width: 100% !important;
+
+  display: grid !important;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+  gap: 26px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* ================= CARD ================= */
+
+main.deck-list-page .deck-card {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 286px !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+  padding: 29px !important;
+
+  background: #ffffff !important;
+
+  border: 1px solid #dbe3ed !important;
+  border-radius: 14px !important;
+
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.04) !important;
+
+  overflow: visible !important;
+}
+
+main.deck-list-page .deck-card:hover {
+  transform: translateY(-3px) !important;
+
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.08) !important;
+}
+
+
+/* ================= CARD HEADER ================= */
+
+main.deck-list-page .deck-card-header {
+  width: 100% !important;
+
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+
+  margin: 0 0 11px !important;
+  padding: 0 !important;
+
+  gap: 15px !important;
+}
+
+main.deck-list-page .deck-card-header h2 {
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: #111827 !important;
+
+  font-family: "Inter", sans-serif !important;
+
+  font-size: 23px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+
+  letter-spacing: -0.4px !important;
+}
+
+
+/* ================= DESCRIPTION ================= */
+
+main.deck-list-page .deck-description {
+  display: block !important;
+
+  min-height: 25px !important;
+
+  margin: 0 0 30px !important;
+  padding: 0 !important;
+
+  color: #52729b !important;
+
+  font-family: "Inter", sans-serif !important;
+
+  font-size: 16px !important;
+  font-weight: 400 !important;
+
+  line-height: 1.5 !important;
+}
+
+
+/* ================= CREATED BY ================= */
+
+main.deck-list-page .deck-created-by {
+  display: block !important;
+
+  margin: 0 0 17px !important;
+  padding: 0 !important;
+
+  color: #8aa1bf !important;
+
+  font-family: "Inter", sans-serif !important;
+
+  font-size: 14px !important;
+  font-weight: 400 !important;
+
+  line-height: 1.4 !important;
+}
+
+
+/* ================= META ================= */
+
+main.deck-list-page .deck-card-meta {
+  width: 100% !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  gap: 9px !important;
+
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+
+  border: none !important;
+}
+
+main.deck-list-page .deck-card-meta span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: auto !important;
+  height: auto !important;
+
+  margin: 0 !important;
+  padding: 7px 11px !important;
+
+  background: #f1f5f9 !important;
+
+  border: none !important;
+  border-radius: 5px !important;
+
+  color: #1e3a5f !important;
+
+  font-family: "Inter", sans-serif !important;
+
+  font-size: 12px !important;
+  font-weight: 600 !important;
+
+  line-height: 1.2 !important;
+}
+
+
+/* ================= ACTION AREA ================= */
+
+main.deck-list-page .deck-card-actions {
+  width: 100% !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  gap: 9px !important;
+
+  flex-wrap: wrap !important;
+
+  margin: auto 0 0 !important;
+  padding: 0 !important;
+}
+
+
+/* ================= REMOVE GLOBAL BUTTON EFFECTS ================= */
+
+main.deck-list-page .deck-card-actions button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: auto !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  font-family: "Inter", sans-serif !important;
+
+  cursor: pointer !important;
+
+  white-space: nowrap !important;
+
+  transform: none;
+}
+
+
+/* ================= STUDY NOW ================= */
+
+main.deck-list-page .deck-card-actions .study-deck-button {
+  min-width: 106px !important;
+  height: 40px !important;
+
+  padding: 0 17px !important;
+
+  background: #2563eb !important;
+  color: #ffffff !important;
+
+  border: none !important;
+  border-radius: 6px !important;
+
+  font-size: 13px !important;
+  font-weight: 700 !important;
+
+  line-height: normal !important;
+}
+
+main.deck-list-page .deck-card-actions .study-deck-button:hover {
+  background: #1d4ed8 !important;
+
+  transform: translateY(-1px) !important;
+
+  box-shadow:
+    0 5px 12px rgba(37, 99, 235, 0.20) !important;
+}
+
+
+/* ================= MANAGE CARDS ================= */
+
+main.deck-list-page .deck-card-actions .manage-cards-button {
+  min-width: 130px !important;
+  height: 40px !important;
+
+  padding: 0 16px !important;
+
+  background: #ffffff !important;
+  color: #1e3a5f !important;
+
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+
+  font-size: 13px !important;
+  font-weight: 600 !important;
+
+  line-height: normal !important;
+}
+
+main.deck-list-page .deck-card-actions .manage-cards-button:hover {
+  background: #f8fafc !important;
+
+  border-color: #94a3b8 !important;
+
+  transform: translateY(-1px) !important;
+}
+
+
+/* ================= DELETE ================= */
+
+main.deck-list-page .deck-card-actions .delete-deck-button {
+  min-width: 76px !important;
+  height: 40px !important;
+
+  padding: 0 17px !important;
+
+  background: #ffffff !important;
+  color: #dc2626 !important;
+
+  border: 1px solid #fca5a5 !important;
+  border-radius: 6px !important;
+
+  font-size: 13px !important;
+  font-weight: 600 !important;
+
+  line-height: normal !important;
+}
+
+main.deck-list-page .deck-card-actions .delete-deck-button:hover {
+  background: #fef2f2 !important;
+
+  border-color: #ef4444 !important;
+
+  transform: translateY(-1px) !important;
+}
+
+
+/* ================= EDIT ================= */
+
+main.deck-list-page .deck-card-actions .edit-deck-button {
+  min-width: 55px !important;
+  height: 40px !important;
+
+  padding: 0 15px !important;
+
+  background: #ffffff !important;
+  color: #1e3a5f !important;
+
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+
+/* ================= EMPTY STATE ================= */
+
+main.deck-list-page .deck-empty-state {
+  width: 100% !important;
+  max-width: 600px !important;
+
+  margin: 60px auto !important;
+  padding: 55px 30px !important;
+
+  box-sizing: border-box !important;
+
+  background: #ffffff !important;
+
+  border: 1px solid #dbe3ed !important;
+  border-radius: 14px !important;
+
+  text-align: center !important;
+
+  box-shadow:
+    0 5px 18px rgba(15, 23, 42, 0.05) !important;
+}
+
+main.deck-list-page .deck-empty-icon {
+  width: 62px !important;
+  height: 62px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  margin: 0 auto 18px !important;
+
+  background: #eff6ff !important;
+
+  border-radius: 14px !important;
+
+  font-size: 30px !important;
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 850px) {
+
+  main.deck-list-page {
+    padding: 40px 20px 60px !important;
+  }
+
+  main.deck-list-page .deck-list-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  main.deck-list-page .deck-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  main.deck-list-page .create-deck-button {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 500px) {
+
+  main.deck-list-page {
+    padding: 30px 14px 50px !important;
+  }
+
+  main.deck-list-page .deck-card {
+    padding: 23px !important;
+    min-height: auto !important;
+  }
+
+  main.deck-list-page .deck-card-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  main.deck-list-page .deck-card-actions button {
+    width: 100% !important;
+  }
+}
