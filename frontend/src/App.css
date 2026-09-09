@@ -1867,7 +1867,7 @@ body,
    FLASHCARD DECKS PAGE - FULL WIDTH LAYOUT
 ========================================================= */
 
-main.deck-list-page {
+.deck-list-page {
   width: 100% !important;
   min-height: calc(100vh - 76px) !important;
 
@@ -1882,7 +1882,7 @@ main.deck-list-page {
 
 /* ================= MAIN CONTENT AREA ================= */
 
-main.deck-list-page .deck-list-container {
+.deck-list-page .deck-list-container {
   width: calc(100% - 120px) !important;
   max-width: 1450px !important;
 
@@ -1895,7 +1895,7 @@ main.deck-list-page .deck-list-container {
 
 /* ================= PAGE HEADER ================= */
 
-main.deck-list-page .deck-list-header {
+.deck-list-page .deck-list-header {
   width: 100% !important;
 
   display: flex !important;
@@ -1908,7 +1908,7 @@ main.deck-list-page .deck-list-header {
   box-sizing: border-box !important;
 }
 
-main.deck-list-page .deck-list-header h1 {
+.deck-list-page .deck-list-header h1 {
   margin: 0 0 12px !important;
   padding: 0 !important;
 
@@ -1922,7 +1922,7 @@ main.deck-list-page .deck-list-header h1 {
   letter-spacing: -1px !important;
 }
 
-main.deck-list-page .deck-list-header p {
+.deck-list-page .deck-list-header p {
   margin: 0 !important;
   padding: 0 !important;
 
@@ -1936,7 +1936,7 @@ main.deck-list-page .deck-list-header p {
 
 /* ================= DECK GRID ================= */
 
-main.deck-list-page .deck-grid {
+.deck-list-page .deck-grid {
   width: 100% !important;
 
   display: grid !important;
@@ -1954,7 +1954,7 @@ main.deck-list-page .deck-grid {
 
 /* ================= DECK CARD ================= */
 
-main.deck-list-page .deck-card {
+.deck-list-page .deck-card {
   width: 100% !important;
   min-width: 0 !important;
 
@@ -1980,7 +1980,7 @@ main.deck-list-page .deck-card {
     box-shadow 0.2s ease !important;
 }
 
-main.deck-list-page .deck-card:hover {
+.deck-list-page .deck-card:hover {
   transform: translateY(-3px) !important;
 
   box-shadow:
@@ -1990,7 +1990,7 @@ main.deck-list-page .deck-card:hover {
 
 /* ================= CARD TITLE ================= */
 
-main.deck-list-page .deck-card-header {
+.deck-list-page .deck-card-header {
   display: flex !important;
   align-items: flex-start !important;
   justify-content: space-between !important;
@@ -2001,7 +2001,7 @@ main.deck-list-page .deck-card-header {
   padding: 0 !important;
 }
 
-main.deck-list-page .deck-card-header h2 {
+.deck-list-page .deck-card-header h2 {
   margin: 0 !important;
   padding: 0 !important;
 
@@ -2017,7 +2017,7 @@ main.deck-list-page .deck-card-header h2 {
 
 /* ================= DESCRIPTION ================= */
 
-main.deck-list-page .deck-description {
+.deck-list-page .deck-description {
   margin: 0 0 30px !important;
   padding: 0 !important;
 
