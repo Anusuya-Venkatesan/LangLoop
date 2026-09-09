@@ -1362,7 +1362,7 @@ function DeckDetails() {
                   Question
                 </label>
 
-                <input
+                {/* <input
                   id="front"
                   type="text"
                   placeholder="e.g., What is Java?"
@@ -1370,7 +1370,15 @@ function DeckDetails() {
                   onChange={(e) =>
                     setFront(e.target.value)
                   }
-                />
+                /> */}
+
+                <input
+  id="front"
+  type="text"
+  placeholder={`e.g., ${front || "Hello"}`}
+  value={front}
+  onChange={(e) => setFront(e.target.value)}
+/>
 
               </div>
 
