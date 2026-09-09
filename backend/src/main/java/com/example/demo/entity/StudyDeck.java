@@ -197,6 +197,7 @@ public class StudyDeck {
             mappedBy = "deck",
             cascade = CascadeType.ALL,
             orphanRemoval = true
+            
     )
     private List<Flashcard> flashcards;
 
