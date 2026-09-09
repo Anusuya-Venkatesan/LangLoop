@@ -470,13 +470,14 @@ body,
 }
 
 .dashboard-bar.orange {
-  background: #1d8adeda;
+  background: #fad3d3;
 }
 
 .dashboard-bar-column span {
-  color: #94a3b8;
+  color: #7eaae8;
   font-size: 7px;
 }
+//#7eaae8
 
 /* =========================================================
    LEARNING CARD
