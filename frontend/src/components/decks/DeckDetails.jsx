@@ -761,8 +761,6 @@
 // export default DeckDetails;
 
 
-
-
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
@@ -885,23 +883,21 @@ function DeckDetails() {
     try {
       setError("");
 
-      // const payload = {
-      //   question: front.trim(),
-      //   answer: back.trim(),
-      // };
       const payload = {
-  frontText: front.trim(),
-  backText: back.trim(),
-  question: front.trim(),
-  answer: back.trim(),
-};
+        frontText: front.trim(),
+        backText: back.trim(),
+        question: front.trim(),
+        answer: back.trim(),
+      };
 
       const response = await api.post(
         `/decks/${id}/cards`,
         payload
       );
 
-      const newCard = normalizeCard(response.data || payload);
+      const newCard = normalizeCard(
+        response.data || payload
+      );
 
       setFlashcards((current) => [
         ...current,
@@ -910,7 +906,6 @@ function DeckDetails() {
 
       setFront("");
       setBack("");
-
     } catch (err) {
       console.error("Add flashcard error:", err);
 
@@ -973,7 +968,6 @@ function DeckDetails() {
       setEditing(false);
 
       alert("StudyDeck updated successfully.");
-
     } catch (err) {
       console.error("Update deck error:", err);
 
@@ -1006,7 +1000,6 @@ function DeckDetails() {
       alert("Deck deleted successfully.");
 
       navigate("/decks");
-
     } catch (err) {
       console.error("Delete deck error:", err);
 
@@ -1030,16 +1023,6 @@ function DeckDetails() {
       return;
     }
 
-    /*
-      IMPORTANT:
-      App.jsx uses:
-
-      /study/:deckId
-
-      Therefore StudyMode must be opened using:
-      /study/${id}
-    */
-
     navigate(`/study/${id}`);
   };
 
@@ -1051,12 +1034,10 @@ function DeckDetails() {
     return (
       <main className="deck-details-page">
         <div className="deck-details-container">
-
           <div className="deck-details-loading">
             <div className="deck-details-spinner"></div>
             <p>Loading deck...</p>
           </div>
-
         </div>
       </main>
     );
@@ -1070,9 +1051,7 @@ function DeckDetails() {
     return (
       <main className="deck-details-page">
         <div className="deck-details-container">
-
           <div className="deck-details-error">
-
             <h2>Unable to Load Deck</h2>
 
             <p role="alert">
@@ -1094,9 +1073,7 @@ function DeckDetails() {
             >
               ← Back to Decks
             </button>
-
           </div>
-
         </div>
       </main>
     );
@@ -1108,7 +1085,6 @@ function DeckDetails() {
 
   return (
     <main className="deck-details-page">
-
       <div className="deck-details-container">
 
         {/* =====================================================
@@ -1116,7 +1092,6 @@ function DeckDetails() {
         ===================================================== */}
 
         <div className="deck-details-topbar">
-
           <button
             type="button"
             className="deck-back-button"
@@ -1124,7 +1099,6 @@ function DeckDetails() {
           >
             ← Back to Decks
           </button>
-
         </div>
 
         {/* =====================================================
@@ -1132,28 +1106,22 @@ function DeckDetails() {
         ===================================================== */}
 
         <section className="deck-details-header">
-
           <div className="deck-details-heading">
-
             <div>
-
               <h1>{deck.title}</h1>
 
               <p>
                 {deck.description ||
                   "Study and manage your flashcards."}
               </p>
-
             </div>
 
             <span className="deck-study-badge">
               STUDY MODE
             </span>
-
           </div>
 
           <div className="deck-details-meta">
-
             <span>
               {flashcards.length}{" "}
               {flashcards.length === 1
@@ -1167,9 +1135,7 @@ function DeckDetails() {
                 ? "Yes"
                 : "No"}
             </span>
-
           </div>
-
         </section>
 
         {/* =====================================================
@@ -1190,7 +1156,6 @@ function DeckDetails() {
         ===================================================== */}
 
         <div className="deck-action-row">
-
           <button
             type="button"
             className="deck-study-button"
@@ -1219,7 +1184,6 @@ function DeckDetails() {
           >
             🗑 Delete Deck
           </button>
-
         </div>
 
         {/* =====================================================
@@ -1235,9 +1199,7 @@ function DeckDetails() {
           <div className="flashcard-list-card">
 
             <div className="flashcard-list-header">
-
               <div>
-
                 <h2>
                   Current Flashcards ({flashcards.length})
                 </h2>
@@ -1245,15 +1207,11 @@ function DeckDetails() {
                 <p>
                   Manage the flashcards in this deck.
                 </p>
-
               </div>
-
             </div>
 
             {flashcards.length === 0 ? (
-
               <div className="flashcard-empty-state">
-
                 <div className="flashcard-empty-icon">
                   +
                 </div>
@@ -1266,15 +1224,10 @@ function DeckDetails() {
                   Add a flashcard using the panel
                   on the right.
                 </p>
-
               </div>
-
             ) : (
-
               <div className="flashcard-list">
-
                 {flashcards.map((card, index) => {
-
                   const normalizedCard =
                     normalizeCard(card);
 
@@ -1283,7 +1236,6 @@ function DeckDetails() {
                       className="flashcard-item"
                       key={card.id || index}
                     >
-
                       <div className="flashcard-number">
                         {String(index + 1).padStart(
                           2,
@@ -1294,7 +1246,6 @@ function DeckDetails() {
                       <div className="flashcard-content">
 
                         <div className="flashcard-side">
-
                           <span className="flashcard-label">
                             FRONT
                           </span>
@@ -1302,7 +1253,6 @@ function DeckDetails() {
                           <strong>
                             {normalizedCard.front}
                           </strong>
-
                         </div>
 
                         <div className="flashcard-divider">
@@ -1310,7 +1260,6 @@ function DeckDetails() {
                         </div>
 
                         <div className="flashcard-side">
-
                           <span className="flashcard-label">
                             BACK
                           </span>
@@ -1318,18 +1267,14 @@ function DeckDetails() {
                           <strong>
                             {normalizedCard.back}
                           </strong>
-
                         </div>
 
                       </div>
-
                     </div>
                   );
                 })}
-
               </div>
             )}
-
           </div>
 
           {/* ===================================================
@@ -1345,7 +1290,6 @@ function DeckDetails() {
               </div>
 
               <div>
-
                 <h2>
                   Add New Flashcard
                 </h2>
@@ -1353,7 +1297,6 @@ function DeckDetails() {
                 <p>
                   Add a new card to this deck.
                 </p>
-
               </div>
 
             </div>
@@ -1363,35 +1306,24 @@ function DeckDetails() {
               {/* QUESTION */}
 
               <div className="form-group">
-
                 <label htmlFor="front">
                   Question
                 </label>
 
-                {/* <input
+                <input
                   id="front"
                   type="text"
-                  placeholder="e.g., What is Java?"
+                  placeholder="e.g., Hello"
                   value={front}
                   onChange={(e) =>
                     setFront(e.target.value)
                   }
-                /> */}
-
-                <input
-  id="front"
-  type="text"
-  placeholder={`e.g., ${front || "Hello"}`}
-  value={front}
-  onChange={(e) => setFront(e.target.value)}
-/>
-
+                />
               </div>
 
               {/* ANSWER */}
 
               <div className="form-group">
-
                 <label htmlFor="back">
                   Answer
                 </label>
@@ -1399,13 +1331,16 @@ function DeckDetails() {
                 <input
                   id="back"
                   type="text"
-                  placeholder="e.g., A programming language"
+                  placeholder={
+                    front
+                      ? `e.g., ${front}`
+                      : "e.g., A programming language"
+                  }
                   value={back}
                   onChange={(e) =>
                     setBack(e.target.value)
                   }
                 />
-
               </div>
 
               {/* ADD */}
@@ -1419,7 +1354,6 @@ function DeckDetails() {
               </button>
 
             </div>
-
           </div>
 
         </section>
@@ -1435,9 +1369,7 @@ function DeckDetails() {
           >
 
             <div className="deck-edit-form-header">
-
               <div>
-
                 <h2>
                   Edit StudyDeck
                 </h2>
@@ -1445,9 +1377,7 @@ function DeckDetails() {
                 <p>
                   Update your deck information.
                 </p>
-
               </div>
-
             </div>
 
             {/* TITLE + LANGUAGE */}
@@ -1455,7 +1385,6 @@ function DeckDetails() {
             <div className="deck-edit-grid">
 
               <div className="form-group">
-
                 <label htmlFor="deck-title">
                   Deck Title
                 </label>
@@ -1470,11 +1399,9 @@ function DeckDetails() {
                   }
                   required
                 />
-
               </div>
 
               <div className="form-group">
-
                 <label htmlFor="language-track">
                   Language Track
                 </label>
@@ -1488,7 +1415,6 @@ function DeckDetails() {
                     )
                   }
                 >
-
                   <option value="">
                     Select Language
                   </option>
@@ -1516,9 +1442,7 @@ function DeckDetails() {
                   <option value="6">
                     Hindi
                   </option>
-
                 </select>
-
               </div>
 
             </div>
@@ -1526,7 +1450,6 @@ function DeckDetails() {
             {/* DESCRIPTION */}
 
             <div className="form-group">
-
               <label htmlFor="deck-description">
                 Description
               </label>
@@ -1541,7 +1464,6 @@ function DeckDetails() {
                 }
                 rows="4"
               />
-
             </div>
 
             {/* PUBLIC */}
@@ -1550,7 +1472,6 @@ function DeckDetails() {
               htmlFor="public-deck"
               className="public-checkbox"
             >
-
               <input
                 id="public-deck"
                 type="checkbox"
@@ -1565,7 +1486,6 @@ function DeckDetails() {
               <span>
                 Make this deck public
               </span>
-
             </label>
 
             {/* EDIT BUTTONS */}
@@ -1583,7 +1503,6 @@ function DeckDetails() {
                 type="button"
                 className="deck-cancel-button"
                 onClick={() => {
-
                   setTitle(
                     deck.title || ""
                   );
@@ -1598,7 +1517,6 @@ function DeckDetails() {
 
                   setEditing(false);
                   setError("");
-
                 }}
               >
                 Cancel
@@ -1614,7 +1532,6 @@ function DeckDetails() {
         ===================================================== */}
 
         <div className="deck-bottom-actions">
-
           <button
             type="button"
             className="deck-secondary-button"
@@ -1622,11 +1539,9 @@ function DeckDetails() {
           >
             ← Back
           </button>
-
         </div>
 
       </div>
-
     </main>
   );
 }
