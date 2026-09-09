@@ -6866,3 +6866,57 @@ main.deck-list-page .deck-empty-state {
     grid-template-columns: 1fr;
   }
 }
+
+
+
+
+
+
+.deck-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.deck-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* LEVEL */
+
+.deck-level-badge {
+  border: 1px solid transparent;
+}
+
+.deck-level-badge.beginner {
+  background: #ecfdf5;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+
+.deck-level-badge.intermediate {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.deck-level-badge.advanced {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+/* CARDS COUNT */
+
+.deck-card-meta span:last-child {
+  background: #f8f7ff;
+  border: 1px solid #eeeafe;
+  color: #6d28d9;
+}
