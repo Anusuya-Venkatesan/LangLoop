@@ -185,8 +185,8 @@ function Navbar() {
                 Log In
               </Link>
 
-              <Link to="/register" className="navbar-signup">
-                Sign Up
+              <Link to="/register" className="navbar-signup">Register</Link>
+                Register
               </Link>
             </>
           )}
