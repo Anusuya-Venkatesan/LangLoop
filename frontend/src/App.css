@@ -1753,29 +1753,32 @@ body,
 
 
 
+/* =========================================================
+   PASSWORD STRENGTH + REQUIREMENTS
+========================================================= */
 
-
-
-
-/* Password strength inside password box */
-.password-field {
-  position: relative;
+.password-section {
+  width: 100%;
 }
 
-.password-field input {
-  padding-right: 100px !important;
+.password-section > input {
+  margin-bottom: 7px !important;
 }
+
+
+/* Password strength BELOW input */
 
 .password-strength {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  margin: 0 0 10px;
 
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
 
-  pointer-events: none;
+  color: #64748b;
+}
+
+.password-strength strong {
+  font-weight: 700;
 }
 
 .password-strength.weak {
@@ -1788,4 +1791,48 @@ body,
 
 .password-strength.strong {
   color: #16a34a;
+}
+
+
+/* Requirements box */
+
+.password-requirements {
+  width: 100%;
+  box-sizing: border-box;
+
+  margin: 0 0 20px !important;
+  padding: 12px 14px !important;
+
+  background: #f8f7ff;
+
+  border: 1px solid #e9e5ff;
+  border-radius: 8px;
+}
+
+.password-requirements strong {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #475569;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.requirement {
+  margin: 2px 0;
+
+  color: #64748b;
+
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.requirement.valid {
+  color: #16a34a;
+}
+
+.requirement.valid::first-letter {
+  font-weight: 700;
 }
