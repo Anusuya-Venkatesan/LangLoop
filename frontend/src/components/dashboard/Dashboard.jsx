@@ -67,7 +67,8 @@ function Dashboard() {
   };
 
   const handleStartSession = () => {
-    navigate("/study/1");
+    const selectedDeckId = localStorage.getItem("selectedDeckId");
+    navigate(selectedDeckId ? `/study/${selectedDeckId}` : "/study");
   };
 
   const handleViewDecks = () => {
