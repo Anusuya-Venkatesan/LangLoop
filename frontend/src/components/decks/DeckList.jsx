@@ -259,75 +259,117 @@ function DeckList() {
           </section>
         ) : (
           <section className="deck-grid">
-            {visibleDecks.map((deck) => {
+            {visibleDecks.map((deck, index) => {
               const cardCount = getCardCount(deck);
-              const level = deck.level?.toLowerCase() || "beginner";
+
+              const isDeckPublic =
+                deck.isPublic !== undefined
+                  ? Boolean(deck.isPublic)
+                  : deck.public !== undefined
+                  ? Boolean(deck.public)
+                  : String(deck.visibility).toUpperCase() === "PUBLIC";
+
+              const langObj = deck.language || deck.languageTrack;
+              const langName =
+                typeof langObj === "object"
+                  ? langObj?.name || langObj?.languageName
+                  : typeof langObj === "string" && isNaN(Number(langObj))
+                  ? langObj
+                  : deck.languageName || "";
+
+              const rawLevel =
+                (typeof langObj === "object"
+                  ? langObj?.difficultyLevel || langObj?.proficiencyLevel || langObj?.level
+                  : "") ||
+                deck.difficultyLevel ||
+                deck.level ||
+                "";
+              const level = rawLevel ? rawLevel.toLowerCase() : "";
 
               return (
                 <article
-                  key={deck.id}
+                  key={deck.id || index}
                   className="deck-card"
+                  style={{ animationDelay: `${index * 0.05}s` }}
                 >
                   <div className="deck-card-header">
                     <h2>
                       {deck.title || "Untitled Deck"}
                     </h2>
 
-                    {(deck.isPublic || deck.public === true) && (
-                      <span className="public-badge">
-                        Public
-                      </span>
-                    )}
+                    <span className={`public-badge ${isDeckPublic ? "public" : "private"}`}>
+                      {isDeckPublic ? "PUBLIC" : "PRIVATE"}
+                    </span>
                   </div>
 
                   <p className="deck-description">
                     {deck.description || "No description available."}
                   </p>
 
-                  <div className="deck-card-meta">
-                    <span
-                      className={`deck-level-badge ${level}`}
-                    >
-                      <span className="level-dot" />
-                      {level === "advanced"
-                        ? "Advanced"
-                        : level === "intermediate"
-                        ? "Intermediate"
-                        : "Beginner"}
-                    </span>
+                  {(langName || level) && (
+                    <div className="deck-associated-track">
+                      {langName && (
+                        <div className="deck-track-row">
+                          <span className="deck-track-label">Language Track:</span>
+                          <span className="deck-track-value">🌐 {langName}</span>
+                        </div>
+                      )}
+                      {level && (
+                        <div className="deck-track-row">
+                          <span className="deck-track-label">Level:</span>
+                          <span className={`deck-level-badge ${level}`}>
+                            <span className="level-dot" />
+                            {level.charAt(0).toUpperCase() + level.slice(1)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
+                  <div className="deck-card-meta">
                     <span className="deck-card-count-badge">
                       📚 {cardCount} {cardCount === 1 ? "card" : "cards"}
+                    </span>
+
+                    {langName && (
+                      <span className="deck-meta-item">
+                        🌐 {langName}
+                      </span>
+                    )}
+
+                    {level && (
+                      <span className={`deck-level-badge ${level}`}>
+                        <span className="level-dot" />
+                        {level.charAt(0).toUpperCase() + level.slice(1)}
+                      </span>
+                    )}
+
+                    <span className={`deck-visibility-badge ${isDeckPublic ? "public" : "private"}`}>
+                      {isDeckPublic ? "Public" : "Private"}
                     </span>
                   </div>
 
                   <div className="deck-card-actions">
-                    <button
-                      type="button"
-                      className="study-deck-button"
-                      onClick={() => handleStudyNow(deck)}
-                    >
-                      ▶ Study Now
-                    </button>
+                    <div className="deck-action-group primary-row">
+                      <button
+                        type="button"
+                        className="study-deck-button dashboard-primary-button"
+                        onClick={() => handleStudyNow(deck)}
+                      >
+                        ▶ Study Now
+                      </button>
 
-                    <button
-                      type="button"
-                      className="manage-cards-button"
-                      onClick={() => navigate(`/decks/${deck.id}`)}
-                    >
-                      Manage Cards
-                    </button>
-
-                    <button
-                      type="button"
-                      className="clone-deck-button"
-                      onClick={() => handleClone(deck.id)}
-                    >
-                      Clone Deck
-                    </button>
+                      <button
+                        type="button"
+                        className="manage-cards-button"
+                        onClick={() => navigate(`/decks/${deck.id}`)}
+                      >
+                        Manage Cards
+                      </button>
+                    </div>
 
                     {isLinguist && (
-                      <>
+                      <div className="deck-action-group admin-row">
                         <button
                           type="button"
                           className="edit-deck-button"
@@ -343,7 +385,15 @@ function DeckList() {
                         >
                           Delete
                         </button>
-                      </>
+
+                        <button
+                          type="button"
+                          className="clone-deck-button"
+                          onClick={() => handleClone(deck.id)}
+                        >
+                          Clone
+                        </button>
+                      </div>
                     )}
                   </div>
                 </article>

@@ -4392,3 +4392,278 @@ button, input, select, textarea {
 .view-track-button:active {
   transform: translateY(0) scale(0.99);
 }
+
+/* =========================================================
+   APPLE-INSPIRED LANGUAGE TRACKS & STUDY DECKS
+========================================================= */
+.language-track-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.language-track-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.language-track-card:hover .language-track-icon {
+  transform: scale(1.03);
+}
+
+.language-track-card-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.language-track-meta-item {
+  font-size: 0.8rem;
+  color: var(--text-body, #475569);
+  background: var(--bg-subtle, #f8fafc);
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(226, 232, 240, 0.85));
+}
+
+.language-track-meta-item .meta-label {
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+  margin-right: 4px;
+}
+
+/* Study Deck Card Enhancements */
+.deck-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #ffffff 0%, #faf9ff 100%);
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
+  animation: languageCardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.deck-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -4px rgba(99, 102, 241, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+.public-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.public-badge.public {
+  background: rgba(99, 102, 241, 0.08);
+  color: var(--brand-indigo, #6366f1);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.public-badge.private {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.deck-associated-track {
+  margin: 12px 0 6px 0;
+  padding: 10px 14px;
+  background: rgba(99, 102, 241, 0.035);
+  border-radius: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deck-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.deck-track-label {
+  color: var(--text-muted, #64748b);
+  font-weight: 500;
+}
+
+.deck-track-value {
+  color: var(--text-main, #0f172a);
+  font-weight: 600;
+}
+
+.deck-visibility-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 9999px;
+}
+
+.deck-visibility-badge.public {
+  background: rgba(99, 102, 241, 0.08);
+  color: #6366f1;
+}
+
+.deck-visibility-badge.private {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.deck-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(226, 232, 240, 0.7);
+}
+
+.deck-action-group {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.deck-action-group.primary-row {
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.deck-action-group.admin-row {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.study-deck-button,
+.manage-cards-button,
+.edit-deck-button,
+.delete-deck-button,
+.clone-deck-button {
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.study-deck-button {
+  background: var(--brand-gradient, linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%));
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.2);
+}
+
+.study-deck-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(124, 58, 237, 0.35);
+}
+
+.manage-cards-button {
+  background: #ffffff;
+  color: var(--text-main, #0f172a);
+  border: 1px solid #d1d5db;
+}
+
+.manage-cards-button:hover {
+  background: #f8fafc;
+  border-color: #9ca3af;
+  transform: translateY(-1px);
+}
+
+.edit-deck-button {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.edit-deck-button:hover {
+  background: #dbeafe;
+  transform: translateY(-1px);
+}
+
+.delete-deck-button {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #fecdd3;
+}
+
+.delete-deck-button:hover {
+  background: #ffe4e6;
+  transform: translateY(-1px);
+}
+
+.clone-deck-button {
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.clone-deck-button:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+/* Difficulty Badge Palette */
+.deck-level-badge.beginner {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.deck-level-badge.intermediate {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+
+.deck-level-badge.advanced {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #fecdd3;
+}
+
+/* Responsive Grids: 3-col Desktop, 2-col Tablet, 1-col Mobile */
+@media (min-width: 1024px) {
+  .language-tracks-grid,
+  .deck-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .language-tracks-grid,
+  .deck-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .language-tracks-grid,
+  .deck-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .deck-action-group.primary-row,
+  .deck-action-group.admin-row {
+    grid-template-columns: 1fr !important;
+  }
+}

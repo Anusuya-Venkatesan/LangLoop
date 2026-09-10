@@ -263,7 +263,7 @@ function LanguageTracks() {
                 className="create-first-deck-button"
                 onClick={() => setShowCreateForm(true)}
               >
-                Create First Track
+                Create Your First Language Track
               </button>
             )}
           </section>
@@ -293,6 +293,13 @@ function LanguageTracks() {
               const level = rawLevel ? rawLevel.toLowerCase() : null;
 
               const iso = track.isoCode || track.code || "";
+              const deckCount = Array.isArray(track.decks)
+                ? track.decks.length
+                : typeof track.deckCount === "number"
+                ? track.deckCount
+                : typeof track.decksCount === "number"
+                ? track.decksCount
+                : null;
 
               return (
                 <article
@@ -300,41 +307,48 @@ function LanguageTracks() {
                   className="language-track-card deck-card"
                   style={{ animationDelay: `${index * 0.06}s` }}
                 >
-                  <div className="language-track-card-top deck-card-header">
-                    <div className="language-track-card-icon-wrapper" aria-hidden="true">
-                      <span className="language-track-icon">🌐</span>
+                  <div className="language-track-card-top-row">
+                    <div className="language-track-header-left">
+                      <div className="language-track-card-icon-wrapper" aria-hidden="true">
+                        <span className="language-track-icon">🌐</span>
+                      </div>
+                      <div>
+                        <h2 className="language-track-title">{trackName}</h2>
+                        <span className="language-track-badge">Language Track</span>
+                      </div>
                     </div>
-                    {iso && (
-                      <span className="language-track-iso-badge public-badge" style={{ textTransform: "uppercase" }}>
-                        {iso}
+                    {level && (
+                      <span className={`deck-level-badge ${level}`}>
+                        <span className="level-dot" />
+                        {level.charAt(0).toUpperCase() + level.slice(1)}
                       </span>
                     )}
                   </div>
 
                   <div className="language-track-card-main">
-                    <h2 className="language-track-title">{trackName}</h2>
-                    <span className="language-track-badge">Language Track</span>
-
-                    {creatorText && (
-                      <p className="language-track-creator">
-                        {creatorText}
-                      </p>
-                    )}
-
                     {track.description && (
                       <p className="language-track-description deck-description">
                         {track.description}
                       </p>
                     )}
 
-                    {level && (
-                      <div className="language-track-meta deck-card-meta">
-                        <span className={`deck-level-badge ${level}`}>
-                          <span className="level-dot" />
-                          {level.charAt(0).toUpperCase() + level.slice(1)}
+                    <div className="language-track-card-meta-list">
+                      {iso && (
+                        <span className="language-track-meta-item">
+                          <span className="meta-label">ISO:</span> {iso.toUpperCase()}
                         </span>
-                      </div>
-                    )}
+                      )}
+                      {creatorText && (
+                        <span className="language-track-meta-item">
+                          <span className="meta-label">Linguist:</span> {creatorName || "Assigned"}
+                        </span>
+                      )}
+                      {deckCount !== null && (
+                        <span className="language-track-meta-item">
+                          📚 {deckCount} {deckCount === 1 ? "Study Deck" : "Study Decks"}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="language-track-card-footer">

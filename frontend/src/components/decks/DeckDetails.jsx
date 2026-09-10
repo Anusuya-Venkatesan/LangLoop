@@ -458,6 +458,11 @@ function DeckDetails() {
         <section className="deck-details-header">
           <div className="deck-details-heading">
             <div>
+              <div style={{ marginBottom: "8px" }}>
+                <span className="deck-manage-kicker" style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6366f1", background: "rgba(99, 102, 241, 0.08)", padding: "4px 10px", borderRadius: "9999px", border: "1px solid rgba(99, 102, 241, 0.2)" }}>
+                  MANAGE CARDS
+                </span>
+              </div>
               <h1>{deck.title}</h1>
 
               <p>
@@ -475,9 +480,41 @@ function DeckDetails() {
             <span className="deck-meta-pill">
               📚 {flashcards.length}{" "}
               {flashcards.length === 1
-                ? "flashcard"
-                : "flashcards"}
+                ? "card"
+                : "cards"}
             </span>
+
+            {(() => {
+              const langObj = deck?.language || deck?.languageTrack;
+              const langName =
+                (typeof langObj === "object"
+                  ? langObj?.name || langObj?.languageName
+                  : typeof langObj === "string" && isNaN(Number(langObj))
+                  ? langObj
+                  : deck?.languageName) || "";
+              return langName ? (
+                <span className="deck-meta-pill">
+                  🌐 Language Track: {langName}
+                </span>
+              ) : null;
+            })()}
+
+            {(() => {
+              const langObj = deck?.language || deck?.languageTrack;
+              const diff =
+                (typeof langObj === "object"
+                  ? langObj?.difficultyLevel || langObj?.proficiencyLevel || langObj?.level
+                  : "") ||
+                deck?.difficultyLevel ||
+                deck?.level ||
+                "";
+              return diff ? (
+                <span className={`deck-meta-pill level ${diff.toLowerCase()}`}>
+                  <span className="level-dot" />
+                  Level: {diff.charAt(0).toUpperCase() + diff.slice(1).toLowerCase()}
+                </span>
+              ) : null;
+            })()}
 
             <span className={`deck-meta-pill status ${deck.isPublic ? "public" : "private"}`}>
               <span className="status-dot" />
