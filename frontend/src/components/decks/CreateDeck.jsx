@@ -24,8 +24,69 @@ const ISO_TO_LANGUAGE = {
   sv: "Swedish",
 };
 
+const DEFAULT_ENGLISH_TRACKS = [
+  {
+    id: "default-en-beginner",
+    name: "English • Beginner",
+    trackName: "English • Beginner",
+    languageName: "English",
+    language: "English",
+    isoCode: "en",
+    difficultyLevel: "BEGINNER",
+    description: "Learn basic English vocabulary, phrases, and everyday communication.",
+    isDefault: true,
+  },
+  {
+    id: "default-en-intermediate",
+    name: "English • Intermediate",
+    trackName: "English • Intermediate",
+    languageName: "English",
+    language: "English",
+    isoCode: "en",
+    difficultyLevel: "INTERMEDIATE",
+    description: "Improve your English vocabulary, grammar, and everyday conversation skills.",
+    isDefault: true,
+  },
+  {
+    id: "default-en-advanced",
+    name: "English • Advanced",
+    trackName: "English • Advanced",
+    languageName: "English",
+    language: "English",
+    isoCode: "en",
+    difficultyLevel: "ADVANCED",
+    description: "Develop advanced English vocabulary, fluency, and complex communication skills.",
+    isDefault: true,
+  },
+];
+
+const mergeTracks = (backendList) => {
+  if (!Array.isArray(backendList) || backendList.length === 0) {
+    return DEFAULT_ENGLISH_TRACKS;
+  }
+
+  const isDuplicate = (def) => {
+    const defLevel = def.difficultyLevel.toLowerCase();
+    return backendList.some((item) => {
+      const itemName = (item.name || item.trackName || item.title || "").toLowerCase();
+      const itemIso = (item.isoCode || item.code || "").toLowerCase();
+      const itemLevel = (item.difficultyLevel || item.proficiencyLevel || item.level || "").toLowerCase();
+
+      if (itemIso === "en" && itemLevel === defLevel) return true;
+      if (itemName.includes("english") && itemName.includes(defLevel)) return true;
+      return false;
+    });
+  };
+
+  const missingDefaults = DEFAULT_ENGLISH_TRACKS.filter((def) => !isDuplicate(def));
+  return [...backendList, ...missingDefaults];
+};
+
 const getLanguageForTrack = (track) => {
   if (!track) return "";
+  if (track.languageName && typeof track.languageName === "string") {
+    return track.languageName;
+  }
   if (track.language && typeof track.language === "string") {
     return track.language;
   }
@@ -36,7 +97,7 @@ const getLanguageForTrack = (track) => {
   if (iso && ISO_TO_LANGUAGE[iso]) {
     return ISO_TO_LANGUAGE[iso];
   }
-  const rawName = track.languageName || track.name || track.title || "";
+  const rawName = track.languageName || track.name || track.trackName || track.title || "";
   for (const [, langName] of Object.entries(ISO_TO_LANGUAGE)) {
     if (rawName.toLowerCase().includes(langName.toLowerCase())) {
       return langName;
@@ -46,7 +107,24 @@ const getLanguageForTrack = (track) => {
 };
 
 const getTrackDisplayName = (track) => {
-  return track.trackName || track.name || track.languageName || track.title || "Track";
+  if (!track) return "Track";
+  const rawName = track.trackName || track.name || track.title || "";
+  const rawLevel = track.difficultyLevel || track.proficiencyLevel || track.level || "";
+  const level = rawLevel ? rawLevel.toLowerCase() : "";
+  const lang = getLanguageForTrack(track);
+
+  if (rawName && rawName.includes("•")) {
+    return rawName;
+  }
+  if (rawName && level && !rawName.toLowerCase().includes(level)) {
+    const formattedLevel = level.charAt(0).toUpperCase() + level.slice(1);
+    return `${rawName} • ${formattedLevel}`;
+  }
+  if (!rawName || rawName.toLowerCase() === "language track" || rawName.toLowerCase() === "track") {
+    const formattedLevel = level ? level.charAt(0).toUpperCase() + level.slice(1) : "";
+    return formattedLevel ? `${lang} • ${formattedLevel}` : lang;
+  }
+  return rawName;
 };
 
 function CreateDeck() {
@@ -66,7 +144,7 @@ function CreateDeck() {
   const [back, setBack] = useState("");
   const [flashcards, setFlashcards] = useState([]);
 
-  const [tracks, setTracks] = useState([]);
+  const [tracks, setTracks] = useState(DEFAULT_ENGLISH_TRACKS);
   const [loadingLanguages, setLoadingLanguages] = useState(false);
   const [languagesError, setLanguagesError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -91,13 +169,14 @@ function CreateDeck() {
       } else if (response.data && Array.isArray(response.data.data)) {
         list = response.data.data;
       }
-      setTracks(list);
+
+      setTracks(mergeTracks(list));
     } catch (err) {
       console.error("Failed to load languages:", err);
       setLanguagesError(
         err?.response?.data?.message || "Unable to load language tracks."
       );
-      setTracks([]);
+      setTracks((curr) => (curr && curr.length > 0 ? curr : DEFAULT_ENGLISH_TRACKS));
     } finally {
       setLoadingLanguages(false);
     }
