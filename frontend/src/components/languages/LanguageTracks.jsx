@@ -12,6 +12,7 @@ function LanguageTracks() {
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [success, setSuccess] = useState("");
 
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -29,11 +30,27 @@ function LanguageTracks() {
       setLoading(true);
       setError("");
       const res = await api.get("/languages");
-      const list = Array.isArray(res.data) ? res.data : [];
+      let list = [];
+      if (Array.isArray(res.data)) {
+        list = res.data;
+      } else if (res.data && Array.isArray(res.data.languages)) {
+        list = res.data.languages;
+      } else if (res.data && Array.isArray(res.data.tracks)) {
+        list = res.data.tracks;
+      } else if (res.data && Array.isArray(res.data.content)) {
+        list = res.data.content;
+      } else if (res.data && Array.isArray(res.data.data)) {
+        list = res.data.data;
+      }
       setTracks(list);
     } catch (err) {
       console.error("Failed to load language tracks:", err);
-      setError(err?.response?.data?.message || "Failed to load language tracks.");
+      setError(
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to load language tracks."
+      );
+      setTracks([]);
     } finally {
       setLoading(false);
     }
