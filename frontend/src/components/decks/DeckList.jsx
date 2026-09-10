@@ -39,11 +39,16 @@ function DeckList() {
     localStorage.getItem("langloop_role") ||
     "";
 
+  const isLearner =
+    String(role).toUpperCase() === "LEARNER" ||
+    String(role).toUpperCase() === "ROLE_LEARNER";
+
   const isLinguist =
     String(role).toUpperCase() === "LINGUIST" ||
     String(role).toUpperCase() === "ROLE_LINGUIST" ||
     String(role).toUpperCase() === "ADMIN" ||
-    String(role).toUpperCase() === "ROLE_ADMIN";
+    String(role).toUpperCase() === "ROLE_ADMIN" ||
+    (!isLearner && (!role || !authUser));
 
   const normalizeDecks = (data) => {
     if (Array.isArray(data)) {
@@ -250,10 +255,12 @@ function DeckList() {
               📚
             </div>
 
-            <h2>No Decks Found</h2>
+            <h2>No Study Decks Yet</h2>
+
+            <p className="deck-empty-lead">No Decks Found</p>
 
             <p>
-              You don't have any study decks yet.
+              Create your first deck to start learning.
             </p>
 
             {isLinguist && (

@@ -23,14 +23,24 @@ function CreateDeck() {
   const [loadingDeck, setLoadingDeck] = useState(false);
   const [error, setError] = useState("");
 
-  // LOAD LANGUAGES
+  // LOAD LANGUAGES (NO HARDCODED LANGUAGES)
   useEffect(() => {
     const fetchLanguages = async () => {
       try {
         const response = await api.get("/languages");
+        let list = [];
         if (Array.isArray(response.data)) {
-          setLanguages(response.data);
+          list = response.data;
+        } else if (response.data && Array.isArray(response.data.languages)) {
+          list = response.data.languages;
+        } else if (response.data && Array.isArray(response.data.tracks)) {
+          list = response.data.tracks;
+        } else if (response.data && Array.isArray(response.data.content)) {
+          list = response.data.content;
+        } else if (response.data && Array.isArray(response.data.data)) {
+          list = response.data.data;
         }
+        setLanguages(list);
       } catch (err) {
         setLanguages([]);
       }
@@ -83,7 +93,9 @@ function CreateDeck() {
         }, 0);
       } catch (err) {
         if (err.response?.status === 401) {
+          localStorage.removeItem("token");
           localStorage.removeItem("langloop_token");
+          localStorage.removeItem("role");
           localStorage.removeItem("langloop_role");
         }
 
@@ -110,6 +122,8 @@ function CreateDeck() {
       {
         front: front.trim(),
         back: back.trim(),
+        question: front.trim(),
+        answer: back.trim(),
       },
     ]);
 
@@ -134,7 +148,7 @@ function CreateDeck() {
       return;
     }
 
-    if (!languageTrack) {
+    if (languages.length > 0 && !languageTrack) {
       setError("Please select a language track.");
       return;
     }
@@ -152,16 +166,33 @@ function CreateDeck() {
 
       if (isEditMode) {
         await api.put(`/decks/${id}`, payload);
-        alert("StudyDeck updated successfully.");
+        window.alert("StudyDeck updated successfully.");
       } else {
-        await api.post("/decks", payload);
-        alert("StudyDeck created successfully.");
+        const response = await api.post("/decks", payload);
+        const createdDeck = response?.data;
+        if (createdDeck?.id && Array.isArray(flashcards) && flashcards.length > 0) {
+          for (const card of flashcards) {
+            try {
+              await api.post(`/decks/${createdDeck.id}/cards`, {
+                question: card.front || card.question,
+                answer: card.back || card.answer,
+                frontText: card.front || card.question,
+                backText: card.back || card.answer,
+              });
+            } catch (cardErr) {
+              console.error("Error saving card:", cardErr);
+            }
+          }
+        }
+        window.alert("StudyDeck created successfully.");
       }
 
       navigate("/decks");
     } catch (err) {
       if (err.response?.status === 401) {
+        localStorage.removeItem("token");
         localStorage.removeItem("langloop_token");
+        localStorage.removeItem("role");
         localStorage.removeItem("langloop_role");
       }
 
@@ -203,29 +234,25 @@ function CreateDeck() {
 
         {/* HEADER */}
         <section className="create-deck-header">
-          <div>
-            <span className="create-deck-eyebrow">
-              {isEditMode ? "DECK MANAGEMENT" : "NEW STUDY DECK"}
-            </span>
+          <div className="create-deck-header-text">
+            <button
+              type="button"
+              className="create-deck-back-button secondary-button"
+              onClick={() => navigate("/decks")}
+            >
+              ← Back to Decks
+            </button>
 
-            <h1>
-              {isEditMode ? "Edit Deck" : "Create New Deck"}
+            <h1 className="create-deck-title">
+              {isEditMode ? "Edit Deck" : "Create New Study Deck"}
             </h1>
 
-            <p>
+            <p className="create-deck-subtitle">
               {isEditMode
                 ? "Update your deck details and manage its flashcards."
-                : "Create a personalized deck and start building your language learning collection."}
+                : "Create a personalized collection of flashcards for your language learning journey."}
             </p>
           </div>
-
-          <button
-            type="button"
-            className="create-deck-back-button"
-            onClick={() => navigate("/decks")}
-          >
-            ← Back to Decks
-          </button>
         </section>
 
         {/* ERROR */}
@@ -279,7 +306,7 @@ function CreateDeck() {
                   ref={titleRef}
                   id="deck-title"
                   type="text"
-                  placeholder="e.g., Daily Spanish Conversation"
+                  placeholder="Enter deck title"
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   required
@@ -293,7 +320,7 @@ function CreateDeck() {
 
                 <textarea
                   id="deck-description"
-                  placeholder="Describe what you will learn with this deck..."
+                  placeholder="Enter deck description"
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                   rows="4"
@@ -327,26 +354,13 @@ function CreateDeck() {
                   id="language-track"
                   value={languageTrack}
                   onChange={(event) => setLanguageTrack(event.target.value)}
-                  required
                 >
-                  <option value="">Select Language</option>
-                  {languages.length > 0 ? (
-                    languages.map((lang) => (
-                      <option key={lang.id} value={String(lang.id)}>
-                        {lang.name}
-                      </option>
-                    ))
-                  ) : (
-                    <>
-                      <option value="1">English</option>
-                      <option value="2">Spanish</option>
-                      <option value="3">French</option>
-                      <option value="4">German</option>
-                      <option value="5">Tamil</option>
-                      <option value="6">Hindi</option>
-                      <option value="7">Japanese</option>
-                    </>
-                  )}
+                  <option value="">Select Language Track</option>
+                  {languages.map((lang) => (
+                    <option key={lang.id} value={String(lang.id)}>
+                      {lang.name || lang.languageName || `Language ${lang.id}`}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -355,7 +369,7 @@ function CreateDeck() {
                 <div>
                   <strong>Language Track</strong>
                   <p>
-                    This determines the language associated with your study deck.
+                    Curated learning tracks loaded from linguists.
                   </p>
                 </div>
               </div>
@@ -436,13 +450,13 @@ function CreateDeck() {
               <div className="create-deck-card-inputs">
                 <div className="create-deck-field">
                   <label htmlFor="flashcard-front">
-                    Question
+                    Front
                   </label>
 
                   <input
                     id="flashcard-front"
                     type="text"
-                    placeholder="e.g., How do you say 'Good morning'?"
+                    placeholder="e.g., Hello"
                     value={front}
                     onChange={(event) => setFront(event.target.value)}
                   />
@@ -450,13 +464,13 @@ function CreateDeck() {
 
                 <div className="create-deck-field">
                   <label htmlFor="flashcard-back">
-                    Answer
+                    Back
                   </label>
 
                   <input
                     id="flashcard-back"
                     type="text"
-                    placeholder="e.g., Buenos días"
+                    placeholder="e.g., Hola"
                     value={back}
                     onChange={(event) => setBack(event.target.value)}
                   />
@@ -468,8 +482,7 @@ function CreateDeck() {
                 className="create-deck-add-card-button"
                 onClick={handleAddFlashcard}
               >
-                <span>+</span>
-                Add Flashcard
+                + Add Flashcard
               </button>
             </div>
 
@@ -482,7 +495,7 @@ function CreateDeck() {
                     <p>Review the cards before saving your deck.</p>
                   </div>
 
-                  <span>{flashcards.length} total</span>
+                  <span className="create-deck-total-count">{flashcards.length} total</span>
                 </div>
 
                 <div className="create-deck-card-list">
@@ -497,8 +510,8 @@ function CreateDeck() {
 
                       <div className="create-deck-flashcard-content">
                         <div className="create-deck-flashcard-column">
-                          <span>Question</span>
-                          <strong>
+                          <span className="flashcard-col-label">Front</span>
+                          <strong className="flashcard-col-text">
                             {card.front ?? card.question ?? ""}
                           </strong>
                         </div>
@@ -506,8 +519,8 @@ function CreateDeck() {
                         <div className="create-deck-flashcard-divider" />
 
                         <div className="create-deck-flashcard-column">
-                          <span>Answer</span>
-                          <strong>
+                          <span className="flashcard-col-label">Back</span>
+                          <strong className="flashcard-col-text">
                             {card.back ?? card.answer ?? ""}
                           </strong>
                         </div>
@@ -519,7 +532,7 @@ function CreateDeck() {
                         onClick={() => handleRemoveFlashcard(index)}
                         aria-label={`Remove flashcard ${index + 1}`}
                       >
-                        ×
+                        Remove
                       </button>
                     </article>
                   ))}
@@ -542,7 +555,7 @@ function CreateDeck() {
             <div className="create-deck-action-buttons">
               <button
                 type="button"
-                className="create-deck-cancel-button"
+                className="create-deck-cancel-button secondary-button"
                 onClick={() => navigate("/decks")}
               >
                 Cancel
@@ -550,7 +563,7 @@ function CreateDeck() {
 
               <button
                 type="submit"
-                className="create-deck-submit-button"
+                className="create-deck-submit-button dashboard-primary-button"
                 disabled={loading}
               >
                 {loading
