@@ -161,7 +161,16 @@ function CreateDeck() {
 
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
-  const [flashcards, setFlashcards] = useState([]);
+  const [flashcards, setFlashcards] = useState([
+    {
+      front: "What does How are you doing? mean?",
+      back: "A friendly way to ask someone how they are.",
+      question: "What does How are you doing? mean?",
+      answer: "A friendly way to ask someone how they are.",
+      frontText: "What does How are you doing? mean?",
+      backText: "A friendly way to ask someone how they are.",
+    },
+  ]);
 
   const [tracks, setTracks] = useState(INITIAL_DEFAULT_TRACKS);
   const [loadingLanguages, setLoadingLanguages] = useState(false);
