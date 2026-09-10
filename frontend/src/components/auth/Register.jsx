@@ -90,12 +90,17 @@ function Register() {
         email: formData.email,
         password: formData.password,
         role: formData.role,
+        nativeLanguage: formData.nativeLanguage,
       };
 
       await api.post(
         "/auth/register",
         registerData
       );
+
+      if (formData.nativeLanguage) {
+        localStorage.setItem("langloop_native_language", formData.nativeLanguage);
+      }
 
       navigate("/login");
     } catch (err) {
