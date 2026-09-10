@@ -50,7 +50,18 @@ function Dashboard() {
 
       setStats((previous) => ({
         ...previous,
-        totalDecks: decks.length,
+        totalDecks:
+          response.data?.totalDecks !== undefined
+            ? response.data.totalDecks
+            : decks.length,
+        masteredCards:
+          response.data?.masteredCards !== undefined
+            ? response.data.masteredCards
+            : previous.masteredCards,
+        dailyStreak:
+          response.data?.streak !== undefined
+            ? response.data.streak
+            : previous.dailyStreak,
       }));
     } catch (error) {
       console.log("Dashboard data could not be loaded.");
@@ -228,55 +239,67 @@ function Dashboard() {
         ===================================================== */}
         <section className="dashboard-stats">
           <div className="dashboard-stat-card">
-            <div className="dashboard-stat-icon purple">
-              📚
+            <div className="stat-card-left">
+              <div className="dashboard-stat-icon purple">
+                📚
+              </div>
+
+              <div>
+                <span className="stat-label">
+                  Total Decks
+                </span>
+
+                <strong className="stat-value">
+                  {stats.totalDecks}
+                </strong>
+              </div>
             </div>
 
-            <div>
-              <span className="stat-label">
-                Total Decks
-              </span>
-
-              <strong className="stat-value">
-                {stats.totalDecks}
-              </strong>
-            </div>
+            <span className="stat-action-arrow">→</span>
           </div>
 
           <div className="dashboard-stat-card">
-            <div className="dashboard-stat-icon blue">
-              ✓
+            <div className="stat-card-left">
+              <div className="dashboard-stat-icon blue">
+                ✓
+              </div>
+
+              <div>
+                <span className="stat-label">
+                  Mastered Cards
+                </span>
+
+                <strong className="stat-value">
+                  {stats.masteredCards}
+                </strong>
+              </div>
             </div>
 
-            <div>
-              <span className="stat-label">
-                Mastered Cards
-              </span>
-
-              <strong className="stat-value">
-                {stats.masteredCards}
-              </strong>
-            </div>
+            <span className="stat-action-arrow">→</span>
           </div>
 
           <div className="dashboard-stat-card">
-            <div className="dashboard-stat-icon orange">
-              🔥
+            <div className="stat-card-left">
+              <div className="dashboard-stat-icon orange">
+                🔥
+              </div>
+
+              <div>
+                <span className="stat-label">
+                  Daily Streak
+                </span>
+
+                <strong className="stat-value">
+                  {stats.dailyStreak}
+                </strong>
+
+                <small>
+                  Days
+                </small>
+              </div>
             </div>
 
-            <div>
-              <span className="stat-label">
-                Daily Streak
-              </span>
-
-              <strong className="stat-value">
-                {stats.dailyStreak}
-              </strong>
-
-              <small>
-                Days
-              </small>
-            </div>
+            <span className="stat-action-arrow">→</span>
           </div>
         </section>
 
@@ -289,7 +312,7 @@ function Dashboard() {
             <div className="dashboard-section-header">
               <div>
                 <h2>
-                  Learning workload
+                  Learning Progress
                 </h2>
 
                 <p>
@@ -398,10 +421,10 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* Start Learning Card */}
+          {/* Build Your Vocabulary Action Card */}
           <div className="dashboard-learning-card">
             <span className="dashboard-learning-time">
-              START LEARNING
+              BUILD YOUR VOCABULARY
             </span>
 
             <h3>
@@ -415,26 +438,37 @@ function Dashboard() {
             </span>
 
             <div className="dashboard-learning-footer">
-              <div className="dashboard-avatar">
-                {username.charAt(0).toUpperCase()}
+              <div className="dashboard-avatar-wrapper">
+                <div className="dashboard-avatar">
+                  {username.charAt(0).toUpperCase()}
+                </div>
+
+                <div>
+                  <strong>
+                    {username}
+                  </strong>
+
+                  <small>
+                    Language learner
+                  </small>
+                </div>
               </div>
 
-              <div>
-                <strong>
-                  {username}
-                </strong>
-
-                <small>
-                  Language learner
-                </small>
-              </div>
+              <button
+                type="button"
+                className="dashboard-quick-button"
+                onClick={handleViewDecks}
+                aria-label="Build your vocabulary"
+              >
+                →
+              </button>
             </div>
           </div>
 
-          {/* Quick Study Card */}
+          {/* Quick Study / Practice Your Cards Card */}
           <div className="dashboard-quick-card">
             <span className="dashboard-learning-time">
-              QUICK STUDY
+              PRACTICE YOUR CARDS
             </span>
 
             <h3>
