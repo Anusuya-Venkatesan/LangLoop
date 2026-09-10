@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
+import { useLanguage, formatDifficulty } from "../../utils/translations";
 
 const DEFAULT_ENGLISH_TRACKS = [
   {
@@ -58,6 +59,7 @@ const mergeTracks = (backendList) => {
 function LanguageTracks() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth?.user);
+  const { isTamil, t } = useLanguage();
 
   let storedUserRole = "";
   try {
@@ -180,8 +182,8 @@ function LanguageTracks() {
         {/* HEADER */}
         <section className="deck-list-header">
           <div className="deck-list-header-text">
-            <h1>Language Tracks</h1>
-            <p>Curated learning pathways created by linguists.</p>
+            <h1>{t.tracksTitle}</h1>
+            <p>{t.tracksSubtitle}</p>
           </div>
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
@@ -194,8 +196,9 @@ function LanguageTracks() {
                   setActionError("");
                   setSuccess("");
                 }}
+                aria-label="+ Create Language Track"
               >
-                {showCreateForm ? "✕ Cancel" : "+ Create Language Track"}
+                {showCreateForm ? (isTamil ? "✕ ரத்து செய்" : "✕ Cancel") : t.tracksCreateBtn}
               </button>
             )}
 
@@ -203,8 +206,9 @@ function LanguageTracks() {
               type="button"
               className="manage-cards-button secondary-button"
               onClick={() => navigate("/decks")}
+              aria-label="Back to Decks"
             >
-              Back to Decks
+              {t.tracksBackToDecks}
             </button>
           </div>
         </section>
@@ -245,10 +249,10 @@ function LanguageTracks() {
               border: "1px solid #e5e7eb",
             }}
           >
-            <h2 style={{ marginBottom: "16px" }}>New Language Track</h2>
+            <h2 style={{ marginBottom: "16px" }}>{t.tracksCreateFormTitle}</h2>
             <form onSubmit={handleCreateTrack}>
               <div className="form-group" style={{ marginBottom: "16px" }}>
-                <label htmlFor="trackName">Track Name *</label>
+                <label htmlFor="trackName">{t.tracksTrackName} *</label>
                 <input
                   id="trackName"
                   type="text"
@@ -261,7 +265,7 @@ function LanguageTracks() {
 
               <div style={{ display: "flex", gap: "16px", marginBottom: "16px", flexWrap: "wrap" }}>
                 <div className="form-group" style={{ flex: 1, minWidth: "180px" }}>
-                  <label htmlFor="isoCode">ISO Language Code *</label>
+                  <label htmlFor="isoCode">{t.tracksIsoLanguageCode} *</label>
                   <input
                     id="isoCode"
                     type="text"
@@ -273,22 +277,22 @@ function LanguageTracks() {
                 </div>
 
                 <div className="form-group" style={{ flex: 1, minWidth: "180px" }}>
-                  <label htmlFor="difficultyLevel">Difficulty Level</label>
+                  <label htmlFor="difficultyLevel">{t.tracksDifficultyLevel}</label>
                   <select
                     id="difficultyLevel"
                     value={difficultyLevel}
                     onChange={(e) => setDifficultyLevel(e.target.value)}
                     style={{ width: "100%", padding: "10px", borderRadius: "10px", border: "1px solid #d1d5db" }}
                   >
-                    <option value="BEGINNER">Beginner</option>
-                    <option value="INTERMEDIATE">Intermediate</option>
-                    <option value="ADVANCED">Advanced</option>
+                    <option value="BEGINNER">{t.tracksBeginner}</option>
+                    <option value="INTERMEDIATE">{t.tracksIntermediate}</option>
+                    <option value="ADVANCED">{t.tracksAdvanced}</option>
                   </select>
                 </div>
               </div>
 
               <div className="form-group" style={{ marginBottom: "20px" }}>
-                <label htmlFor="description">Description</label>
+                <label htmlFor="description">{t.tracksDescription}</label>
                 <textarea
                   id="description"
                   rows="3"
@@ -305,14 +309,14 @@ function LanguageTracks() {
                   className="dashboard-primary-button"
                   disabled={submitting}
                 >
-                  {submitting ? "Creating..." : "Create Track"}
+                  {submitting ? t.tracksCreating : t.tracksCreateTrack}
                 </button>
                 <button
                   type="button"
                   className="study-nav-button secondary-button"
                   onClick={() => setShowCreateForm(false)}
                 >
-                  Cancel
+                  {t.tracksCancel}
                 </button>
               </div>
             </form>
@@ -323,7 +327,7 @@ function LanguageTracks() {
         {loading && tracks.length === 0 ? (
           <div className="language-tracks-loading">
             <div className="deck-loading-spinner" />
-            <p>Loading language tracks...</p>
+            <p>{isTamil ? "மொழிக் கற்றல் பாதைகள் ஏற்றப்படுகின்றன..." : "Loading language tracks..."}</p>
           </div>
         ) : error && tracks.length === 0 ? (
           /* ERROR STATE */
@@ -331,14 +335,14 @@ function LanguageTracks() {
             <div className="deck-empty-icon" style={{ color: "#e11d48", fontSize: "3rem", marginBottom: "12px" }}>
               ⚠️
             </div>
-            <h2>Unable to Load Language Tracks</h2>
+            <h2>{isTamil ? "மொழிக் கற்றல் பாதைகளை ஏற்றுவதில் தோல்வி" : "Unable to Load Language Tracks"}</h2>
             <p className="deck-empty-text">{error}</p>
             <button
               type="button"
               className="language-tracks-retry-button"
               onClick={fetchTracks}
             >
-              Retry
+              {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
             </button>
           </section>
         ) : tracks.length === 0 ? (
@@ -347,15 +351,15 @@ function LanguageTracks() {
             <div className="deck-empty-icon" aria-hidden="true" style={{ fontSize: "3.5rem", marginBottom: "16px" }}>
               🌐
             </div>
-            <h2>No Language Tracks Yet</h2>
-            <p>Language tracks will appear here once created by linguists.</p>
+            <h2>{t.tracksEmptyTitle}</h2>
+            <p>{t.tracksEmptyDesc}</p>
             {isLinguistOrAdmin && (
               <button
                 type="button"
                 className="create-first-deck-button"
                 onClick={() => setShowCreateForm(true)}
               >
-                Create Your First Language Track
+                {t.tracksCreateBtn}
               </button>
             )}
           </section>
@@ -429,7 +433,7 @@ function LanguageTracks() {
                     {level && (
                       <span className={`deck-level-badge ${level}`}>
                         <span className="level-dot" />
-                        {level.charAt(0).toUpperCase() + level.slice(1)}
+                        {formatDifficulty(level, isTamil)}
                       </span>
                     )}
                   </div>
@@ -447,20 +451,20 @@ function LanguageTracks() {
                   <div className="language-track-card-bottom">
                     {iso && (
                       <div className="language-track-iso-badge">
-                        <span className="iso-label">ISO Code</span>
+                        <span className="iso-label">{t.tracksIsoLabel}</span>
                         <span className="iso-code-tag">{iso.toUpperCase()}</span>
                       </div>
                     )}
 
                     {creatorName && (
                       <span className="language-track-meta-chip">
-                        <span className="chip-label">Linguist:</span> {creatorName}
+                        <span className="chip-label">{t.tracksLinguist}</span> {creatorName}
                       </span>
                     )}
 
                     {deckCount !== null && (
                       <span className="language-track-meta-chip">
-                        📚 {deckCount} {deckCount === 1 ? "Study Deck" : "Study Decks"}
+                        📚 {t.tracksDecksCount(deckCount)}
                       </span>
                     )}
 
@@ -477,8 +481,9 @@ function LanguageTracks() {
                       type="button"
                       className="view-track-button dashboard-primary-button"
                       onClick={() => navigate("/decks")}
+                      aria-label="View Track"
                     >
-                      View Track
+                      {t.tracksViewTrack}
                     </button>
                   </div>
 
@@ -500,7 +505,7 @@ function LanguageTracks() {
                             style={{ padding: "6px 12px", fontSize: "0.85rem" }}
                             onClick={() => handleAssignLinguist(track.id)}
                           >
-                            Assign
+                            {t.tracksAssign}
                           </button>
                           <button
                             type="button"
@@ -521,7 +526,7 @@ function LanguageTracks() {
                             setLinguistIdInput("");
                           }}
                         >
-                          ⚙ Assign Linguist
+                          ⚙ {t.tracksAssignLinguist}
                         </button>
                       )}
                     </div>
