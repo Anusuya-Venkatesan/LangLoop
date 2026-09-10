@@ -18,9 +18,26 @@ function CreateDeck() {
   const [back, setBack] = useState("");
   const [flashcards, setFlashcards] = useState([]);
 
+  const [languages, setLanguages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingDeck, setLoadingDeck] = useState(false);
   const [error, setError] = useState("");
+
+  // LOAD LANGUAGES
+  useEffect(() => {
+    const fetchLanguages = async () => {
+      try {
+        const response = await api.get("/languages");
+        if (Array.isArray(response.data)) {
+          setLanguages(response.data);
+        }
+      } catch (err) {
+        setLanguages([]);
+      }
+    };
+
+    fetchLanguages();
+  }, []);
 
   // LOAD DECK FOR EDIT MODE
   useEffect(() => {
@@ -303,7 +320,7 @@ function CreateDeck() {
             <div className="create-deck-language-row">
               <div className="create-deck-field">
                 <label htmlFor="language-track">
-                  Target Language
+                  Language Track
                 </label>
 
                 <select
@@ -313,13 +330,23 @@ function CreateDeck() {
                   required
                 >
                   <option value="">Select Language</option>
-                  <option value="1">English</option>
-                  <option value="2">Spanish</option>
-                  <option value="3">French</option>
-                  <option value="4">German</option>
-                  <option value="5">Tamil</option>
-                  <option value="6">Hindi</option>
-                  <option value="7">Japanese</option>
+                  {languages.length > 0 ? (
+                    languages.map((lang) => (
+                      <option key={lang.id} value={String(lang.id)}>
+                        {lang.name}
+                      </option>
+                    ))
+                  ) : (
+                    <>
+                      <option value="1">English</option>
+                      <option value="2">Spanish</option>
+                      <option value="3">French</option>
+                      <option value="4">German</option>
+                      <option value="5">Tamil</option>
+                      <option value="6">Hindi</option>
+                      <option value="7">Japanese</option>
+                    </>
+                  )}
                 </select>
               </div>
 

@@ -603,11 +603,7 @@ function DeckDetails() {
                 <input
                   id="back"
                   type="text"
-                  placeholder={
-                    front
-                      ? `e.g., Translation of "${front}"`
-                      : "e.g., Hola"
-                  }
+                  placeholder="e.g., Hola"
                   value={back}
                   onChange={(e) => setBack(e.target.value)}
                 />
