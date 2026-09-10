@@ -1,14 +1,14 @@
 import React from "react";
 
-function StatCards({ decks = [] }) {
-  const totalDecks = decks.length;
+function StatCards({ decks = [], stats = {}, completedSessions: propCompleted, retentionScore: propRetention }) {
+  const totalDecks = stats.totalDecks !== undefined ? stats.totalDecks : decks.length;
 
-  const totalFlashcards = decks.reduce((total, deck) => {
+  const totalFlashcards = stats.totalFlashcards !== undefined ? stats.totalFlashcards : decks.reduce((total, deck) => {
     return total + (Array.isArray(deck.flashcards) ? deck.flashcards.length : 0);
   }, 0);
 
-  const completedSessions = 0;
-  const retentionScore = 0;
+  const completedSessions = propCompleted !== undefined ? propCompleted : (stats.completedSessions ?? 0);
+  const retentionScore = propRetention !== undefined ? propRetention : (stats.retentionScore ?? 0);
 
   return (
     <div>

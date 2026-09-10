@@ -153,36 +153,46 @@ function StudyMode() {
         setError("");
 
         let data = null;
-        try {
-          const response = await api.get(`/decks/${targetDeckId}`);
-          data = response?.data;
-        } catch (fetchErr) {
-          if (fetchErr?.response?.status === 404) {
-            try {
-              const allRes = await api.get("/decks");
-              const list = Array.isArray(allRes?.data)
-                ? allRes.data
-                : allRes?.data?.decks || allRes?.data?.content || [];
-              const found = list.find(
-                (d) => String(d.id) === String(targetDeckId)
-              );
-              if (found) {
-                data = found;
-              } else {
+        if (targetDeckId === "due") {
+          try {
+            const dueRes = await api.get("/study/due");
+            data = dueRes?.data;
+          } catch (dueErr) {
+            console.error("Failed to load due cards:", dueErr);
+            throw dueErr;
+          }
+        } else {
+          try {
+            const response = await api.get(`/decks/${targetDeckId}`);
+            data = response?.data;
+          } catch (fetchErr) {
+            if (fetchErr?.response?.status === 404) {
+              try {
+                const allRes = await api.get("/decks");
+                const list = Array.isArray(allRes?.data)
+                  ? allRes.data
+                  : allRes?.data?.decks || allRes?.data?.content || [];
+                const found = list.find(
+                  (d) => String(d.id) === String(targetDeckId)
+                );
+                if (found) {
+                  data = found;
+                } else {
+                  throw fetchErr;
+                }
+              } catch (fallbackErr) {
                 throw fetchErr;
               }
-            } catch (fallbackErr) {
+            } else {
               throw fetchErr;
             }
-          } else {
-            throw fetchErr;
           }
         }
 
         const extracted = extractDeck(data);
         let cards = extractFlashcards(data);
 
-        if (cards.length === 0 && targetDeckId) {
+        if (cards.length === 0 && targetDeckId && targetDeckId !== "due") {
           try {
             const cardsRes = await api.get(`/decks/${targetDeckId}/cards`);
             const fallbackCards = extractFlashcards(cardsRes?.data);
@@ -196,9 +206,17 @@ function StudyMode() {
 
         const activeDeck =
           extracted ||
-          (data && typeof data === "object" && !Array.isArray(data)
-            ? data
-            : null);
+          (targetDeckId === "due"
+            ? {
+                id: "due",
+                title: isTamil ? "மீளாய்வு அட்டைகள்" : "Due Flashcards",
+                description: isTamil
+                  ? "மீளாய்வு செய்ய வேண்டிய அட்டைகள்."
+                  : "Cards due for spaced-repetition review.",
+              }
+            : (data && typeof data === "object" && !Array.isArray(data)
+                ? data
+                : null));
         setDeck(activeDeck);
         setFlashcards(cards);
 
@@ -256,8 +274,9 @@ function StudyMode() {
       const incorrect = Math.max(0, totalAnswered - finalScore);
       const accuracy = totalAnswered > 0 ? (finalScore / totalAnswered) * 100 : 0;
 
+      const isDueMode = String(targetId) === "due";
       const payload = {
-        deckId: Number(targetId),
+        deckId: isDueMode ? null : Number(targetId),
         totalCardsReviewed: totalAnswered,
         correctAnswers: correct,
         incorrectAnswers: incorrect,
@@ -494,11 +513,15 @@ function StudyMode() {
               </div>
 
               <h2 className="study-now-front">
-                No flashcards available
+                {deckId === "due" || deck?.id === "due"
+                  ? (isTamil ? "மீளாய்வு செய்ய அட்டைகள் இல்லை" : "No cards due for review")
+                  : "No flashcards available"}
               </h2>
 
               <p className="study-now-empty-text">
-                Add flashcards to this deck before starting the study session.
+                {deckId === "due" || deck?.id === "due"
+                  ? (isTamil ? "அனைத்து அட்டைகளும் புதுப்பிக்கப்பட்டுள்ளன!" : "All cards are up to date! Great job staying on track with your reviews.")
+                  : "Add flashcards to this deck before starting the study session."}
               </p>
             </div>
 
