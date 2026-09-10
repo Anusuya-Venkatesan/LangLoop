@@ -161,9 +161,10 @@ public class StudySessionServiceImpl implements StudySessionService {
             if (cardReviews != null && !cardReviews.isEmpty()) {
                 for (CardReviewDto review : cardReviews) {
                     if (review.getFlashcardId() != null) {
-                        flashcardRepository.findById(review.getFlashcardId()).ifPresent(card -> {
-                            retentionMetricService.recordCardReview(user, card, review.isCorrect());
-                        });
+                        Optional<Flashcard> cardOpt = flashcardRepository.findById(review.getFlashcardId());
+                        if (cardOpt.isPresent()) {
+                            retentionMetricService.recordCardReview(user, cardOpt.get(), review.isCorrect());
+                        }
                     }
                 }
             } else if (deckId != null) {

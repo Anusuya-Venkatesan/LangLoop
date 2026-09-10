@@ -1,8 +1,12 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.CardReviewDto;
 import com.example.demo.dto.SessionResultDto;
 import com.example.demo.entity.Flashcard;
+import com.example.demo.entity.RetentionMetric;
 import com.example.demo.entity.StudySession;
+import com.example.demo.repository.SystemUserRepository;
+import com.example.demo.service.RetentionMetricService;
 import com.example.demo.service.StudySessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +23,12 @@ public class StudyController {
 
     @Autowired
     private StudySessionService studySessionService;
+
+    @Autowired
+    private RetentionMetricService retentionMetricService;
+
+    @Autowired
+    private SystemUserRepository systemUserRepository;
 
     @PostMapping("/start/{id}")
     public ResponseEntity<StudySession> startSession(
@@ -51,10 +61,37 @@ public class StudyController {
                 request.getCorrectAnswers(),
                 request.getIncorrectAnswers(),
                 request.getAccuracyRate(),
-                username
+                username,
+                request.getCardReviews()
         );
 
         return ResponseEntity.ok(session);
+    }
+
+    @PostMapping({"/review", "/cards/{cardId}/review"})
+    public ResponseEntity<RetentionMetric> reviewCard(
+            @PathVariable(required = false) Long cardId,
+            @RequestBody(required = false) CardReviewDto review) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
+                ? auth.getName()
+                : null;
+
+        Long flashcardId = (cardId != null) ? cardId : (review != null ? review.getFlashcardId() : null);
+        boolean isCorrect = review != null && review.isCorrect();
+
+        if (flashcardId == null || username == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        RetentionMetric metric = retentionMetricService.recordCardReview(
+                systemUserRepository.findByUsername(username).orElseThrow().getId(),
+                flashcardId,
+                isCorrect
+        );
+
+        return ResponseEntity.ok(metric);
     }
 
     @GetMapping("/due")
@@ -175,6 +212,26 @@ public class StudyController {
 
         public void setTotalQuestions(Integer totalQuestions) {
             this.totalQuestions = totalQuestions;
+        }
+
+        private List<CardReviewDto> cardReviews;
+        private List<CardReviewDto> reviews;
+
+        public List<CardReviewDto> getCardReviews() {
+            if (cardReviews != null) return cardReviews;
+            return reviews;
+        }
+
+        public void setCardReviews(List<CardReviewDto> cardReviews) {
+            this.cardReviews = cardReviews;
+        }
+
+        public List<CardReviewDto> getReviews() {
+            return getCardReviews();
+        }
+
+        public void setReviews(List<CardReviewDto> reviews) {
+            this.reviews = reviews;
         }
     }
 }
