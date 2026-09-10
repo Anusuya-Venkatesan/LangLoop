@@ -9,7 +9,7 @@ function DeckDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { isTamil, t } = useLanguage();
+  const { isTamil } = useLanguage();
 
   const titleRef = useRef(null);
 

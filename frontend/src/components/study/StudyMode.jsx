@@ -9,7 +9,7 @@ function StudyMode() {
   const { deckId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { isTamil, t } = useLanguage();
+  const { isTamil } = useLanguage();
 
   const user = useSelector((state) => state.auth?.user);
   const selectedDeck = useSelector(
