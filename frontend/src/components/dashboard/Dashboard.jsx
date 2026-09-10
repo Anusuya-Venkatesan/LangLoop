@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
+import { useLanguage } from "../../utils/translations";
 
 function Dashboard() {
   const navigate = useNavigate();
   const reduxUser = useSelector((state) => state.auth?.user);
+  const { isTamil, t } = useLanguage();
   const role = reduxUser?.role || localStorage.getItem("role") || "";
   const isLinguist = role === "LINGUIST" || role === "ADMIN";
 
@@ -138,7 +140,7 @@ function Dashboard() {
             onClick={() => navigate("/dashboard")}
           >
             <span className="sidebar-icon">📊</span>
-            <span className="sidebar-text">Dashboard</span>
+            <span className="sidebar-text">{t.navDashboard}</span>
           </button>
 
           <button
@@ -147,7 +149,7 @@ function Dashboard() {
             onClick={handleViewDecks}
           >
             <span className="sidebar-icon">📚</span>
-            <span className="sidebar-text">Decks</span>
+            <span className="sidebar-text">{t.navDecks}</span>
           </button>
 
           <button
@@ -156,7 +158,7 @@ function Dashboard() {
             onClick={handleStartSession}
           >
             <span className="sidebar-icon">⚡</span>
-            <span className="sidebar-text">Study</span>
+            <span className="sidebar-text">{t.navStudy}</span>
           </button>
 
           <button
@@ -165,7 +167,7 @@ function Dashboard() {
             onClick={() => navigate("/languages")}
           >
             <span className="sidebar-icon">🌐</span>
-            <span className="sidebar-text">Tracks</span>
+            <span className="sidebar-text">{isTamil ? "பாதைகள்" : "Tracks"}</span>
           </button>
         </div>
 
@@ -174,9 +176,19 @@ function Dashboard() {
             <span className="quote-star star-left">✨</span>
             <span className="quote-star star-right">⭐</span>
             <p className="sidebar-quote-text">
-              Small steps
-              <br />
-              build big fluency
+              {isTamil ? (
+                <>
+                  சிறு முயற்சிகள்
+                  <br />
+                  பெரும் வெற்றி
+                </>
+              ) : (
+                <>
+                  Small steps
+                  <br />
+                  build big fluency
+                </>
+              )}
             </p>
           </div>
 
@@ -213,6 +225,16 @@ function Dashboard() {
           3. MAIN CONTENT AREA
       ===================================================== */}
       <main className="dashboard-main-content">
+        {/* WELCOME GREETING BANNER */}
+        <div className="dashboard-welcome-banner" style={{ marginBottom: "20px" }}>
+          <h1 style={{ fontSize: "1.75rem", fontWeight: "700", color: "#111827", margin: "0 0 6px" }}>
+            {t.dashWelcome(username)}
+          </h1>
+          <p style={{ color: "#4b5563", margin: 0, fontSize: "1rem" }}>
+            {t.dashSubtitle}
+          </p>
+        </div>
+
         {/* =====================================================
             ROW 1: HERO CARD (~60%) + PROGRESS STATISTICS (~40%)
         ===================================================== */}
@@ -225,15 +247,25 @@ function Dashboard() {
                 LANGLOOP · AI-POWERED PLATFORM
               </span>
 
-              <h1>
-                Empower your future.
-                <br />
-                with a <span className="hero-gradient-text">new language.</span>
-              </h1>
+              <h2 style={{ fontSize: "1.85rem", fontWeight: 800, lineHeight: 1.25, margin: "14px 0 16px" }}>
+                {isTamil ? (
+                  <>
+                    புதிய மொழியைக் கற்று <br />
+                    உங்கள் <span className="hero-gradient-text">எதிர்காலத்தை வளப்படுத்துங்கள்.</span>
+                  </>
+                ) : (
+                  <>
+                    Empower your future.
+                    <br />
+                    with a <span className="hero-gradient-text">new language.</span>
+                  </>
+                )}
+              </h2>
 
               <p>
-                Build your vocabulary, practice regularly, and track your
-                progress with personalized language learning decks.
+                {isTamil
+                  ? "உங்கள் சொற்களஞ்சியத்தை வளர்த்து, தொடர்ந்து பயிற்சி செய்து, தனிப்பயனாக்கப்பட்ட படிப்புத் தொகுப்புகள் மூலம் உங்கள் முன்னேற்றத்தைக் கண்காணிக்கவும்."
+                  : "Build your vocabulary, practice regularly, and track your progress with personalized language learning decks."}
               </p>
 
               <div className="dashboard-hero-actions">
@@ -242,7 +274,7 @@ function Dashboard() {
                   className="dashboard-primary-button"
                   onClick={handleStartSession}
                 >
-                  <span>Start Learning</span>
+                  <span>{t.dashStartLearning}</span>
                   <span className="button-arrow">→</span>
                 </button>
 
@@ -252,7 +284,7 @@ function Dashboard() {
                   onClick={handleViewDecks}
                 >
                   <span className="dashboard-play-icon">▶</span>
-                  <span>View My Decks</span>
+                  <span>{t.dashViewMyDecks}</span>
                 </button>
               </div>
             </div>
