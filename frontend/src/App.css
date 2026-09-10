@@ -2515,6 +2515,131 @@ button, input, select, textarea {
   font-weight: 700;
 }
 
+.flashcard-delete-button {
+  height: 36px;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid var(--color-rose-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-rose-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.flashcard-delete-button:hover {
+  background: var(--color-rose-bg);
+  border-color: #f43f5e;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(244, 63, 94, 0.12);
+}
+
+.flashcard-delete-button:active {
+  transform: translateY(0);
+}
+
+.flashcard-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Flashcard Delete Confirmation Modal */
+.flashcard-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.flashcard-modal {
+  background: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.16);
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.flashcard-modal h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.flashcard-modal p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.flashcard-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.flashcard-modal-cancel {
+  height: 40px;
+  padding: 0 20px;
+  background: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-pill);
+  color: var(--text-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.flashcard-modal-cancel:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.flashcard-modal-delete {
+  height: 40px;
+  padding: 0 22px;
+  background: var(--color-rose-text);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.25);
+}
+
+.flashcard-modal-delete:hover {
+  background: #be123c;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35);
+}
+
 .add-card-button {
   width: 100%;
   height: 44px;
@@ -3853,6 +3978,26 @@ button, input, select, textarea {
 
   .study-now-rating-actions {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .flashcard-item {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .flashcard-content {
+    order: 2;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .flashcard-number {
+    order: 1;
+  }
+
+  .flashcard-delete-button {
+    order: 1;
+    margin-left: auto;
   }
 }
 
