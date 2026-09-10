@@ -1,11 +1,13 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useLanguage } from "../../utils/translations";
 
 function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
+  const { isTamil, t, setNativeLanguage } = useLanguage();
 
   const reduxUser = useSelector((state) => state.auth?.user);
   const selectedDeck = useSelector(
@@ -55,6 +57,10 @@ function Navbar() {
     navigate("/login");
   };
 
+  const toggleLanguage = () => {
+    setNativeLanguage(isTamil ? "English" : "Tamil");
+  };
+
   const isActive = (path) => {
     if (path === "/study" && location.pathname.startsWith("/study")) return true;
     return location.pathname === path;
@@ -77,35 +83,63 @@ function Navbar() {
             <Link
               to="/dashboard"
               className={`navbar-link ${isActive("/dashboard") ? "active" : ""}`}
+              aria-label="Dashboard"
             >
-              Dashboard
+              {t.navDashboard}
             </Link>
 
             <Link
               to="/decks"
               className={`navbar-link ${isActive("/decks") ? "active" : ""}`}
+              aria-label="Decks"
             >
-              Decks
+              {t.navDecks}
             </Link>
 
             <Link
               to="/languages"
               className={`navbar-link ${isActive("/languages") ? "active" : ""}`}
+              aria-label="Languages"
             >
-              Languages
+              {t.navLanguages}
             </Link>
 
             <Link
               to={currentDeckId ? `/study/${currentDeckId}` : "/study"}
               className={`navbar-link ${isActive("/study") ? "active" : ""}`}
+              aria-label="Study"
             >
-              Study
+              {t.navStudy}
             </Link>
           </div>
         )}
 
-        {/* RIGHT: Notifications, Avatar, User, Logout */}
+        {/* RIGHT: Language Toggle, Notifications, Avatar, User, Logout */}
         <div className="navbar-right">
+          {/* Quick UI Language Switcher */}
+          <button
+            type="button"
+            className="navbar-lang-toggle"
+            onClick={toggleLanguage}
+            title={isTamil ? "Switch to English UI" : "தமிழுக்கு மாற்றவும்"}
+            style={{
+              background: "rgba(99, 102, 241, 0.08)",
+              border: "1px solid rgba(99, 102, 241, 0.25)",
+              color: "#4f46e5",
+              borderRadius: "20px",
+              padding: "4px 10px",
+              fontSize: "0.8rem",
+              fontWeight: 600,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              marginRight: "6px"
+            }}
+          >
+            🌐 {isTamil ? "English" : "தமிழ்"}
+          </button>
+
           {isLoggedIn ? (
             <>
               <button
@@ -126,7 +160,7 @@ function Navbar() {
                   {username.charAt(0).toUpperCase()}
                 </span>
                 <span className="navbar-user">
-                  Hi, {username}
+                  {t.navGreeting(username)}
                 </span>
                 <span className="navbar-dropdown-arrow">▾</span>
               </div>
@@ -135,8 +169,9 @@ function Navbar() {
                 type="button"
                 className="navbar-logout"
                 onClick={handleLogout}
+                aria-label="Logout"
               >
-                Logout
+                {t.navLogout}
               </button>
             </>
           ) : (
@@ -145,14 +180,14 @@ function Navbar() {
                 to="/login"
                 className={`navbar-login ${isActive("/login") ? "active" : ""}`}
               >
-                Log In
+                {t.navLogin || "Log In"}
               </Link>
 
               <Link
                 to="/register"
                 className="navbar-signup"
               >
-                Register
+                {t.navRegister || "Register"}
               </Link>
             </div>
           )}
