@@ -660,7 +660,7 @@ function StudyMode() {
 
           <div className="study-now-card-content">
             <div className="study-now-question-number">
-              Q{cardNumber}
+              Question #{cardNumber}
             </div>
 
             <div className="study-now-label">

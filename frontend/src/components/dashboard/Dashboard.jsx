@@ -5,6 +5,7 @@ import api from "../../services/api";
 function Dashboard() {
   const navigate = useNavigate();
 
+  // eslint-disable-next-line no-unused-vars
   const [username, setUsername] = useState("User");
   const [timeframe, setTimeframe] = useState("7d");
   const [stats, setStats] = useState({
