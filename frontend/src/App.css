@@ -3454,3 +3454,41 @@ button, input, select, textarea {
     font-size: 24px;
   }
 }
+
+/* =========================================================
+   ANIMATIONS & MICRO-INTERACTIONS
+========================================================= */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-hero,
+.dashboard-stats,
+.dashboard-lower-grid,
+.ready-study-section,
+.deck-grid,
+.flashcard-layout,
+.study-now-flashcard,
+.create-deck-section,
+.auth-card {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.dashboard-stats {
+  animation-delay: 0.08s;
+}
+
+.dashboard-lower-grid {
+  animation-delay: 0.15s;
+}
+
+.ready-study-section {
+  animation-delay: 0.22s;
+}
