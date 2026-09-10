@@ -396,7 +396,7 @@ function DeckDetails() {
         <div className="deck-details-container">
           <div className="deck-details-loading">
             <div className="deck-details-spinner"></div>
-            <p>Loading deck...</p>
+            <p>{isTamil ? "தொகுப்பு ஏற்றப்படுகிறது..." : "Loading deck..."}</p>
           </div>
         </div>
       </main>
@@ -411,10 +411,10 @@ function DeckDetails() {
       <main className="deck-details-page">
         <div className="deck-details-container">
           <div className="deck-details-error">
-            <h2>Unable to Load Deck</h2>
+            <h2>{isTamil ? "தொகுப்பை ஏற்றுவதில் தோல்வி" : "Unable to Load Deck"}</h2>
 
             <p role="alert">
-              {error || "Deck not found."}
+              {error || (isTamil ? "தொகுப்பு கிடைக்கவில்லை." : "Deck not found.")}
             </p>
 
             <button
@@ -422,7 +422,7 @@ function DeckDetails() {
               className="deck-primary-button"
               onClick={fetchDeck}
             >
-              Retry
+              {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
             </button>
 
             <button
@@ -430,7 +430,7 @@ function DeckDetails() {
               className="deck-secondary-button"
               onClick={() => navigate("/decks")}
             >
-              ← Back to Decks
+              {isTamil ? "← படிப்புக் தொகுப்புகளுக்குத் திரும்பு" : "← Back to Decks"}
             </button>
           </div>
         </div>
@@ -452,7 +452,7 @@ function DeckDetails() {
             className="deck-back-button"
             onClick={() => navigate("/decks")}
           >
-            ← Back to Decks
+            {isTamil ? "← படிப்புக் தொகுப்புகளுக்குத் திரும்பு" : "← Back to Decks"}
           </button>
         </div>
 
@@ -462,28 +462,28 @@ function DeckDetails() {
             <div>
               <div style={{ marginBottom: "8px" }}>
                 <span className="deck-manage-kicker" style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6366f1", background: "rgba(99, 102, 241, 0.08)", padding: "4px 10px", borderRadius: "9999px", border: "1px solid rgba(99, 102, 241, 0.2)" }}>
-                  MANAGE CARDS
+                  {isTamil ? "அட்டைகளை நிர்வகிக்கவும்" : "MANAGE CARDS"}
                 </span>
               </div>
               <h1>{deck.title}</h1>
 
               <p>
                 {deck.description ||
-                  "Study and manage your flashcards."}
+                  (isTamil ? "உங்கள் ஃபிளாஷ்கார்டுகளைப் படித்து நிர்வகிக்கவும்." : "Study and manage your flashcards.")}
               </p>
             </div>
 
             <span className="deck-study-badge">
-              STUDY MODE
+              {isTamil ? "படிப்பு முறை" : "STUDY MODE"}
             </span>
           </div>
 
           <div className="deck-details-meta">
             <span className="deck-meta-pill">
               📚 {flashcards.length}{" "}
-              {flashcards.length === 1
-                ? "card"
-                : "cards"}
+              {isTamil
+                ? (flashcards.length === 1 ? "அட்டை" : "அட்டைகள்")
+                : (flashcards.length === 1 ? "card" : "cards")}
             </span>
 
             {(() => {
@@ -496,7 +496,7 @@ function DeckDetails() {
                   : deck?.languageName) || "";
               return langName ? (
                 <span className="deck-meta-pill">
-                  🌐 Language Track: {langName}
+                  🌐 {isTamil ? "மொழிக் கற்றல் பாதை: " : "Language Track: "}{langName}
                 </span>
               ) : null;
             })()}
@@ -513,14 +513,16 @@ function DeckDetails() {
               return diff ? (
                 <span className={`deck-meta-pill level ${diff.toLowerCase()}`}>
                   <span className="level-dot" />
-                  Level: {diff.charAt(0).toUpperCase() + diff.slice(1).toLowerCase()}
+                  {isTamil ? "நிலை: " : "Level: "}{formatDifficulty(diff, isTamil)}
                 </span>
               ) : null;
             })()}
 
             <span className={`deck-meta-pill status ${deck.isPublic ? "public" : "private"}`}>
               <span className="status-dot" />
-              {deck.isPublic ? "Public Deck" : "Private Deck"}
+              {deck.isPublic
+                ? (isTamil ? "பொதுவான தொகுப்பு" : "Public Deck")
+                : (isTamil ? "தனிப்பட்ட தொகுப்பு" : "Private Deck")}
             </span>
           </div>
         </section>
@@ -543,7 +545,7 @@ function DeckDetails() {
             className="deck-study-button"
             onClick={handleStudyNow}
           >
-            ▶ Study Now
+            {isTamil ? "▶ இப்போது படிக்கவும்" : "▶ Study Now"}
           </button>
 
           {!editing && (
@@ -555,7 +557,7 @@ function DeckDetails() {
                 setEditing(true);
               }}
             >
-              ✎ Edit Deck
+              {isTamil ? "✎ தொகுப்பைத் திருத்து" : "✎ Edit Deck"}
             </button>
           )}
 
@@ -564,7 +566,7 @@ function DeckDetails() {
             className="deck-clone-button"
             onClick={handleClone}
           >
-            📋 Clone Deck
+            {isTamil ? "📋 நகலெடு" : "📋 Clone Deck"}
           </button>
 
           <button
@@ -572,7 +574,7 @@ function DeckDetails() {
             className="deck-delete-button"
             onClick={handleDelete}
           >
-            🗑 Delete Deck
+            {isTamil ? "🗑 தொகுப்பை நீக்கு" : "🗑 Delete Deck"}
           </button>
         </div>
 
@@ -587,19 +589,20 @@ function DeckDetails() {
         >
           <div className="deck-edit-form-header">
             <div>
-              <h2>Edit StudyDeck</h2>
-              <p>Update your deck information.</p>
+              <h2>{isTamil ? "படிப்புத் தொகுப்பைத் திருத்தவும்" : "Edit StudyDeck"}</h2>
+              <p>{isTamil ? "உங்கள் தொகுப்பு தகவலைப் புதுப்பிக்கவும்." : "Update your deck information."}</p>
             </div>
           </div>
 
           <div className="deck-edit-grid">
             <div className="form-group">
               <label htmlFor="deck-title">
-                Deck Title
+                {isTamil ? "தொகுப்பின் தலைப்பு" : "Deck Title"}
               </label>
 
               <input
                 id="deck-title"
+                aria-label="Deck Title"
                 ref={titleRef}
                 type="text"
                 value={title}
@@ -610,15 +613,16 @@ function DeckDetails() {
 
             <div className="form-group">
               <label htmlFor="language-track">
-                Language Track
+                {isTamil ? "மொழிக் கற்றல் பாதை" : "Language Track"}
               </label>
 
               <select
                 id="language-track"
+                aria-label="Language Track"
                 value={languageTrack}
                 onChange={(e) => setLanguageTrack(e.target.value)}
               >
-                <option value="">Select Language</option>
+                <option value="">{isTamil ? "மொழியைத் தேர்ந்தெடுக்கவும்" : "Select Language"}</option>
                 <option value="1">English</option>
                 <option value="2">Spanish</option>
                 <option value="3">French</option>
@@ -632,11 +636,12 @@ function DeckDetails() {
 
           <div className="form-group">
             <label htmlFor="deck-description">
-              Description
+              {isTamil ? "விளக்கம்" : "Description"}
             </label>
 
             <textarea
               id="deck-description"
+              aria-label="Description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows="4"
@@ -649,11 +654,12 @@ function DeckDetails() {
           >
             <input
               id="public-deck"
+              aria-label="Make this deck public"
               type="checkbox"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
             />
-            <span>Make this deck public</span>
+            <span>{isTamil ? "இந்தத் தொகுப்பைப் பொதுவில் காண்பிக்கவும்" : "Make this deck public"}</span>
           </label>
 
           <div className="deck-edit-actions">
@@ -661,7 +667,7 @@ function DeckDetails() {
               type="submit"
               className="deck-save-button"
             >
-              Save Changes
+              {isTamil ? "மாற்றங்களைச் சேமி" : "Save Changes"}
             </button>
 
             <button
@@ -675,7 +681,7 @@ function DeckDetails() {
                 setError("");
               }}
             >
-              Cancel
+              {isTamil ? "ரத்து செய்" : "Cancel"}
             </button>
           </div>
         </form>
@@ -687,11 +693,11 @@ function DeckDetails() {
             <div className="flashcard-list-header">
               <div>
                 <h2>
-                  Current Flashcards ({flashcards.length})
+                  {isTamil ? `தற்போதைய ஃபிளாஷ்கார்டுகள் (${flashcards.length})` : `Current Flashcards (${flashcards.length})`}
                 </h2>
 
                 <p>
-                  Manage the flashcards in this deck.
+                  {isTamil ? "இந்தத் தொகுப்பில் உள்ள ஃபிளாஷ்கார்டுகளை நிர்வகிக்கவும்." : "Manage the flashcards in this deck."}
                 </p>
               </div>
             </div>
@@ -699,8 +705,8 @@ function DeckDetails() {
             {flashcards.length === 0 ? (
               <div className="flashcard-empty-state">
                 <div className="flashcard-empty-icon">+</div>
-                <h3>No Flashcards Available</h3>
-                <p>Add a flashcard using the panel on the right.</p>
+                <h3>{isTamil ? "ஃபிளாஷ்கார்டுகள் எதுவும் இல்லை" : "No Flashcards Available"}</h3>
+                <p>{isTamil ? "வலது பக்க பேனலைப் பயன்படுத்தி ஃபிளாஷ்கார்டைச் சேர்க்கவும்." : "Add a flashcard using the panel on the right."}</p>
               </div>
             ) : (
               <div className="flashcard-list">
@@ -719,7 +725,7 @@ function DeckDetails() {
                       <div className="flashcard-content">
                         <div className="flashcard-side">
                           <span className="flashcard-label">
-                            FRONT
+                            {isTamil ? "முன்பக்கம்" : "FRONT"}
                           </span>
 
                           <strong className="flashcard-text">
@@ -733,7 +739,7 @@ function DeckDetails() {
 
                         <div className="flashcard-side">
                           <span className="flashcard-label">
-                            BACK
+                            {isTamil ? "பின்பக்கம்" : "BACK"}
                           </span>
 
                           <strong className="flashcard-text">
@@ -761,12 +767,12 @@ function DeckDetails() {
                           deletingCardId ===
                           (card.id || card.cardId || card._id || index)
                         }
-                        title="Delete Flashcard"
+                        title={isTamil ? "ஃபிளாஷ்கார்டை நீக்கு" : "Delete Flashcard"}
                       >
                         <span className="delete-icon" aria-hidden="true">
                           🗑
                         </span>
-                        <span>Delete</span>
+                        <span>{isTamil ? "நீக்கு" : "Delete"}</span>
                       </button>
                     </div>
                   );
@@ -781,16 +787,17 @@ function DeckDetails() {
               <div className="add-flashcard-icon">+</div>
 
               <div>
-                <h2>Add New Flashcard</h2>
-                <p>Add a new card to this deck.</p>
+                <h2>{isTamil ? "புதிய ஃபிளாஷ்கார்டைச் சேர்க்கவும்" : "Add New Flashcard"}</h2>
+                <p>{isTamil ? "இந்தத் தொகுப்பில் ஒரு புதிய அட்டையைச் சேர்க்கவும்." : "Add a new card to this deck."}</p>
               </div>
             </div>
 
             <div className="flashcard-form">
               <div className="form-group">
-                <label htmlFor="front">Question</label>
+                <label htmlFor="front">{isTamil ? "கேள்வி" : "Question"}</label>
                 <input
                   id="front"
+                  aria-label="Question"
                   type="text"
                   placeholder="e.g., Hello"
                   value={front}
@@ -799,9 +806,10 @@ function DeckDetails() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="back">Answer</label>
+                <label htmlFor="back">{isTamil ? "பதில்" : "Answer"}</label>
                 <input
                   id="back"
+                  aria-label="Answer"
                   type="text"
                   placeholder="e.g., Hola"
                   value={back}
@@ -810,7 +818,7 @@ function DeckDetails() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="pronunciation">Pronunciation Guide (Optional)</label>
+                <label htmlFor="pronunciation">{isTamil ? "உச்சரிப்பு வழிகாட்டி (விருப்பத்தேர்வு)" : "Pronunciation Guide (Optional)"}</label>
                 <input
                   id="pronunciation"
                   type="text"
@@ -821,7 +829,7 @@ function DeckDetails() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="exampleSentence">Example Sentence (Optional)</label>
+                <label htmlFor="exampleSentence">{isTamil ? "உதாரண வாக்கியம் (விருப்பத்தேர்வு)" : "Example Sentence (Optional)"}</label>
                 <input
                   id="exampleSentence"
                   type="text"
@@ -835,8 +843,9 @@ function DeckDetails() {
                 type="button"
                 className="add-card-button"
                 onClick={handleAddFlashcard}
+                aria-label="+ Add to Deck"
               >
-                + Add to Deck
+                {isTamil ? "+ தொகுப்பில் சேர்க்கவும்" : "+ Add to Deck"}
               </button>
             </div>
           </div>
@@ -849,7 +858,7 @@ function DeckDetails() {
             className="deck-secondary-button"
             onClick={() => navigate("/decks")}
           >
-            ← Back to Decks
+            {isTamil ? "← படிப்புக் தொகுப்புகளுக்குத் திரும்பு" : "← Back to Decks"}
           </button>
         </div>
 
@@ -868,9 +877,11 @@ function DeckDetails() {
             className="flashcard-modal"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="flashcard-modal-title">Delete this flashcard?</h3>
+            <h3 id="flashcard-modal-title">{isTamil ? "இந்த ஃபிளாஷ்கார்டை நீக்கவா?" : "Delete this flashcard?"}</h3>
             <p>
-              Are you sure you want to delete this flashcard? This action cannot be undone.
+              {isTamil
+                ? "நிச்சயமாக இந்த ஃபிளாஷ்கார்டை நீக்க விரும்புகிறீர்களா? இந்த செயலை மாற்ற முடியாது."
+                : "Are you sure you want to delete this flashcard? This action cannot be undone."}
             </p>
 
             <div className="flashcard-modal-actions">
@@ -879,7 +890,7 @@ function DeckDetails() {
                 className="flashcard-modal-cancel"
                 onClick={() => setCardToDelete(null)}
               >
-                Cancel
+                {isTamil ? "ரத்து செய்" : "Cancel"}
               </button>
 
               <button
@@ -892,7 +903,7 @@ function DeckDetails() {
                   )
                 }
               >
-                Delete
+                {isTamil ? "நீக்கு" : "Delete"}
               </button>
             </div>
           </div>
