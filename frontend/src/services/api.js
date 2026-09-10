@@ -58,9 +58,18 @@ export const deleteDeck = (id) =>
   api.delete(`/decks/${id}`);
 
 // Flashcards
+export const addFlashcard = (deckId, data) =>
+  api.post(`/decks/${deckId}/cards`, data);
+
+export const getFlashcards = (deckId) =>
+  api.get(`/decks/${deckId}/cards`);
+
 export const deleteFlashcard = (cardId) =>
   api.delete(`/decks/cards/${cardId}`);
 
+// Decks extended
+export const cloneDeck = (id) =>
+  api.post(`/decks/${id}/clone`);
 
 // Languages
 export const getLanguages = () =>
@@ -69,6 +78,9 @@ export const getLanguages = () =>
 export const addLanguage = (data) =>
   api.post("/languages", data);
 
+export const assignLinguist = (trackId, linguistId) =>
+  api.post(`/languages/${trackId}/assign/${linguistId}`);
+
 // Study
 export const startStudy = (userId) =>
   api.post(`/study/start/${userId}`);
@@ -76,11 +88,20 @@ export const startStudy = (userId) =>
 export const finishStudy = (sessionId) =>
   api.post(`/study/finish/${sessionId}`);
 
+export const completeStudy = (data) =>
+  api.post("/study/complete", data);
+
+export const getDueCards = (deckId) =>
+  api.get(`/study/due${deckId ? `?deckId=${deckId}` : ""}`);
+
 export const getStudySessions = () =>
   api.get("/study");
 
 // Analytics
 export const getProgress = () =>
   api.get("/analytics/progress");
+
+export const getLinguistAnalytics = () =>
+  api.get("/analytics/linguist");
 
 export default api;
