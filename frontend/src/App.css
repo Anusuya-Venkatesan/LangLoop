@@ -3113,24 +3113,26 @@ button, input, select, textarea {
 }
 
 .create-deck-remove-button {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  display: flex;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #e11d48;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .create-deck-remove-button:hover {
-  background: var(--color-rose-bg);
-  color: var(--color-rose-text);
-  border-color: var(--color-rose-border);
+  background: #ffe4e6;
+  color: #be123c;
+  border-color: #fda4af;
+  transform: translateY(-1px);
 }
 
 .create-deck-actions {
@@ -4783,6 +4785,45 @@ button, input, select, textarea {
   .deck-card-actions .deck-action-row.admin-actions,
   .deck-action-group.primary-row,
   .deck-action-group.admin-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .deck-list-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+
+  .deck-list-header .create-deck-button {
+    width: 100% !important;
+  }
+
+  .create-deck-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+
+  .create-deck-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+
+  .create-deck-action-buttons {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .create-deck-cancel-button,
+  .create-deck-submit-button {
+    width: 100% !important;
+  }
+
+  .create-deck-card-inputs,
+  .create-deck-language-row {
     grid-template-columns: 1fr !important;
   }
 }

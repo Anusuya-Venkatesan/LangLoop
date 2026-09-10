@@ -260,7 +260,7 @@ function DeckList() {
             <p className="deck-empty-lead">No Decks Found</p>
 
             <p>
-              Create your first deck to start learning.
+              Create a deck to start learning.
             </p>
 
             {isLinguist && (

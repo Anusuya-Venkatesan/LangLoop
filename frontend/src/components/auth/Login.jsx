@@ -28,25 +28,26 @@ function Login() {
       // Save JWT token
       if (data.token) {
         localStorage.setItem("token", data.token);
+        localStorage.setItem("langloop_token", data.token);
+      }
+
+      if (data.role) {
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("langloop_role", data.role);
       }
 
       // Save username so Navbar can display it
       localStorage.setItem("username", username);
 
-      // Save user object if backend returns one
-      if (data.user) {
-        localStorage.setItem(
-          "user",
-          JSON.stringify(data.user)
-        );
-      } else {
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            username: username,
-          })
-        );
+      // Save user object
+      const userObj = data.user || {
+        username: username,
+        role: data.role || "",
+      };
+      if (data.role && !userObj.role) {
+        userObj.role = data.role;
       }
+      localStorage.setItem("user", JSON.stringify(userObj));
 
       navigate("/dashboard");
     } catch (err) {
