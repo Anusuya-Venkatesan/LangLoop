@@ -82,7 +82,7 @@ function Dashboard() {
             <h1>
               Empower your future
               <br />
-              with a new language.
+              with a <span className="hero-gradient-text">new language.</span>
             </h1>
 
             <p>
