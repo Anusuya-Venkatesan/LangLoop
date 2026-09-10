@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
+import { setSelectedDeck } from "../../store/slices/deckSlice";
 
 function StudyMode() {
   const { deckId } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const user = useSelector((state) => state.auth?.user);
+  const selectedDeck = useSelector(
+    (state) => state.decks?.selectedDeck || state.deck?.selectedDeck
+  );
 
   const [deck, setDeck] = useState(null);
   const [flashcards, setFlashcards] = useState([]);
+  const [availableDecks, setAvailableDecks] = useState([]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -29,7 +35,14 @@ function StudyMode() {
     }
 
     if (Array.isArray(data)) {
+      if (data.length > 0) {
+        return data[0]?.deck || data[0]?.card?.deck || null;
+      }
       return null;
+    }
+
+    if (data.deck && typeof data.deck === "object") {
+      return data.deck;
     }
 
     return data;
@@ -66,7 +79,14 @@ function StudyMode() {
       return "No question available";
     }
 
+    const c = card.card || card;
     return (
+      c.question ??
+      c.questionText ??
+      c.front ??
+      c.frontText ??
+      c.term ??
+      c.prompt ??
       card.question ??
       card.questionText ??
       card.front ??
@@ -82,7 +102,14 @@ function StudyMode() {
       return "No answer available";
     }
 
+    const c = card.card || card;
     return (
+      c.answer ??
+      c.answerText ??
+      c.back ??
+      c.backText ??
+      c.translation ??
+      c.meaning ??
       card.answer ??
       card.answerText ??
       card.back ??
@@ -94,19 +121,93 @@ function StudyMode() {
   };
 
   useEffect(() => {
+    const storedDeckId = localStorage.getItem("selectedDeckId");
+    const targetDeckId = deckId || selectedDeck?.id || storedDeckId;
+
+    if (!targetDeckId) {
+      setLoading(true);
+      setError("Select a deck to start studying.");
+      api
+        .get("/decks")
+        .then((res) => {
+          const list = Array.isArray(res?.data)
+            ? res.data
+            : res?.data?.decks || res?.data?.content || [];
+          setAvailableDecks(list);
+        })
+        .catch(() => {
+          setAvailableDecks([]);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+      return;
+    }
+
     const loadStudyDeck = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await api.get(`/decks/${deckId}`);
-        const data = response?.data;
+        let data = null;
+        try {
+          const response = await api.get(`/decks/${targetDeckId}`);
+          data = response?.data;
+        } catch (fetchErr) {
+          if (fetchErr?.response?.status === 404) {
+            try {
+              const allRes = await api.get("/decks");
+              const list = Array.isArray(allRes?.data)
+                ? allRes.data
+                : allRes?.data?.decks || allRes?.data?.content || [];
+              const found = list.find(
+                (d) => String(d.id) === String(targetDeckId)
+              );
+              if (found) {
+                data = found;
+              } else {
+                throw fetchErr;
+              }
+            } catch (fallbackErr) {
+              throw fetchErr;
+            }
+          } else {
+            throw fetchErr;
+          }
+        }
 
         const extracted = extractDeck(data);
-        const cards = extractFlashcards(data);
+        let cards = extractFlashcards(data);
 
-        setDeck(extracted);
+        if (cards.length === 0 && targetDeckId) {
+          try {
+            const cardsRes = await api.get(`/decks/${targetDeckId}/cards`);
+            const fallbackCards = extractFlashcards(cardsRes?.data);
+            if (fallbackCards.length > 0) {
+              cards = fallbackCards;
+            }
+          } catch (cardsErr) {
+            // Ignore fallback error
+          }
+        }
+
+        const activeDeck =
+          extracted ||
+          (data && typeof data === "object" && !Array.isArray(data)
+            ? data
+            : null);
+        setDeck(activeDeck);
         setFlashcards(cards);
+
+        try {
+          if (activeDeck) {
+            dispatch(setSelectedDeck(activeDeck));
+          }
+        } catch (e) {}
+
+        if (targetDeckId) {
+          localStorage.setItem("selectedDeckId", String(targetDeckId));
+        }
 
         setCurrentIndex(0);
         setScore(0);
@@ -116,29 +217,39 @@ function StudyMode() {
       } catch (err) {
         console.error("Failed to load study deck:", err);
 
-        setError(
-          err.response?.data?.message ||
-            "Failed to load study deck."
-        );
+        const status = err?.response?.status;
+        const msg = err?.response?.data?.message || err?.message || "";
+
+        if (status === 404 || /not found/i.test(msg)) {
+          setError("Study deck not found.");
+          localStorage.removeItem("selectedDeckId");
+        } else if (
+          !err?.response ||
+          status >= 500 ||
+          /network|failed to fetch/i.test(msg)
+        ) {
+          setError("Unable to load study session.");
+        } else {
+          setError(
+            err?.response?.data?.message || "Unable to load study session."
+          );
+        }
       } finally {
         setLoading(false);
       }
     };
 
-    if (deckId) {
-      loadStudyDeck();
-    } else {
-      setLoading(false);
-      setError("Study deck ID is missing.");
-    }
-  }, [deckId]);
+    loadStudyDeck();
+  }, [deckId, selectedDeck?.id, dispatch]);
 
   const submitScore = async (finalScore, totalAnswered) => {
     try {
       setSubmitting(true);
 
+      const targetId =
+        deckId || deck?.id || localStorage.getItem("selectedDeckId");
       await api.post("/study-sessions", {
-        deckId: Number(deckId),
+        deckId: Number(targetId),
         score: finalScore,
         totalQuestions: totalAnswered,
         userId: user?.id,
@@ -216,8 +327,10 @@ function StudyMode() {
     );
   }
 
-  // ERROR
+  // ERROR OR DECK SELECTION
   if (error && flashcards.length === 0) {
+    const isSelectionMode = error === "Select a deck to start studying.";
+
     return (
       <main className="study-now-page">
         <div className="study-now-container">
@@ -230,9 +343,18 @@ function StudyMode() {
           </button>
 
           <div className="study-now-error-card">
-            <div className="study-now-error-icon">!</div>
-            <h2>Unable to Load Study Session</h2>
-            <p>{error}</p>
+            <div className="study-now-error-icon">
+              {isSelectionMode ? "📚" : "!"}
+            </div>
+            <h2>
+              {isSelectionMode
+                ? "Select a deck to start studying."
+                : "Unable to Load Study Session"}
+            </h2>
+            {!isSelectionMode && <p>{error}</p>}
+            {isSelectionMode && (
+              <p>Please select a deck below or return to decks to start studying.</p>
+            )}
 
             <button
               type="button"
@@ -241,6 +363,35 @@ function StudyMode() {
             >
               Back to Decks
             </button>
+
+            {isSelectionMode && availableDecks.length > 0 && (
+              <div className="study-available-decks-section">
+                <h3>Available Decks</h3>
+                <div className="study-available-decks-grid">
+                  {availableDecks.map((d) => (
+                    <div key={d.id} className="study-deck-choice-card">
+                      <div className="study-deck-choice-info">
+                        <h4>{d.title}</h4>
+                        {d.description && <p>{d.description}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        className="study-deck-button"
+                        onClick={() => {
+                          try {
+                            dispatch(setSelectedDeck(d));
+                          } catch (e) {}
+                          localStorage.setItem("selectedDeckId", String(d.id));
+                          navigate(`/study/${d.id}`);
+                        }}
+                      >
+                        ▶ Study Now
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </main>
