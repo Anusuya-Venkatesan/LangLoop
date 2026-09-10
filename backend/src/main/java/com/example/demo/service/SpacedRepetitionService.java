@@ -8,4 +8,8 @@ public interface SpacedRepetitionService {
 
     List<Flashcard> getDueFlashcards(Long userId);
 
+    default List<Flashcard> getDueFlashcards(Long userId, Long deckId) {
+        return getDueFlashcards(userId);
+    }
+
 }

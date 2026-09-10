@@ -25,7 +25,7 @@ public class RetentionMetric {
 
     private LocalDateTime lastReviewedAt;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "user_id")
     private SystemUser user;
 
@@ -43,6 +43,18 @@ public class RetentionMetric {
         this.retentionScore = retentionScore;
         this.streak = streak;
         this.user = user;
+        this.lastReviewedAt = LocalDateTime.now();
+        this.nextReviewDate = LocalDateTime.now().plusDays(1);
+    }
+
+    public RetentionMetric(SystemUser user, Flashcard flashcard) {
+        this.user = user;
+        this.flashcard = flashcard;
+        this.easeFactor = 2.5;
+        this.repetitionCount = 0;
+        this.intervalDays = 1;
+        this.streak = 0;
+        this.retentionScore = 0.0;
         this.lastReviewedAt = LocalDateTime.now();
         this.nextReviewDate = LocalDateTime.now().plusDays(1);
     }
