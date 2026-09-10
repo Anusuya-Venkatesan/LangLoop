@@ -46,6 +46,9 @@ public class AnalyticsController {
     @Autowired
     private LanguageTrackRepository languageTrackRepository;
 
+    @Autowired
+    private com.example.demo.service.SpacedRepetitionService spacedRepetitionService;
+
     @GetMapping("/progress")
     @PreAuthorize("hasAnyRole('ADMIN','LINGUIST','LEARNER') or hasAnyAuthority('ROLE_ADMIN','ROLE_LINGUIST','ROLE_LEARNER','ADMIN','LINGUIST','LEARNER')")
     public ResponseEntity<ProgressResponseDto> getProgress() {
@@ -76,7 +79,7 @@ public class AnalyticsController {
                     streak = metric.getStreak() != null ? metric.getStreak() : 0;
                 }
 
-                dueCount = Math.max(0, totalFlashcards - masteredCards);
+                dueCount = spacedRepetitionService.getDueFlashcards(user.getId()).size();
             }
         }
 

@@ -55,6 +55,12 @@ public class StudyController {
                 ? auth.getName()
                 : null;
 
+        if (username == null && request.getUserId() != null) {
+            username = systemUserRepository.findById(request.getUserId())
+                    .map(SystemUser::getUsername)
+                    .orElse(null);
+        }
+
         StudySession session = studySessionService.completeSession(
                 request.getDeckId(),
                 request.getTotalCardsReviewed(),
@@ -81,12 +87,20 @@ public class StudyController {
         Long flashcardId = (cardId != null) ? cardId : (review != null ? review.getFlashcardId() : null);
         boolean isCorrect = review != null && review.isCorrect();
 
-        if (flashcardId == null || username == null) {
+        SystemUser user = null;
+        if (username != null) {
+            user = systemUserRepository.findByUsername(username).orElse(null);
+        }
+        if (user == null && review != null && review.getUserId() != null) {
+            user = systemUserRepository.findById(review.getUserId()).orElse(null);
+        }
+
+        if (flashcardId == null || user == null) {
             return ResponseEntity.badRequest().build();
         }
 
         RetentionMetric metric = retentionMetricService.recordCardReview(
-                systemUserRepository.findByUsername(username).orElseThrow().getId(),
+                user.getId(),
                 flashcardId,
                 isCorrect
         );
@@ -96,12 +110,19 @@ public class StudyController {
 
     @GetMapping("/due")
     public ResponseEntity<List<Flashcard>> getDueCards(
-            @RequestParam(required = false) Long deckId) {
+            @RequestParam(required = false) Long deckId,
+            @RequestParam(required = false) Long userId) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
                 ? auth.getName()
                 : null;
+
+        if (username == null && userId != null) {
+            username = systemUserRepository.findById(userId)
+                    .map(SystemUser::getUsername)
+                    .orElse(null);
+        }
 
         return ResponseEntity.ok(studySessionService.getDueCards(deckId, username));
     }

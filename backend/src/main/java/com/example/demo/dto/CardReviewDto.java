@@ -77,4 +77,14 @@ public class CardReviewDto {
     public void setQuality(Double quality) {
         this.quality = quality;
     }
+
+    private Long userId;
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
 }

@@ -35,8 +35,11 @@ public class RetentionMetricController {
     }
 
     @GetMapping
-    public ResponseEntity<List<RetentionMetric>> getUserMetrics() {
+    public ResponseEntity<List<RetentionMetric>> getUserMetrics(@RequestParam(required = false) Long userId) {
         SystemUser user = getAuthenticatedUser();
+        if (user == null && userId != null) {
+            user = systemUserRepository.findById(userId).orElse(null);
+        }
         if (user == null) {
             return ResponseEntity.ok(Collections.emptyList());
         }
@@ -44,8 +47,13 @@ public class RetentionMetricController {
     }
 
     @GetMapping("/card/{cardId}")
-    public ResponseEntity<RetentionMetric> getMetricForCard(@PathVariable Long cardId) {
+    public ResponseEntity<RetentionMetric> getMetricForCard(
+            @PathVariable Long cardId,
+            @RequestParam(required = false) Long userId) {
         SystemUser user = getAuthenticatedUser();
+        if (user == null && userId != null) {
+            user = systemUserRepository.findById(userId).orElse(null);
+        }
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
@@ -57,6 +65,9 @@ public class RetentionMetricController {
     @PostMapping("/review")
     public ResponseEntity<RetentionMetric> reviewCard(@RequestBody CardReviewDto reviewDto) {
         SystemUser user = getAuthenticatedUser();
+        if (user == null && reviewDto != null && reviewDto.getUserId() != null) {
+            user = systemUserRepository.findById(reviewDto.getUserId()).orElse(null);
+        }
         if (user == null) {
             return ResponseEntity.status(401).build();
         }
@@ -72,8 +83,13 @@ public class RetentionMetricController {
     }
 
     @GetMapping("/due")
-    public ResponseEntity<List<Flashcard>> getDueCards(@RequestParam(required = false) Long deckId) {
+    public ResponseEntity<List<Flashcard>> getDueCards(
+            @RequestParam(required = false) Long deckId,
+            @RequestParam(required = false) Long userId) {
         SystemUser user = getAuthenticatedUser();
+        if (user == null && userId != null) {
+            user = systemUserRepository.findById(userId).orElse(null);
+        }
         if (user == null) {
             return ResponseEntity.ok(Collections.emptyList());
         }
@@ -81,8 +97,11 @@ public class RetentionMetricController {
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<RetentionMetric> getUserSummary() {
+    public ResponseEntity<RetentionMetric> getUserSummary(@RequestParam(required = false) Long userId) {
         SystemUser user = getAuthenticatedUser();
+        if (user == null && userId != null) {
+            user = systemUserRepository.findById(userId).orElse(null);
+        }
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
