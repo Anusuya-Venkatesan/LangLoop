@@ -8,6 +8,11 @@ function Navbar() {
   const dispatch = useDispatch();
 
   const reduxUser = useSelector((state) => state.auth?.user);
+  const selectedDeck = useSelector(
+    (state) => state.decks?.selectedDeck || state.deck?.selectedDeck
+  );
+  const currentDeckId =
+    selectedDeck?.id || localStorage.getItem("selectedDeckId");
 
   let storedUser = null;
   try {
@@ -84,7 +89,7 @@ function Navbar() {
             </Link>
 
             <Link
-              to="/study/1"
+              to={currentDeckId ? `/study/${currentDeckId}` : "/study"}
               className={`navbar-link ${isActive("/study") ? "active" : ""}`}
             >
               Study

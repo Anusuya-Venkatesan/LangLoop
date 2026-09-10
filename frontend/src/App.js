@@ -69,7 +69,7 @@ function App() {
 
         <Route
           path="/study"
-          element={<Navigate to="/study/1" replace />}
+          element={<StudyMode />}
         />
 
         <Route

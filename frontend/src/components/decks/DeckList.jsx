@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
+import { setSelectedDeck } from "../../store/slices/deckSlice";
 
 function DeckList() {
   const navigate = useNavigate();
@@ -144,6 +145,19 @@ function DeckList() {
           "Failed to delete deck."
       );
     }
+  };
+
+  const handleStudyNow = (deck) => {
+    try {
+      dispatch(setSelectedDeck(deck));
+    } catch (e) {}
+    if (deck?.id) {
+      localStorage.setItem("selectedDeckId", String(deck.id));
+      try {
+        localStorage.setItem("selectedDeck", JSON.stringify(deck));
+      } catch (e) {}
+    }
+    navigate(`/study/${deck.id}`);
   };
 
   const visibleDecks = decks;
