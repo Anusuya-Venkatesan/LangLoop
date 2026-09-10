@@ -89,6 +89,13 @@ function Navbar() {
             </Link>
 
             <Link
+              to="/languages"
+              className={`navbar-link ${isActive("/languages") ? "active" : ""}`}
+            >
+              Languages
+            </Link>
+
+            <Link
               to={currentDeckId ? `/study/${currentDeckId}` : "/study"}
               className={`navbar-link ${isActive("/study") ? "active" : ""}`}
             >

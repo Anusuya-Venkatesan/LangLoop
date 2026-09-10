@@ -14,6 +14,7 @@ import CreateDeck from "./components/decks/CreateDeck";
 import DeckDetails from "./components/decks/DeckDetails";
 import DeckList from "./components/decks/DeckList";
 import StudyMode from "./components/study/StudyMode";
+import LanguageTracks from "./components/languages/LanguageTracks";
 
 function App() {
   return (
@@ -65,6 +66,11 @@ function App() {
         <Route
           path="/decks/:id"
           element={<DeckDetails />}
+        />
+
+        <Route
+          path="/languages"
+          element={<LanguageTracks />}
         />
 
         <Route

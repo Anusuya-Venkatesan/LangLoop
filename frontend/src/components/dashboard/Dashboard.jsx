@@ -1,18 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import api from "../../services/api";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const reduxUser = useSelector((state) => state.auth?.user);
+  const role = reduxUser?.role || localStorage.getItem("role") || "";
+  const isLinguist = role === "LINGUIST" || role === "ADMIN";
 
   // eslint-disable-next-line no-unused-vars
   const [username, setUsername] = useState("User");
   const [timeframe, setTimeframe] = useState("7d");
   const [stats, setStats] = useState({
     totalDecks: 0,
+    totalFlashcards: 0,
     masteredCards: 0,
     dailyStreak: 0,
+    retentionScore: 0,
+    dueCount: 0,
   });
+  const [linguistStats, setLinguistStats] = useState(null);
+  const [recentDecks, setRecentDecks] = useState([]);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -41,30 +50,69 @@ function Dashboard() {
 
   const loadDashboardData = async () => {
     try {
-      const response = await api.get("/decks");
+      const response = await api.get("/analytics/progress");
+      const d = response.data || {};
 
-      const decks = Array.isArray(response.data)
-        ? response.data
-        : response.data?.decks || [];
+      const decks = Array.isArray(d) ? d : d.decks || [];
 
       setStats((previous) => ({
         ...previous,
         totalDecks:
-          response.data?.totalDecks !== undefined
-            ? response.data.totalDecks
+          d.totalDecks !== undefined
+            ? d.totalDecks
             : decks.length,
+        totalFlashcards:
+          d.totalFlashcards !== undefined
+            ? d.totalFlashcards
+            : previous.totalFlashcards,
         masteredCards:
-          response.data?.masteredCards !== undefined
-            ? response.data.masteredCards
+          d.masteredCards !== undefined
+            ? d.masteredCards
             : previous.masteredCards,
         dailyStreak:
-          response.data?.streak !== undefined
-            ? response.data.streak
+          d.streak !== undefined
+            ? d.streak
             : previous.dailyStreak,
+        retentionScore:
+          d.retentionScore !== undefined
+            ? d.retentionScore
+            : previous.retentionScore,
+        dueCount:
+          d.dueCount !== undefined
+            ? d.dueCount
+            : previous.dueCount,
       }));
     } catch (error) {
-      console.log("Dashboard data could not be loaded.");
+      try {
+        const decksRes = await api.get("/decks");
+        const list = Array.isArray(decksRes.data)
+          ? decksRes.data
+          : decksRes.data?.decks || [];
+        setStats((previous) => ({
+          ...previous,
+          totalDecks: decksRes.data?.totalDecks !== undefined ? decksRes.data.totalDecks : list.length,
+          masteredCards: decksRes.data?.masteredCards !== undefined ? decksRes.data.masteredCards : previous.masteredCards,
+          dailyStreak: decksRes.data?.streak !== undefined ? decksRes.data.streak : previous.dailyStreak,
+        }));
+      } catch (err) {
+        console.log("Dashboard data could not be loaded.");
+      }
     }
+
+    if (isLinguist) {
+      try {
+        const lRes = await api.get("/analytics/linguist");
+        if (lRes?.data) {
+          setLinguistStats(lRes.data);
+        }
+      } catch (err) {}
+    }
+
+    try {
+      const dRes = await api.get("/decks");
+      const dList = Array.isArray(dRes.data) ? dRes.data : dRes.data?.decks || [];
+      setRecentDecks(dList.slice(0, 4));
+    } catch (err) {}
   };
 
   const handleStartSession = () => {
