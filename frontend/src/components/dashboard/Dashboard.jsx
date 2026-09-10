@@ -183,6 +183,105 @@ function Dashboard() {
     navigate("/decks");
   };
 
+  const getChartData = () => {
+    const dayMap = {
+      1: { key: "Mon", label: "Mon", color: "purple", count: 0 },
+      2: { key: "Tue", label: "Tue", color: "blue", count: 0 },
+      3: { key: "Wed", label: "Wed", color: "purple", count: 0 },
+      4: { key: "Thu", label: "Thu", color: "orange", count: 0 },
+      5: { key: "Fri", label: "Fri", color: "purple", count: 0 },
+      6: { key: "Sat", label: "Sat", color: "orange", count: 0 },
+      0: { key: "Sun", label: "Sun", color: "blue", count: 0 },
+    };
+
+    const daysLimit = timeframe === "30d" ? 30 : (timeframe === "14d" ? 14 : 7);
+    const now = new Date();
+    const cutoff = new Date(now.getTime() - daysLimit * 24 * 60 * 60 * 1000);
+
+    let totalCardsPracticed = 0;
+
+    userSessions.forEach((session) => {
+      const rawDate = session.sessionDate || session.startTime || session.createdAt;
+      if (!rawDate) return;
+
+      let sessionDate;
+      if (Array.isArray(rawDate)) {
+        sessionDate = new Date(rawDate[0], rawDate[1] - 1, rawDate[2]);
+      } else {
+        sessionDate = new Date(rawDate);
+      }
+
+      if (sessionDate >= cutoff) {
+        const dayOfWeek = sessionDate.getDay();
+        const reviewed = Number(session.cardsReviewed) || 0;
+        if (dayMap[dayOfWeek]) {
+          dayMap[dayOfWeek].count += reviewed;
+          totalCardsPracticed += reviewed;
+        }
+      }
+    });
+
+    const orderedDays = [
+      dayMap[1], // Mon
+      dayMap[2], // Tue
+      dayMap[3], // Wed
+      dayMap[4], // Thu
+      dayMap[5], // Fri
+      dayMap[6], // Sat
+      dayMap[0], // Sun
+    ];
+
+    const maxCount = Math.max(...orderedDays.map((d) => d.count), 0);
+    const maxY = maxCount <= 10 ? 10 : Math.ceil(maxCount / 5) * 5;
+
+    const daysWithHeights = orderedDays.map((d) => ({
+      ...d,
+      height: d.count > 0 && maxY > 0 ? `${Math.max(8, Math.round((d.count / maxY) * 100))}%` : "0%",
+    }));
+
+    const yTicks = [
+      maxY,
+      Math.round(maxY * 0.8),
+      Math.round(maxY * 0.6),
+      Math.round(maxY * 0.4),
+      Math.round(maxY * 0.2),
+      0,
+    ];
+
+    return {
+      days: daysWithHeights,
+      yTicks,
+      totalCardsPracticed,
+      hasActivity: totalCardsPracticed > 0,
+    };
+  };
+
+  const chartData = getChartData();
+
+  const retentionScore = Math.round(stats.retentionScore || 0);
+  const cardMastery = stats.totalFlashcards > 0
+    ? Math.min(100, Math.round((stats.masteredCards / stats.totalFlashcards) * 100))
+    : (stats.masteredCards > 0 ? 100 : 0);
+  const studyAccuracy = Math.round(stats.accuracyRate || 0);
+
+  const progressCategories = [
+    {
+      name: isTamil ? "நினைவாற்றல் விகிதம்" : "Retention Rate",
+      value: retentionScore,
+      color: "purple",
+    },
+    {
+      name: isTamil ? "அட்டை தேர்ச்சி" : "Card Mastery",
+      value: cardMastery,
+      color: "blue",
+    },
+    {
+      name: isTamil ? "படிப்பு துல்லியம்" : "Study Accuracy",
+      value: studyAccuracy,
+      color: "orange",
+    },
+  ];
+
   return (
     <div className="dashboard-layout">
       {/* =====================================================
@@ -281,6 +380,12 @@ function Dashboard() {
           3. MAIN CONTENT AREA
       ===================================================== */}
       <main className="dashboard-main-content">
+        {loading && (
+          <div className="dashboard-loading-bar" role="status" aria-label="Loading dashboard data">
+            <span className="dashboard-loading-pulse" />
+          </div>
+        )}
+
         {/* WELCOME GREETING BANNER */}
         <div className="dashboard-welcome-banner" style={{ marginBottom: "20px" }}>
           <h1 style={{ fontSize: "1.75rem", fontWeight: "700", color: "#111827", margin: "0 0 6px" }}>
@@ -539,48 +644,45 @@ function Dashboard() {
               <div>
                 <span className="dashboard-card-label">PROGRESS STATISTICS</span>
                 <h2 className="progress-big-number">
-                  {stats.totalDecks > 0 ? "70%" : "0%"}
+                  {retentionScore > 0 ? `${retentionScore}%` : "0%"}
                 </h2>
               </div>
 
               <span className="dashboard-progress-small">
-                Total
-                <br />
-                activity
+                {isTamil ? (
+                  <>
+                    நினைவாற்றல்
+                    <br />
+                    மதிப்பெண்
+                  </>
+                ) : (
+                  <>
+                    Retention
+                    <br />
+                    Score
+                  </>
+                )}
               </span>
             </div>
 
-            {/* Three horizontal progress bars */}
+            {/* Meaningful project categories */}
             <div className="dashboard-progress-bars-section">
-              <div className="progress-bar-row">
-                <div className="dashboard-progress-bar">
-                  <span
-                    className="dashboard-progress-fill purple"
-                    style={{ width: stats.totalDecks > 0 ? "70%" : "30%" }}
-                  />
+              {progressCategories.map((item) => (
+                <div className="progress-bar-row" key={item.name}>
+                  <div className="progress-bar-label-group">
+                    <span className="progress-category-name">
+                      {item.name} — {item.value}%
+                    </span>
+                    <span className="progress-percent-tag">{item.value}%</span>
+                  </div>
+                  <div className="dashboard-progress-bar">
+                    <span
+                      className={`dashboard-progress-fill ${item.color}`}
+                      style={{ width: `${item.value}%` }}
+                    />
+                  </div>
                 </div>
-                <span className="progress-percent-tag">30%</span>
-              </div>
-
-              <div className="progress-bar-row">
-                <div className="dashboard-progress-bar">
-                  <span
-                    className="dashboard-progress-fill blue"
-                    style={{ width: stats.totalDecks > 0 ? "45%" : "45%" }}
-                  />
-                </div>
-                <span className="progress-percent-tag">45%</span>
-              </div>
-
-              <div className="progress-bar-row">
-                <div className="dashboard-progress-bar">
-                  <span
-                    className="dashboard-progress-fill orange"
-                    style={{ width: stats.totalDecks > 0 ? "58%" : "58%" }}
-                  />
-                </div>
-                <span className="progress-percent-tag">58%</span>
-              </div>
+              ))}
             </div>
 
             <div className="progress-card-divider" />
@@ -590,22 +692,22 @@ function Dashboard() {
               <div className="dashboard-mini-stat">
                 <div className="dashboard-mini-icon purple">✓</div>
                 <strong>{stats.totalDecks}</strong>
-                <span>{isTamil ? "பாடங்கள்" : "Lessons"}</span>
-                <small>{isTamil ? "செயல்பாட்டில்" : "in progress"}</small>
+                <span>{isTamil ? "தொகுப்புகள்" : "Decks"}</span>
+                <small>{isTamil ? "மொத்தம்" : "total"}</small>
               </div>
 
               <div className="dashboard-mini-stat">
                 <div className="dashboard-mini-icon blue">✓</div>
                 <strong>{stats.masteredCards}</strong>
-                <span>{isTamil ? "பாடங்கள்" : "Lessons"}</span>
-                <small>{isTamil ? "நிறைவு" : "complete"}</small>
+                <span>{isTamil ? "அட்டைகள்" : "Cards"}</span>
+                <small>{isTamil ? "தேர்ச்சி" : "mastered"}</small>
               </div>
 
               <div className="dashboard-mini-stat">
                 <div className="dashboard-mini-icon orange">★</div>
                 <strong>{stats.dailyStreak}</strong>
-                <span>{isTamil ? "பாடங்கள்" : "Lessons"}</span>
-                <small>{isTamil ? "வரவிருக்கும்" : "upcoming"}</small>
+                <span>{isTamil ? "நாட்கள்" : "Days"}</span>
+                <small>{isTamil ? "தொடர்" : "streak"}</small>
               </div>
             </div>
           </div>
@@ -757,8 +859,16 @@ function Dashboard() {
           <div className="dashboard-workload-card">
             <div className="dashboard-section-header">
               <div>
-                <h2>Learning Progress</h2>
-                <p>Your recent learning activity</p>
+                <div className="chart-header-title-row">
+                  <h2>{isTamil ? "கற்றல் முன்னேற்றம்" : "Learning Progress"}</h2>
+                  <span className="chart-metric-pill">Cards Practiced</span>
+                </div>
+                <p>
+                  Cards Practiced •{" "}
+                  {isTamil
+                    ? "சமீபத்திய கற்றல் செயல்பாடு"
+                    : "Your recent learning activity"}
+                </p>
               </div>
 
               <div className="dashboard-timeframe-wrapper">
@@ -768,20 +878,27 @@ function Dashboard() {
                   onChange={(e) => setTimeframe(e.target.value)}
                   aria-label="Select timeframe"
                 >
-                  <option value="7d">Last 7 days</option>
-                  <option value="14d">Last 14 days</option>
-                  <option value="30d">Last 30 days</option>
+                  <option value="7d">
+                    {isTamil ? "கடந்த 7 நாட்கள்" : "Last 7 days"}
+                  </option>
+                  <option value="14d">
+                    {isTamil ? "கடந்த 14 நாட்கள்" : "Last 14 days"}
+                  </option>
+                  <option value="30d">
+                    {isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}
+                  </option>
                 </select>
               </div>
             </div>
 
             <div className="dashboard-chart">
               <div className="dashboard-chart-y">
-                <span>10</span>
-                <span>8</span>
-                <span>6</span>
-                <span>4</span>
-                <span>2</span>
+                <span className="chart-y-metric-title">Cards</span>
+                <span>{chartData.yTicks[0]}</span>
+                <span>{chartData.yTicks[1]}</span>
+                <span>{chartData.yTicks[2]}</span>
+                <span>{chartData.yTicks[3]}</span>
+                <span>{chartData.yTicks[4]}</span>
                 <span>0</span>
               </div>
 
@@ -794,77 +911,37 @@ function Dashboard() {
                   <span />
                 </div>
 
+                {!chartData.hasActivity && (
+                  <div className="dashboard-chart-empty-overlay">
+                    <span className="chart-empty-icon">📊</span>
+                    <p className="chart-empty-text">No study activity yet</p>
+                    <button
+                      type="button"
+                      className="chart-empty-action-btn"
+                      onClick={handleStartSession}
+                    >
+                      {isTamil ? "பயிலத் தொடங்கு" : "Start Studying"}
+                    </button>
+                  </div>
+                )}
+
                 {/* Days strictly: Mon, Tue, Wed, Thu, Fri, Sat, Sun */}
-                <div className="dashboard-bars">
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar purple bar-mon"
-                      style={{ height: "40%" }}
-                      data-value="4.0 hrs"
-                      title="Mon: 4.0 hrs"
-                    />
-                    <span>Mon</span>
-                  </div>
-
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar blue bar-tue"
-                      style={{ height: "70%" }}
-                      data-value="7.0 hrs"
-                      title="Tue: 7.0 hrs"
-                    />
-                    <span>Tue</span>
-                  </div>
-
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar purple bar-wed"
-                      style={{ height: "45%" }}
-                      data-value="4.5 hrs"
-                      title="Wed: 4.5 hrs"
-                    />
-                    <span>Wed</span>
-                  </div>
-
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar orange bar-thu"
-                      style={{ height: "85%" }}
-                      data-value="8.5 hrs"
-                      title="Thu: 8.5 hrs"
-                    />
-                    <span>Thu</span>
-                  </div>
-
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar purple bar-fri"
-                      style={{ height: "60%" }}
-                      data-value="6.0 hrs"
-                      title="Fri: 6.0 hrs"
-                    />
-                    <span>Fri</span>
-                  </div>
-
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar orange bar-sat"
-                      style={{ height: "90%" }}
-                      data-value="9.0 hrs"
-                      title="Sat: 9.0 hrs"
-                    />
-                    <span>Sat</span>
-                  </div>
-
-                  <div className="dashboard-bar-column">
-                    <div
-                      className="dashboard-bar blue bar-sun"
-                      style={{ height: "55%" }}
-                      data-value="5.5 hrs"
-                      title="Sun: 5.5 hrs"
-                    />
-                    <span>Sun</span>
-                  </div>
+                <div
+                  className={`dashboard-bars ${
+                    !chartData.hasActivity ? "faded" : ""
+                  }`}
+                >
+                  {chartData.days.map((day) => (
+                    <div className="dashboard-bar-column" key={day.key}>
+                      <div
+                        className={`dashboard-bar ${day.color} bar-${day.key.toLowerCase()}`}
+                        style={{ height: day.height }}
+                        data-value={`${day.count} cards`}
+                        title={`${day.label}: ${day.count} cards practiced`}
+                      />
+                      <span>{day.label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
