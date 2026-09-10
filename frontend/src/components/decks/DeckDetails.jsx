@@ -3,11 +3,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import api from "../../services/api";
 import { setSelectedDeck } from "../../store/slices/deckSlice";
+import { useLanguage, formatDifficulty } from "../../utils/translations";
 
 function DeckDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const { isTamil, t } = useLanguage();
 
   const titleRef = useRef(null);
 
