@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
 import { setSelectedDeck } from "../../store/slices/deckSlice";
+import { useLanguage, formatDifficulty } from "../../utils/translations";
 
 function DeckList() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const { isTamil, t } = useLanguage();
 
   const authUser = useSelector((state) => state.auth?.user);
   const reduxDecks = useSelector(
@@ -196,7 +198,7 @@ function DeckList() {
         <div className="deck-list-container">
           <div className="deck-loading-state">
             <div className="deck-loading-spinner" />
-            <p>Loading decks...</p>
+            <p>{t.decksLoading}</p>
           </div>
         </div>
       </main>
@@ -208,7 +210,7 @@ function DeckList() {
       <main className="deck-list-page">
         <div className="deck-list-container">
           <div className="deck-error-state">
-            <h2>Unable to Load Decks</h2>
+            <h2>{t.decksErrorTitle}</h2>
             <p role="alert">{error}</p>
 
             <button
@@ -216,7 +218,7 @@ function DeckList() {
               onClick={fetchDecks}
               className="retry-button"
             >
-              Retry
+              {t.decksRetry}
             </button>
           </div>
         </div>
@@ -231,10 +233,8 @@ function DeckList() {
         {/* HEADER */}
         <section className="deck-list-header">
           <div className="deck-list-header-text">
-            <h1>My Study Decks</h1>
-            <p>
-              Create, manage and study your language learning decks.
-            </p>
+            <h1>{t.decksTitle}</h1>
+            <p>{t.decksSubtitle}</p>
           </div>
 
           {isLinguist && (
@@ -242,8 +242,9 @@ function DeckList() {
               type="button"
               className="create-deck-button"
               onClick={() => navigate("/decks/create")}
+              aria-label="+ Create New Deck"
             >
-              + Create New Deck
+              {t.decksCreateBtn}
             </button>
           )}
         </section>
@@ -255,12 +256,12 @@ function DeckList() {
               📚
             </div>
 
-            <h2>No Study Decks Yet</h2>
+            <h2>{t.decksEmptyTitle}</h2>
 
-            <p className="deck-empty-lead">No Decks Found</p>
+            <p className="deck-empty-lead">{isTamil ? "படிப்புக் தொகுப்புகள் எதுவும் இல்லை" : "No Decks Found"}</p>
 
             <p>
-              Create a deck to start learning.
+              {isTamil ? "கற்கத் தொடங்க ஒரு தொகுப்பை உருவாக்கவும்." : "Create a deck to start learning."}
             </p>
 
             {isLinguist && (
@@ -268,8 +269,9 @@ function DeckList() {
                 type="button"
                 className="create-first-deck-button"
                 onClick={() => navigate("/decks/create")}
+                aria-label="Create Your First Deck"
               >
-                Create Your First Deck
+                {t.decksCreateFirst}
               </button>
             )}
           </section>
@@ -325,14 +327,14 @@ function DeckList() {
                         isDeckPublic ? "public" : "private"
                       }`}
                     >
-                      {isDeckPublic ? "PUBLIC" : "PRIVATE"}
+                      {isDeckPublic ? (isTamil ? "பொது" : "PUBLIC") : (isTamil ? "தனிப்பட்டது" : "PRIVATE")}
                     </span>
                   </div>
 
                   {/* CARD BODY */}
                   <div className="deck-card-body">
                     <p className="deck-description">
-                      {deck.description || "No description provided."}
+                      {deck.description || (isTamil ? "விளக்கம் வழங்கப்படவில்லை." : "No description provided.")}
                     </p>
 
                     {(langName || level) && (
@@ -340,7 +342,7 @@ function DeckList() {
                         {langName && (
                           <div className="deck-track-row">
                             <span className="deck-track-label">
-                              Language Track
+                              {t.decksLanguageTrackLabel}
                             </span>
                             <span className="deck-track-value">
                               🌐 {langName}
@@ -349,10 +351,10 @@ function DeckList() {
                         )}
                         {level && (
                           <div className="deck-track-row">
-                            <span className="deck-track-label">Level</span>
+                            <span className="deck-track-label">{t.decksLevelLabel}</span>
                             <span className={`deck-level-badge ${level}`}>
                               <span className="level-dot" />
-                              {level.charAt(0).toUpperCase() + level.slice(1)}
+                              {formatDifficulty(level, isTamil)}
                             </span>
                           </div>
                         )}
@@ -363,7 +365,7 @@ function DeckList() {
                   {/* METADATA */}
                   <div className="deck-card-meta">
                     <span className="deck-card-count-badge">
-                      📚 {cardCount} {cardCount === 1 ? "card" : "cards"}
+                      📚 {t.decksCardCount(cardCount)}
                     </span>
 
                     {langName && (
@@ -375,7 +377,7 @@ function DeckList() {
                     {level && (
                       <span className={`deck-level-badge ${level}`}>
                         <span className="level-dot" />
-                        {level.charAt(0).toUpperCase() + level.slice(1)}
+                        {formatDifficulty(level, isTamil)}
                       </span>
                     )}
 
@@ -384,7 +386,7 @@ function DeckList() {
                         isDeckPublic ? "public" : "private"
                       }`}
                     >
-                      {isDeckPublic ? "Public" : "Private"}
+                      {isDeckPublic ? (isTamil ? "பொது" : "Public") : (isTamil ? "தனிப்பட்டது" : "Private")}
                     </span>
                   </div>
 
@@ -395,16 +397,18 @@ function DeckList() {
                         type="button"
                         className="study-deck-button dashboard-primary-button"
                         onClick={() => handleStudyNow(deck)}
+                        aria-label="Study Now"
                       >
-                        ▶ Study Now
+                        ▶ {t.decksStudyNow}
                       </button>
 
                       <button
                         type="button"
                         className="manage-cards-button secondary-button"
                         onClick={() => navigate(`/decks/${deck.id}`)}
+                        aria-label="Manage Cards"
                       >
-                        Manage Cards
+                        {t.decksManageCards}
                       </button>
                     </div>
 
@@ -414,24 +418,27 @@ function DeckList() {
                           type="button"
                           className="edit-deck-button"
                           onClick={() => navigate(`/decks/${deck.id}/edit`)}
+                          aria-label="Edit"
                         >
-                          Edit
+                          {t.decksEdit}
                         </button>
 
                         <button
                           type="button"
                           className="delete-deck-button"
                           onClick={() => handleDelete(deck.id)}
+                          aria-label="Delete"
                         >
-                          Delete
+                          {t.decksDelete}
                         </button>
 
                         <button
                           type="button"
                           className="clone-deck-button"
                           onClick={() => handleClone(deck.id)}
+                          aria-label="Clone"
                         >
-                          Clone
+                          {t.decksClone}
                         </button>
                       </div>
                     )}

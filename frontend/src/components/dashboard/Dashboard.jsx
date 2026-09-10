@@ -534,22 +534,22 @@ function Dashboard() {
               <div className="dashboard-mini-stat">
                 <div className="dashboard-mini-icon purple">✓</div>
                 <strong>{stats.totalDecks}</strong>
-                <span>Lessons</span>
-                <small>in progress</small>
+                <span>{isTamil ? "பாடங்கள்" : "Lessons"}</span>
+                <small>{isTamil ? "செயல்பாட்டில்" : "in progress"}</small>
               </div>
 
               <div className="dashboard-mini-stat">
                 <div className="dashboard-mini-icon blue">✓</div>
                 <strong>{stats.masteredCards}</strong>
-                <span>Lessons</span>
-                <small>complete</small>
+                <span>{isTamil ? "பாடங்கள்" : "Lessons"}</span>
+                <small>{isTamil ? "நிறைவு" : "complete"}</small>
               </div>
 
               <div className="dashboard-mini-stat">
                 <div className="dashboard-mini-icon orange">★</div>
                 <strong>{stats.dailyStreak}</strong>
-                <span>Lessons</span>
-                <small>upcoming</small>
+                <span>{isTamil ? "பாடங்கள்" : "Lessons"}</span>
+                <small>{isTamil ? "வரவிருக்கும்" : "upcoming"}</small>
               </div>
             </div>
           </div>
@@ -584,10 +584,10 @@ function Dashboard() {
               </div>
 
               <div className="stat-card-text">
-                <span className="stat-label">Total Decks</span>
+                <span className="stat-label">{t.dashTotalDecks}</span>
                 <strong className="stat-value">{stats.totalDecks}</strong>
                 <p className="stat-support-text">
-                  Create and manage your learning decks
+                  {isTamil ? "கற்றல் தொகுப்புகளை உருவாக்கி நிர்வகிக்கவும்" : "Create and manage your learning decks"}
                 </p>
               </div>
             </div>
@@ -627,9 +627,11 @@ function Dashboard() {
               </div>
 
               <div className="stat-card-text">
-                <span className="stat-label">Mastered Cards</span>
+                <span className="stat-label">{t.dashMasteredCards}</span>
                 <strong className="stat-value">{stats.masteredCards}</strong>
-                <p className="stat-support-text">Keep up the great work!</p>
+                <p className="stat-support-text">
+                  {isTamil ? "சிறந்த முன்னேற்றம்!" : "Keep up the great work!"}
+                </p>
               </div>
             </div>
 
@@ -668,13 +670,13 @@ function Dashboard() {
               </div>
 
               <div className="stat-card-text">
-                <span className="stat-label">Daily Streak</span>
+                <span className="stat-label">{t.dashDailyStreak}</span>
                 <div className="stat-value-with-unit">
                   <strong className="stat-value">{stats.dailyStreak}</strong>
-                  <span className="stat-unit">Days</span>
+                  <span className="stat-unit">{isTamil ? "நாட்கள்" : "Days"}</span>
                 </div>
                 <p className="stat-support-text">
-                  Stay consistent, build your streak!
+                  {isTamil ? "தொடர்ந்து பயிற்சி செய்யுங்கள்!" : "Stay consistent, build your streak!"}
                 </p>
               </div>
             </div>
@@ -894,9 +896,11 @@ function Dashboard() {
               <div className="stat-card-left">
                 <div className="dashboard-stat-icon purple">🌐</div>
                 <div className="stat-card-text">
-                  <span className="stat-label">Tracks Managed</span>
+                  <span className="stat-label">{t.dashTracksManaged}</span>
                   <strong className="stat-value">{linguistStats.tracksCount || 0}</strong>
-                  <p className="stat-support-text">Curated language learning pathways</p>
+                  <p className="stat-support-text">
+                    {isTamil ? "தேர்ந்தெடுக்கப்பட்ட மொழிக் கற்றல் பாதைகள்" : "Curated language learning pathways"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -905,9 +909,11 @@ function Dashboard() {
               <div className="stat-card-left">
                 <div className="dashboard-stat-icon blue">📚</div>
                 <div className="stat-card-text">
-                  <span className="stat-label">Total Decks</span>
+                  <span className="stat-label">{t.dashTotalDecks}</span>
                   <strong className="stat-value">{linguistStats.totalDecks || 0}</strong>
-                  <p className="stat-support-text">Created across all tracks</p>
+                  <p className="stat-support-text">
+                    {isTamil ? "அனைத்துப் பாதைகளிலும் உருவாக்கப்பட்டவை" : "Created across all tracks"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -916,9 +922,11 @@ function Dashboard() {
               <div className="stat-card-left">
                 <div className="dashboard-stat-icon orange">🎯</div>
                 <div className="stat-card-text">
-                  <span className="stat-label">Avg Accuracy</span>
+                  <span className="stat-label">{t.dashAvgAccuracy}</span>
                   <strong className="stat-value">{linguistStats.averageAccuracy || 0}%</strong>
-                  <p className="stat-support-text">Learner completion rate</p>
+                  <p className="stat-support-text">
+                    {isTamil ? "கற்பவர்களின் நிறைவு விகிதம்" : "Learner completion rate"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -929,8 +937,8 @@ function Dashboard() {
         <section className="dashboard-workload-card" style={{ marginBottom: "28px" }}>
           <div className="dashboard-section-header">
             <div>
-              <h2>Your Study Progress</h2>
-              <p>Continue where you left off</p>
+              <h2>{t.dashStudyProgress}</h2>
+              <p>{t.dashContinueWhere}</p>
             </div>
             <button
               type="button"
@@ -938,7 +946,7 @@ function Dashboard() {
               onClick={handleViewDecks}
               style={{ fontSize: "0.85rem", padding: "6px 12px" }}
             >
-              View All Decks →
+              {t.dashViewAllDecks}
             </button>
           </div>
 
