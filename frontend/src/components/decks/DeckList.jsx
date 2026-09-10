@@ -147,6 +147,20 @@ function DeckList() {
     }
   };
 
+  const handleClone = async (deckId) => {
+    try {
+      await api.post(`/decks/${deckId}/clone`);
+      window.alert("StudyDeck cloned successfully.");
+      fetchDecks();
+    } catch (err) {
+      console.error("Clone deck error:", err);
+      window.alert(
+        err?.response?.data?.message ||
+          "Failed to clone deck."
+      );
+    }
+  };
+
   const handleStudyNow = (deck) => {
     try {
       dispatch(setSelectedDeck(deck));
@@ -302,6 +316,14 @@ function DeckList() {
                       onClick={() => navigate(`/decks/${deck.id}`)}
                     >
                       Manage Cards
+                    </button>
+
+                    <button
+                      type="button"
+                      className="clone-deck-button"
+                      onClick={() => handleClone(deck.id)}
+                    >
+                      Clone Deck
                     </button>
 
                     {isLinguist && (

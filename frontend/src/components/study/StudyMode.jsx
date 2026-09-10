@@ -248,12 +248,26 @@ function StudyMode() {
 
       const targetId =
         deckId || deck?.id || localStorage.getItem("selectedDeckId");
-      await api.post("/study-sessions", {
+      const correct = finalScore;
+      const incorrect = Math.max(0, totalAnswered - finalScore);
+      const accuracy = totalAnswered > 0 ? (finalScore / totalAnswered) * 100 : 0;
+
+      const payload = {
         deckId: Number(targetId),
+        totalCardsReviewed: totalAnswered,
+        correctAnswers: correct,
+        incorrectAnswers: incorrect,
+        accuracyRate: accuracy,
         score: finalScore,
         totalQuestions: totalAnswered,
         userId: user?.id,
-      });
+      };
+
+      try {
+        await api.post("/study/complete", payload);
+      } catch (postErr) {
+        await api.post("/study-sessions", payload);
+      }
     } catch (err) {
       console.error("Study session submission failed:", err);
 
@@ -511,7 +525,7 @@ function StudyMode() {
               SESSION COMPLETE
             </span>
 
-            <h1>Great Work!</h1>
+            <h1>Study Session Complete!</h1>
 
             <p>
               You completed all the flashcards in this study session.
@@ -520,17 +534,17 @@ function StudyMode() {
             <div className="study-now-results">
               <div className="study-now-result-box">
                 <strong>{score}</strong>
-                <span>Correct</span>
+                <span>Known: {score}</span>
               </div>
 
               <div className="study-now-result-box">
-                <strong>{flashcards.length}</strong>
-                <span>Total Cards</span>
+                <strong>{flashcards.length - score}</strong>
+                <span>Need Practice: {flashcards.length - score}</span>
               </div>
 
               <div className="study-now-result-box highlight">
                 <strong>{percentage}%</strong>
-                <span>Score</span>
+                <span>Accuracy: {percentage}%</span>
               </div>
             </div>
 
@@ -691,6 +705,18 @@ function StudyMode() {
                 </div>
 
                 <p>{backText}</p>
+
+                {(currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide) && (
+                  <p className="study-now-pronunciation" style={{ fontSize: "0.95rem", color: "#8b5cf6", marginTop: "8px" }}>
+                    🗣 [{currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide}]
+                  </p>
+                )}
+
+                {(currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence) && (
+                  <p className="study-now-example" style={{ fontSize: "0.9rem", fontStyle: "italic", color: "#6b7280", marginTop: "4px" }}>
+                    "{currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence}"
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -699,7 +725,7 @@ function StudyMode() {
           {showAnswer ? (
             <div className="study-now-actions">
               <p className="study-now-hint">
-                How well did you know this card?
+                Did you know this card?
               </p>
 
               <div className="study-now-rating-actions">
@@ -708,31 +734,15 @@ function StudyMode() {
                   className="study-now-again"
                   onClick={() => handleAnswer("again")}
                 >
-                  Again
-                </button>
-
-                <button
-                  type="button"
-                  className="study-now-hard"
-                  onClick={() => handleAnswer("hard")}
-                >
-                  Hard
-                </button>
-
-                <button
-                  type="button"
-                  className="study-now-good"
-                  onClick={() => handleAnswer("good")}
-                >
-                  Good
+                  ✕ Need Practice
                 </button>
 
                 <button
                   type="button"
                   className="study-now-easy"
-                  onClick={() => handleAnswer("easy")}
+                  onClick={() => handleAnswer("good")}
                 >
-                  Easy
+                  ✓ I Know
                 </button>
               </div>
             </div>
