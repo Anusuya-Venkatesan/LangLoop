@@ -23,6 +23,18 @@ public interface StudySessionService {
             String username
     );
 
+    default StudySession completeSession(
+            Long deckId,
+            Integer totalCardsReviewed,
+            Integer correctAnswers,
+            Integer incorrectAnswers,
+            Double accuracyRate,
+            String username,
+            java.util.List<com.example.demo.dto.CardReviewDto> cardReviews
+    ) {
+        return completeSession(deckId, totalCardsReviewed, correctAnswers, incorrectAnswers, accuracyRate, username);
+    }
+
     List<Flashcard> getDueCards(Long deckId, String username);
 
     List<StudySession> getAllSessions();

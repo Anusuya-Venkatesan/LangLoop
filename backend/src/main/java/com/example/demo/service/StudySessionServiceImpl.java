@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.CardReviewDto;
 import com.example.demo.dto.SessionResultDto;
 import com.example.demo.entity.Flashcard;
 import com.example.demo.entity.RetentionMetric;
@@ -35,6 +36,12 @@ public class StudySessionServiceImpl implements StudySessionService {
 
     @Autowired
     private FlashcardRepository flashcardRepository;
+
+    @Autowired
+    private SpacedRepetitionService spacedRepetitionService;
+
+    @Autowired
+    private RetentionMetricService retentionMetricService;
 
     @Override
     public StudySession startSession(Long userId) {
@@ -103,6 +110,19 @@ public class StudySessionServiceImpl implements StudySessionService {
             Double accuracyRate,
             String username
     ) {
+        return completeSession(deckId, totalCardsReviewed, correctAnswers, incorrectAnswers, accuracyRate, username, null);
+    }
+
+    @Override
+    public StudySession completeSession(
+            Long deckId,
+            Integer totalCardsReviewed,
+            Integer correctAnswers,
+            Integer incorrectAnswers,
+            Double accuracyRate,
+            String username,
+            List<CardReviewDto> cardReviews
+    ) {
         StudySession session = new StudySession();
         session.setSessionDate(LocalDateTime.now());
         session.setStartTime(LocalDateTime.now());
@@ -136,6 +156,26 @@ public class StudySessionServiceImpl implements StudySessionService {
 
         if (user != null) {
             updateRetentionMetric(user, accuracy, reviewed, correct);
+
+            // Update flashcard retention metrics
+            if (cardReviews != null && !cardReviews.isEmpty()) {
+                for (CardReviewDto review : cardReviews) {
+                    if (review.getFlashcardId() != null) {
+                        flashcardRepository.findById(review.getFlashcardId()).ifPresent(card -> {
+                            retentionMetricService.recordCardReview(user, card, review.isCorrect());
+                        });
+                    }
+                }
+            } else if (deckId != null) {
+                List<Flashcard> deckCards = flashcardRepository.findFlashcardsByDeckId(deckId);
+                int count = 0;
+                for (Flashcard card : deckCards) {
+                    boolean isCorrect = count < correct;
+                    retentionMetricService.recordCardReview(user, card, isCorrect);
+                    count++;
+                    if (count >= reviewed && reviewed > 0) break;
+                }
+            }
         }
 
         return savedSession;
@@ -172,6 +212,16 @@ public class StudySessionServiceImpl implements StudySessionService {
 
     @Override
     public List<Flashcard> getDueCards(Long deckId, String username) {
+        Long userId = null;
+        if (username != null) {
+            Optional<SystemUser> userOpt = systemUserRepository.findByUsername(username);
+            if (userOpt.isPresent()) {
+                userId = userOpt.get().getId();
+            }
+        }
+        if (userId != null) {
+            return spacedRepetitionService.getDueFlashcards(userId, deckId);
+        }
         if (deckId != null) {
             return flashcardRepository.findFlashcardsByDeckId(deckId);
         }
