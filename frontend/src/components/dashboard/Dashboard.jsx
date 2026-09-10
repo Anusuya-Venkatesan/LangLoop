@@ -157,6 +157,15 @@ function Dashboard() {
             <span className="sidebar-icon">⚡</span>
             <span className="sidebar-text">Study</span>
           </button>
+
+          <button
+            type="button"
+            className="sidebar-item"
+            onClick={() => navigate("/languages")}
+          >
+            <span className="sidebar-icon">🌐</span>
+            <span className="sidebar-text">Tracks</span>
+          </button>
         </div>
 
         <div className="sidebar-bottom">
@@ -843,6 +852,97 @@ function Dashboard() {
               </button>
             </div>
           </div>
+        </section>
+
+        {/* LINGUIST OVERVIEW (IF LINGUIST/ADMIN) */}
+        {isLinguist && linguistStats && (
+          <section className="dashboard-stats" style={{ marginBottom: "28px" }}>
+            <div className="dashboard-stat-card purple-accent" onClick={() => navigate("/languages")}>
+              <div className="stat-card-left">
+                <div className="dashboard-stat-icon purple">🌐</div>
+                <div className="stat-card-text">
+                  <span className="stat-label">Tracks Managed</span>
+                  <strong className="stat-value">{linguistStats.tracksCount || 0}</strong>
+                  <p className="stat-support-text">Curated language learning pathways</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="dashboard-stat-card blue-accent" onClick={handleViewDecks}>
+              <div className="stat-card-left">
+                <div className="dashboard-stat-icon blue">📚</div>
+                <div className="stat-card-text">
+                  <span className="stat-label">Total Decks</span>
+                  <strong className="stat-value">{linguistStats.totalDecks || 0}</strong>
+                  <p className="stat-support-text">Created across all tracks</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="dashboard-stat-card orange-accent">
+              <div className="stat-card-left">
+                <div className="dashboard-stat-icon orange">🎯</div>
+                <div className="stat-card-text">
+                  <span className="stat-label">Avg Accuracy</span>
+                  <strong className="stat-value">{linguistStats.averageAccuracy || 0}%</strong>
+                  <p className="stat-support-text">Learner completion rate</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* DECK PROGRESS SECTION */}
+        <section className="dashboard-workload-card" style={{ marginBottom: "28px" }}>
+          <div className="dashboard-section-header">
+            <div>
+              <h2>Your Study Progress</h2>
+              <p>Continue where you left off</p>
+            </div>
+            <button
+              type="button"
+              className="study-nav-button"
+              onClick={handleViewDecks}
+              style={{ fontSize: "0.85rem", padding: "6px 12px" }}
+            >
+              View All Decks →
+            </button>
+          </div>
+
+          {recentDecks.length === 0 && stats.totalDecks === 0 ? (
+            <div style={{ textAlign: "center", padding: "30px 20px" }}>
+              <p className="deck-empty-text" style={{ color: "#6b7280", fontSize: "0.95rem" }}>
+                Start studying a deck to see your progress here.
+              </p>
+              <button
+                type="button"
+                className="dashboard-primary-button"
+                style={{ marginTop: "12px", display: "inline-block" }}
+                onClick={handleViewDecks}
+              >
+                Browse Decks
+              </button>
+            </div>
+          ) : (
+            <div className="study-available-decks-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "16px", marginTop: "16px" }}>
+              {recentDecks.map((d) => (
+                <div key={d.id} className="study-deck-choice-card" style={{ padding: "16px", borderRadius: "10px", border: "1px solid #e5e7eb", background: "#fafafa" }}>
+                  <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem" }}>{d.title}</h4>
+                  <p style={{ margin: "0 0 12px 0", fontSize: "0.85rem", color: "#6b7280" }}>
+                    {d.flashcards?.length || d.cards?.length || 0} cards
+                  </p>
+                  <button
+                    type="button"
+                    className="study-deck-button"
+                    onClick={() => navigate(`/study/${d.id}`)}
+                    style={{ width: "100%", padding: "8px", fontSize: "0.85rem" }}
+                  >
+                    ▶ Study Now
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* =====================================================

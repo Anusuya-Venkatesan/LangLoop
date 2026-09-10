@@ -198,6 +198,9 @@ function DeckDetails() {
       setError(
         err.response?.data?.message ||
           err.response?.data ||
+          "Failed to clone deck."
+      );
+    }
   };
 
   /* =========================================================
@@ -783,7 +786,7 @@ function DeckDetails() {
                 <input
                   id="exampleSentence"
                   type="text"
-                  placeholder="e.g., Hola, ¿cómo estás?"
+                  placeholder="e.g., How are you doing today?"
                   value={exampleSentence}
                   onChange={(e) => setExampleSentence(e.target.value)}
                 />
