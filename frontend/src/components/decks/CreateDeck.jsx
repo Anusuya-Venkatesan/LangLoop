@@ -22,9 +22,7 @@ function CreateDeck() {
   const [loadingDeck, setLoadingDeck] = useState(false);
   const [error, setError] = useState("");
 
-  // ============================================
   // LOAD DECK FOR EDIT MODE
-  // ============================================
   useEffect(() => {
     if (!isEditMode) {
       return;
@@ -36,7 +34,6 @@ function CreateDeck() {
         setError("");
 
         const response = await api.get(`/decks/${id}`);
-
         const deck = response.data || {};
 
         setTitle(deck.title || "");
@@ -56,14 +53,8 @@ function CreateDeck() {
           setFlashcards(
             deck.flashcards.map((card) => ({
               ...card,
-              front:
-                card.front ??
-                card.question ??
-                "",
-              back:
-                card.back ??
-                card.answer ??
-                "",
+              front: card.front ?? card.question ?? "",
+              back: card.back ?? card.answer ?? "",
             }))
           );
         }
@@ -91,9 +82,7 @@ function CreateDeck() {
     loadDeck();
   }, [id, isEditMode]);
 
-  // ============================================
   // ADD FLASHCARD
-  // ============================================
   const handleAddFlashcard = () => {
     if (!front.trim() || !back.trim()) {
       return;
@@ -111,21 +100,16 @@ function CreateDeck() {
     setBack("");
   };
 
-  // ============================================
   // REMOVE FLASHCARD
-  // ============================================
   const handleRemoveFlashcard = (index) => {
     setFlashcards((current) =>
       current.filter((_, i) => i !== index)
     );
   };
 
-  // ============================================
   // SUBMIT
-  // ============================================
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     setError("");
 
     if (!title.trim()) {
@@ -175,24 +159,19 @@ function CreateDeck() {
     }
   };
 
-  // ============================================
   // RETRY
-  // ============================================
   const handleRetry = () => {
     if (isEditMode) {
       window.location.reload();
     }
   };
 
-  // ============================================
-  // LOADING
-  // ============================================
   if (loadingDeck) {
     return (
       <main className="create-deck-page">
         <div className="create-deck-container">
           <div className="create-deck-loading">
-            <div className="create-deck-loading-icon">📚</div>
+            <div className="create-deck-loading-spinner" />
             <h1>Loading Deck</h1>
             <p>Please wait while we load your deck details...</p>
           </div>
@@ -201,9 +180,6 @@ function CreateDeck() {
     );
   }
 
-  // ============================================
-  // UI
-  // ============================================
   return (
     <main className="create-deck-page">
       <div className="create-deck-container">
@@ -216,9 +192,7 @@ function CreateDeck() {
             </span>
 
             <h1>
-              {isEditMode
-                ? "Edit Deck"
-                : "Create New Deck"}
+              {isEditMode ? "Edit Deck" : "Create New Deck"}
             </h1>
 
             <p>
@@ -263,9 +237,7 @@ function CreateDeck() {
           onSubmit={handleSubmit}
         >
 
-          {/* ============================================
-              BASIC INFORMATION
-          ============================================ */}
+          {/* BASIC INFORMATION */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -275,14 +247,12 @@ function CreateDeck() {
               <div>
                 <h2>Deck Information</h2>
                 <p>
-                  Give your study deck a clear name and
-                  description.
+                  Give your study deck a clear name and description.
                 </p>
               </div>
             </div>
 
             <div className="create-deck-fields">
-
               <div className="create-deck-field create-deck-field-full">
                 <label htmlFor="deck-title">
                   Deck Title
@@ -292,11 +262,9 @@ function CreateDeck() {
                   ref={titleRef}
                   id="deck-title"
                   type="text"
-                  placeholder="e.g., Java Basics"
+                  placeholder="e.g., Daily Spanish Conversation"
                   value={title}
-                  onChange={(event) =>
-                    setTitle(event.target.value)
-                  }
+                  onChange={(event) => setTitle(event.target.value)}
                   required
                 />
               </div>
@@ -310,19 +278,14 @@ function CreateDeck() {
                   id="deck-description"
                   placeholder="Describe what you will learn with this deck..."
                   value={description}
-                  onChange={(event) =>
-                    setDescription(event.target.value)
-                  }
+                  onChange={(event) => setDescription(event.target.value)}
                   rows="4"
                 />
               </div>
-
             </div>
           </section>
 
-          {/* ============================================
-              LANGUAGE
-          ============================================ */}
+          {/* LANGUAGE TRACK */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -338,7 +301,6 @@ function CreateDeck() {
             </div>
 
             <div className="create-deck-language-row">
-
               <div className="create-deck-field">
                 <label htmlFor="language-track">
                   Target Language
@@ -347,65 +309,33 @@ function CreateDeck() {
                 <select
                   id="language-track"
                   value={languageTrack}
-                  onChange={(event) =>
-                    setLanguageTrack(event.target.value)
-                  }
+                  onChange={(event) => setLanguageTrack(event.target.value)}
                   required
                 >
-                  <option value="">
-                    Select Language
-                  </option>
-
-                  <option value="1">
-                    English
-                  </option>
-
-                  <option value="2">
-                    Spanish
-                  </option>
-
-                  <option value="3">
-                    French
-                  </option>
-
-                  <option value="4">
-                    German
-                  </option>
-
-                  <option value="5">
-                    Tamil
-                  </option>
-
-                  <option value="6">
-                    Hindi
-                  </option>
-
-                  <option value="7">
-                    Japanese
-                  </option>
+                  <option value="">Select Language</option>
+                  <option value="1">English</option>
+                  <option value="2">Spanish</option>
+                  <option value="3">French</option>
+                  <option value="4">German</option>
+                  <option value="5">Tamil</option>
+                  <option value="6">Hindi</option>
+                  <option value="7">Japanese</option>
                 </select>
               </div>
 
               <div className="create-deck-language-info">
-                <span className="create-deck-info-icon">
-                  🌐
-                </span>
-
+                <span className="create-deck-info-icon">🌐</span>
                 <div>
                   <strong>Language Track</strong>
                   <p>
-                    This determines the language associated
-                    with your study deck.
+                    This determines the language associated with your study deck.
                   </p>
                 </div>
               </div>
-
             </div>
           </section>
 
-          {/* ============================================
-              VISIBILITY
-          ============================================ */}
+          {/* VISIBILITY */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -415,16 +345,13 @@ function CreateDeck() {
               <div>
                 <h2>Visibility</h2>
                 <p>
-                  Choose whether other learners can discover
-                  this deck.
+                  Choose whether other learners can discover this deck.
                 </p>
               </div>
             </div>
 
             <label
-              className={`create-deck-public-card ${
-                isPublic ? "active" : ""
-              }`}
+              className={`create-deck-public-card ${isPublic ? "active" : ""}`}
               htmlFor="public-deck"
             >
               <div className="create-deck-checkbox-wrap">
@@ -432,21 +359,15 @@ function CreateDeck() {
                   id="public-deck"
                   type="checkbox"
                   checked={isPublic}
-                  onChange={(event) =>
-                    setIsPublic(event.target.checked)
-                  }
+                  onChange={(event) => setIsPublic(event.target.checked)}
                 />
-
-                <span className="create-deck-custom-checkbox">
-                  ✓
-                </span>
+                <span className="create-deck-custom-checkbox">✓</span>
               </div>
 
               <div className="create-deck-public-content">
                 <strong>Make this deck public</strong>
                 <span>
-                  Allow other learners to discover and study
-                  this deck.
+                  Allow other learners to discover and study this deck.
                 </span>
               </div>
 
@@ -456,11 +377,8 @@ function CreateDeck() {
             </label>
           </section>
 
-          {/* ============================================
-              FLASHCARDS
-          ============================================ */}
+          {/* FLASHCARDS */}
           <section className="create-deck-section create-deck-flashcards-section">
-
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
                 04
@@ -476,26 +394,19 @@ function CreateDeck() {
 
             {/* ADD FLASHCARD */}
             <div className="create-deck-card-builder">
-
               <div className="create-deck-builder-header">
                 <div>
                   <h3>Add a Flashcard</h3>
-                  <p>
-                    Create a question and its corresponding
-                    answer.
-                  </p>
+                  <p>Create a question and its corresponding answer.</p>
                 </div>
 
                 <span className="create-deck-card-count">
                   {flashcards.length}{" "}
-                  {flashcards.length === 1
-                    ? "card"
-                    : "cards"}
+                  {flashcards.length === 1 ? "card" : "cards"}
                 </span>
               </div>
 
               <div className="create-deck-card-inputs">
-
                 <div className="create-deck-field">
                   <label htmlFor="flashcard-front">
                     Question
@@ -504,11 +415,9 @@ function CreateDeck() {
                   <input
                     id="flashcard-front"
                     type="text"
-                    placeholder="e.g., Hello"
+                    placeholder="e.g., How do you say 'Good morning'?"
                     value={front}
-                    onChange={(event) =>
-                      setFront(event.target.value)
-                    }
+                    onChange={(event) => setFront(event.target.value)}
                   />
                 </div>
 
@@ -520,14 +429,11 @@ function CreateDeck() {
                   <input
                     id="flashcard-back"
                     type="text"
-                    placeholder="e.g., Hola"
+                    placeholder="e.g., Buenos días"
                     value={back}
-                    onChange={(event) =>
-                      setBack(event.target.value)
-                    }
+                    onChange={(event) => setBack(event.target.value)}
                   />
                 </div>
-
               </div>
 
               <button
@@ -543,18 +449,13 @@ function CreateDeck() {
             {/* ADDED FLASHCARDS */}
             {flashcards.length > 0 && (
               <div className="create-deck-added-cards">
-
                 <div className="create-deck-added-header">
                   <div>
                     <h3>Added Flashcards</h3>
-                    <p>
-                      Review the cards before saving your deck.
-                    </p>
+                    <p>Review the cards before saving your deck.</p>
                   </div>
 
-                  <span>
-                    {flashcards.length} total
-                  </span>
+                  <span>{flashcards.length} total</span>
                 </div>
 
                 <div className="create-deck-card-list">
@@ -571,9 +472,7 @@ function CreateDeck() {
                         <div className="create-deck-flashcard-column">
                           <span>Question</span>
                           <strong>
-                            {card.front ??
-                              card.question ??
-                              ""}
+                            {card.front ?? card.question ?? ""}
                           </strong>
                         </div>
 
@@ -582,9 +481,7 @@ function CreateDeck() {
                         <div className="create-deck-flashcard-column">
                           <span>Answer</span>
                           <strong>
-                            {card.back ??
-                              card.answer ??
-                              ""}
+                            {card.back ?? card.answer ?? ""}
                           </strong>
                         </div>
                       </div>
@@ -592,12 +489,8 @@ function CreateDeck() {
                       <button
                         type="button"
                         className="create-deck-remove-button"
-                        onClick={() =>
-                          handleRemoveFlashcard(index)
-                        }
-                        aria-label={`Remove flashcard ${
-                          index + 1
-                        }`}
+                        onClick={() => handleRemoveFlashcard(index)}
+                        aria-label={`Remove flashcard ${index + 1}`}
                       >
                         ×
                       </button>
@@ -606,17 +499,12 @@ function CreateDeck() {
                 </div>
               </div>
             )}
-
           </section>
 
-          {/* ============================================
-              ACTIONS
-          ============================================ */}
+          {/* ACTIONS */}
           <section className="create-deck-actions">
-
             <div className="create-deck-actions-info">
               <span>✓</span>
-
               <p>
                 {isEditMode
                   ? "Your changes will be saved to this deck."
@@ -625,7 +513,6 @@ function CreateDeck() {
             </div>
 
             <div className="create-deck-action-buttons">
-
               <button
                 type="button"
                 className="create-deck-cancel-button"
@@ -645,9 +532,7 @@ function CreateDeck() {
                   ? "Update Deck"
                   : "Create Deck"}
               </button>
-
             </div>
-
           </section>
 
         </form>

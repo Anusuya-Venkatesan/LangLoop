@@ -1,134 +1,3 @@
-
-// import React, { useEffect, useState } from "react";
-// import { useNavigate } from "react-router-dom";
-// import Navbar from "../layout/Navbar";
-
-// import api from "../../services/api";
-
-// function Dashboard() {
-//   const navigate = useNavigate();
-
-//   const [username, setUsername] = useState("User");
-//   const [stats, setStats] = useState({
-//     totalDecks: 0,
-//     masteredCards: 0,
-//     dailyStreak: 0,
-//   });
-
-//   useEffect(() => {
-//     // Get logged-in username
-//     const storedUser = localStorage.getItem("user");
-
-//     if (storedUser) {
-//       try {
-//         const user = JSON.parse(storedUser);
-
-//         setUsername(
-//           user.username ||
-//           user.fullName ||
-//           user.name ||
-//           "User"
-//         );
-//       } catch (error) {
-//         console.error("Could not read stored user:", error);
-//       }
-//     }
-
-//     // Get username saved during login
-//     const storedUsername = localStorage.getItem("username");
-
-//     if (storedUsername) {
-//       setUsername(storedUsername);
-//     }
-
-//     loadDashboardData();
-//   }, []);
-
-//   const loadDashboardData = async () => {
-//     try {
-//       const response = await api.get("/decks");
-
-//       const decks = Array.isArray(response.data)
-//         ? response.data
-//         : response.data?.decks || [];
-
-//       setStats((previous) => ({
-//         ...previous,
-//         totalDecks: decks.length,
-//       }));
-//     } catch (error) {
-//       console.log("Dashboard data could not be loaded.");
-//     }
-//   };
-
-//   const handleStartSession = () => {
-//     navigate("/study");
-//   };
-
-//   return (
-//     <div className="dashboard-page">
-//       <Navbar />
-
-//       <main className="dashboard-container">
-
-//         {/* Welcome Section */}
-//         <section className="dashboard-welcome">
-//           <h1>Hello, {username}!</h1>
-//           <p>Welcome back to your language journey.</p>
-//         </section>
-
-//         {/* Statistics */}
-//         <section className="dashboard-stats">
-
-//           <div className="dashboard-stat-card stat-blue">
-//             <span className="stat-label">Total Decks</span>
-//             <strong className="stat-value">
-//               {stats.totalDecks}
-//             </strong>
-//           </div>
-
-//           <div className="dashboard-stat-card stat-green">
-//             <span className="stat-label">Mastered Cards</span>
-//             <strong className="stat-value">
-//               {stats.masteredCards}
-//             </strong>
-//           </div>
-
-//           <div className="dashboard-stat-card stat-yellow">
-//             <span className="stat-label">Daily Streak</span>
-//             <strong className="stat-value">
-//               {stats.dailyStreak} Days
-//             </strong>
-//           </div>
-
-//         </section>
-
-//         {/* Ready to Study */}
-//         <section className="ready-study-section">
-//           <h2>Ready to study?</h2>
-
-//           <p>
-//             You have 0 cards waiting for review.
-//           </p>
-
-//           <button
-//             type="button"
-//             className="start-session-button"
-//             onClick={handleStartSession}
-//           >
-//             Start Session
-//           </button>
-//         </section>
-
-//       </main>
-//     </div>
-//   );
-// }
-
-// export default Dashboard;
-
-
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
@@ -137,7 +6,7 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const [username, setUsername] = useState("User");
-
+  const [timeframe, setTimeframe] = useState("7d");
   const [stats, setStats] = useState({
     totalDecks: 0,
     masteredCards: 0,
@@ -189,7 +58,7 @@ function Dashboard() {
   };
 
   const handleStartSession = () => {
-    navigate("/study");
+    navigate("/study/1");
   };
 
   const handleViewDecks = () => {
@@ -203,13 +72,11 @@ function Dashboard() {
         {/* =====================================================
             HERO SECTION
         ===================================================== */}
-
         <section className="dashboard-hero">
-
           <div className="dashboard-hero-content">
-
             <span className="dashboard-eyebrow">
-              LANGLOOP · LANGUAGE LEARNING
+              <span className="eyebrow-pulse" />
+              LANGLOOP · AI-POWERED PLATFORM
             </span>
 
             <h1>
@@ -225,13 +92,13 @@ function Dashboard() {
             </p>
 
             <div className="dashboard-hero-actions">
-
               <button
                 type="button"
                 className="dashboard-primary-button"
                 onClick={handleStartSession}
               >
-                Start Learning
+                <span>Start Learning</span>
+                <span className="button-arrow">→</span>
               </button>
 
               <button
@@ -244,18 +111,13 @@ function Dashboard() {
                 </span>
                 View My Decks
               </button>
-
             </div>
-
           </div>
 
-
-          {/* =================================================
-              PROGRESS CARD
-          ================================================= */}
-
+          {/* =====================================================
+              PROGRESS STATISTICS CARD
+          ===================================================== */}
           <div className="dashboard-progress-card">
-
             <div className="dashboard-progress-header">
               <div>
                 <span className="dashboard-card-label">
@@ -274,32 +136,28 @@ function Dashboard() {
               </span>
             </div>
 
-
             <div className="dashboard-progress-bars">
-
               <div className="dashboard-progress-bar">
                 <span
                   className="dashboard-progress-fill purple"
-                  style={{ width: "70%" }}
+                  style={{ width: stats.totalDecks > 0 ? "70%" : "15%" }}
                 />
               </div>
 
               <div className="dashboard-progress-bar">
                 <span
                   className="dashboard-progress-fill blue"
-                  style={{ width: "45%" }}
+                  style={{ width: stats.totalDecks > 0 ? "45%" : "10%" }}
                 />
               </div>
 
               <div className="dashboard-progress-bar">
                 <span
                   className="dashboard-progress-fill orange"
-                  style={{ width: "56%" }}
+                  style={{ width: stats.totalDecks > 0 ? "56%" : "20%" }}
                 />
               </div>
-
             </div>
-
 
             <div className="dashboard-progress-percentages">
               <span>30%</span>
@@ -307,11 +165,8 @@ function Dashboard() {
               <span>56%</span>
             </div>
 
-
             <div className="dashboard-mini-stats">
-
               <div className="dashboard-mini-stat">
-
                 <div className="dashboard-mini-icon purple">
                   ✓
                 </div>
@@ -327,12 +182,9 @@ function Dashboard() {
                 <small>
                   In progress
                 </small>
-
               </div>
 
-
               <div className="dashboard-mini-stat">
-
                 <div className="dashboard-mini-icon blue">
                   ✓
                 </div>
@@ -348,12 +200,9 @@ function Dashboard() {
                 <small>
                   Complete
                 </small>
-
               </div>
 
-
               <div className="dashboard-mini-stat">
-
                 <div className="dashboard-mini-icon orange">
                   ★
                 </div>
@@ -369,24 +218,16 @@ function Dashboard() {
                 <small>
                   Up coming
                 </small>
-
               </div>
-
             </div>
-
           </div>
-
         </section>
-
 
         {/* =====================================================
             STATISTICS
         ===================================================== */}
-
         <section className="dashboard-stats">
-
           <div className="dashboard-stat-card">
-
             <div className="dashboard-stat-icon purple">
               📚
             </div>
@@ -400,12 +241,9 @@ function Dashboard() {
                 {stats.totalDecks}
               </strong>
             </div>
-
           </div>
 
-
           <div className="dashboard-stat-card">
-
             <div className="dashboard-stat-icon blue">
               ✓
             </div>
@@ -419,12 +257,9 @@ function Dashboard() {
                 {stats.masteredCards}
               </strong>
             </div>
-
           </div>
 
-
           <div className="dashboard-stat-card">
-
             <div className="dashboard-stat-icon orange">
               🔥
             </div>
@@ -442,24 +277,16 @@ function Dashboard() {
                 Days
               </small>
             </div>
-
           </div>
-
         </section>
 
-
         {/* =====================================================
-            LOWER DASHBOARD
+            LOWER DASHBOARD (LEARNING WORKLOAD & ACTION CARDS)
         ===================================================== */}
-
         <section className="dashboard-lower-grid">
-
           {/* Workload Card */}
-
           <div className="dashboard-workload-card">
-
             <div className="dashboard-section-header">
-
               <div>
                 <h2>
                   Learning workload
@@ -470,29 +297,31 @@ function Dashboard() {
                 </p>
               </div>
 
-              <span className="dashboard-more">
-                ⋮
-              </span>
-
+              <div className="dashboard-timeframe-wrapper">
+                <select
+                  className="dashboard-timeframe-selector"
+                  value={timeframe}
+                  onChange={(e) => setTimeframe(e.target.value)}
+                  aria-label="Select timeframe"
+                >
+                  <option value="7d">Last 7 days</option>
+                  <option value="14d">Last 14 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+              </div>
             </div>
 
-
             <div className="dashboard-chart">
-
               <div className="dashboard-chart-y">
-
                 <span>10</span>
                 <span>8</span>
                 <span>6</span>
                 <span>4</span>
                 <span>2</span>
                 <span>0</span>
-
               </div>
 
-
               <div className="dashboard-chart-area">
-
                 <div className="dashboard-chart-lines">
                   <span />
                   <span />
@@ -501,13 +330,12 @@ function Dashboard() {
                   <span />
                 </div>
 
-
                 <div className="dashboard-bars">
-
                   <div className="dashboard-bar-column">
                     <div
                       className="dashboard-bar purple"
                       style={{ height: "45%" }}
+                      data-value="4.5 hrs"
                     />
                     <span>Sat</span>
                   </div>
@@ -516,6 +344,7 @@ function Dashboard() {
                     <div
                       className="dashboard-bar orange"
                       style={{ height: "65%" }}
+                      data-value="6.5 hrs"
                     />
                     <span>Sun</span>
                   </div>
@@ -524,6 +353,7 @@ function Dashboard() {
                     <div
                       className="dashboard-bar purple"
                       style={{ height: "35%" }}
+                      data-value="3.5 hrs"
                     />
                     <span>Mon</span>
                   </div>
@@ -532,6 +362,7 @@ function Dashboard() {
                     <div
                       className="dashboard-bar orange"
                       style={{ height: "80%" }}
+                      data-value="8.0 hrs"
                     />
                     <span>Tue</span>
                   </div>
@@ -540,6 +371,7 @@ function Dashboard() {
                     <div
                       className="dashboard-bar purple"
                       style={{ height: "20%" }}
+                      data-value="2.0 hrs"
                     />
                     <span>Wed</span>
                   </div>
@@ -548,23 +380,26 @@ function Dashboard() {
                     <div
                       className="dashboard-bar orange"
                       style={{ height: "60%" }}
+                      data-value="6.0 hrs"
                     />
                     <span>Thu</span>
                   </div>
 
+                  <div className="dashboard-bar-column">
+                    <div
+                      className="dashboard-bar purple"
+                      style={{ height: "75%" }}
+                      data-value="7.5 hrs"
+                    />
+                    <span>Fri</span>
+                  </div>
                 </div>
-
               </div>
-
             </div>
-
           </div>
 
-
           {/* Start Learning Card */}
-
           <div className="dashboard-learning-card">
-
             <span className="dashboard-learning-time">
               START LEARNING
             </span>
@@ -580,7 +415,6 @@ function Dashboard() {
             </span>
 
             <div className="dashboard-learning-footer">
-
               <div className="dashboard-avatar">
                 {username.charAt(0).toUpperCase()}
               </div>
@@ -594,16 +428,11 @@ function Dashboard() {
                   Language learner
                 </small>
               </div>
-
             </div>
-
           </div>
 
-
           {/* Quick Study Card */}
-
           <div className="dashboard-quick-card">
-
             <span className="dashboard-learning-time">
               QUICK STUDY
             </span>
@@ -622,23 +451,18 @@ function Dashboard() {
               type="button"
               className="dashboard-quick-button"
               onClick={handleStartSession}
+              aria-label="Start quick study session"
             >
               →
             </button>
-
           </div>
-
         </section>
-
 
         {/* =====================================================
             READY TO STUDY
         ===================================================== */}
-
         <section className="ready-study-section">
-
           <div>
-
             <span className="ready-study-label">
               KEEP LEARNING
             </span>
@@ -652,9 +476,7 @@ function Dashboard() {
               Start a session and continue your
               language learning journey.
             </p>
-
           </div>
-
 
           <button
             type="button"
@@ -664,7 +486,6 @@ function Dashboard() {
             Start Session
             <span>→</span>
           </button>
-
         </section>
 
       </div>
