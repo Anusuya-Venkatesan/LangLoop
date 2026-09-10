@@ -755,14 +755,16 @@ button, input, select, textarea {
   animation: pulseGlow 3s infinite;
 }
 
-/* Progress Statistics Card */
+/* =========================================================
+   7. PROGRESS STATISTICS CARD
+========================================================= */
 .dashboard-progress-card {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 255, 0.9) 100%);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 250, 255, 0.92) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: var(--radius-xl);
-  padding: 36px 32px;
+  padding: 32px 30px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -775,7 +777,7 @@ button, input, select, textarea {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
 }
 
 .dashboard-card-label {
@@ -785,14 +787,15 @@ button, input, select, textarea {
   color: var(--text-muted);
   text-transform: uppercase;
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
-.dashboard-progress-header h2 {
-  font-size: 40px;
+.progress-big-number {
+  font-size: 42px;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--text-main);
+  line-height: 1.1;
 }
 
 .dashboard-progress-small {
@@ -807,15 +810,21 @@ button, input, select, textarea {
   border: 1px solid var(--border-subtle);
 }
 
-.dashboard-progress-bars {
+.dashboard-progress-bars-section {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 12px;
+  margin: 16px 0;
+}
+
+.progress-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .dashboard-progress-bar {
-  width: 100%;
+  flex: 1;
   height: 8px;
   background: #f1f5f9;
   border-radius: var(--radius-pill);
@@ -840,22 +849,24 @@ button, input, select, textarea {
   background: linear-gradient(90deg, #fb923c, #f97316);
 }
 
-.dashboard-progress-percentages {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
+.progress-percent-tag {
+  font-size: 12px;
   font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 28px;
-  padding: 0 4px;
+  color: var(--text-body);
+  min-width: 34px;
+  text-align: right;
+}
+
+.progress-card-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0 16px;
 }
 
 .dashboard-mini-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-subtle);
+  gap: 10px;
 }
 
 .dashboard-mini-stat {
@@ -863,7 +874,7 @@ button, input, select, textarea {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 12px 8px;
+  padding: 12px 6px;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -884,7 +895,7 @@ button, input, select, textarea {
   justify-content: center;
   font-size: 12px;
   font-weight: 800;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .dashboard-mini-icon.purple {
@@ -924,7 +935,9 @@ button, input, select, textarea {
   margin-top: 2px;
 }
 
-/* Statistics Section */
+/* =========================================================
+   8. SECOND ROW — STATISTICS (3 EQUAL-WIDTH CARDS)
+========================================================= */
 .dashboard-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -932,31 +945,20 @@ button, input, select, textarea {
 }
 
 .dashboard-stat-card {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  padding: 24px 28px;
+  border-radius: var(--radius-xl);
+  padding: 24px 26px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
   transition: all var(--transition-smooth);
-}
-
-.stat-card-left {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.stat-action-arrow {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-muted);
-  opacity: 0.35;
-  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
 }
 
 .dashboard-stat-card:hover {
@@ -965,10 +967,14 @@ button, input, select, textarea {
   border-color: var(--border-hover);
 }
 
-.dashboard-stat-card:hover .stat-action-arrow {
-  opacity: 1;
-  color: var(--brand-purple);
-  transform: translateX(3px);
+.stat-card-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  z-index: 2;
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 .dashboard-stat-icon {
@@ -980,52 +986,129 @@ button, input, select, textarea {
   justify-content: center;
   font-size: 22px;
   flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.dashboard-stat-card:hover .dashboard-stat-icon {
+  transform: scale(1.06);
 }
 
 .dashboard-stat-icon.purple {
   background: #f5f3ff;
   border: 1px solid #ddd6fe;
+  color: #7c3aed;
 }
 
 .dashboard-stat-icon.blue {
   background: #eff6ff;
   border: 1px solid #bfdbfe;
   color: #2563eb;
-  font-weight: 800;
 }
 
 .dashboard-stat-icon.orange {
   background: #fff7ed;
   border: 1px solid #fed7aa;
+  color: #ea580c;
+}
+
+.stat-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .stat-label {
   display: block;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   margin-bottom: 4px;
 }
 
 .stat-value {
   display: block;
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
 
-.dashboard-stat-card small {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-left: 4px;
+.stat-value-with-unit {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
-/* Lower Dashboard Grid */
+.stat-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stat-support-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.stat-circle-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  z-index: 2;
+  position: relative;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.dashboard-stat-card:hover .stat-circle-arrow {
+  background: var(--brand-purple);
+  color: #ffffff;
+  border-color: var(--brand-purple);
+  transform: translateX(3px);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+}
+
+.stat-card-wave {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 150px;
+  height: 75px;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 0 0 var(--radius-xl) 0;
+}
+
+.wave-purple {
+  background: radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.16) 0%, rgba(139, 92, 246, 0.04) 50%, transparent 70%);
+}
+
+.wave-blue {
+  background: radial-gradient(ellipse at bottom right, rgba(56, 189, 248, 0.18) 0%, rgba(59, 130, 246, 0.04) 50%, transparent 70%);
+}
+
+.wave-orange {
+  background: radial-gradient(ellipse at bottom right, rgba(251, 146, 60, 0.18) 0%, rgba(249, 115, 22, 0.04) 50%, transparent 70%);
+}
+
+/* =========================================================
+   12 & 13. THIRD ROW — LEARNING PROGRESS (50%)
+========================================================= */
 .dashboard-lower-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
@@ -1036,22 +1119,23 @@ button, input, select, textarea {
 .dashboard-workload-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  padding: 30px;
+  border-radius: var(--radius-xl);
+  padding: 28px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }
 
 .dashboard-section-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .dashboard-section-header h2 {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 4px;
@@ -1090,7 +1174,7 @@ button, input, select, textarea {
 .dashboard-chart {
   display: flex;
   gap: 16px;
-  height: 200px;
+  height: 190px;
   margin-top: auto;
   padding-top: 10px;
 }
@@ -1128,7 +1212,6 @@ button, input, select, textarea {
 .dashboard-chart-lines span {
   width: 100%;
   height: 1px;
-  background: rgba(226, 232, 240, 0.6);
   border-bottom: 1px dashed rgba(226, 232, 240, 0.8);
 }
 
@@ -1153,21 +1236,44 @@ button, input, select, textarea {
   flex: 1;
 }
 
+@keyframes barGrowUp {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 .dashboard-bar {
   width: 22px;
   border-radius: 6px 6px 0 0;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom;
+  animation: barGrowUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   cursor: pointer;
+  transition: all 0.3s ease;
   position: relative;
 }
 
+.bar-mon { animation-delay: 0.05s; }
+.bar-tue { animation-delay: 0.10s; }
+.bar-wed { animation-delay: 0.15s; }
+.bar-thu { animation-delay: 0.20s; }
+.bar-fri { animation-delay: 0.25s; }
+.bar-sat { animation-delay: 0.30s; }
+.bar-sun { animation-delay: 0.35s; }
+
 .dashboard-bar:hover {
-  filter: brightness(1.1);
-  transform: scaleY(1.05);
+  filter: brightness(1.12);
+  transform: scaleY(1.04);
 }
 
 .dashboard-bar.purple {
   background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+}
+
+.dashboard-bar.blue {
+  background: linear-gradient(180deg, #38bdf8 0%, #3b82f6 100%);
 }
 
 .dashboard-bar.orange {
@@ -1180,12 +1286,14 @@ button, input, select, textarea {
   color: var(--text-muted);
 }
 
-/* Action Cards */
+/* =========================================================
+   14 & 15. ACTION CARDS (BUILD VOCABULARY & PRACTICE CARDS)
+========================================================= */
 .dashboard-learning-card {
-  background: linear-gradient(135deg, rgba(245, 243, 255, 0.95) 0%, rgba(238, 242, 255, 0.9) 50%, rgba(253, 242, 248, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(245, 243, 255, 0.95) 0%, rgba(238, 242, 255, 0.9) 50%, rgba(253, 242, 248, 0.95) 100%);
   border: 1px solid rgba(196, 181, 253, 0.5);
   border-radius: var(--radius-xl);
-  padding: 30px 26px;
+  padding: 28px 24px;
   box-shadow: 0 10px 30px -5px rgba(124, 58, 237, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
@@ -1208,10 +1316,10 @@ button, input, select, textarea {
 }
 
 .dashboard-quick-card {
-  background: linear-gradient(135deg, rgba(240, 249, 255, 0.95) 0%, rgba(236, 254, 255, 0.9) 50%, rgba(240, 253, 250, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(240, 249, 255, 0.95) 0%, rgba(236, 254, 255, 0.9) 50%, rgba(240, 253, 250, 0.95) 100%);
   border: 1px solid rgba(186, 230, 253, 0.6);
   border-radius: var(--radius-xl);
-  padding: 30px 26px;
+  padding: 28px 24px;
   box-shadow: 0 10px 30px -5px rgba(14, 165, 233, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
@@ -1239,6 +1347,11 @@ button, input, select, textarea {
   box-shadow: 0 18px 36px -6px rgba(99, 102, 241, 0.14), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
 }
 
+.action-card-top {
+  display: flex;
+  flex-direction: column;
+}
+
 .dashboard-learning-time {
   font-size: 11px;
   font-weight: 700;
@@ -1249,11 +1362,99 @@ button, input, select, textarea {
 
 .dashboard-learning-card h3,
 .dashboard-quick-card h3 {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.25;
   color: var(--text-main);
-  margin: 14px 0 10px;
+  margin: 12px 0 8px;
+}
+
+.action-card-desc {
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.5;
+  margin: 4px 0 10px;
+}
+
+.action-card-illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76px;
+  position: relative;
+  margin: 8px 0;
+}
+
+.floating-vocab-card {
+  width: 72px;
+  height: 56px;
+  background: #ffffff;
+  border: 1.5px solid #c084fc;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.15);
+  animation: floatSlow 5s ease-in-out infinite alternate;
+  position: relative;
+}
+
+.vocab-card-letter {
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vocab-sparkle {
+  position: absolute;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.vs-1 {
+  top: -6px;
+  right: -6px;
+  animation: floatSlow 3s infinite alternate;
+  color: #a855f7;
+}
+
+.vs-2 {
+  bottom: -4px;
+  left: -4px;
+  animation: floatReverse 4s infinite alternate;
+  color: #f59e0b;
+}
+
+.floating-practice-card {
+  position: absolute;
+  width: 66px;
+  height: 54px;
+  border-radius: 10px;
+}
+
+.floating-practice-card.card-back {
+  background: rgba(186, 230, 253, 0.6);
+  border: 1.5px solid #7dd3fc;
+  transform: rotate(10deg) translate(8px, -4px);
+}
+
+.floating-practice-card.card-front {
+  background: #ffffff;
+  border: 1.5px solid #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-4deg);
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.15);
+  animation: floatReverse 5s ease-in-out infinite alternate;
+}
+
+.practice-card-icon {
+  font-size: 20px;
+  color: #0284c7;
 }
 
 .dashboard-level {
@@ -1268,6 +1469,7 @@ button, input, select, textarea {
   background: var(--color-green-bg);
   color: var(--color-green-text);
   border: 1px solid var(--color-green-border);
+  margin-top: 4px;
 }
 
 .dashboard-level.blue {
@@ -1276,50 +1478,17 @@ button, input, select, textarea {
   border-color: var(--color-blue-border);
 }
 
-.dashboard-learning-footer {
+.dashboard-learning-footer,
+.dashboard-quick-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(226, 232, 240, 0.7);
-}
-
-.dashboard-avatar-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.dashboard-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--brand-gradient);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 4px 10px var(--brand-glow);
-}
-
-.dashboard-learning-footer strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.dashboard-learning-footer small {
-  font-size: 11px;
-  color: var(--text-muted);
+  justify-content: flex-end;
+  margin-top: 14px;
 }
 
 .dashboard-quick-button {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--brand-gradient);
   color: #ffffff;
@@ -1330,18 +1499,8 @@ button, input, select, textarea {
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
-  align-self: flex-end;
   box-shadow: 0 4px 14px var(--brand-glow);
   transition: all var(--transition-fast);
-}
-
-.dashboard-learning-footer .dashboard-quick-button {
-  margin-top: 0;
-  align-self: center;
-}
-
-.dashboard-quick-card .dashboard-quick-button {
-  margin-top: 24px;
 }
 
 .dashboard-quick-button:hover {
@@ -1349,7 +1508,61 @@ button, input, select, textarea {
   box-shadow: 0 6px 20px var(--brand-glow);
 }
 
-/* Ready to Study Banner */
+/* =========================================================
+   16. BOTTOM DECORATION
+========================================================= */
+.dashboard-bottom-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 26px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-subtle);
+  margin-top: 4px;
+}
+
+.bottom-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+
+.banner-sparkle {
+  font-size: 16px;
+}
+
+.banner-slogan strong {
+  color: var(--brand-purple);
+}
+
+.bottom-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.keep-going-text {
+  font-family: 'Caveat', 'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive;
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  transform: rotate(-3deg);
+}
+
+.banner-star {
+  font-size: 16px;
+}
+
+/* Ready to Study Banner (Fallback) */
 .ready-study-section {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   border-radius: var(--radius-xl);
