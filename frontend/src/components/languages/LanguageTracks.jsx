@@ -3,6 +3,58 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
 
+const DEFAULT_ENGLISH_TRACKS = [
+  {
+    id: "default-en-beginner",
+    name: "English • Beginner",
+    languageName: "English",
+    isoCode: "en",
+    difficultyLevel: "BEGINNER",
+    description: "Learn basic English vocabulary, phrases, and everyday communication.",
+    isDefault: true,
+  },
+  {
+    id: "default-en-intermediate",
+    name: "English • Intermediate",
+    languageName: "English",
+    isoCode: "en",
+    difficultyLevel: "INTERMEDIATE",
+    description: "Improve your English vocabulary, grammar, and everyday conversation skills.",
+    isDefault: true,
+  },
+  {
+    id: "default-en-advanced",
+    name: "English • Advanced",
+    languageName: "English",
+    isoCode: "en",
+    difficultyLevel: "ADVANCED",
+    description: "Develop advanced English vocabulary, fluency, and complex communication skills.",
+    isDefault: true,
+  },
+];
+
+const mergeTracks = (backendList) => {
+  if (!Array.isArray(backendList) || backendList.length === 0) {
+    return DEFAULT_ENGLISH_TRACKS;
+  }
+
+  const isDuplicate = (def) => {
+    const defLevel = def.difficultyLevel.toLowerCase();
+    return backendList.some((item) => {
+      const itemName = (item.name || item.title || "").toLowerCase();
+      const itemIso = (item.isoCode || item.code || "").toLowerCase();
+      const itemLevel = (item.difficultyLevel || item.level || "").toLowerCase();
+
+      if (itemIso === "en" && itemLevel === defLevel) return true;
+      if (itemName.includes("english") && itemName.includes(defLevel)) return true;
+      return false;
+    });
+  };
+
+  const missingDefaults = DEFAULT_ENGLISH_TRACKS.filter((def) => !isDuplicate(def));
+  return [...backendList, ...missingDefaults];
+};
+
 function LanguageTracks() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth?.user);
@@ -25,8 +77,8 @@ function LanguageTracks() {
     String(role).toUpperCase() === "ADMIN" ||
     String(role).toUpperCase() === "ROLE_ADMIN";
 
-  const [tracks, setTracks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [tracks, setTracks] = useState(DEFAULT_ENGLISH_TRACKS);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [success, setSuccess] = useState("");
@@ -43,7 +95,6 @@ function LanguageTracks() {
 
   const fetchTracks = async () => {
     try {
-      setLoading(true);
       setError("");
       const res = await api.get("/languages");
       let list = [];
@@ -58,15 +109,12 @@ function LanguageTracks() {
       } else if (res.data && Array.isArray(res.data.data)) {
         list = res.data.data;
       }
-      setTracks(list);
+
+      setTracks(mergeTracks(list));
     } catch (err) {
-      console.error("Failed to load language tracks:", err);
-      setError(
-        err?.response?.data?.message ||
-        err?.message ||
-        "Failed to load language tracks."
-      );
-      setTracks([]);
+      console.error("Failed to load language tracks from API:", err);
+      // Retain default English tracks so page remains functional
+      setTracks((curr) => (curr && curr.length > 0 ? curr : DEFAULT_ENGLISH_TRACKS));
     } finally {
       setLoading(false);
     }
@@ -184,6 +232,7 @@ function LanguageTracks() {
           </div>
         )}
 
+        {/* CREATE TRACK FORM */}
         {showCreateForm && (
           <section
             className="create-deck-section"
@@ -270,14 +319,14 @@ function LanguageTracks() {
           </section>
         )}
 
-        {/* LOADING */}
-        {loading ? (
+        {/* LOADING STATE */}
+        {loading && tracks.length === 0 ? (
           <div className="language-tracks-loading">
             <div className="deck-loading-spinner" />
             <p>Loading language tracks...</p>
           </div>
-        ) : error ? (
-          /* ERROR */
+        ) : error && tracks.length === 0 ? (
+          /* ERROR STATE */
           <section className="language-tracks-error-state">
             <div className="deck-empty-icon" style={{ color: "#e11d48", fontSize: "3rem", marginBottom: "12px" }}>
               ⚠️
@@ -293,7 +342,7 @@ function LanguageTracks() {
             </button>
           </section>
         ) : tracks.length === 0 ? (
-          /* EMPTY STATE */
+          /* EMPTY STATE (ONLY IF NO TRACKS AND NO DEFAULTS) */
           <section className="deck-empty-state language-empty-state">
             <div className="deck-empty-icon" aria-hidden="true" style={{ fontSize: "3.5rem", marginBottom: "16px" }}>
               🌐
@@ -311,51 +360,70 @@ function LanguageTracks() {
             )}
           </section>
         ) : (
-          /* DATA CARDS GRID */
+          /* LANGUAGE TRACKS GRID */
           <section className="language-tracks-grid deck-grid">
             {tracks.map((track, index) => {
-              const trackName =
-                track.name ||
+              const rawName = track.name || track.languageName || track.title || track.language || "";
+              const rawLevel = track.difficultyLevel || track.proficiencyLevel || track.level || "";
+              const level = rawLevel.toLowerCase();
+
+              // Clean language name: "English"
+              const language =
                 track.languageName ||
-                track.title ||
                 track.language ||
-                (typeof track === "string" ? track : "Language Track");
+                (rawName.toLowerCase().includes("english")
+                  ? "English"
+                  : rawName.includes("•")
+                  ? rawName.split("•")[0].trim()
+                  : "English");
 
+              // Display Title: "English • Beginner", "English • Intermediate", "English • Advanced"
+              let trackTitle = rawName;
+              if (!trackTitle || trackTitle.toLowerCase() === "language track") {
+                trackTitle = level
+                  ? `${language} • ${level.charAt(0).toUpperCase() + level.slice(1)}`
+                  : language;
+              } else if (!trackTitle.includes("•") && level) {
+                const formattedLevel = level.charAt(0).toUpperCase() + level.slice(1);
+                if (!trackTitle.toLowerCase().includes(level)) {
+                  trackTitle = `${trackTitle} • ${formattedLevel}`;
+                }
+              }
+
+              // ISO code (uppercase EN)
+              const iso = track.isoCode || track.code || "en";
+
+              // Optional details from backend
               const creator = track.linguist || track.user || track.creator;
-              const creatorName =
-                creator?.fullName || creator?.username || creator?.name;
-              const creatorText = creatorName
-                ? `Created by linguist: ${creatorName}`
-                : creator
-                ? "Created by linguist"
-                : track.linguistId
-                ? `Created by linguist (#${track.linguistId})`
-                : null;
-
-              const rawLevel =
-                track.difficultyLevel || track.proficiencyLevel || track.level;
-              const level = rawLevel ? rawLevel.toLowerCase() : null;
-
-              const iso = track.isoCode || track.code || "";
-              const deckCount = Array.isArray(track.decks)
-                ? track.decks.length
-                : typeof track.deckCount === "number"
-                ? track.deckCount
-                : typeof track.decksCount === "number"
-                ? track.decksCount
+              const creatorName = creator?.fullName || creator?.username || creator?.name;
+              const deckCount =
+                Array.isArray(track.decks)
+                  ? track.decks.length
+                  : typeof track.deckCount === "number"
+                  ? track.deckCount
+                  : typeof track.decksCount === "number"
+                  ? track.decksCount
+                  : null;
+              const formattedDate = track.createdAt
+                ? new Date(track.createdAt).toLocaleDateString()
                 : null;
 
               return (
                 <article
-                  key={track.id || `${trackName}-${index}`}
+                  key={track.id || `${trackTitle}-${index}`}
                   className="language-track-card deck-card"
                   style={{ animationDelay: `${index * 60}ms` }}
                 >
-                  {/* TOP */}
-                  <div className="language-track-card-top">
+                  {/* CARD HEADER */}
+                  <div className="language-track-card-header">
                     <div className="language-track-header-left">
-                      <span className="language-track-globe" aria-hidden="true">🌐</span>
-                      <h2 className="language-track-title">{trackName}</h2>
+                      <div className="language-track-icon-badge">
+                        <span className="language-track-icon-symbol" aria-hidden="true">🌐</span>
+                      </div>
+                      <div className="language-track-name-group">
+                        <span className="language-track-lang-label">{language}</span>
+                        <h2 className="language-track-title">{trackTitle}</h2>
+                      </div>
                     </div>
 
                     {level && (
@@ -366,7 +434,7 @@ function LanguageTracks() {
                     )}
                   </div>
 
-                  {/* MIDDLE */}
+                  {/* CARD MIDDLE / DESCRIPTION */}
                   <div className="language-track-card-middle">
                     {track.description && (
                       <p className="language-track-description deck-description">
@@ -375,17 +443,18 @@ function LanguageTracks() {
                     )}
                   </div>
 
-                  {/* BOTTOM */}
+                  {/* CARD BOTTOM / META */}
                   <div className="language-track-card-bottom">
                     {iso && (
-                      <span className="language-track-meta-chip">
-                        <span className="chip-label">ISO:</span> {iso.toLowerCase()}
-                      </span>
+                      <div className="language-track-iso-badge">
+                        <span className="iso-label">ISO Code</span>
+                        <span className="iso-code-tag">{iso.toUpperCase()}</span>
+                      </div>
                     )}
 
-                    {creatorText && (
+                    {creatorName && (
                       <span className="language-track-meta-chip">
-                        <span className="chip-label">Linguist:</span> {creatorName || "Assigned"}
+                        <span className="chip-label">Linguist:</span> {creatorName}
                       </span>
                     )}
 
@@ -394,9 +463,15 @@ function LanguageTracks() {
                         📚 {deckCount} {deckCount === 1 ? "Study Deck" : "Study Decks"}
                       </span>
                     )}
+
+                    {formattedDate && (
+                      <span className="language-track-meta-chip">
+                        📅 {formattedDate}
+                      </span>
+                    )}
                   </div>
 
-                  {/* ACTIONS */}
+                  {/* CARD ACTION BUTTON */}
                   <div className="language-track-card-footer">
                     <button
                       type="button"
@@ -407,10 +482,11 @@ function LanguageTracks() {
                     </button>
                   </div>
 
-                  {isLinguistOrAdmin && track.id && (
-                    <div className="language-track-admin-actions" style={{ marginTop: "14px", borderTop: "1px solid rgba(226, 232, 240, 0.7)", paddingTop: "12px" }}>
+                  {/* LINGUIST ASSIGNMENT (REAL BACKEND TRACKS ONLY) */}
+                  {isLinguistOrAdmin && track.id && !track.isDefault && (
+                    <div className="language-track-admin-actions">
                       {assigningTrackId === track.id ? (
-                        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "10px" }}>
                           <input
                             type="number"
                             placeholder="Linguist User ID"
@@ -439,7 +515,7 @@ function LanguageTracks() {
                         <button
                           type="button"
                           className="manage-cards-button secondary-button"
-                          style={{ width: "100%", textAlign: "center", fontSize: "0.85rem" }}
+                          style={{ width: "100%", textAlign: "center", fontSize: "0.85rem", marginTop: "10px" }}
                           onClick={() => {
                             setAssigningTrackId(track.id);
                             setLinguistIdInput("");
