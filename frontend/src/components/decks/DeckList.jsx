@@ -26,15 +26,24 @@ function DeckList() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
   const role =
     authUser?.role ||
+    storedUserRole ||
     localStorage.getItem("role") ||
     localStorage.getItem("langloop_role") ||
     "";
 
   const isLinguist =
     String(role).toUpperCase() === "LINGUIST" ||
-    String(role).toUpperCase() === "ROLE_LINGUIST";
+    String(role).toUpperCase() === "ROLE_LINGUIST" ||
+    String(role).toUpperCase() === "ADMIN" ||
+    String(role).toUpperCase() === "ROLE_ADMIN";
 
   const normalizeDecks = (data) => {
     if (Array.isArray(data)) {
@@ -214,13 +223,12 @@ function DeckList() {
     <main className="deck-list-page">
       <div className="deck-list-container">
 
+        {/* HEADER */}
         <section className="deck-list-header">
-          <div>
+          <div className="deck-list-header-text">
             <h1>My Study Decks</h1>
-
             <p>
-              Create, manage and study your language
-              learning decks.
+              Create, manage and study your language learning decks.
             </p>
           </div>
 
@@ -235,9 +243,10 @@ function DeckList() {
           )}
         </section>
 
+        {/* EMPTY STATE */}
         {visibleDecks.length === 0 ? (
           <section className="deck-empty-state">
-            <div className="deck-empty-icon">
+            <div className="deck-empty-icon" aria-hidden="true">
               📚
             </div>
 
@@ -258,6 +267,7 @@ function DeckList() {
             )}
           </section>
         ) : (
+          /* DECK GRID */
           <section className="deck-grid">
             {visibleDecks.map((deck, index) => {
               const cardCount = getCardCount(deck);
@@ -290,49 +300,67 @@ function DeckList() {
                 <article
                   key={deck.id || index}
                   className="deck-card"
-                  style={{ animationDelay: `${index * 0.05}s` }}
+                  style={{ animationDelay: `${index * 60}ms` }}
                 >
+                  {/* CARD TOP */}
                   <div className="deck-card-header">
-                    <h2>
-                      {deck.title || "Untitled Deck"}
-                    </h2>
+                    <div className="deck-card-header-left">
+                      <span className="deck-card-top-icon" aria-hidden="true">
+                        📚
+                      </span>
+                      <h2 className="deck-card-title">
+                        {deck.title || "Untitled Deck"}
+                      </h2>
+                    </div>
 
-                    <span className={`public-badge ${isDeckPublic ? "public" : "private"}`}>
+                    <span
+                      className={`public-badge ${
+                        isDeckPublic ? "public" : "private"
+                      }`}
+                    >
                       {isDeckPublic ? "PUBLIC" : "PRIVATE"}
                     </span>
                   </div>
 
-                  <p className="deck-description">
-                    {deck.description || "No description available."}
-                  </p>
+                  {/* CARD BODY */}
+                  <div className="deck-card-body">
+                    <p className="deck-description">
+                      {deck.description || "No description provided."}
+                    </p>
 
-                  {(langName || level) && (
-                    <div className="deck-associated-track">
-                      {langName && (
-                        <div className="deck-track-row">
-                          <span className="deck-track-label">Language Track:</span>
-                          <span className="deck-track-value">🌐 {langName}</span>
-                        </div>
-                      )}
-                      {level && (
-                        <div className="deck-track-row">
-                          <span className="deck-track-label">Level:</span>
-                          <span className={`deck-level-badge ${level}`}>
-                            <span className="level-dot" />
-                            {level.charAt(0).toUpperCase() + level.slice(1)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                    {(langName || level) && (
+                      <div className="deck-associated-track">
+                        {langName && (
+                          <div className="deck-track-row">
+                            <span className="deck-track-label">
+                              Language Track
+                            </span>
+                            <span className="deck-track-value">
+                              🌐 {langName}
+                            </span>
+                          </div>
+                        )}
+                        {level && (
+                          <div className="deck-track-row">
+                            <span className="deck-track-label">Level</span>
+                            <span className={`deck-level-badge ${level}`}>
+                              <span className="level-dot" />
+                              {level.charAt(0).toUpperCase() + level.slice(1)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
 
+                  {/* METADATA */}
                   <div className="deck-card-meta">
                     <span className="deck-card-count-badge">
                       📚 {cardCount} {cardCount === 1 ? "card" : "cards"}
                     </span>
 
                     {langName && (
-                      <span className="deck-meta-item">
+                      <span className="deck-meta-chip">
                         🌐 {langName}
                       </span>
                     )}
@@ -344,13 +372,18 @@ function DeckList() {
                       </span>
                     )}
 
-                    <span className={`deck-visibility-badge ${isDeckPublic ? "public" : "private"}`}>
+                    <span
+                      className={`deck-visibility-badge ${
+                        isDeckPublic ? "public" : "private"
+                      }`}
+                    >
                       {isDeckPublic ? "Public" : "Private"}
                     </span>
                   </div>
 
+                  {/* ACTIONS */}
                   <div className="deck-card-actions">
-                    <div className="deck-action-group primary-row">
+                    <div className="deck-action-row primary-actions">
                       <button
                         type="button"
                         className="study-deck-button dashboard-primary-button"
@@ -361,7 +394,7 @@ function DeckList() {
 
                       <button
                         type="button"
-                        className="manage-cards-button"
+                        className="manage-cards-button secondary-button"
                         onClick={() => navigate(`/decks/${deck.id}`)}
                       >
                         Manage Cards
@@ -369,7 +402,7 @@ function DeckList() {
                     </div>
 
                     {isLinguist && (
-                      <div className="deck-action-group admin-row">
+                      <div className="deck-action-row admin-actions">
                         <button
                           type="button"
                           className="edit-deck-button"

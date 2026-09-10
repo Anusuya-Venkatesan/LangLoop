@@ -6,8 +6,24 @@ import api from "../../services/api";
 function LanguageTracks() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth?.user);
-  const role = user?.role || localStorage.getItem("role") || "";
-  const isLinguistOrAdmin = role === "LINGUIST" || role === "ADMIN";
+
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
+  const role =
+    user?.role ||
+    storedUserRole ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    "";
+  const isLinguistOrAdmin =
+    String(role).toUpperCase() === "LINGUIST" ||
+    String(role).toUpperCase() === "ROLE_LINGUIST" ||
+    String(role).toUpperCase() === "ADMIN" ||
+    String(role).toUpperCase() === "ROLE_ADMIN";
 
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -110,10 +126,12 @@ function LanguageTracks() {
   };
 
   return (
-    <main className="deck-list-page">
+    <main className="deck-list-page languages-page">
       <div className="deck-list-container">
+
+        {/* HEADER */}
         <section className="deck-list-header">
-          <div>
+          <div className="deck-list-header-text">
             <h1>Language Tracks</h1>
             <p>Curated learning pathways created by linguists.</p>
           </div>
@@ -135,7 +153,7 @@ function LanguageTracks() {
 
             <button
               type="button"
-              className="manage-cards-button"
+              className="manage-cards-button secondary-button"
               onClick={() => navigate("/decks")}
             >
               Back to Decks
@@ -144,7 +162,17 @@ function LanguageTracks() {
         </section>
 
         {success && (
-          <div style={{ marginBottom: "20px", padding: "12px 16px", borderRadius: "8px", background: "#ecfdf5", color: "#065f46", border: "1px solid #a7f3d0" }}>
+          <div
+            className="deck-form-success"
+            style={{
+              marginBottom: "20px",
+              padding: "12px 16px",
+              borderRadius: "12px",
+              background: "#ecfdf5",
+              color: "#065f46",
+              border: "1px solid #a7f3d0",
+            }}
+          >
             ✓ {success}
           </div>
         )}
@@ -157,7 +185,17 @@ function LanguageTracks() {
         )}
 
         {showCreateForm && (
-          <section style={{ marginBottom: "30px", padding: "24px", borderRadius: "12px", background: "white", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+          <section
+            className="create-deck-section"
+            style={{
+              marginBottom: "30px",
+              padding: "26px",
+              borderRadius: "20px",
+              background: "#ffffff",
+              boxShadow: "0 4px 20px rgba(0,0,0,0.04)",
+              border: "1px solid #e5e7eb",
+            }}
+          >
             <h2 style={{ marginBottom: "16px" }}>New Language Track</h2>
             <form onSubmit={handleCreateTrack}>
               <div className="form-group" style={{ marginBottom: "16px" }}>
@@ -172,8 +210,8 @@ function LanguageTracks() {
                 />
               </div>
 
-              <div style={{ display: "flex", gap: "16px", marginBottom: "16px" }}>
-                <div className="form-group" style={{ flex: 1 }}>
+              <div style={{ display: "flex", gap: "16px", marginBottom: "16px", flexWrap: "wrap" }}>
+                <div className="form-group" style={{ flex: 1, minWidth: "180px" }}>
                   <label htmlFor="isoCode">ISO Language Code *</label>
                   <input
                     id="isoCode"
@@ -185,13 +223,13 @@ function LanguageTracks() {
                   />
                 </div>
 
-                <div className="form-group" style={{ flex: 1 }}>
+                <div className="form-group" style={{ flex: 1, minWidth: "180px" }}>
                   <label htmlFor="difficultyLevel">Difficulty Level</label>
                   <select
                     id="difficultyLevel"
                     value={difficultyLevel}
                     onChange={(e) => setDifficultyLevel(e.target.value)}
-                    style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db" }}
+                    style={{ width: "100%", padding: "10px", borderRadius: "10px", border: "1px solid #d1d5db" }}
                   >
                     <option value="BEGINNER">Beginner</option>
                     <option value="INTERMEDIATE">Intermediate</option>
@@ -208,7 +246,7 @@ function LanguageTracks() {
                   placeholder="Describe what learners will achieve with this track..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db" }}
+                  style={{ width: "100%", padding: "10px", borderRadius: "10px", border: "1px solid #d1d5db" }}
                 />
               </div>
 
@@ -222,7 +260,7 @@ function LanguageTracks() {
                 </button>
                 <button
                   type="button"
-                  className="study-nav-button"
+                  className="study-nav-button secondary-button"
                   onClick={() => setShowCreateForm(false)}
                 >
                   Cancel
@@ -232,12 +270,14 @@ function LanguageTracks() {
           </section>
         )}
 
+        {/* LOADING */}
         {loading ? (
           <div className="language-tracks-loading">
-            <div className="study-now-spinner" />
+            <div className="deck-loading-spinner" />
             <p>Loading language tracks...</p>
           </div>
         ) : error ? (
+          /* ERROR */
           <section className="language-tracks-error-state">
             <div className="deck-empty-icon" style={{ color: "#e11d48", fontSize: "3rem", marginBottom: "12px" }}>
               ⚠️
@@ -253,8 +293,11 @@ function LanguageTracks() {
             </button>
           </section>
         ) : tracks.length === 0 ? (
-          <section className="deck-empty-state">
-            <div className="deck-empty-icon">🌐</div>
+          /* EMPTY STATE */
+          <section className="deck-empty-state language-empty-state">
+            <div className="deck-empty-icon" aria-hidden="true" style={{ fontSize: "3.5rem", marginBottom: "16px" }}>
+              🌐
+            </div>
             <h2>No Language Tracks Yet</h2>
             <p>Language tracks will appear here once created by linguists.</p>
             {isLinguistOrAdmin && (
@@ -268,6 +311,7 @@ function LanguageTracks() {
             )}
           </section>
         ) : (
+          /* DATA CARDS GRID */
           <section className="language-tracks-grid deck-grid">
             {tracks.map((track, index) => {
               const trackName =
@@ -305,18 +349,15 @@ function LanguageTracks() {
                 <article
                   key={track.id || `${trackName}-${index}`}
                   className="language-track-card deck-card"
-                  style={{ animationDelay: `${index * 0.06}s` }}
+                  style={{ animationDelay: `${index * 60}ms` }}
                 >
-                  <div className="language-track-card-top-row">
+                  {/* TOP */}
+                  <div className="language-track-card-top">
                     <div className="language-track-header-left">
-                      <div className="language-track-card-icon-wrapper" aria-hidden="true">
-                        <span className="language-track-icon">🌐</span>
-                      </div>
-                      <div>
-                        <h2 className="language-track-title">{trackName}</h2>
-                        <span className="language-track-badge">Language Track</span>
-                      </div>
+                      <span className="language-track-globe" aria-hidden="true">🌐</span>
+                      <h2 className="language-track-title">{trackName}</h2>
                     </div>
+
                     {level && (
                       <span className={`deck-level-badge ${level}`}>
                         <span className="level-dot" />
@@ -325,32 +366,37 @@ function LanguageTracks() {
                     )}
                   </div>
 
-                  <div className="language-track-card-main">
+                  {/* MIDDLE */}
+                  <div className="language-track-card-middle">
                     {track.description && (
                       <p className="language-track-description deck-description">
                         {track.description}
                       </p>
                     )}
-
-                    <div className="language-track-card-meta-list">
-                      {iso && (
-                        <span className="language-track-meta-item">
-                          <span className="meta-label">ISO:</span> {iso.toUpperCase()}
-                        </span>
-                      )}
-                      {creatorText && (
-                        <span className="language-track-meta-item">
-                          <span className="meta-label">Linguist:</span> {creatorName || "Assigned"}
-                        </span>
-                      )}
-                      {deckCount !== null && (
-                        <span className="language-track-meta-item">
-                          📚 {deckCount} {deckCount === 1 ? "Study Deck" : "Study Decks"}
-                        </span>
-                      )}
-                    </div>
                   </div>
 
+                  {/* BOTTOM */}
+                  <div className="language-track-card-bottom">
+                    {iso && (
+                      <span className="language-track-meta-chip">
+                        <span className="chip-label">ISO:</span> {iso.toLowerCase()}
+                      </span>
+                    )}
+
+                    {creatorText && (
+                      <span className="language-track-meta-chip">
+                        <span className="chip-label">Linguist:</span> {creatorName || "Assigned"}
+                      </span>
+                    )}
+
+                    {deckCount !== null && (
+                      <span className="language-track-meta-chip">
+                        📚 {deckCount} {deckCount === 1 ? "Study Deck" : "Study Decks"}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* ACTIONS */}
                   <div className="language-track-card-footer">
                     <button
                       type="button"
@@ -370,7 +416,7 @@ function LanguageTracks() {
                             placeholder="Linguist User ID"
                             value={linguistIdInput}
                             onChange={(e) => setLinguistIdInput(e.target.value)}
-                            style={{ flex: 1, padding: "6px 10px", borderRadius: "6px", border: "1px solid #d1d5db" }}
+                            style={{ flex: 1, padding: "6px 10px", borderRadius: "8px", border: "1px solid #d1d5db" }}
                           />
                           <button
                             type="button"
@@ -382,7 +428,7 @@ function LanguageTracks() {
                           </button>
                           <button
                             type="button"
-                            className="study-nav-button"
+                            className="study-nav-button secondary-button"
                             style={{ padding: "6px 8px" }}
                             onClick={() => setAssigningTrackId(null)}
                           >
@@ -392,7 +438,7 @@ function LanguageTracks() {
                       ) : (
                         <button
                           type="button"
-                          className="manage-cards-button"
+                          className="manage-cards-button secondary-button"
                           style={{ width: "100%", textAlign: "center", fontSize: "0.85rem" }}
                           onClick={() => {
                             setAssigningTrackId(track.id);
