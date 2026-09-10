@@ -5,6 +5,7 @@ import com.example.demo.dto.SessionResultDto;
 import com.example.demo.entity.Flashcard;
 import com.example.demo.entity.RetentionMetric;
 import com.example.demo.entity.StudySession;
+import com.example.demo.entity.SystemUser;
 import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.service.RetentionMetricService;
 import com.example.demo.service.StudySessionService;
