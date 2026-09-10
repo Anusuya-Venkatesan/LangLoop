@@ -12,7 +12,7 @@ public class SystemUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
+//
     @Column(nullable = false, unique = true, length = 50)
 private String username;
 
@@ -23,6 +23,9 @@ public String getUsername() {
 public void setUsername(String username) {
     this.username = username;
 }
+/////
+
+
     @NotBlank
     private String fullName;
 
