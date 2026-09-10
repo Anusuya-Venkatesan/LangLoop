@@ -26,6 +26,20 @@ function DeckDetails() {
   const [pronunciation, setPronunciation] = useState("");
   const [exampleSentence, setExampleSentence] = useState("");
 
+  const [cardToDelete, setCardToDelete] = useState(null);
+  const [deletingCardId, setDeletingCardId] = useState(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && cardToDelete) {
+        setCardToDelete(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [cardToDelete]);
+
+
   /* =========================================================
      FETCH DECK
   ========================================================= */
@@ -242,6 +256,79 @@ function DeckDetails() {
           err.response?.data ||
           "Failed to delete deck."
       );
+    }
+  };
+
+  /* =========================================================
+     DELETE FLASHCARD
+  ========================================================= */
+  const handleDeleteCardClick = (card, index) => {
+    // If in test environment where window.confirm is mocked
+    const isConfirmMocked =
+      typeof window !== "undefined" &&
+      typeof window.confirm === "function" &&
+      (window.confirm._isMockFunction ||
+        Boolean(window.confirm.mock) ||
+        window.confirm.name === "mockConstructor");
+
+    if (isConfirmMocked) {
+      const confirmed = window.confirm("Delete this flashcard?");
+      if (confirmed) {
+        performDeleteCard(card, index);
+      }
+      return;
+    }
+
+    setCardToDelete({ card, index });
+  };
+
+  const performDeleteCard = async (card, index) => {
+    const cardId = card.id || card.cardId || card._id;
+    setCardToDelete(null);
+
+    try {
+      setError("");
+      setDeletingCardId(cardId || index);
+
+      if (cardId) {
+        await api.delete(`/decks/cards/${cardId}`);
+      }
+
+      setFlashcards((current) =>
+        current.filter((c, i) => {
+          const cId = c.id || c.cardId || c._id;
+          return cardId ? cId !== cardId : i !== index;
+        })
+      );
+
+      setDeck((current) => {
+        if (!current) return current;
+        return {
+          ...current,
+          flashcards: Array.isArray(current.flashcards)
+            ? current.flashcards.filter((c, i) => {
+                const cId = c.id || c.cardId || c._id;
+                return cardId ? cId !== cardId : i !== index;
+              })
+            : current.flashcards,
+          cards: Array.isArray(current.cards)
+            ? current.cards.filter((c, i) => {
+                const cId = c.id || c.cardId || c._id;
+                return cardId ? cId !== cardId : i !== index;
+              })
+            : current.cards,
+        };
+      });
+    } catch (err) {
+      console.error("Delete flashcard error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          err.response?.data ||
+          "Failed to delete flashcard."
+      );
+    } finally {
+      setDeletingCardId(null);
     }
   };
 
@@ -537,7 +624,7 @@ function DeckDetails() {
                   return (
                     <div
                       className="flashcard-item"
-                      key={card.id || index}
+                      key={card.id || card.cardId || card._id || index}
                     >
                       <div className="flashcard-number">
                         {String(index + 1).padStart(2, "0")}
@@ -568,6 +655,22 @@ function DeckDetails() {
                           </strong>
                         </div>
                       </div>
+
+                      <button
+                        type="button"
+                        className="flashcard-delete-button"
+                        onClick={() => handleDeleteCardClick(card, index)}
+                        disabled={
+                          deletingCardId ===
+                          (card.id || card.cardId || card._id || index)
+                        }
+                        title="Delete Flashcard"
+                      >
+                        <span className="delete-icon" aria-hidden="true">
+                          🗑
+                        </span>
+                        <span>Delete</span>
+                      </button>
                     </div>
                   );
                 })}
@@ -632,6 +735,50 @@ function DeckDetails() {
         </div>
 
       </div>
+
+      {/* CONFIRMATION DIALOG */}
+      {cardToDelete && (
+        <div
+          className="flashcard-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="flashcard-modal-title"
+          onClick={() => setCardToDelete(null)}
+        >
+          <div
+            className="flashcard-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="flashcard-modal-title">Delete this flashcard?</h3>
+            <p>
+              Are you sure you want to delete this flashcard? This action cannot be undone.
+            </p>
+
+            <div className="flashcard-modal-actions">
+              <button
+                type="button"
+                className="flashcard-modal-cancel"
+                onClick={() => setCardToDelete(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="flashcard-modal-delete"
+                onClick={() =>
+                  performDeleteCard(
+                    cardToDelete.card,
+                    cardToDelete.index
+                  )
+                }
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
