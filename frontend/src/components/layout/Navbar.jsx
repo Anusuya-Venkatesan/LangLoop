@@ -58,38 +58,66 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-container">
-        <Link to="/dashboard" className="navbar-brand">
-          <span className="langloop-logo">L</span>
-          <span className="langloop-name">LangLoop</span>
-        </Link>
+        {/* LEFT: Logo & Brand */}
+        <div className="navbar-left">
+          <Link to="/dashboard" className="navbar-brand">
+            <span className="langloop-logo">L</span>
+            <span className="langloop-name">LangLoop</span>
+          </Link>
+        </div>
 
-        <div className="navbar-links">
+        {/* CENTER: Navigation items */}
+        {isLoggedIn && (
+          <div className="navbar-center">
+            <Link
+              to="/dashboard"
+              className={`navbar-link ${isActive("/dashboard") ? "active" : ""}`}
+            >
+              Dashboard
+            </Link>
+
+            <Link
+              to="/decks"
+              className={`navbar-link ${isActive("/decks") ? "active" : ""}`}
+            >
+              Decks
+            </Link>
+
+            <Link
+              to="/study/1"
+              className={`navbar-link ${isActive("/study") ? "active" : ""}`}
+            >
+              Study
+            </Link>
+          </div>
+        )}
+
+        {/* RIGHT: Notifications, Avatar, User, Logout */}
+        <div className="navbar-right">
           {isLoggedIn ? (
             <>
-              <Link
-                to="/dashboard"
-                className={`navbar-link ${isActive("/dashboard") ? "active" : ""}`}
+              <button
+                type="button"
+                className="navbar-icon-btn"
+                aria-label="Notifications"
+                title="Notifications"
               >
-                Dashboard
-              </Link>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span className="notification-dot" />
+              </button>
 
-              <Link
-                to="/decks"
-                className={`navbar-link ${isActive("/decks") ? "active" : ""}`}
-              >
-                Decks
-              </Link>
-
-              <Link
-                to="/study/1"
-                className={`navbar-link ${isActive("/study") ? "active" : ""}`}
-              >
-                Study
-              </Link>
-
-              <span className="navbar-user">
-                Hi, {username}
-              </span>
+              <div className="navbar-user-chip">
+                <span className="navbar-avatar">
+                  {username.charAt(0).toUpperCase()}
+                </span>
+                <span className="navbar-user">
+                  Hi, {username}
+                </span>
+                <span className="navbar-dropdown-arrow">▾</span>
+              </div>
 
               <button
                 type="button"
@@ -100,7 +128,7 @@ function Navbar() {
               </button>
             </>
           ) : (
-            <>
+            <div className="navbar-auth-links">
               <Link
                 to="/login"
                 className={`navbar-login ${isActive("/login") ? "active" : ""}`}
@@ -114,7 +142,7 @@ function Navbar() {
               >
                 Register
               </Link>
-            </>
+            </div>
           )}
         </div>
       </div>
