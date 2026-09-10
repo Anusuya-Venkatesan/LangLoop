@@ -234,13 +234,26 @@ function CreateDeck() {
         setTitle(deck.title || "");
         setDescription(deck.description || "");
 
+        const trackObj = deck.languageTrack || deck.language;
         const trackId =
-          deck.languageTrack ??
-          deck.language?.id ??
+          trackObj?.id ??
+          deck.languageTrackId ??
           deck.languageId ??
-          deck.language ??
-          "";
+          (typeof trackObj === "string" || typeof trackObj === "number" ? trackObj : "");
         setLanguageTrack(trackId ? String(trackId) : "");
+
+        if (trackObj && typeof trackObj === "object") {
+          const lang = getLanguageForTrack(trackObj);
+          if (lang) {
+            setSelectedLanguage(lang);
+          }
+          setTracks((curr) => {
+            if (curr.some((t) => String(t.id) === String(trackObj.id || trackId))) {
+              return curr;
+            }
+            return [trackObj, ...curr];
+          });
+        }
 
         setIsPublic(Boolean(deck.isPublic));
 
@@ -302,7 +315,7 @@ function CreateDeck() {
     setLanguageTrack(trackId);
     if (trackId) {
       const matched = tracks.find((t) => String(t.id) === String(trackId));
-      if (matched && !selectedLanguage) {
+      if (matched) {
         setSelectedLanguage(getLanguageForTrack(matched));
       }
     }
@@ -345,8 +358,8 @@ function CreateDeck() {
       return;
     }
 
-    if (tracks.length > 0 && !languageTrack) {
-      setError("Please select a language track.");
+    if (!selectedLanguage || !languageTrack) {
+      setError("Please select a language and language track.");
       return;
     }
 
@@ -541,9 +554,9 @@ function CreateDeck() {
               </div>
             </div>
 
-            {loadingLanguages ? (
-              <p className="create-deck-lang-status">Loading languages...</p>
-            ) : languagesError ? (
+            {loadingLanguages && tracks.length === 0 ? (
+              <p className="create-deck-lang-status">Loading language tracks...</p>
+            ) : languagesError && tracks.length === 0 ? (
               <div className="create-deck-lang-error">
                 <span>Unable to load language tracks.</span>
                 <button
@@ -592,7 +605,6 @@ function CreateDeck() {
                       id="language-track"
                       value={languageTrack}
                       onChange={handleTrackChange}
-                      disabled={!selectedLanguage && uniqueLanguages.length > 1}
                       aria-label="Language Track"
                     >
                       <option value="">Select Language Track</option>
