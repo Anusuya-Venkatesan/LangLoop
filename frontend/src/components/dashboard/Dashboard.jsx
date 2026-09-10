@@ -11,7 +11,6 @@ function Dashboard() {
   const role = reduxUser?.role || localStorage.getItem("role") || "";
   const isLinguist = role === "LINGUIST" || role === "ADMIN";
 
-  // eslint-disable-next-line no-unused-vars
   const [username, setUsername] = useState("User");
   const [timeframe, setTimeframe] = useState("7d");
   const [stats, setStats] = useState({
@@ -21,30 +20,39 @@ function Dashboard() {
     dailyStreak: 0,
     retentionScore: 0,
     dueCount: 0,
+    completedSessions: 0,
+    accuracyRate: 0,
   });
+  const [userSessions, setUserSessions] = useState([]);
   const [linguistStats, setLinguistStats] = useState(null);
   const [recentDecks, setRecentDecks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    let resolvedName = reduxUser?.fullName || reduxUser?.name || reduxUser?.username;
 
-    if (storedUser) {
-      try {
-        const user = JSON.parse(storedUser);
-        setUsername(
-          user.username ||
-            user.fullName ||
-            user.name ||
-            "User"
-        );
-      } catch (error) {
-        console.error("Could not read stored user:", error);
+    if (!resolvedName) {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        try {
+          const user = JSON.parse(storedUser);
+          resolvedName = user.username || user.fullName || user.name;
+        } catch (error) {
+          console.error("Could not read stored user:", error);
+        }
       }
     }
 
-    const storedUsername = localStorage.getItem("username");
-    if (storedUsername) {
-      setUsername(storedUsername);
+    if (!resolvedName) {
+      const storedUsername = localStorage.getItem("username");
+      if (storedUsername) {
+        resolvedName = storedUsername;
+      }
+    }
+
+    if (resolvedName) {
+      const formatted = resolvedName.charAt(0).toUpperCase() + resolvedName.slice(1);
+      setUsername(formatted);
     }
 
     loadDashboardData();
@@ -52,55 +60,107 @@ function Dashboard() {
   }, []);
 
   const loadDashboardData = async () => {
+    setLoading(true);
+    let progressData = null;
+
     try {
       const response = await api.get("/analytics/progress");
-      const d = response.data || {};
-
-      const decks = Array.isArray(d) ? d : d.decks || [];
-
-      setStats((previous) => ({
-        ...previous,
-        totalDecks:
-          d.totalDecks !== undefined
-            ? d.totalDecks
-            : decks.length,
-        totalFlashcards:
-          d.totalFlashcards !== undefined
-            ? d.totalFlashcards
-            : previous.totalFlashcards,
-        masteredCards:
-          d.masteredCards !== undefined
-            ? d.masteredCards
-            : previous.masteredCards,
-        dailyStreak:
-          d.streak !== undefined
-            ? d.streak
-            : previous.dailyStreak,
-        retentionScore:
-          d.retentionScore !== undefined
-            ? d.retentionScore
-            : previous.retentionScore,
-        dueCount:
-          d.dueCount !== undefined
-            ? d.dueCount
-            : previous.dueCount,
-      }));
+      progressData = response?.data || {};
     } catch (error) {
+      console.warn("Could not load /analytics/progress:", error);
+    }
+
+    // Load real study sessions for chart and accuracy stats
+    let sessions = [];
+    try {
+      const sRes = await api.get("/study/sessions");
+      sessions = Array.isArray(sRes.data)
+        ? sRes.data
+        : (sRes.data?.sessions || []);
+    } catch (sessionErr) {
       try {
-        const decksRes = await api.get("/decks");
-        const list = Array.isArray(decksRes.data)
-          ? decksRes.data
-          : decksRes.data?.decks || [];
-        setStats((previous) => ({
-          ...previous,
-          totalDecks: decksRes.data?.totalDecks !== undefined ? decksRes.data.totalDecks : list.length,
-          masteredCards: decksRes.data?.masteredCards !== undefined ? decksRes.data.masteredCards : previous.masteredCards,
-          dailyStreak: decksRes.data?.streak !== undefined ? decksRes.data.streak : previous.dailyStreak,
-        }));
-      } catch (err) {
-        console.log("Dashboard data could not be loaded.");
+        const fallbackRes = await api.get("/study");
+        const list = Array.isArray(fallbackRes.data) ? fallbackRes.data : [];
+        const currentUserId = reduxUser?.id || reduxUser?.userId;
+        const currentUsername = reduxUser?.username;
+        sessions = list.filter((s) => {
+          if (!s?.user) return true;
+          if (currentUserId && s.user.id === currentUserId) return true;
+          if (currentUsername && s.user.username === currentUsername) return true;
+          return false;
+        });
+      } catch (e) {
+        sessions = [];
       }
     }
+    setUserSessions(sessions);
+
+    // Calculate accuracy from real sessions
+    let totalCardsReviewed = 0;
+    let totalCorrectAnswers = 0;
+    let avgAccuracy = 0;
+
+    if (sessions.length > 0) {
+      let accuracySum = 0;
+      let accuracyCount = 0;
+      sessions.forEach((s) => {
+        totalCardsReviewed += (s.cardsReviewed || 0);
+        totalCorrectAnswers += (s.correctAnswers || 0);
+        if (s.accuracyRate !== null && s.accuracyRate !== undefined) {
+          accuracySum += s.accuracyRate;
+          accuracyCount++;
+        }
+      });
+      avgAccuracy = accuracyCount > 0
+        ? accuracySum / accuracyCount
+        : (totalCardsReviewed > 0 ? (totalCorrectAnswers / totalCardsReviewed) * 100 : 0);
+    }
+
+    // Load decks
+    let decksList = [];
+    try {
+      const dRes = await api.get("/decks");
+      decksList = Array.isArray(dRes.data) ? dRes.data : dRes.data?.decks || [];
+      setRecentDecks(decksList.slice(0, 4));
+    } catch (err) {
+      decksList = [];
+    }
+
+    const d = progressData || {};
+    const decks = Array.isArray(d) ? d : d.decks || [];
+
+    setStats((previous) => ({
+      ...previous,
+      totalDecks:
+        d.totalDecks !== undefined
+          ? d.totalDecks
+          : (decksList.length || decks.length || 0),
+      totalFlashcards:
+        d.totalFlashcards !== undefined
+          ? d.totalFlashcards
+          : decksList.reduce((sum, deck) => sum + (deck.flashcards?.length || deck.cards?.length || 0), 0),
+      masteredCards:
+        d.masteredCards !== undefined
+          ? d.masteredCards
+          : (sessions.filter((s) => (s.accuracyRate || 0) >= 80).length || 0),
+      dailyStreak:
+        d.streak !== undefined
+          ? d.streak
+          : 0,
+      retentionScore:
+        d.retentionScore !== undefined
+          ? d.retentionScore
+          : (avgAccuracy > 0 ? avgAccuracy : 0),
+      dueCount:
+        d.dueCount !== undefined
+          ? d.dueCount
+          : 0,
+      completedSessions:
+        d.completedSessions !== undefined
+          ? d.completedSessions
+          : sessions.length,
+      accuracyRate: Math.round(avgAccuracy),
+    }));
 
     if (isLinguist) {
       try {
@@ -111,11 +171,7 @@ function Dashboard() {
       } catch (err) {}
     }
 
-    try {
-      const dRes = await api.get("/decks");
-      const dList = Array.isArray(dRes.data) ? dRes.data : dRes.data?.decks || [];
-      setRecentDecks(dList.slice(0, 4));
-    } catch (err) {}
+    setLoading(false);
   };
 
   const handleStartSession = () => {

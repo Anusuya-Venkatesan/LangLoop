@@ -30,19 +30,47 @@ function Navbar() {
     localStorage.getItem("token") ||
     localStorage.getItem("langloop_token");
 
-  const username =
-    reduxUser?.username ||
+  const [dropdownOpen, setDropdownOpen] = React.useState(false);
+  const profileMenuRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("touchstart", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [dropdownOpen]);
+
+  React.useEffect(() => {
+    setDropdownOpen(false);
+  }, [location.pathname]);
+
+  const rawUsername =
     reduxUser?.fullName ||
     reduxUser?.name ||
-    storedUser?.username ||
+    reduxUser?.username ||
     storedUser?.fullName ||
     storedUser?.name ||
+    storedUser?.username ||
     localStorage.getItem("username") ||
     "User";
 
-  const isLoggedIn = Boolean(token || reduxUser);
+  const formattedUsername =
+    rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
+  const avatarLetter = formattedUsername.charAt(0).toUpperCase();
 
   const handleLogout = () => {
+    setDropdownOpen(false);
     localStorage.removeItem("token");
     localStorage.removeItem("langloop_token");
     localStorage.removeItem("user");
@@ -114,7 +142,7 @@ function Navbar() {
           </div>
         )}
 
-        {/* RIGHT: Language Toggle, Notifications, Avatar, User, Logout */}
+        {/* RIGHT: Language Toggle, Notifications, Profile Dropdown */}
         <div className="navbar-right">
           {/* Quick UI Language Switcher */}
           <button
@@ -155,24 +183,84 @@ function Navbar() {
                 <span className="notification-dot" />
               </button>
 
-              <div className="navbar-user-chip">
-                <span className="navbar-avatar">
-                  {username.charAt(0).toUpperCase()}
-                </span>
-                <span className="navbar-user">
-                  {t.navGreeting(username)}
-                </span>
-                <span className="navbar-dropdown-arrow">▾</span>
-              </div>
+              {/* Clean Profile Area with Dropdown */}
+              <div className="navbar-profile-wrapper" ref={profileMenuRef}>
+                <button
+                  type="button"
+                  className={`navbar-user-chip ${dropdownOpen ? "active" : ""}`}
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  aria-haspopup="true"
+                  aria-expanded={dropdownOpen}
+                  aria-label={`User menu for ${formattedUsername}`}
+                >
+                  <span className="navbar-avatar">
+                    {avatarLetter}
+                  </span>
+                  <span className="navbar-user">
+                    Hi, {formattedUsername}
+                  </span>
+                  <span className={`navbar-dropdown-arrow ${dropdownOpen ? "open" : ""}`} aria-hidden="true">
+                    ▾
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                className="navbar-logout"
-                onClick={handleLogout}
-                aria-label="Logout"
-              >
-                {t.navLogout}
-              </button>
+                <div
+                  className={`navbar-profile-dropdown ${dropdownOpen ? "open" : ""}`}
+                  role="menu"
+                  aria-label="User profile options"
+                >
+                  <div className="dropdown-user-header">
+                    <span className="dropdown-avatar">{avatarLetter}</span>
+                    <div className="dropdown-user-details">
+                      <strong className="dropdown-user-name">{formattedUsername}</strong>
+                      <span className="dropdown-user-role">
+                        {reduxUser?.role || localStorage.getItem("role") || "Learner"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="dropdown-divider" />
+
+                  <button
+                    type="button"
+                    className="dropdown-item disabled"
+                    disabled
+                    role="menuitem"
+                    title="Profile page is coming soon"
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    <span className="dropdown-item-icon">👤</span>
+                    <span className="dropdown-item-text">Profile</span>
+                    <span className="dropdown-item-badge">Soon</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="dropdown-item disabled"
+                    disabled
+                    role="menuitem"
+                    title="Settings page is coming soon"
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    <span className="dropdown-item-icon">⚙️</span>
+                    <span className="dropdown-item-text">Settings</span>
+                    <span className="dropdown-item-badge">Soon</span>
+                  </button>
+
+                  <div className="dropdown-divider" />
+
+                  <button
+                    type="button"
+                    className="dropdown-item dropdown-logout"
+                    onClick={handleLogout}
+                    role="menuitem"
+                    aria-label="Logout"
+                  >
+                    <span className="dropdown-item-icon">🚪</span>
+                    <span className="dropdown-item-text">{t.navLogout || "Logout"}</span>
+                  </button>
+                </div>
+              </div>
             </>
           ) : (
             <div className="navbar-auth-links">
