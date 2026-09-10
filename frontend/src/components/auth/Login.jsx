@@ -40,7 +40,6 @@ function Login() {
           JSON.stringify(data.user)
         );
       } else {
-        // Create a simple user object for the Navbar
         localStorage.setItem(
           "user",
           JSON.stringify({
@@ -49,7 +48,6 @@ function Login() {
         );
       }
 
-      // Go to dashboard
       navigate("/dashboard");
     } catch (err) {
       console.error("Login error:", err);
@@ -68,7 +66,13 @@ function Login() {
     <main className="auth-page">
       <div className="auth-card">
 
+        <div className="auth-brand">
+          <span className="langloop-logo">L</span>
+          <span className="langloop-name">LangLoop</span>
+        </div>
+
         <h1>Login to LangLoop</h1>
+        <p className="auth-subtitle">Welcome back! Please enter your details.</p>
 
         {error && (
           <p className="error-message" role="alert">
@@ -77,7 +81,6 @@ function Login() {
         )}
 
         <form onSubmit={handleSubmit}>
-
           {/* Username */}
           <div className="form-group">
             <label htmlFor="username">
@@ -90,9 +93,7 @@ function Login() {
               type="text"
               placeholder="Enter username"
               value={username}
-              onChange={(e) =>
-                setUsername(e.target.value)
-              }
+              onChange={(e) => setUsername(e.target.value)}
               required
             />
           </div>
@@ -109,9 +110,7 @@ function Login() {
               type="password"
               placeholder="Enter password"
               value={password}
-              onChange={(e) =>
-                setPassword(e.target.value)
-              }
+              onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
@@ -124,7 +123,6 @@ function Login() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
         <p className="auth-footer">
