@@ -6,6 +6,9 @@ public class ProgressResponseDto {
     private int totalFlashcards;
     private int completedSessions;
     private double retentionScore;
+    private int masteredCards;
+    private int dueCount;
+    private int streak;
 
     public ProgressResponseDto() {
     }
@@ -16,6 +19,21 @@ public class ProgressResponseDto {
         this.totalFlashcards = totalFlashcards;
         this.completedSessions = completedSessions;
         this.retentionScore = retentionScore;
+        this.masteredCards = 0;
+        this.dueCount = 0;
+        this.streak = 0;
+    }
+
+    public ProgressResponseDto(int totalDecks, int totalFlashcards,
+                               int completedSessions, double retentionScore,
+                               int masteredCards, int dueCount, int streak) {
+        this.totalDecks = totalDecks;
+        this.totalFlashcards = totalFlashcards;
+        this.completedSessions = completedSessions;
+        this.retentionScore = retentionScore;
+        this.masteredCards = masteredCards;
+        this.dueCount = dueCount;
+        this.streak = streak;
     }
 
     public int getTotalDecks() {
@@ -48,5 +66,29 @@ public class ProgressResponseDto {
 
     public void setRetentionScore(double retentionScore) {
         this.retentionScore = retentionScore;
+    }
+
+    public int getMasteredCards() {
+        return masteredCards;
+    }
+
+    public void setMasteredCards(int masteredCards) {
+        this.masteredCards = masteredCards;
+    }
+
+    public int getDueCount() {
+        return dueCount;
+    }
+
+    public void setDueCount(int dueCount) {
+        this.dueCount = dueCount;
+    }
+
+    public int getStreak() {
+        return streak;
+    }
+
+    public void setStreak(int streak) {
+        this.streak = streak;
     }
 }

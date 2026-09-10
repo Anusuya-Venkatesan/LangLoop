@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/study")
+@RequestMapping({"/api/study", "/api/study-sessions"})
 @CrossOrigin("*")
 public class StudyController {
 
@@ -36,7 +36,7 @@ public class StudyController {
                 studySessionService.finishSession(sessionId));
     }
 
-    @PostMapping("/complete")
+    @PostMapping({"", "/complete"})
     public ResponseEntity<StudySession> completeSession(
             @RequestBody CompleteSessionRequest request) {
 
