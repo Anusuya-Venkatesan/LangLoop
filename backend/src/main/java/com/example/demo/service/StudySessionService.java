@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.SessionResultDto;
+import com.example.demo.entity.Flashcard;
 import com.example.demo.entity.StudySession;
 
 import java.util.List;
@@ -9,8 +10,22 @@ public interface StudySessionService {
 
     StudySession startSession(Long userId);
 
+    StudySession startSession(Long userId, Long deckId);
+
     SessionResultDto finishSession(Long sessionId);
+
+    StudySession completeSession(
+            Long deckId,
+            Integer totalCardsReviewed,
+            Integer correctAnswers,
+            Integer incorrectAnswers,
+            Double accuracyRate,
+            String username
+    );
+
+    List<Flashcard> getDueCards(Long deckId, String username);
 
     List<StudySession> getAllSessions();
 
+    List<StudySession> getSessionsForUser(String username);
 }

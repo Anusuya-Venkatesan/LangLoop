@@ -1,10 +1,13 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.SessionResultDto;
+import com.example.demo.entity.Flashcard;
 import com.example.demo.entity.StudySession;
 import com.example.demo.service.StudySessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,12 +20,12 @@ public class StudyController {
     @Autowired
     private StudySessionService studySessionService;
 
-    @PostMapping("/start/{userId}")
+    @PostMapping("/start/{id}")
     public ResponseEntity<StudySession> startSession(
-            @PathVariable Long userId) {
+            @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                studySessionService.startSession(userId));
+                studySessionService.startSession(id));
     }
 
     @PostMapping("/finish/{sessionId}")
@@ -33,10 +36,145 @@ public class StudyController {
                 studySessionService.finishSession(sessionId));
     }
 
+    @PostMapping("/complete")
+    public ResponseEntity<StudySession> completeSession(
+            @RequestBody CompleteSessionRequest request) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
+                ? auth.getName()
+                : null;
+
+        StudySession session = studySessionService.completeSession(
+                request.getDeckId(),
+                request.getTotalCardsReviewed(),
+                request.getCorrectAnswers(),
+                request.getIncorrectAnswers(),
+                request.getAccuracyRate(),
+                username
+        );
+
+        return ResponseEntity.ok(session);
+    }
+
+    @GetMapping("/due")
+    public ResponseEntity<List<Flashcard>> getDueCards(
+            @RequestParam(required = false) Long deckId) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
+                ? auth.getName()
+                : null;
+
+        return ResponseEntity.ok(studySessionService.getDueCards(deckId, username));
+    }
+
+    @GetMapping("/sessions")
+    public ResponseEntity<List<StudySession>> getUserSessions() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
+                ? auth.getName()
+                : null;
+
+        return ResponseEntity.ok(studySessionService.getSessionsForUser(username));
+    }
+
     @GetMapping
     public ResponseEntity<List<StudySession>> getAllSessions() {
 
         return ResponseEntity.ok(
                 studySessionService.getAllSessions());
+    }
+
+    public static class CompleteSessionRequest {
+        private Long deckId;
+        private Integer totalCardsReviewed;
+        private Integer cardsReviewed;
+        private Integer score;
+        private Integer totalQuestions;
+        private Integer correctAnswers;
+        private Integer incorrectAnswers;
+        private Double accuracyRate;
+        private Long userId;
+
+        public CompleteSessionRequest() {}
+
+        public Long getDeckId() {
+            return deckId;
+        }
+
+        public void setDeckId(Long deckId) {
+            this.deckId = deckId;
+        }
+
+        public Integer getTotalCardsReviewed() {
+            if (totalCardsReviewed != null) return totalCardsReviewed;
+            if (cardsReviewed != null) return cardsReviewed;
+            return totalQuestions != null ? totalQuestions : 0;
+        }
+
+        public void setTotalCardsReviewed(Integer totalCardsReviewed) {
+            this.totalCardsReviewed = totalCardsReviewed;
+        }
+
+        public Integer getCardsReviewed() {
+            return getTotalCardsReviewed();
+        }
+
+        public void setCardsReviewed(Integer cardsReviewed) {
+            this.cardsReviewed = cardsReviewed;
+        }
+
+        public Integer getCorrectAnswers() {
+            if (correctAnswers != null) return correctAnswers;
+            return score != null ? score : 0;
+        }
+
+        public void setCorrectAnswers(Integer correctAnswers) {
+            this.correctAnswers = correctAnswers;
+        }
+
+        public Integer getIncorrectAnswers() {
+            if (incorrectAnswers != null) return incorrectAnswers;
+            return Math.max(0, getTotalCardsReviewed() - getCorrectAnswers());
+        }
+
+        public void setIncorrectAnswers(Integer incorrectAnswers) {
+            this.incorrectAnswers = incorrectAnswers;
+        }
+
+        public Double getAccuracyRate() {
+            if (accuracyRate != null) return accuracyRate;
+            int total = getTotalCardsReviewed();
+            return total > 0 ? ((double) getCorrectAnswers() / total) * 100.0 : 0.0;
+        }
+
+        public void setAccuracyRate(Double accuracyRate) {
+            this.accuracyRate = accuracyRate;
+        }
+
+        public Long getUserId() {
+            return userId;
+        }
+
+        public void setUserId(Long userId) {
+            this.userId = userId;
+        }
+
+        public Integer getScore() {
+            return getCorrectAnswers();
+        }
+
+        public void setScore(Integer score) {
+            this.score = score;
+        }
+
+        public Integer getTotalQuestions() {
+            return getTotalCardsReviewed();
+        }
+
+        public void setTotalQuestions(Integer totalQuestions) {
+            this.totalQuestions = totalQuestions;
+        }
     }
 }
