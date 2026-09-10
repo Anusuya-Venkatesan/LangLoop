@@ -116,6 +116,68 @@ button, input, select, textarea {
 }
 
 /* =========================================================
+   AMBIENT BACKGROUND GLOW (APPLE / MODERN SAAS)
+========================================================= */
+.ambient-glow-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ambient-blob-1 {
+  position: absolute;
+  top: -120px;
+  left: -80px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, rgba(139, 92, 246, 0.05) 50%, transparent 70%);
+  filter: blur(50px);
+  animation: floatSlow 18s ease-in-out infinite alternate;
+}
+
+.ambient-blob-2 {
+  position: absolute;
+  top: 35%;
+  right: -120px;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, rgba(99, 102, 241, 0.04) 50%, transparent 70%);
+  filter: blur(60px);
+  animation: floatReverse 22s ease-in-out infinite alternate;
+}
+
+.ambient-blob-3 {
+  position: absolute;
+  bottom: -150px;
+  left: 25%;
+  width: 580px;
+  height: 580px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.06) 0%, rgba(244, 114, 182, 0.02) 50%, transparent 70%);
+  filter: blur(65px);
+  animation: floatSlow 26s ease-in-out infinite alternate;
+}
+
+@keyframes floatSlow {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(15px, -12px) scale(1.05); }
+  100% { transform: translate(-10px, 14px) scale(0.96); }
+}
+
+@keyframes floatReverse {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-14px, 16px) scale(1.04); }
+  100% { transform: translate(12px, -10px) scale(0.97); }
+}
+
+/* =========================================================
    NAVBAR (FLOATING / CLEAN PREMIUM)
 ========================================================= */
 .navbar {
@@ -202,20 +264,22 @@ button, input, select, textarea {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-body);
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
   transition: all var(--transition-fast);
   text-decoration: none;
 }
 
 .navbar-link:hover {
   color: var(--brand-purple);
-  background: rgba(124, 58, 237, 0.05);
+  background: rgba(124, 58, 237, 0.06);
 }
 
 .navbar-link.active {
-  color: var(--brand-purple);
-  background: rgba(124, 58, 237, 0.08);
+  color: #ffffff;
+  background: var(--brand-gradient);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
 }
 
 .navbar-user {
