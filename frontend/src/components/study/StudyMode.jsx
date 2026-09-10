@@ -3,11 +3,13 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
 import { setSelectedDeck } from "../../store/slices/deckSlice";
+import { useLanguage } from "../../utils/translations";
 
 function StudyMode() {
   const { deckId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const { isTamil, t } = useLanguage();
 
   const user = useSelector((state) => state.auth?.user);
   const selectedDeck = useSelector(
@@ -604,8 +606,9 @@ function StudyMode() {
             type="button"
             className="study-now-back-button"
             onClick={() => navigate("/decks")}
+            aria-label="Back to Decks"
           >
-            ← Back to Decks
+            ← {isTamil ? "படிப்புக் தொகுப்புகளுக்குத் திரும்பு" : "Back to Decks"}
           </button>
 
           <button
@@ -613,22 +616,24 @@ function StudyMode() {
             className="study-now-exit-button"
             onClick={() => navigate("/decks")}
           >
-            Finish & Exit
+            {isTamil ? "முடித்து வெளியேறு" : "Finish & Exit"}
           </button>
         </div>
 
         {/* HEADER */}
         <div className="study-now-header">
           <div>
-            <h1>{deck?.title || "Study Session"}</h1>
+            <h1>{deck?.title || (isTamil ? "படிப்பு அமர்வு" : "Study Session")}</h1>
             <p>
               {deck?.description ||
-                "Study your flashcards and strengthen your memory."}
+                (isTamil
+                  ? "உங்கள் ஃபிளாஷ்கார்டுகளைப் படித்து நினைவாற்றலை வலுப்படுத்துங்கள்."
+                  : "Study your flashcards and strengthen your memory.")}
             </p>
           </div>
 
           <span className="study-now-badge">
-            STUDY MODE
+            {isTamil ? "படிப்பு முறை" : "STUDY MODE"}
           </span>
         </div>
 
@@ -636,7 +641,7 @@ function StudyMode() {
         <div className="study-now-progress-card">
           <div className="study-now-progress-top">
             <div>
-              <span>Current Card</span>
+              <span>{isTamil ? "தற்போதைய அட்டை" : "Current Card"}</span>
               <strong>{cardNumber}</strong>
             </div>
 
@@ -656,11 +661,11 @@ function StudyMode() {
 
           <div className="study-now-progress-bottom">
             <span>
-              Card {cardNumber} of {totalCards}
+              {isTamil ? `அட்டை ${cardNumber} / ${totalCards}` : `Card ${cardNumber} of ${totalCards}`}
             </span>
 
             <span>
-              {progress}% complete
+              {progress}% {isTamil ? "நிறைவுற்றது" : "complete"}
             </span>
           </div>
         </div>
@@ -668,17 +673,17 @@ function StudyMode() {
         {/* FLASHCARD WITH 3D FLIP / REVEAL ANIMATION */}
         <section className={`study-now-flashcard ${showAnswer ? "revealed" : ""}`}>
           <div className="study-now-card-header">
-            <span>FLASHCARD</span>
+            <span>{isTamil ? "ஃபிளாஷ்கார்டு" : "FLASHCARD"}</span>
             <span>{String(cardNumber).padStart(2, "0")}</span>
           </div>
 
           <div className="study-now-card-content">
             <div className="study-now-question-number">
-              Question #{cardNumber}
+              {isTamil ? `கேள்வி #${cardNumber}` : `Question #${cardNumber}`}
             </div>
 
             <div className="study-now-label">
-              QUESTION
+              {isTamil ? "கேள்வி" : "QUESTION"}
             </div>
 
             <h2 className="study-now-front">
@@ -693,7 +698,7 @@ function StudyMode() {
                 onClick={() => setShowAnswer(true)}
               >
                 <span>👁</span>
-                Show Answer
+                {isTamil ? "விடையைக் காட்டு" : "Show Answer"}
               </button>
             )}
 
@@ -701,7 +706,7 @@ function StudyMode() {
             {showAnswer && (
               <div className="study-now-answer animate-reveal">
                 <div className="study-now-label">
-                  ANSWER
+                  {isTamil ? "பதில்" : "ANSWER"}
                 </div>
 
                 <p>{backText}</p>
@@ -725,7 +730,7 @@ function StudyMode() {
           {showAnswer ? (
             <div className="study-now-actions">
               <p className="study-now-hint">
-                Did you know this card?
+                {isTamil ? "இந்த அட்டை உங்களுக்குத் தெரிந்ததா?" : "Did you know this card?"}
               </p>
 
               <div className="study-now-rating-actions">
@@ -734,7 +739,7 @@ function StudyMode() {
                   className="study-now-again"
                   onClick={() => handleAnswer("again")}
                 >
-                  ✕ Need Practice
+                  {isTamil ? "✕ பயிற்சி தேவை" : "✕ Need Practice"}
                 </button>
 
                 <button
@@ -742,14 +747,14 @@ function StudyMode() {
                   className="study-now-easy"
                   onClick={() => handleAnswer("good")}
                 >
-                  ✓ I Know
+                  {isTamil ? "✓ எனக்குத் தெரியும்" : "✓ I Know"}
                 </button>
               </div>
             </div>
           ) : (
             <div className="study-now-actions">
               <p className="study-now-hint">
-                Think of the answer before revealing it.
+                {isTamil ? "விடையைப் பார்க்கும் முன் நினைவில் கொண்டுவர முயற்சிக்கவும்." : "Think of the answer before revealing it."}
               </p>
             </div>
           )}
@@ -762,11 +767,11 @@ function StudyMode() {
               onClick={handlePrevious}
               disabled={currentIndex === 0}
             >
-              ← Previous
+              ← {isTamil ? "முந்தையது" : "Previous"}
             </button>
 
             <span className="study-nav-indicator">
-              {cardNumber} of {totalCards}
+              {cardNumber} {isTamil ? "இல்" : "of"} {totalCards}
             </span>
 
             <button
@@ -774,7 +779,9 @@ function StudyMode() {
               className="study-nav-button next"
               onClick={handleNext}
             >
-              {currentIndex + 1 === totalCards ? "Finish →" : "Next →"}
+              {currentIndex + 1 === totalCards
+                ? (isTamil ? "முடி →" : "Finish →")
+                : (isTamil ? "அடுத்தது →" : "Next →")}
             </button>
           </div>
         </section>

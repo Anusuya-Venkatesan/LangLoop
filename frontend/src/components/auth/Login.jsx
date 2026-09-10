@@ -47,7 +47,13 @@ function Login() {
       if (data.role && !userObj.role) {
         userObj.role = data.role;
       }
+      if (data.nativeLanguage && !userObj.nativeLanguage) {
+        userObj.nativeLanguage = data.nativeLanguage;
+      }
       localStorage.setItem("user", JSON.stringify(userObj));
+      if (userObj.nativeLanguage) {
+        localStorage.setItem("langloop_native_language", userObj.nativeLanguage);
+      }
 
       navigate("/dashboard");
     } catch (err) {
