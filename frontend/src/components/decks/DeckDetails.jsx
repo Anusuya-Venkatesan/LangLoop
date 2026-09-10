@@ -120,6 +120,7 @@ function DeckDetails() {
       card.translation ||
       "",
     pronunciation:
+      card.pronunciationGuide ||
       card.pronunciation ||
       card.pronunciationText ||
       "",
@@ -147,6 +148,7 @@ function DeckDetails() {
         question: front.trim(),
         answer: back.trim(),
         pronunciation: pronunciation.trim(),
+        pronunciationGuide: pronunciation.trim(),
         exampleSentence: exampleSentence.trim(),
       };
 
@@ -177,6 +179,25 @@ function DeckDetails() {
           "Failed to add flashcard."
       );
     }
+  };
+
+  /* =========================================================
+     CLONE DECK
+  ========================================================= */
+  const handleClone = async () => {
+    try {
+      const response = await api.post(`/decks/${id}/clone`);
+      alert("StudyDeck cloned successfully.");
+      if (response?.data?.id) {
+        navigate(`/decks/${response.data.id}`);
+      } else {
+        navigate("/decks");
+      }
+    } catch (err) {
+      console.error("Clone deck error:", err);
+      setError(
+        err.response?.data?.message ||
+          err.response?.data ||
   };
 
   /* =========================================================
@@ -498,6 +519,14 @@ function DeckDetails() {
 
           <button
             type="button"
+            className="deck-clone-button"
+            onClick={handleClone}
+          >
+            📋 Clone Deck
+          </button>
+
+          <button
+            type="button"
             className="deck-delete-button"
             onClick={handleDelete}
           >
@@ -669,6 +698,17 @@ function DeckDetails() {
                             {normalizedCard.back}
                           </strong>
                         </div>
+
+                        {(normalizedCard.pronunciation || normalizedCard.exampleSentence) && (
+                          <div className="flashcard-extras" style={{ gridColumn: "1 / -1", marginTop: "6px", fontSize: "0.85rem", color: "#6b7280" }}>
+                            {normalizedCard.pronunciation && (
+                              <span style={{ marginRight: "12px" }}>🗣 [{normalizedCard.pronunciation}]</span>
+                            )}
+                            {normalizedCard.exampleSentence && (
+                              <span>💬 "{normalizedCard.exampleSentence}"</span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <button
@@ -724,6 +764,28 @@ function DeckDetails() {
                   placeholder="e.g., Hola"
                   value={back}
                   onChange={(e) => setBack(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="pronunciation">Pronunciation Guide (Optional)</label>
+                <input
+                  id="pronunciation"
+                  type="text"
+                  placeholder="e.g., /həˈloʊ/ or Oh-lah"
+                  value={pronunciation}
+                  onChange={(e) => setPronunciation(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="exampleSentence">Example Sentence (Optional)</label>
+                <input
+                  id="exampleSentence"
+                  type="text"
+                  placeholder="e.g., Hola, ¿cómo estás?"
+                  value={exampleSentence}
+                  onChange={(e) => setExampleSentence(e.target.value)}
                 />
               </div>
 
