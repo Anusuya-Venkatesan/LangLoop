@@ -57,6 +57,11 @@ export const updateDeck = (id, data) =>
 export const deleteDeck = (id) =>
   api.delete(`/decks/${id}`);
 
+// Flashcards
+export const deleteFlashcard = (cardId) =>
+  api.delete(`/decks/cards/${cardId}`);
+
+
 // Languages
 export const getLanguages = () =>
   api.get("/languages");
