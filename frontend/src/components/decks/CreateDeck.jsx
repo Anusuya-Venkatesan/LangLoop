@@ -1,6 +1,53 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
+
+const ISO_TO_LANGUAGE = {
+  ta: "Tamil",
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  hi: "Hindi",
+  ja: "Japanese",
+  zh: "Chinese",
+  it: "Italian",
+  pt: "Portuguese",
+  ru: "Russian",
+  ar: "Arabic",
+  ko: "Korean",
+  nl: "Dutch",
+  el: "Greek",
+  tr: "Turkish",
+  vi: "Vietnamese",
+  pl: "Polish",
+  sv: "Swedish",
+};
+
+const getLanguageForTrack = (track) => {
+  if (!track) return "";
+  if (track.language && typeof track.language === "string") {
+    return track.language;
+  }
+  if (track.language && typeof track.language === "object" && track.language.name) {
+    return track.language.name;
+  }
+  const iso = (track.isoCode || track.code || "").toLowerCase();
+  if (iso && ISO_TO_LANGUAGE[iso]) {
+    return ISO_TO_LANGUAGE[iso];
+  }
+  const rawName = track.languageName || track.name || track.title || "";
+  for (const [, langName] of Object.entries(ISO_TO_LANGUAGE)) {
+    if (rawName.toLowerCase().includes(langName.toLowerCase())) {
+      return langName;
+    }
+  }
+  return rawName || "Language";
+};
+
+const getTrackDisplayName = (track) => {
+  return track.trackName || track.name || track.languageName || track.title || "Track";
+};
 
 function CreateDeck() {
   const navigate = useNavigate();
@@ -11,6 +58,7 @@ function CreateDeck() {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [selectedLanguage, setSelectedLanguage] = useState("");
   const [languageTrack, setLanguageTrack] = useState("");
   const [isPublic, setIsPublic] = useState(false);
 
@@ -18,36 +66,77 @@ function CreateDeck() {
   const [back, setBack] = useState("");
   const [flashcards, setFlashcards] = useState([]);
 
-  const [languages, setLanguages] = useState([]);
+  const [tracks, setTracks] = useState([]);
+  const [loadingLanguages, setLoadingLanguages] = useState(false);
+  const [languagesError, setLanguagesError] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDeck, setLoadingDeck] = useState(false);
   const [error, setError] = useState("");
 
-  // LOAD LANGUAGES (NO HARDCODED LANGUAGES)
-  useEffect(() => {
-    const fetchLanguages = async () => {
-      try {
-        const response = await api.get("/languages");
-        let list = [];
-        if (Array.isArray(response.data)) {
-          list = response.data;
-        } else if (response.data && Array.isArray(response.data.languages)) {
-          list = response.data.languages;
-        } else if (response.data && Array.isArray(response.data.tracks)) {
-          list = response.data.tracks;
-        } else if (response.data && Array.isArray(response.data.content)) {
-          list = response.data.content;
-        } else if (response.data && Array.isArray(response.data.data)) {
-          list = response.data.data;
-        }
-        setLanguages(list);
-      } catch (err) {
-        setLanguages([]);
+  // LOAD LANGUAGES FROM REAL API
+  const fetchLanguages = async () => {
+    try {
+      setLoadingLanguages(true);
+      setLanguagesError("");
+      const response = await api.get("/languages");
+      let list = [];
+      if (Array.isArray(response.data)) {
+        list = response.data;
+      } else if (response.data && Array.isArray(response.data.languages)) {
+        list = response.data.languages;
+      } else if (response.data && Array.isArray(response.data.tracks)) {
+        list = response.data.tracks;
+      } else if (response.data && Array.isArray(response.data.content)) {
+        list = response.data.content;
+      } else if (response.data && Array.isArray(response.data.data)) {
+        list = response.data.data;
       }
-    };
+      setTracks(list);
+    } catch (err) {
+      console.error("Failed to load languages:", err);
+      setLanguagesError(
+        err?.response?.data?.message || "Unable to load language tracks."
+      );
+      setTracks([]);
+    } finally {
+      setLoadingLanguages(false);
+    }
+  };
 
+  useEffect(() => {
     fetchLanguages();
   }, []);
+
+  // UNIQUE LANGUAGES EXTRACTED FROM REAL TRACKS
+  const uniqueLanguages = useMemo(() => {
+    const set = new Set();
+    tracks.forEach((t) => {
+      const l = getLanguageForTrack(t);
+      if (l) set.add(l);
+    });
+    return Array.from(set);
+  }, [tracks]);
+
+  // AUTO-SELECT LANGUAGE IF ONLY 1 EXISTS
+  useEffect(() => {
+    if (uniqueLanguages.length === 1 && !selectedLanguage) {
+      setSelectedLanguage(uniqueLanguages[0]);
+    }
+  }, [uniqueLanguages, selectedLanguage]);
+
+  // FILTERED TRACKS DEPENDING ON SELECTED LANGUAGE
+  const filteredTracks = useMemo(() => {
+    if (!selectedLanguage) {
+      return tracks;
+    }
+    return tracks.filter((t) => getLanguageForTrack(t) === selectedLanguage);
+  }, [tracks, selectedLanguage]);
+
+  // SELECTED TRACK OBJECT FOR INFO CARD
+  const selectedTrackObj = useMemo(() => {
+    if (!languageTrack) return null;
+    return tracks.find((t) => String(t.id) === String(languageTrack)) || null;
+  }, [tracks, languageTrack]);
 
   // LOAD DECK FOR EDIT MODE
   useEffect(() => {
@@ -66,13 +155,13 @@ function CreateDeck() {
         setTitle(deck.title || "");
         setDescription(deck.description || "");
 
-        setLanguageTrack(
+        const trackId =
           deck.languageTrack ??
-            deck.language?.id ??
-            deck.languageId ??
-            deck.language ??
-            ""
-        );
+          deck.language?.id ??
+          deck.languageId ??
+          deck.language ??
+          "";
+        setLanguageTrack(trackId ? String(trackId) : "");
 
         setIsPublic(Boolean(deck.isPublic));
 
@@ -111,6 +200,35 @@ function CreateDeck() {
     loadDeck();
   }, [id, isEditMode]);
 
+  // SYNCHRONIZE SELECTED LANGUAGE IF TRACK IS ALREADY SELECTED (EDIT MODE)
+  useEffect(() => {
+    if (languageTrack && tracks.length > 0 && !selectedLanguage) {
+      const matched = tracks.find((t) => String(t.id) === String(languageTrack));
+      if (matched) {
+        setSelectedLanguage(getLanguageForTrack(matched));
+      }
+    }
+  }, [languageTrack, tracks, selectedLanguage]);
+
+  // HANDLE LANGUAGE CHANGE
+  const handleLanguageChange = (e) => {
+    const newLang = e.target.value;
+    setSelectedLanguage(newLang);
+    setLanguageTrack(""); // Reset selected language track
+  };
+
+  // HANDLE TRACK CHANGE
+  const handleTrackChange = (e) => {
+    const trackId = e.target.value;
+    setLanguageTrack(trackId);
+    if (trackId) {
+      const matched = tracks.find((t) => String(t.id) === String(trackId));
+      if (matched && !selectedLanguage) {
+        setSelectedLanguage(getLanguageForTrack(matched));
+      }
+    }
+  };
+
   // ADD FLASHCARD
   const handleAddFlashcard = () => {
     if (!front.trim() || !back.trim()) {
@@ -148,7 +266,7 @@ function CreateDeck() {
       return;
     }
 
-    if (languages.length > 0 && !languageTrack) {
+    if (tracks.length > 0 && !languageTrack) {
       setError("Please select a language track.");
       return;
     }
@@ -281,7 +399,7 @@ function CreateDeck() {
           onSubmit={handleSubmit}
         >
 
-          {/* BASIC INFORMATION */}
+          {/* SECTION 01: BASIC INFORMATION */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -329,7 +447,7 @@ function CreateDeck() {
             </div>
           </section>
 
-          {/* LANGUAGE TRACK */}
+          {/* SECTION 02: LANGUAGE & LANGUAGE TRACK */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -337,46 +455,130 @@ function CreateDeck() {
               </div>
 
               <div>
-                <h2>Language Track</h2>
+                <h2>Language &amp; Language Track</h2>
                 <p>
-                  Select the language you want to practice.
+                  Select the language and learning track you want to practice.
                 </p>
               </div>
             </div>
 
-            <div className="create-deck-language-row">
-              <div className="create-deck-field">
-                <label htmlFor="language-track">
-                  Language Track
-                </label>
-
-                <select
-                  id="language-track"
-                  value={languageTrack}
-                  onChange={(event) => setLanguageTrack(event.target.value)}
+            {loadingLanguages ? (
+              <p className="create-deck-lang-status">Loading languages...</p>
+            ) : languagesError ? (
+              <div className="create-deck-lang-error">
+                <span>Unable to load language tracks.</span>
+                <button
+                  type="button"
+                  className="create-deck-lang-retry"
+                  onClick={fetchLanguages}
                 >
-                  <option value="">Select Language Track</option>
-                  {languages.map((lang) => (
-                    <option key={lang.id} value={String(lang.id)}>
-                      {lang.name || lang.languageName || `Language ${lang.id}`}
-                    </option>
-                  ))}
-                </select>
+                  Retry
+                </button>
               </div>
+            ) : tracks.length === 0 ? (
+              <p className="create-deck-lang-status">No language tracks available.</p>
+            ) : (
+              <>
+                <div className="create-deck-language-row">
+                  {/* FIELD 1: LANGUAGE */}
+                  <div className="create-deck-field">
+                    <label htmlFor="language-select">
+                      Language
+                    </label>
 
-              <div className="create-deck-language-info">
-                <span className="create-deck-info-icon">🌐</span>
-                <div>
-                  <strong>Language Track</strong>
-                  <p>
-                    Curated learning tracks loaded from linguists.
-                  </p>
+                    <select
+                      id="language-select"
+                      value={selectedLanguage}
+                      onChange={handleLanguageChange}
+                      aria-label="Language"
+                    >
+                      <option value="">Select Language</option>
+                      {uniqueLanguages.map((lang) => (
+                        <option key={lang} value={lang}>
+                          {lang}
+                        </option>
+                      ))}
+                    </select>
+
+                    <span className="create-deck-field-hint">Choose a language</span>
+                  </div>
+
+                  {/* FIELD 2: LANGUAGE TRACK */}
+                  <div className="create-deck-field">
+                    <label htmlFor="language-track">
+                      Language Track
+                    </label>
+
+                    <select
+                      id="language-track"
+                      value={languageTrack}
+                      onChange={handleTrackChange}
+                      disabled={!selectedLanguage && uniqueLanguages.length > 1}
+                      aria-label="Language Track"
+                    >
+                      <option value="">Select Language Track</option>
+                      {filteredTracks.map((track) => (
+                        <option key={track.id} value={String(track.id)}>
+                          {getTrackDisplayName(track)}
+                        </option>
+                      ))}
+                    </select>
+
+                    <span className="create-deck-field-hint">Choose a learning track</span>
+                  </div>
                 </div>
-              </div>
-            </div>
+
+                {/* TRACK INFORMATION CARD */}
+                {selectedTrackObj && (
+                  <div className="create-deck-track-card">
+                    <div className="create-deck-track-card-header">
+                      {getLanguageForTrack(selectedTrackObj) && (
+                        <span className="create-deck-track-card-lang">
+                          🌐 {getLanguageForTrack(selectedTrackObj)}
+                        </span>
+                      )}
+                      {(selectedTrackObj.difficultyLevel ||
+                        selectedTrackObj.proficiencyLevel ||
+                        selectedTrackObj.level) && (
+                        <span
+                          className={`deck-level-badge ${(
+                            selectedTrackObj.difficultyLevel ||
+                            selectedTrackObj.proficiencyLevel ||
+                            selectedTrackObj.level
+                          ).toLowerCase()}`}
+                        >
+                          <span className="level-dot" />
+                          {selectedTrackObj.difficultyLevel ||
+                            selectedTrackObj.proficiencyLevel ||
+                            selectedTrackObj.level}
+                        </span>
+                      )}
+                    </div>
+
+                    <h4 className="create-deck-track-card-title">
+                      {getTrackDisplayName(selectedTrackObj)}
+                    </h4>
+
+                    {selectedTrackObj.description && (
+                      <p className="create-deck-track-card-desc">
+                        {selectedTrackObj.description}
+                      </p>
+                    )}
+
+                    {(selectedTrackObj.isoCode || selectedTrackObj.code) && (
+                      <div className="create-deck-track-card-footer">
+                        <span className="create-deck-track-card-iso">
+                          ISO Code: {(selectedTrackObj.isoCode || selectedTrackObj.code).toLowerCase()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
           </section>
 
-          {/* VISIBILITY */}
+          {/* SECTION 03: VISIBILITY */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -418,7 +620,7 @@ function CreateDeck() {
             </label>
           </section>
 
-          {/* FLASHCARDS */}
+          {/* SECTION 04: FLASHCARDS */}
           <section className="create-deck-section create-deck-flashcards-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
