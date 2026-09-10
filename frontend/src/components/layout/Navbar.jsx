@@ -69,6 +69,8 @@ function Navbar() {
     rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
   const avatarLetter = formattedUsername.charAt(0).toUpperCase();
 
+  const isLoggedIn = Boolean(token || reduxUser);
+
   const handleLogout = () => {
     setDropdownOpen(false);
     localStorage.removeItem("token");
