@@ -165,4 +165,18 @@ public class DeckController {
                 "Deck deleted successfully"
         );
     }
+
+    // =========================================================
+    // CLONE DECK
+    // =========================================================
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST', 'LEARNER')")
+    @PostMapping("/{id}/clone")
+    public ResponseEntity<StudyDeck> cloneDeck(
+            @PathVariable Long id) {
+
+        StudyDeck clonedDeck = deckManagementService.cloneDeck(id);
+
+        return ResponseEntity.ok(clonedDeck);
+    }
 }
