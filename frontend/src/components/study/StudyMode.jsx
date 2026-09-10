@@ -25,6 +25,7 @@ function StudyMode() {
 
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
+  const [cardReviews, setCardReviews] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -214,6 +215,7 @@ function StudyMode() {
         setCurrentIndex(0);
         setScore(0);
         setAnswered(0);
+        setCardReviews([]);
         setShowAnswer(false);
         setCompleted(false);
       } catch (err) {
@@ -244,7 +246,7 @@ function StudyMode() {
     loadStudyDeck();
   }, [deckId, selectedDeck?.id, dispatch]);
 
-  const submitScore = async (finalScore, totalAnswered) => {
+  const submitScore = async (finalScore, totalAnswered, reviewsToSend = cardReviews) => {
     try {
       setSubmitting(true);
 
@@ -263,6 +265,8 @@ function StudyMode() {
         score: finalScore,
         totalQuestions: totalAnswered,
         userId: user?.id,
+        cardReviews: reviewsToSend,
+        reviews: reviewsToSend,
       };
 
       try {
@@ -287,6 +291,18 @@ function StudyMode() {
       difficulty === "good" ||
       difficulty === "easy";
 
+    const currentCard = flashcards[currentIndex];
+    const cardId = currentCard?.id || currentCard?.card?.id;
+    const reviewItem = {
+      flashcardId: cardId,
+      cardId: cardId,
+      isCorrect: isCorrect,
+      correct: isCorrect,
+      rating: difficulty,
+    };
+    const updatedReviews = [...cardReviews, reviewItem];
+    setCardReviews(updatedReviews);
+
     const newScore = isCorrect ? score + 1 : score;
     const newAnswered = answered + 1;
 
@@ -296,7 +312,7 @@ function StudyMode() {
 
     if (currentIndex + 1 >= flashcards.length) {
       setCompleted(true);
-      submitScore(newScore, newAnswered);
+      submitScore(newScore, newAnswered, updatedReviews);
       return;
     }
 
@@ -316,7 +332,7 @@ function StudyMode() {
       setShowAnswer(false);
     } else {
       setCompleted(true);
-      submitScore(score, answered);
+      submitScore(score, answered, cardReviews);
     }
   };
 
@@ -324,6 +340,7 @@ function StudyMode() {
     setCurrentIndex(0);
     setScore(0);
     setAnswered(0);
+    setCardReviews([]);
     setShowAnswer(false);
     setCompleted(false);
     setError("");
