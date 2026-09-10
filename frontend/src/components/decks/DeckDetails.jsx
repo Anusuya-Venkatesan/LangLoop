@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import api from "../../services/api";
+import { setSelectedDeck } from "../../store/slices/deckSlice";
 
 function DeckDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const titleRef = useRef(null);
 
@@ -341,6 +344,18 @@ function DeckDetails() {
         "This deck has no flashcards. Add flashcards before studying."
       );
       return;
+    }
+
+    try {
+      dispatch(setSelectedDeck(deck));
+    } catch (e) {}
+    if (id) {
+      localStorage.setItem("selectedDeckId", String(id));
+      if (deck) {
+        try {
+          localStorage.setItem("selectedDeck", JSON.stringify(deck));
+        } catch (e) {}
+      }
     }
 
     navigate(`/study/${id}`);

@@ -291,7 +291,7 @@ function DeckList() {
                     <button
                       type="button"
                       className="study-deck-button"
-                      onClick={() => navigate(`/study/${deck.id}`)}
+                      onClick={() => handleStudyNow(deck)}
                     >
                       ▶ Study Now
                     </button>
