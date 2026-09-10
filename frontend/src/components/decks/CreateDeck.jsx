@@ -60,27 +60,6 @@ const DEFAULT_ENGLISH_TRACKS = [
   },
 ];
 
-const mergeTracks = (backendList) => {
-  if (!Array.isArray(backendList) || backendList.length === 0) {
-    return DEFAULT_ENGLISH_TRACKS;
-  }
-
-  const isDuplicate = (def) => {
-    const defLevel = def.difficultyLevel.toLowerCase();
-    return backendList.some((item) => {
-      const itemName = (item.name || item.trackName || item.title || "").toLowerCase();
-      const itemIso = (item.isoCode || item.code || "").toLowerCase();
-      const itemLevel = (item.difficultyLevel || item.proficiencyLevel || item.level || "").toLowerCase();
-
-      if (itemIso === "en" && itemLevel === defLevel) return true;
-      if (itemName.includes("english") && itemName.includes(defLevel)) return true;
-      return false;
-    });
-  };
-
-  const missingDefaults = DEFAULT_ENGLISH_TRACKS.filter((def) => !isDuplicate(def));
-  return [...backendList, ...missingDefaults];
-};
 
 const getLanguageForTrack = (track) => {
   if (!track) return "";
@@ -164,19 +143,29 @@ function CreateDeck() {
         list = response.data.languages;
       } else if (response.data && Array.isArray(response.data.tracks)) {
         list = response.data.tracks;
-      } else if (response.data && Array.isArray(response.data.content)) {
-        list = response.data.content;
       } else if (response.data && Array.isArray(response.data.data)) {
         list = response.data.data;
       }
 
-      setTracks(mergeTracks(list));
+      if (list && list.length > 0) {
+        setTracks(list);
+        const langs = Array.from(new Set(list.map((t) => getLanguageForTrack(t)).filter(Boolean)));
+        if (langs.length === 1) {
+          setSelectedLanguage(langs[0]);
+        } else {
+          setSelectedLanguage("");
+        }
+      } else {
+        setTracks(DEFAULT_ENGLISH_TRACKS);
+        setSelectedLanguage("English");
+      }
     } catch (err) {
       console.error("Failed to load languages:", err);
       setLanguagesError(
         err?.response?.data?.message || "Unable to load language tracks."
       );
-      setTracks((curr) => (curr && curr.length > 0 ? curr : DEFAULT_ENGLISH_TRACKS));
+      setTracks(DEFAULT_ENGLISH_TRACKS);
+      setSelectedLanguage("English");
     } finally {
       setLoadingLanguages(false);
     }
