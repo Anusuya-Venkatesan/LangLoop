@@ -1,0 +1,1556 @@
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import api from "../../services/api";
+import "./LanguageManagement.css";
+
+// Safe mapping of known ISO codes to country flag emojis
+const ISO_FLAG_MAP = {
+  en: "🇬🇧",
+  es: "🇪🇸",
+  fr: "🇫🇷",
+  de: "🇩🇪",
+  it: "🇮🇹",
+  ja: "🇯🇵",
+  ta: "🇮🇳",
+  zh: "🇨🇳",
+  ru: "🇷🇺",
+  pt: "🇵🇹",
+  hi: "🇮🇳",
+  ko: "🇰🇷",
+  ar: "🇸🇦",
+  nl: "🇳🇱",
+  tr: "🇹🇷",
+  el: "🇬🇷",
+  sv: "🇸🇪",
+  pl: "🇵🇱",
+  vi: "🇻🇳",
+  th: "🇹🇭",
+  id: "🇮🇩",
+  cs: "🇨🇿",
+  da: "🇩🇰",
+  fi: "🇫🇮",
+  he: "🇮🇱",
+  no: "🇳🇴",
+  ro: "🇷🇴",
+  uk: "🇺🇦",
+};
+
+function getLanguageFlag(isoCode = "", name = "") {
+  const code = (isoCode || "").toLowerCase().trim();
+  if (ISO_FLAG_MAP[code]) return ISO_FLAG_MAP[code];
+
+  const n = (name || "").toLowerCase();
+  if (n.includes("english")) return "🇬🇧";
+  if (n.includes("french") || n.includes("français")) return "🇫🇷";
+  if (n.includes("spanish") || n.includes("español")) return "🇪🇸";
+  if (n.includes("german") || n.includes("deutsch")) return "🇩🇪";
+  if (n.includes("italian") || n.includes("italiano")) return "🇮🇹";
+  if (n.includes("japanese")) return "🇯🇵";
+  if (n.includes("tamil")) return "🇮🇳";
+  if (n.includes("chinese")) return "🇨🇳";
+  if (n.includes("russian")) return "🇷🇺";
+  if (n.includes("portuguese")) return "🇵🇹";
+  if (n.includes("hindi")) return "🇮🇳";
+  if (n.includes("korean")) return "🇰🇷";
+  if (n.includes("arabic")) return "🇸🇦";
+  return "🌐";
+}
+
+function normalizeLevel(rawLevel) {
+  const s = String(rawLevel || "").toUpperCase();
+  if (s.includes("ADVANCE")) return "ADVANCED";
+  if (s.includes("INTERMED")) return "INTERMEDIATE";
+  if (s.includes("BEGIN") || s.includes("BASIC")) return "BEGINNER";
+  return s || "BEGINNER";
+}
+
+function formatLevelDisplay(rawLevel) {
+  const norm = normalizeLevel(rawLevel);
+  if (norm === "BEGINNER") return "Beginner";
+  if (norm === "INTERMEDIATE") return "Intermediate";
+  if (norm === "ADVANCED") return "Advanced";
+  return norm ? norm.charAt(0).toUpperCase() + norm.slice(1).toLowerCase() : "Beginner";
+}
+
+function formatDisplayDate(rawDate) {
+  if (!rawDate) return "—";
+  try {
+    let dateObj;
+    if (Array.isArray(rawDate)) {
+      dateObj = new Date(rawDate[0], (rawDate[1] || 1) - 1, rawDate[2] || 1);
+    } else {
+      dateObj = new Date(rawDate);
+    }
+    if (isNaN(dateObj.getTime())) return "—";
+    return dateObj.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch (e) {
+    return "—";
+  }
+}
+
+export default function LanguageManagement({
+  initialLanguages = null,
+  onRefreshParent = null,
+  availableLinguists = [],
+}) {
+  // Data State
+  const [loading, setLoading] = useState(!initialLanguages);
+  const [fetchError, setFetchError] = useState("");
+  const [rawLanguages, setRawLanguages] = useState(initialLanguages || []);
+  const [rawDecks, setRawDecks] = useState([]);
+  const [rawSessions, setRawSessions] = useState([]);
+
+  // Search, Filter & Sort State
+  const [searchQuery, setSearchQuery] = useState("");
+  const [difficultyFilter, setDifficultyFilter] = useState("ALL"); // ALL, BEGINNER, INTERMEDIATE, ADVANCED
+  const [assignmentFilter, setAssignmentFilter] = useState("ALL"); // ALL, ASSIGNED, UNASSIGNED
+  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+  const [sortBy, setSortBy] = useState("name_asc"); // name_asc, name_desc, newest, oldest, difficulty
+
+  // Active Menu & Modal / Drawer State
+  const [activeActionMenuTrackId, setActiveActionMenuTrackId] = useState(null);
+  const [selectedTrackForDrawer, setSelectedTrackForDrawer] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Add Language Modal State
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newLangName, setNewLangName] = useState("");
+  const [newLangIso, setNewLangIso] = useState("");
+  const [newLangLevel, setNewLangLevel] = useState("BEGINNER");
+  const [newLangDesc, setNewLangDesc] = useState("");
+  const [addModalSubmitting, setAddModalSubmitting] = useState(false);
+  const [addModalError, setAddModalError] = useState("");
+  const [addModalSuccess, setAddModalSuccess] = useState("");
+
+  // Assign Linguist Modal State
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [assignTrack, setAssignTrack] = useState(null);
+  const [selectedLinguistId, setSelectedLinguistId] = useState("");
+  const [assignModalSubmitting, setAssignModalSubmitting] = useState(false);
+  const [assignModalError, setAssignModalError] = useState("");
+  const [assignModalSuccess, setAssignModalSuccess] = useState("");
+
+  const filterRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  // Close filter dropdown and action menus on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setShowFilterDropdown(false);
+      }
+      if (!e.target.closest(".lang-actions-cell")) {
+        setActiveActionMenuTrackId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Close drawer and modals on ESC key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+        setShowAddModal(false);
+        setShowAssignModal(false);
+        setShowFilterDropdown(false);
+        setActiveActionMenuTrackId(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Fetch real data from backend
+  const loadPlatformData = async () => {
+    setLoading(true);
+    setFetchError("");
+
+    try {
+      const [langRes, deckRes, sessRes] = await Promise.all([
+        api.get("/languages").catch(() => ({ data: [] })),
+        api.get("/decks").catch(() => ({ data: [] })),
+        api.get("/study").catch(() => api.get("/study/sessions").catch(() => ({ data: [] }))),
+      ]);
+
+      const langList = Array.isArray(langRes.data)
+        ? langRes.data
+        : langRes.data?.languages || langRes.data?.tracks || [];
+      const deckList = Array.isArray(deckRes.data)
+        ? deckRes.data
+        : deckRes.data?.decks || [];
+      const sessList = Array.isArray(sessRes.data)
+        ? sessRes.data
+        : sessRes.data?.sessions || [];
+
+      setRawLanguages(langList);
+      setRawDecks(deckList);
+      setRawSessions(sessList);
+    } catch (err) {
+      console.warn("Language management fetch error:", err);
+      setFetchError("Unable to load languages. Please check your network connection.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPlatformData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Discover real linguists from entity relationships (tracks, decks, sessions, availableLinguists)
+  const realLinguists = useMemo(() => {
+    const linguistsMap = new Map();
+
+    // 1. From props if provided
+    if (Array.isArray(availableLinguists)) {
+      availableLinguists.forEach((u) => {
+        if (u && (u.role || "").toUpperCase().includes("LINGUIST")) {
+          const key = String(u.id || u.username);
+          linguistsMap.set(key, {
+            id: u.id,
+            username: u.username,
+            fullName: u.fullName || u.username,
+            email: u.email || `${u.username}@langloop.com`,
+            role: "LINGUIST",
+          });
+        }
+      });
+    }
+
+    // 2. From Language Tracks
+    rawLanguages.forEach((t) => {
+      const u = t.user || t.linguist;
+      if (u && (u.id || u.username)) {
+        const key = String(u.id || u.username);
+        if (!linguistsMap.has(key)) {
+          linguistsMap.set(key, {
+            id: u.id,
+            username: u.username,
+            fullName: u.fullName || u.username,
+            email: u.email || `${u.username}@langloop.com`,
+            role: "LINGUIST",
+          });
+        }
+      }
+    });
+
+    // 3. From Decks
+    rawDecks.forEach((d) => {
+      const u = d.user;
+      if (u && (u.role || "").toUpperCase().includes("LINGUIST") && (u.id || u.username)) {
+        const key = String(u.id || u.username);
+        if (!linguistsMap.has(key)) {
+          linguistsMap.set(key, {
+            id: u.id,
+            username: u.username,
+            fullName: u.fullName || u.username,
+            email: u.email || `${u.username}@langloop.com`,
+            role: "LINGUIST",
+          });
+        }
+      }
+    });
+
+    // 4. From Sessions
+    rawSessions.forEach((s) => {
+      const u = s.user;
+      if (u && (u.role || "").toUpperCase().includes("LINGUIST") && (u.id || u.username)) {
+        const key = String(u.id || u.username);
+        if (!linguistsMap.has(key)) {
+          linguistsMap.set(key, {
+            id: u.id,
+            username: u.username,
+            fullName: u.fullName || u.username,
+            email: u.email || `${u.username}@langloop.com`,
+            role: "LINGUIST",
+          });
+        }
+      }
+    });
+
+    return Array.from(linguistsMap.values());
+  }, [availableLinguists, rawLanguages, rawDecks, rawSessions]);
+
+  // Compute Real Statistics Counts from actual language records
+  const totalLanguagesCount = rawLanguages.length;
+  const beginnerCount = rawLanguages.filter(
+    (l) => normalizeLevel(l.proficiencyLevel || l.difficultyLevel || l.level) === "BEGINNER"
+  ).length;
+  const intermediateCount = rawLanguages.filter(
+    (l) => normalizeLevel(l.proficiencyLevel || l.difficultyLevel || l.level) === "INTERMEDIATE"
+  ).length;
+  const advancedCount = rawLanguages.filter(
+    (l) => normalizeLevel(l.proficiencyLevel || l.difficultyLevel || l.level) === "ADVANCED"
+  ).length;
+
+  // Staggered animated numbers from 0 to real value
+  const [animatedStats, setAnimatedStats] = useState({
+    totalLanguages: 0,
+    beginner: 0,
+    intermediate: 0,
+    advanced: 0,
+  });
+
+  useEffect(() => {
+    if (loading) return;
+    const start = performance.now();
+    const duration = 1000;
+
+    const animate = (time) => {
+      const elapsed = time - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+
+      setAnimatedStats({
+        totalLanguages: Math.round(ease * totalLanguagesCount),
+        beginner: Math.round(ease * beginnerCount),
+        intermediate: Math.round(ease * intermediateCount),
+        advanced: Math.round(ease * advancedCount),
+      });
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+
+    const handle = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(handle);
+  }, [loading, totalLanguagesCount, beginnerCount, intermediateCount, advancedCount]);
+
+  // Search & Filter Pipeline
+  const filteredLanguages = useMemo(() => {
+    return rawLanguages.filter((track) => {
+      const level = normalizeLevel(track.proficiencyLevel || track.difficultyLevel || track.level);
+      const linguist = track.user || track.linguist;
+
+      // Difficulty filter
+      if (difficultyFilter !== "ALL" && level !== difficultyFilter) {
+        return false;
+      }
+
+      // Assignment filter
+      if (assignmentFilter === "ASSIGNED" && !linguist) {
+        return false;
+      }
+      if (assignmentFilter === "UNASSIGNED" && linguist) {
+        return false;
+      }
+
+      // Search query filter (Language name, ISO code, difficulty level, description, assigned linguist)
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        const name = (track.languageName || track.name || "").toLowerCase();
+        const iso = (track.isoCode || "").toLowerCase();
+        const desc = (track.description || "").toLowerCase();
+        const lvlStr = level.toLowerCase();
+        const linguistName = (linguist?.fullName || linguist?.username || "").toLowerCase();
+
+        const matchesName = name.includes(q);
+        const matchesIso = iso.includes(q);
+        const matchesDesc = desc.includes(q);
+        const matchesLevel = lvlStr.includes(q);
+        const matchesLinguist = linguistName.includes(q);
+
+        if (!matchesName && !matchesIso && !matchesDesc && !matchesLevel && !matchesLinguist) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [rawLanguages, difficultyFilter, assignmentFilter, searchQuery]);
+
+  // Sorting Pipeline
+  const sortedLanguages = useMemo(() => {
+    const list = [...filteredLanguages];
+
+    if (sortBy === "name_asc") {
+      list.sort((a, b) => {
+        const nA = a.languageName || a.name || "";
+        const nB = b.languageName || b.name || "";
+        return nA.localeCompare(nB);
+      });
+    } else if (sortBy === "name_desc") {
+      list.sort((a, b) => {
+        const nA = a.languageName || a.name || "";
+        const nB = b.languageName || b.name || "";
+        return nB.localeCompare(nA);
+      });
+    } else if (sortBy === "newest") {
+      list.sort((a, b) => {
+        const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return tB - tA;
+      });
+    } else if (sortBy === "oldest") {
+      list.sort((a, b) => {
+        const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return tA - tB;
+      });
+    } else if (sortBy === "difficulty") {
+      const order = { BEGINNER: 1, INTERMEDIATE: 2, ADVANCED: 3 };
+      list.sort((a, b) => {
+        const lA = order[normalizeLevel(a.proficiencyLevel || a.difficultyLevel || a.level)] || 4;
+        const lB = order[normalizeLevel(b.proficiencyLevel || b.difficultyLevel || b.level)] || 4;
+        return lA - lB;
+      });
+    }
+
+    return list;
+  }, [filteredLanguages, sortBy]);
+
+  // Handle Add Language Form Submission
+  const handleCreateTrack = async (e) => {
+    e.preventDefault();
+    if (!newLangName.trim() || !newLangIso.trim()) {
+      setAddModalError("Both Language Name and ISO Code are required.");
+      return;
+    }
+
+    setAddModalSubmitting(true);
+    setAddModalError("");
+    setAddModalSuccess("");
+
+    try {
+      await api.post("/languages", {
+        languageName: newLangName.trim(),
+        name: newLangName.trim(),
+        isoCode: newLangIso.trim().toLowerCase(),
+        proficiencyLevel: newLangLevel,
+        difficultyLevel: newLangLevel,
+        description: newLangDesc.trim(),
+      });
+
+      setAddModalSuccess("Language track created successfully.");
+      setNewLangName("");
+      setNewLangIso("");
+      setNewLangDesc("");
+
+      // Refetch languages immediately
+      await loadPlatformData();
+      if (onRefreshParent) onRefreshParent();
+
+      setTimeout(() => {
+        setAddModalSuccess("");
+        setShowAddModal(false);
+      }, 1100);
+    } catch (err) {
+      setAddModalError(
+        err?.response?.data?.message || "Failed to create language track. Please verify your inputs."
+      );
+    } finally {
+      setAddModalSubmitting(false);
+    }
+  };
+
+  // Handle Assign Linguist Submission
+  const handleAssignLinguist = async (e) => {
+    e.preventDefault();
+    if (!assignTrack || !selectedLinguistId) {
+      setAssignModalError("Please select a linguist to assign.");
+      return;
+    }
+
+    setAssignModalSubmitting(true);
+    setAssignModalError("");
+    setAssignModalSuccess("");
+
+    try {
+      const trackId = assignTrack.id;
+      await api.post(`/languages/${trackId}/assign/${selectedLinguistId}`);
+
+      setAssignModalSuccess("Linguist assigned successfully.");
+
+      // Refetch languages immediately so table shows updated linguist
+      await loadPlatformData();
+      if (onRefreshParent) onRefreshParent();
+
+      // Update drawer if opened on the same track
+      setSelectedTrackForDrawer((prev) => {
+        if (prev && prev.id === trackId) {
+          const found = realLinguists.find((l) => String(l.id) === String(selectedLinguistId));
+          return {
+            ...prev,
+            user: found || { id: selectedLinguistId, username: `Linguist #${selectedLinguistId}` },
+            linguist: found || { id: selectedLinguistId, username: `Linguist #${selectedLinguistId}` },
+          };
+        }
+        return prev;
+      });
+
+      setTimeout(() => {
+        setAssignModalSuccess("");
+        setShowAssignModal(false);
+        setAssignTrack(null);
+        setSelectedLinguistId("");
+      }, 1100);
+    } catch (err) {
+      setAssignModalError(
+        err?.response?.data?.message || "Failed to assign linguist. Please try again."
+      );
+    } finally {
+      setAssignModalSubmitting(false);
+    }
+  };
+
+  // Open Drawer for a specific language track
+  const handleOpenDrawer = (track) => {
+    setSelectedTrackForDrawer(track);
+    setDrawerOpen(true);
+    setActiveActionMenuTrackId(null);
+  };
+
+  // Open Assign Linguist Modal for a specific language track
+  const handleOpenAssignModal = (track) => {
+    setAssignTrack(track);
+    const existingLinguist = track.user || track.linguist;
+    setSelectedLinguistId(existingLinguist ? String(existingLinguist.id || "") : "");
+    setAssignModalError("");
+    setAssignModalSuccess("");
+    setShowAssignModal(true);
+    setActiveActionMenuTrackId(null);
+  };
+
+  // Count active filters
+  const activeFiltersCount = (difficultyFilter !== "ALL" ? 1 : 0) + (assignmentFilter !== "ALL" ? 1 : 0);
+
+  // Clear all filters
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setDifficultyFilter("ALL");
+    setAssignmentFilter("ALL");
+  };
+
+  return (
+    <div className="admin-languages-page">
+      {/* ====================================================================
+          3. PAGE HEADER & 4. HEADER ANIMATION
+          ==================================================================== */}
+      <header className="lang-mgmt-header">
+        <div className="lang-mgmt-title-group">
+          <div className="lang-mgmt-eyebrow">
+            <span className="lang-mgmt-eyebrow-dot" />
+            ADMINISTRATION · CURRICULUM ARCHITECTURE
+          </div>
+          <h1 className="lang-mgmt-title">Languages</h1>
+          <p className="lang-mgmt-subtitle">
+            Manage language tracks, difficulty levels, ISO codes, and assigned linguists.
+          </p>
+        </div>
+
+        <div className="lang-mgmt-controls">
+          {/* 8. Search Field */}
+          <div className="lang-mgmt-search-box">
+            <svg
+              className="lang-mgmt-search-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="text"
+              className="lang-mgmt-search-input"
+              placeholder="Search languages, ISO code, linguist..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search languages, ISO code, linguist"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="lang-mgmt-search-clear"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* 18. Add Language Button */}
+          <button
+            type="button"
+            className="lang-btn-primary"
+            onClick={() => {
+              setAddModalError("");
+              setAddModalSuccess("");
+              setShowAddModal(true);
+            }}
+            aria-label="Add Language"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>+ Add Language</span>
+          </button>
+        </div>
+      </header>
+
+      {/* 36. Error State Banner */}
+      {fetchError && (
+        <div className="lang-error-banner" role="alert">
+          <div className="lang-error-content">
+            <span className="lang-error-icon">⚠️</span>
+            <span>{fetchError}</span>
+          </div>
+          <button
+            type="button"
+            className="lang-btn-glass-sm"
+            onClick={loadPlatformData}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* ====================================================================
+          5. & 6. & 7. LANGUAGE STATISTICS (4 PREMIUM CARDS)
+          ==================================================================== */}
+      <section className="lang-stats-grid" aria-label="Language Platform Statistics">
+        {/* Card 1: Total Languages (Purple Accent) */}
+        <div
+          className="lang-stat-card purple"
+          style={{ animation: "langCardEntrance 0.5s ease-out 100ms both" }}
+        >
+          <div className="lang-stat-glow" aria-hidden="true" />
+          <div className="lang-stat-top">
+            <div className="lang-stat-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <span className="lang-stat-pill">Platform Active</span>
+          </div>
+          <div className="lang-stat-info">
+            <span className="lang-stat-label">Total Languages</span>
+            <strong className="lang-stat-number">
+              {loading ? "—" : animatedStats.totalLanguages.toLocaleString()}
+            </strong>
+            <p className="lang-stat-subtext">Active learning tracks in database</p>
+          </div>
+        </div>
+
+        {/* Card 2: Beginner (Teal Accent) */}
+        <div
+          className="lang-stat-card teal"
+          style={{ animation: "langCardEntrance 0.5s ease-out 200ms both" }}
+        >
+          <div className="lang-stat-glow" aria-hidden="true" />
+          <div className="lang-stat-top">
+            <div className="lang-stat-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+            <span className="lang-stat-pill">
+              {totalLanguagesCount > 0
+                ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}% Share`
+                : "0%"}
+            </span>
+          </div>
+          <div className="lang-stat-info">
+            <span className="lang-stat-label">Beginner</span>
+            <strong className="lang-stat-number">
+              {loading ? "—" : animatedStats.beginner.toLocaleString()}
+            </strong>
+            <p className="lang-stat-subtext">Foundational vocabulary tracks</p>
+          </div>
+        </div>
+
+        {/* Card 3: Intermediate (Blue Accent) */}
+        <div
+          className="lang-stat-card blue"
+          style={{ animation: "langCardEntrance 0.5s ease-out 300ms both" }}
+        >
+          <div className="lang-stat-glow" aria-hidden="true" />
+          <div className="lang-stat-top">
+            <div className="lang-stat-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <span className="lang-stat-pill">
+              {totalLanguagesCount > 0
+                ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}% Share`
+                : "0%"}
+            </span>
+          </div>
+          <div className="lang-stat-info">
+            <span className="lang-stat-label">Intermediate</span>
+            <strong className="lang-stat-number">
+              {loading ? "—" : animatedStats.intermediate.toLocaleString()}
+            </strong>
+            <p className="lang-stat-subtext">Conversational fluency modules</p>
+          </div>
+        </div>
+
+        {/* Card 4: Advanced (Cyan Accent) */}
+        <div
+          className="lang-stat-card cyan"
+          style={{ animation: "langCardEntrance 0.5s ease-out 400ms both" }}
+        >
+          <div className="lang-stat-glow" aria-hidden="true" />
+          <div className="lang-stat-top">
+            <div className="lang-stat-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="7" />
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+              </svg>
+            </div>
+            <span className="lang-stat-pill">
+              {totalLanguagesCount > 0
+                ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}% Share`
+                : "0%"}
+            </span>
+          </div>
+          <div className="lang-stat-info">
+            <span className="lang-stat-label">Advanced</span>
+            <strong className="lang-stat-number">
+              {loading ? "—" : animatedStats.advanced.toLocaleString()}
+            </strong>
+            <p className="lang-stat-subtext">Mastery & complex expressions</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          31. DIFFICULTY DISTRIBUTION & 33. DISTRIBUTION CHART SECTION
+          ==================================================================== */}
+      <section className="lang-analytics-panel" aria-label="Curriculum Distribution Analytics">
+        <div className="lang-panel-header">
+          <div>
+            <h2 className="lang-panel-title">Languages by Difficulty</h2>
+            <p className="lang-panel-desc">
+              Real-time curriculum distribution calculated from live database records
+            </p>
+          </div>
+          <span className="lang-panel-meta">
+            {totalLanguagesCount} Active Tracks
+          </span>
+        </div>
+
+        {/* Segmented Progress Track */}
+        <div className="lang-distribution-bar-wrapper">
+          <div className="lang-distribution-track">
+            <div
+              className="lang-distribution-segment beginner"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(beginnerCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`Beginner: ${beginnerCount} tracks`}
+            />
+            <div
+              className="lang-distribution-segment intermediate"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(intermediateCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`Intermediate: ${intermediateCount} tracks`}
+            />
+            <div
+              className="lang-distribution-segment advanced"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(advancedCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`Advanced: ${advancedCount} tracks`}
+            />
+          </div>
+
+          {/* Real Metrics Legend */}
+          <div className="lang-distribution-legend">
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot beginner" />
+                <span>Beginner</span>
+              </div>
+              <div className="lang-legend-val">
+                {totalLanguagesCount > 0 ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}%` : "0%"}
+              </div>
+              <div className="lang-legend-sub">{beginnerCount} tracks</div>
+            </div>
+
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot intermediate" />
+                <span>Intermediate</span>
+              </div>
+              <div className="lang-legend-val">
+                {totalLanguagesCount > 0 ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}%` : "0%"}
+              </div>
+              <div className="lang-legend-sub">{intermediateCount} tracks</div>
+            </div>
+
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot advanced" />
+                <span>Advanced</span>
+              </div>
+              <div className="lang-legend-val">
+                {totalLanguagesCount > 0 ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}%` : "0%"}
+              </div>
+              <div className="lang-legend-sub">{advancedCount} tracks</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          10. LANGUAGE TRACK TABLE
+          ==================================================================== */}
+      <section className="lang-mgmt-table-card" aria-label="Language Tracks Management Table">
+        {/* Table Top Toolbar */}
+        <div className="lang-table-top-bar">
+          <div className="lang-table-title-area">
+            <h2 className="lang-table-title">Language Tracks</h2>
+            <span className="lang-table-count-badge">
+              {sortedLanguages.length} {sortedLanguages.length === 1 ? "track" : "tracks"}
+            </span>
+          </div>
+
+          <div className="lang-table-actions-bar">
+            {/* 9. Filter Button & Popover */}
+            <div style={{ position: "relative" }} ref={filterRef}>
+              <button
+                type="button"
+                className={`lang-btn-glass ${activeFiltersCount > 0 ? "active-filter" : ""}`}
+                onClick={() => setShowFilterDropdown(!showFilterDropdown)}
+                aria-label="Filter Language Tracks"
+                aria-expanded={showFilterDropdown}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+                <span>Filter</span>
+                {activeFiltersCount > 0 && (
+                  <span className="lang-filter-badge">{activeFiltersCount}</span>
+                )}
+              </button>
+
+              {showFilterDropdown && (
+                <div className="lang-filter-popover" role="menu">
+                  <div className="lang-filter-header">Difficulty Level</div>
+                  {[
+                    { key: "ALL", label: "All Difficulties" },
+                    { key: "BEGINNER", label: "Beginner" },
+                    { key: "INTERMEDIATE", label: "Intermediate" },
+                    { key: "ADVANCED", label: "Advanced" },
+                  ].map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`lang-filter-option ${difficultyFilter === item.key ? "selected" : ""}`}
+                      onClick={() => setDifficultyFilter(item.key)}
+                      role="menuitem"
+                    >
+                      <span>{item.label}</span>
+                      {difficultyFilter === item.key && <span className="lang-filter-check">✓</span>}
+                    </button>
+                  ))}
+
+                  <div className="lang-filter-header" style={{ marginTop: "8px" }}>
+                    Linguist Assignment
+                  </div>
+                  {[
+                    { key: "ALL", label: "All Tracks" },
+                    { key: "ASSIGNED", label: "Assigned" },
+                    { key: "UNASSIGNED", label: "Unassigned" },
+                  ].map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`lang-filter-option ${assignmentFilter === item.key ? "selected" : ""}`}
+                      onClick={() => setAssignmentFilter(item.key)}
+                      role="menuitem"
+                    >
+                      <span>{item.label}</span>
+                      {assignmentFilter === item.key && <span className="lang-filter-check">✓</span>}
+                    </button>
+                  ))}
+
+                  {activeFiltersCount > 0 && (
+                    <button
+                      type="button"
+                      className="lang-filter-reset-btn"
+                      onClick={handleClearFilters}
+                    >
+                      Reset Filters
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 34. Sort Dropdown */}
+            <div className="lang-sort-select-wrapper">
+              <select
+                className="lang-sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort language tracks"
+              >
+                <option value="name_asc">Name A — Z</option>
+                <option value="name_desc">Name Z — A</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="difficulty">Difficulty Level</option>
+              </select>
+              <span className="lang-sort-chevron">▾</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 35. Loading State: Skeleton shimmer */}
+        {loading ? (
+          <div className="lang-skeleton-table-wrapper" aria-busy="true">
+            <div className="lang-skeleton-row" />
+            <div className="lang-skeleton-row" />
+            <div className="lang-skeleton-row" />
+            <div className="lang-skeleton-row" />
+            <div className="lang-skeleton-row" />
+          </div>
+        ) : rawLanguages.length === 0 ? (
+          /* 37. Empty State: No Language Tracks Yet */
+          <div className="lang-empty-state">
+            <div className="lang-empty-icon" aria-hidden="true">🌐</div>
+            <h3 className="lang-empty-title">No Language Tracks Yet</h3>
+            <p className="lang-empty-desc">Create your first language track to get started.</p>
+            <button
+              type="button"
+              className="lang-btn-primary"
+              onClick={() => {
+                setAddModalError("");
+                setAddModalSuccess("");
+                setShowAddModal(true);
+              }}
+            >
+              + Add Language
+            </button>
+          </div>
+        ) : sortedLanguages.length === 0 ? (
+          /* 38. Search Empty State: No Tracks Found */
+          <div className="lang-empty-state">
+            <div className="lang-empty-icon" aria-hidden="true">🔍</div>
+            <h3 className="lang-empty-title">No Language Tracks Found</h3>
+            <p className="lang-empty-desc">Try adjusting your search or filters.</p>
+            <button
+              type="button"
+              className="lang-btn-glass"
+              onClick={handleClearFilters}
+            >
+              Clear Filters
+            </button>
+          </div>
+        ) : (
+          /* 10. Premium Glass Table */
+          <div className="lang-table-scroll-container">
+            <table className="lang-premium-table">
+              <thead>
+                <tr>
+                  <th scope="col" style={{ width: "22%" }}>Language</th>
+                  <th scope="col" style={{ width: "12%" }}>ISO Code</th>
+                  <th scope="col" style={{ width: "14%" }}>Level</th>
+                  <th scope="col" style={{ width: "22%" }}>Description</th>
+                  <th scope="col" style={{ width: "15%" }}>Linguist</th>
+                  <th scope="col" style={{ width: "10%" }}>Created Date</th>
+                  <th scope="col" style={{ width: "5%", textAlign: "right" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedLanguages.map((track, idx) => {
+                  const name = track.languageName || track.name || "Untitled Track";
+                  const iso = (track.isoCode || "").toUpperCase();
+                  const flag = getLanguageFlag(track.isoCode, name);
+                  const level = normalizeLevel(track.proficiencyLevel || track.difficultyLevel || track.level);
+                  const linguist = track.user || track.linguist;
+                  const linguistName = linguist?.fullName || linguist?.username || null;
+                  const formattedDate = formatDisplayDate(track.createdAt);
+                  const isMenuOpen = activeActionMenuTrackId === track.id;
+
+                  return (
+                    <tr
+                      key={track.id || `${name}-${idx}`}
+                      className="lang-table-row"
+                      style={{ animationDelay: `${idx * 40}ms` }}
+                      onClick={() => handleOpenDrawer(track)}
+                    >
+                      {/* 11. Language Name & Flag */}
+                      <td>
+                        <div className="lang-cell-identity">
+                          <span className="lang-flag-badge" aria-hidden="true">{flag}</span>
+                          <div className="lang-names">
+                            <strong className="lang-name-primary">{name}</strong>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* 12. ISO Code */}
+                      <td>
+                        <span className="lang-iso-badge">
+                          ISO: {iso || "EN"}
+                        </span>
+                      </td>
+
+                      {/* 13. Difficulty Badge */}
+                      <td>
+                        <span className={`lang-level-pill ${level.toLowerCase()}`}>
+                          <span className="lang-level-dot" />
+                          {formatLevelDisplay(level)}
+                        </span>
+                      </td>
+
+                      {/* 14. Description with Clamping */}
+                      <td>
+                        <p className="lang-desc-text" title={track.description || ""}>
+                          {track.description || "—"}
+                        </p>
+                      </td>
+
+                      {/* 15. & 23. & 30. Linguist Column */}
+                      <td onClick={(e) => e.stopPropagation()}>
+                        {linguistName ? (
+                          <div className="lang-linguist-assigned">
+                            <span className="lang-linguist-dot" aria-hidden="true" />
+                            <span className="lang-linguist-name" title={linguistName}>
+                              {linguistName}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="lang-linguist-unassigned">
+                            <span className="lang-unassigned-label">No Linguist Assigned</span>
+                            <button
+                              type="button"
+                              className="lang-assign-inline-btn"
+                              onClick={() => handleOpenAssignModal(track)}
+                              title="Assign Linguist"
+                            >
+                              Assign Linguist
+                            </button>
+                          </div>
+                        )}
+                      </td>
+
+                      {/* 16. Created Date */}
+                      <td>
+                        <span className="lang-date-text">{formattedDate}</span>
+                      </td>
+
+                      {/* 17. Action Menu */}
+                      <td className="lang-actions-cell" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          className="lang-row-action-btn"
+                          onClick={() =>
+                            setActiveActionMenuTrackId(isMenuOpen ? null : track.id)
+                          }
+                          aria-label={`Actions for ${name}`}
+                          aria-expanded={isMenuOpen}
+                        >
+                          •••
+                        </button>
+
+                        {isMenuOpen && (
+                          <div className="lang-action-dropdown-menu" role="menu">
+                            <button
+                              type="button"
+                              className="lang-action-dropdown-item"
+                              onClick={() => handleOpenDrawer(track)}
+                              role="menuitem"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                              <span>View Details</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="lang-action-dropdown-item"
+                              onClick={() => handleOpenAssignModal(track)}
+                              role="menuitem"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="8.5" cy="7" r="4" />
+                                <line x1="20" y1="8" x2="20" y2="14" />
+                                <line x1="23" y1="11" x2="17" y2="11" />
+                              </svg>
+                              <span>Assign Linguist</span>
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* ====================================================================
+          28. & 29. LANGUAGE DETAILS DRAWER
+          ==================================================================== */}
+      {drawerOpen && selectedTrackForDrawer && (
+        <div
+          className="lang-drawer-backdrop"
+          onClick={() => setDrawerOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drawer-title"
+        >
+          <div className="lang-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="lang-drawer-header">
+              <h3 id="drawer-title" className="lang-drawer-title">Language Track Details</h3>
+              <button
+                type="button"
+                className="lang-drawer-close-btn"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close details drawer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="lang-drawer-content">
+              {/* Profile Card inside Drawer */}
+              <div className="lang-drawer-hero-card">
+                <div className="lang-drawer-flag">
+                  {getLanguageFlag(selectedTrackForDrawer.isoCode, selectedTrackForDrawer.languageName || selectedTrackForDrawer.name)}
+                </div>
+                <h4 className="lang-drawer-lang-name">
+                  {selectedTrackForDrawer.languageName || selectedTrackForDrawer.name}
+                </h4>
+                <div className="lang-drawer-hero-badges">
+                  <span className="lang-iso-badge">
+                    ISO: {(selectedTrackForDrawer.isoCode || "EN").toUpperCase()}
+                  </span>
+                  <span className={`lang-level-pill ${normalizeLevel(selectedTrackForDrawer.proficiencyLevel || selectedTrackForDrawer.difficultyLevel || selectedTrackForDrawer.level).toLowerCase()}`}>
+                    <span className="lang-level-dot" />
+                    {formatLevelDisplay(selectedTrackForDrawer.proficiencyLevel || selectedTrackForDrawer.difficultyLevel || selectedTrackForDrawer.level)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Information Grid */}
+              <div className="lang-drawer-info-grid">
+                <div className="lang-drawer-info-box">
+                  <span className="lang-drawer-info-label">Track ID</span>
+                  <span className="lang-drawer-info-val">#{selectedTrackForDrawer.id || "—"}</span>
+                </div>
+
+                <div className="lang-drawer-info-box">
+                  <span className="lang-drawer-info-label">Created Date</span>
+                  <span className="lang-drawer-info-val">{formatDisplayDate(selectedTrackForDrawer.createdAt)}</span>
+                </div>
+
+                <div className="lang-drawer-info-box full-width">
+                  <span className="lang-drawer-info-label">Description</span>
+                  <p className="lang-drawer-desc-val">
+                    {selectedTrackForDrawer.description || "—"}
+                  </p>
+                </div>
+              </div>
+
+              {/* 30. Linguist Assignment Section inside Drawer */}
+              <div className="lang-drawer-section">
+                <h5 className="lang-drawer-section-title">Linguist Assignment</h5>
+                {selectedTrackForDrawer.user || selectedTrackForDrawer.linguist ? (
+                  <div className="lang-drawer-linguist-card">
+                    <div className="lang-drawer-linguist-info">
+                      <div className="lang-drawer-avatar">
+                        {(
+                          selectedTrackForDrawer.user?.fullName?.[0] ||
+                          selectedTrackForDrawer.user?.username?.[0] ||
+                          selectedTrackForDrawer.linguist?.fullName?.[0] ||
+                          selectedTrackForDrawer.linguist?.username?.[0] ||
+                          "L"
+                        ).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="lang-drawer-linguist-name">
+                          {selectedTrackForDrawer.user?.fullName ||
+                            selectedTrackForDrawer.user?.username ||
+                            selectedTrackForDrawer.linguist?.fullName ||
+                            selectedTrackForDrawer.linguist?.username}
+                        </div>
+                        <div className="lang-drawer-linguist-role">
+                          Assigned Language Lead
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="lang-btn-secondary-sm"
+                      onClick={() => handleOpenAssignModal(selectedTrackForDrawer)}
+                    >
+                      Reassign
+                    </button>
+                  </div>
+                ) : (
+                  <div className="lang-drawer-unassigned-card">
+                    <div className="lang-drawer-unassigned-msg">
+                      <span className="lang-unassigned-icon">⚠️</span>
+                      <div>
+                        <div style={{ color: "#f87171", fontWeight: 600, fontSize: "0.85rem" }}>
+                          No Linguist Assigned
+                        </div>
+                        <div style={{ color: "#94a3b8", fontSize: "0.75rem" }}>
+                          Allocate a language specialist to oversee this track.
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="lang-btn-primary-sm"
+                      onClick={() => handleOpenAssignModal(selectedTrackForDrawer)}
+                    >
+                      Assign Linguist
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Related Decks Metric (Only if real decks match) */}
+              {rawDecks.length > 0 && (
+                <div className="lang-drawer-section">
+                  <h5 className="lang-drawer-section-title">Associated Study Modules</h5>
+                  {(() => {
+                    const matchDecks = rawDecks.filter((d) => {
+                      const deckLang = (d.language?.name || d.language?.languageName || d.languageName || d.language || "").toLowerCase();
+                      const trackLang = (selectedTrackForDrawer.languageName || selectedTrackForDrawer.name || "").toLowerCase();
+                      return deckLang && trackLang && deckLang.includes(trackLang);
+                    });
+
+                    if (matchDecks.length === 0) {
+                      return (
+                        <p style={{ fontSize: "0.82rem", color: "#64748b", margin: "4px 0" }}>
+                          No published decks linked directly to this track.
+                        </p>
+                      );
+                    }
+
+                    return (
+                      <div className="lang-drawer-decks-list">
+                        {matchDecks.slice(0, 4).map((d) => (
+                          <div key={d.id} className="lang-drawer-deck-item">
+                            <span style={{ fontWeight: 600, color: "#e2e8f0" }}>📚 {d.title}</span>
+                            <span style={{ fontSize: "0.74rem", color: "#38bdf8" }}>
+                              {d.flashcards?.length || d.cardCount || 0} cards
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ====================================================================
+          18. & 19. ADD LANGUAGE MODAL
+          ==================================================================== */}
+      {showAddModal && (
+        <div
+          className="lang-modal-backdrop"
+          onClick={() => {
+            if (!addModalSubmitting) setShowAddModal(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-track-title"
+        >
+          <div className="lang-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="lang-modal-header">
+              <div>
+                <h3 id="add-track-title" className="lang-modal-title">Create Language Track</h3>
+                <p className="lang-modal-subtitle">
+                  Configure a new curriculum path and language proficiency level.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="lang-modal-close-btn"
+                disabled={addModalSubmitting}
+                onClick={() => setShowAddModal(false)}
+                aria-label="Close dialog"
+              >
+                ✕
+              </button>
+            </div>
+
+            {addModalError && (
+              <div className="lang-modal-error-banner" role="alert">
+                <span>⚠️ {addModalError}</span>
+              </div>
+            )}
+
+            {addModalSuccess && (
+              <div className="lang-modal-success-banner" role="status">
+                <span>✓ {addModalSuccess}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateTrack} className="lang-modal-form">
+              <div className="lang-form-group">
+                <label htmlFor="modal-lang-name" className="lang-form-label">
+                  Language Name <span className="lang-required-asterisk">*</span>
+                </label>
+                <input
+                  id="modal-lang-name"
+                  type="text"
+                  className="lang-form-input"
+                  placeholder="e.g. French, Spanish, Japanese, Tamil"
+                  value={newLangName}
+                  onChange={(e) => setNewLangName(e.target.value)}
+                  disabled={addModalSubmitting}
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <div className="lang-form-row-2">
+                <div className="lang-form-group">
+                  <label htmlFor="modal-lang-iso" className="lang-form-label">
+                    ISO Code <span className="lang-required-asterisk">*</span>
+                  </label>
+                  <input
+                    id="modal-lang-iso"
+                    type="text"
+                    className="lang-form-input"
+                    placeholder="e.g. fr, es, ja, ta"
+                    value={newLangIso}
+                    onChange={(e) => setNewLangIso(e.target.value)}
+                    disabled={addModalSubmitting}
+                    maxLength={10}
+                    required
+                  />
+                </div>
+
+                <div className="lang-form-group">
+                  <label htmlFor="modal-lang-level" className="lang-form-label">
+                    Difficulty <span className="lang-required-asterisk">*</span>
+                  </label>
+                  <select
+                    id="modal-lang-level"
+                    className="lang-form-select"
+                    value={newLangLevel}
+                    onChange={(e) => setNewLangLevel(e.target.value)}
+                    disabled={addModalSubmitting}
+                  >
+                    <option value="BEGINNER">Beginner</option>
+                    <option value="INTERMEDIATE">Intermediate</option>
+                    <option value="ADVANCED">Advanced</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="lang-form-group">
+                <label htmlFor="modal-lang-desc" className="lang-form-label">
+                  Description
+                </label>
+                <textarea
+                  id="modal-lang-desc"
+                  rows={3}
+                  className="lang-form-textarea"
+                  placeholder="Describe curriculum milestones, vocabulary scope, or conversation skills..."
+                  value={newLangDesc}
+                  onChange={(e) => setNewLangDesc(e.target.value)}
+                  disabled={addModalSubmitting}
+                />
+              </div>
+
+              <div className="lang-modal-footer">
+                <button
+                  type="button"
+                  className="lang-btn-glass"
+                  disabled={addModalSubmitting}
+                  onClick={() => setShowAddModal(false)}
+                >
+                  Cancel
+                </button>
+                {/* 22. Duplicate submission protection */}
+                <button
+                  type="submit"
+                  className="lang-btn-primary"
+                  disabled={addModalSubmitting}
+                >
+                  {addModalSubmitting ? "Creating..." : "Create Track"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ====================================================================
+          24. & 25. ASSIGN LINGUIST MODAL
+          ==================================================================== */}
+      {showAssignModal && assignTrack && (
+        <div
+          className="lang-modal-backdrop"
+          onClick={() => {
+            if (!assignModalSubmitting) setShowAssignModal(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assign-modal-title"
+        >
+          <div className="lang-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="lang-modal-header">
+              <div>
+                <h3 id="assign-modal-title" className="lang-modal-title">Assign Linguist</h3>
+                <p className="lang-modal-subtitle">
+                  Assign a verified language curator to manage and supervise this track.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="lang-modal-close-btn"
+                disabled={assignModalSubmitting}
+                onClick={() => setShowAssignModal(false)}
+                aria-label="Close dialog"
+              >
+                ✕
+              </button>
+            </div>
+
+            {assignModalError && (
+              <div className="lang-modal-error-banner" role="alert">
+                <span>⚠️ {assignModalError}</span>
+              </div>
+            )}
+
+            {assignModalSuccess && (
+              <div className="lang-modal-success-banner" role="status">
+                <span>✓ {assignModalSuccess}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAssignLinguist} className="lang-modal-form">
+              {/* Selected Language Display */}
+              <div className="lang-selected-track-display">
+                <span className="lang-flag-badge" style={{ fontSize: "1.4rem" }}>
+                  {getLanguageFlag(assignTrack.isoCode, assignTrack.languageName || assignTrack.name)}
+                </span>
+                <div>
+                  <div style={{ fontSize: "0.72rem", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                    Selected Language
+                  </div>
+                  <strong style={{ fontSize: "1.05rem", color: "#ffffff" }}>
+                    {assignTrack.languageName || assignTrack.name}
+                  </strong>
+                  <span style={{ fontSize: "0.75rem", color: "#38bdf8", marginLeft: "8px" }}>
+                    (ISO: {(assignTrack.isoCode || "EN").toUpperCase()})
+                  </span>
+                </div>
+              </div>
+
+              {/* Select Linguist Control */}
+              <div className="lang-form-group">
+                <label htmlFor="modal-linguist-select" className="lang-form-label">
+                  Select Linguist <span className="lang-required-asterisk">*</span>
+                </label>
+
+                {realLinguists.length > 0 ? (
+                  <select
+                    id="modal-linguist-select"
+                    className="lang-form-select"
+                    value={selectedLinguistId}
+                    onChange={(e) => setSelectedLinguistId(e.target.value)}
+                    disabled={assignModalSubmitting}
+                    required
+                  >
+                    <option value="">— Select a registered linguist —</option>
+                    {realLinguists.map((ling) => (
+                      <option key={ling.id || ling.username} value={ling.id}>
+                        {ling.fullName || ling.username} (@{ling.username}) — User ID: {ling.id}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div>
+                    <input
+                      id="modal-linguist-select"
+                      type="number"
+                      className="lang-form-input"
+                      placeholder="Enter Linguist User ID (e.g. 2)"
+                      value={selectedLinguistId}
+                      onChange={(e) => setSelectedLinguistId(e.target.value)}
+                      disabled={assignModalSubmitting}
+                      required
+                    />
+                    <p style={{ fontSize: "0.74rem", color: "#94a3b8", margin: "6px 0 0" }}>
+                      Enter the database ID of the registered linguist user.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Fallback option to type user ID directly if dropdown is displayed */}
+              {realLinguists.length > 0 && (
+                <div style={{ marginTop: "-6px", marginBottom: "6px" }}>
+                  <details style={{ fontSize: "0.76rem", color: "#94a3b8" }}>
+                    <summary style={{ cursor: "pointer", color: "#38bdf8" }}>
+                      Enter custom Linguist User ID directly
+                    </summary>
+                    <div style={{ marginTop: "8px" }}>
+                      <input
+                        type="number"
+                        className="lang-form-input"
+                        placeholder="Linguist User ID"
+                        value={selectedLinguistId}
+                        onChange={(e) => setSelectedLinguistId(e.target.value)}
+                        disabled={assignModalSubmitting}
+                        style={{ height: "36px", fontSize: "0.82rem" }}
+                      />
+                    </div>
+                  </details>
+                </div>
+              )}
+
+              <div className="lang-modal-footer">
+                <button
+                  type="button"
+                  className="lang-btn-glass"
+                  disabled={assignModalSubmitting}
+                  onClick={() => setShowAssignModal(false)}
+                >
+                  Cancel
+                </button>
+                {/* 22. Duplicate submission protection */}
+                <button
+                  type="submit"
+                  className="lang-btn-primary"
+                  disabled={assignModalSubmitting || !selectedLinguistId}
+                >
+                  {assignModalSubmitting ? "Assigning..." : "Assign Linguist"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
