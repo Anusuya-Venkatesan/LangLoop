@@ -101,9 +101,18 @@ export const getDueCards = (deckId) =>
 export const getStudySessions = () =>
   api.get("/study");
 
+export const getUserStudySessions = () =>
+  api.get("/study/sessions");
+
 // Retention Metrics
-export const reviewFlashcard = (cardId, isCorrect) =>
-  api.post("/study/review", { flashcardId: cardId, isCorrect });
+export const reviewFlashcard = (cardId, isCorrect, rating) =>
+  api.post("/study/review", {
+    flashcardId: cardId,
+    cardId: cardId,
+    isCorrect,
+    correct: isCorrect,
+    rating,
+  });
 
 export const getRetentionMetrics = () =>
   api.get("/retention");
