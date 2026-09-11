@@ -394,222 +394,33 @@ export default function LinguistDashboard() {
         />
       </div>
 
-      {/* =========================================================================
-          4. PREMIUM DARK GLASS SIDEBAR (LEFT)
-      ========================================================================= */}
-      <aside className={`linguist-sidebar ${mobileMenuOpen ? "mobile-open" : ""}`} role="navigation" aria-label="Linguist Navigation">
-        {/* Top Branding */}
-        <div className="sidebar-brand-header">
-          <div className="brand-logo-glow">
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="brandLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8b5cf6" />
-                  <stop offset="50%" stopColor="#6366f1" />
-                  <stop offset="100%" stopColor="#06b6d4" />
-                </linearGradient>
-              </defs>
-              <circle cx="16" cy="16" r="14" stroke="url(#brandLogoGrad)" strokeWidth="2.5" />
-              <path d="M10 16C10 12.6863 12.6863 10 16 10C19.3137 10 22 12.6863 22 16C22 19.3137 19.3137 22 16 22" stroke="white" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="16" cy="16" r="3" fill="url(#brandLogoGrad)" />
-            </svg>
-          </div>
-          <div className="brand-text-container">
-            <span className="brand-title">LangLoop</span>
-            <span className="brand-tagline">Learn · Practice · Grow</span>
-          </div>
-        </div>
-
-        {/* Navigation Items */}
-        <nav className="sidebar-nav-links">
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "dashboard" ? "active" : ""}`}
-            onClick={() => { setActiveNav("dashboard"); setMobileMenuOpen(false); }}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="14" width="7" height="7" rx="1" />
-                <rect x="3" y="14" width="7" height="7" rx="1" />
-              </svg>
-            </span>
-            <span className="nav-label">Dashboard</span>
-            {activeNav === "dashboard" && <span className="nav-active-pill" />}
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "languages" ? "active" : ""}`}
-            onClick={() => { setActiveNav("languages"); navigate("/languages"); }}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="2" y1="12" x2="22" y2="12" />
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-              </svg>
-            </span>
-            <span className="nav-label">My Languages</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "decks" ? "active" : ""}`}
-            onClick={() => { setActiveNav("decks"); navigate("/decks"); }}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-              </svg>
-            </span>
-            <span className="nav-label">My Decks</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "flashcards" ? "active" : ""}`}
-            onClick={() => setShowAddCardModal(true)}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                <polyline points="2 17 12 22 22 17" />
-                <polyline points="2 12 12 17 22 12" />
-              </svg>
-            </span>
-            <span className="nav-label">Flashcards</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "analytics" ? "active" : ""}`}
-            onClick={() => {
-              setActiveNav("analytics");
-              const el = document.getElementById("analytics-section");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
-            }}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
-            </span>
-            <span className="nav-label">Learner Analytics</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "library" ? "active" : ""}`}
-            onClick={() => { setActiveNav("library"); navigate("/decks"); }}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-              </svg>
-            </span>
-            <span className="nav-label">Content Library</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "messages" ? "active" : ""}`}
-            onClick={() => setShowMessagesDrawer(true)}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-            </span>
-            <span className="nav-label">Messages</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-link-btn ${activeNav === "feedback" ? "active" : ""}`}
-            onClick={() => setShowFeedbackModal(true)}
-          >
-            <span className="nav-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-            </span>
-            <span className="nav-label">Feedback</span>
-          </button>
-        </nav>
-
-        {/* 5. SIDEBAR QUOTE */}
-        <div className="sidebar-quote-box">
-          <div className="quote-scenic-overlay" aria-hidden="true">
-            <svg viewBox="0 0 200 60" preserveAspectRatio="none" className="quote-silhouette-svg">
-              <path d="M0,60 L20,40 L45,52 L75,25 L110,48 L140,20 L170,45 L200,30 L200,60 Z" fill="rgba(139, 92, 246, 0.15)" />
-              <path d="M0,60 L30,48 L60,55 L95,38 L125,50 L160,35 L200,52 L200,60 Z" fill="rgba(6, 182, 212, 0.12)" />
-            </svg>
-          </div>
-          <p className="sidebar-quote-text">
-            “Languages build bridges, not borders.”
-          </p>
-        </div>
-
-        {/* Theme Toggle in Sidebar */}
-        <div className="sidebar-theme-toggle-wrap">
-          <button
-            type="button"
-            className="theme-switch-btn"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            <span className={`theme-pill-option ${theme === "light" ? "active" : ""}`}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
-              Light
-            </span>
-            <span className={`theme-pill-option ${theme === "dark" ? "active" : ""}`}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-              Dark
-            </span>
-          </button>
-        </div>
-
-        {/* Logged-In Linguist Profile Card at Bottom */}
-        <div className="sidebar-profile-footer">
-          <div className="profile-avatar-circle">
-            <span>{userInitial}</span>
-          </div>
-          <div className="profile-details-column">
-            <span className="profile-name" title={username}>{username}</span>
-            <span className="profile-role-badge">{formattedRole}</span>
-          </div>
-          <button
-            type="button"
-            className="sidebar-logout-btn"
-            onClick={handleLogout}
-            title="Logout"
-            aria-label="Logout"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
-        </div>
-      </aside>
+      {/* Reusable Common Left Sidebar */}
+      <Sidebar
+        role="LINGUIST"
+        activeNav={activeNav}
+        onNavClick={(id) => {
+          setActiveNav(id);
+          setMobileMenuOpen(false);
+          if (id === "dashboard") {
+            // Already on dashboard
+          } else if (id === "languages") {
+            navigate("/languages");
+          } else if (id === "decks" || id === "library") {
+            navigate("/decks");
+          } else if (id === "flashcards") {
+            setShowAddCardModal(true);
+          } else if (id === "analytics") {
+            const el = document.getElementById("analytics-section");
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+          } else if (id === "messages") {
+            setShowMessagesDrawer(true);
+          } else if (id === "profile_settings") {
+            setShowFeedbackModal(true);
+          }
+        }}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
 
       {/* =========================================================================
           MAIN DASHBOARD AREA (RIGHT OF SIDEBAR)
