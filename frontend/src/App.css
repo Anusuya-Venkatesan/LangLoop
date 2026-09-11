@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
 /* =========================================================
    1. GLOBAL COLOR PALETTE & DESIGN TOKENS
@@ -2520,3 +2520,835 @@ button, input, select, textarea {
     gap: 16px;
   }
 }
+
+/* =========================================================
+   16. PREMIUM CINEMATIC DARK GLASSMORPHISM LOGIN PAGE
+========================================================= */
+
+/* Typography Helpers */
+.font-serif-elegant {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.font-script-handwritten {
+  font-family: 'Caveat', 'Dancing Script', 'Brush Script MT', cursive;
+}
+
+/* Screen Reader Only Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* 1. Full-Screen Viewport */
+.cinematic-login-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 24px 44px 20px;
+  overflow-x: hidden;
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  z-index: 10;
+}
+
+/* Dark Transparent Overlay over Background */
+.cinematic-dark-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 72% 38%, rgba(10, 16, 32, 0.46) 0%, rgba(8, 13, 26, 0.78) 55%, rgba(4, 7, 18, 0.92) 100%);
+  z-index: 1;
+}
+
+/* Light Theme Tint Adjustment for Login (keeps dark glass aesthetic while subtly brightening) */
+[data-theme="light"] .cinematic-dark-overlay {
+  background: radial-gradient(circle at 72% 38%, rgba(15, 23, 42, 0.35) 0%, rgba(10, 16, 32, 0.68) 55%, rgba(6, 10, 24, 0.85) 100%);
+}
+
+/* 3. Top Left Branding & 4. Top Right Controls */
+.cinematic-top-nav {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.top-branding-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.brand-logo-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-logo-wrapper:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+}
+
+.brand-infinity-svg {
+  display: block;
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-heading-text {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.4px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.brand-sub-tagline {
+  font-size: 11px;
+  font-weight: 600;
+  color: #DDD6FE;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* 4. Top Right Glass Buttons */
+.top-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.glass-action-pill {
+  background: rgba(15, 24, 42, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F1F5F9;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.glass-action-pill:hover {
+  background: rgba(30, 41, 68, 0.85);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+}
+
+/* =========================================================
+   STAGE CONTAINER (3-COLUMN PANORAMIC LAYOUT)
+========================================================= */
+.cinematic-stage-container {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 0;
+  display: grid;
+  grid-template-columns: 1.15fr 460px 0.85fr;
+  gap: 40px;
+  align-items: center;
+}
+
+/* =========================================================
+   5. LEFT SIDE MARKETING CONTENT
+========================================================= */
+.marketing-left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 520px;
+}
+
+.marketing-eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: #C084FC;
+  text-shadow: 0 2px 10px rgba(192, 132, 252, 0.4);
+}
+
+.marketing-main-headline {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: 48px;
+  line-height: 1.15;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.highlight-gradient-text {
+  background: linear-gradient(135deg, #C084FC 0%, #A855F7 40%, #60A5FA 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.marketing-lead-desc {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #E2E8F0;
+  margin: 0;
+  max-width: 440px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* 6. Quote Section */
+.cinematic-quote-box {
+  position: relative;
+  margin-top: 8px;
+  padding: 16px 20px 16px 26px;
+  border-left: 3px solid #8B5CF6;
+  background: rgba(15, 24, 42, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 0 16px 16px 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.quote-decorative-glyph {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 32px;
+  color: rgba(192, 132, 252, 0.4);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.quote-body {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #F8FAFC;
+  margin: 0 0 6px 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.quote-attribution {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #C4B5FD;
+  letter-spacing: 0.5px;
+  display: block;
+}
+
+/* 7. Bottom Left Statistics */
+.marketing-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 10px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-big-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  line-height: 1;
+  text-shadow: 0 2px 14px rgba(139, 92, 246, 0.45);
+}
+
+.stat-sub-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.stat-vertical-sep {
+  width: 1px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* =========================================================
+   8. LOGIN CARD POSITION & 9. GLASSMORPHISM STYLE
+========================================================= */
+.login-card-anchor {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.glass-login-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 36px 32px;
+  box-sizing: border-box;
+
+  /* Specific properties per Section 9 */
+  background: rgba(15, 24, 38, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-login-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 30px rgba(124, 58, 237, 0.15);
+}
+
+/* 10. Login Card Header */
+.login-card-header {
+  margin-bottom: 22px;
+}
+
+.login-card-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0 0 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.3px;
+}
+
+.wave-emoji {
+  font-size: 24px;
+  display: inline-block;
+}
+
+.login-card-subtitle {
+  font-size: 13.5px;
+  color: #94A3B8;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Error Alert */
+.login-error-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  color: #FCA5A5;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.error-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+/* 11 & 12. Login Form & Inputs */
+.login-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.login-input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #E2E8F0;
+  letter-spacing: 0.2px;
+}
+
+.input-with-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-leading-icon {
+  position: absolute;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #818CF8;
+  pointer-events: none;
+}
+
+.cinematic-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px 0 44px;
+  background: rgba(10, 18, 34, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  font-size: 14px;
+  color: #FFFFFF;
+  outline: none;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  box-sizing: border-box;
+}
+
+.cinematic-input::placeholder {
+  color: #64748B;
+  font-weight: 400;
+}
+
+.cinematic-input:focus {
+  border-color: #8B5CF6;
+  background: rgba(15, 24, 44, 0.85);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25), 0 0 20px rgba(99, 102, 241, 0.25);
+}
+
+.password-input-field {
+  padding-right: 44px;
+}
+
+.password-toggle-action {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 6px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.password-toggle-action:hover {
+  color: #FFFFFF;
+  transform: scale(1.08);
+}
+
+/* 13. Remember Me & Forgot Password */
+.login-meta-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.remember-me-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #CBD5E1;
+  user-select: none;
+}
+
+.remember-checkbox-input {
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+  accent-color: #8B5CF6;
+}
+
+.remember-text {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.forgot-password-trigger {
+  background: transparent;
+  border: none;
+  color: #A78BFA;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.forgot-password-trigger:hover {
+  color: #C084FC;
+  text-decoration: underline;
+}
+
+/* 14. Login Button */
+.cinematic-login-btn {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7C3AED 0%, #3B82F6 100%);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+  transition: all 0.25s ease;
+  margin-top: 4px;
+}
+
+.cinematic-login-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg, #8B5CF6 0%, #2563EB 100%);
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.55), 0 0 20px rgba(59, 130, 246, 0.35);
+}
+
+.cinematic-login-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+}
+
+.cinematic-login-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-arrow-icon {
+  font-size: 16px;
+  transition: transform 0.2s ease;
+}
+
+.cinematic-login-btn:hover .btn-arrow-icon {
+  transform: translateX(3px);
+}
+
+/* 16. Create Account */
+.login-card-signup-row {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.signup-notice {
+  color: #94A3B8;
+  margin: 0;
+}
+
+.create-account-link {
+  color: #818CF8;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: color 0.2s ease;
+}
+
+.create-account-link:hover {
+  color: #C084FC;
+  text-decoration: underline;
+}
+
+/* =========================================================
+   17. RIGHT-SIDE DECORATIVE CONTENT
+========================================================= */
+.decorative-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 270px;
+  justify-self: end;
+}
+
+.handwritten-script-block {
+  font-family: 'Caveat', 'Dancing Script', 'Brush Script MT', cursive;
+  font-size: 38px;
+  line-height: 1.05;
+  color: #FFFFFF;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.script-line {
+  display: block;
+}
+
+.script-sparkle {
+  font-size: 26px;
+  display: inline-block;
+}
+
+.decorative-features-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature-pill-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 24, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #E2E8F0;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-pill-item:hover {
+  background: rgba(30, 41, 68, 0.75);
+  border-color: rgba(168, 85, 247, 0.35);
+  transform: translateX(4px);
+}
+
+.feature-pill-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   18. BOTTOM RIGHT MOTIVATIONAL & FOOTER CONTENT
+========================================================= */
+.cinematic-bottom-footer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-top: 12px;
+}
+
+.footer-left-clearance {
+  flex: 1;
+}
+
+.footer-right-content {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footer-cinematic-motto {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #CBD5E1;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.footer-meta-line {
+  font-size: 11.5px;
+  color: #94A3B8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.footer-meta-separator {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.footer-legal-links {
+  color: #A78BFA;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.footer-legal-links:hover {
+  color: #C084FC;
+  text-decoration: underline;
+}
+
+/* =========================================================
+   24. RESPONSIVE DESIGN (MEDIA QUERIES)
+========================================================= */
+@media (max-width: 1200px) {
+  .cinematic-stage-container {
+    grid-template-columns: 1fr 450px;
+    gap: 32px;
+  }
+
+  .decorative-right-column {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .cinematic-login-viewport {
+    padding: 20px 24px;
+  }
+
+  .cinematic-stage-container {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 20px 0;
+  }
+
+  .marketing-left-column {
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .marketing-main-headline {
+    font-size: 38px;
+  }
+
+  .marketing-lead-desc {
+    text-align: center;
+  }
+
+  .cinematic-quote-box {
+    border-left: none;
+    border-top: 3px solid #8B5CF6;
+    border-radius: 16px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px 20px;
+  }
+
+  .quote-decorative-glyph {
+    top: 6px;
+    left: 12px;
+  }
+
+  .marketing-stats-row {
+    justify-content: center;
+  }
+
+  .login-card-anchor {
+    margin: 0 auto;
+  }
+
+  .footer-right-content {
+    text-align: center;
+    margin: 0 auto;
+    align-items: center;
+  }
+
+  .footer-meta-line {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .cinematic-login-viewport {
+    padding: 16px;
+  }
+
+  .brand-sub-tagline {
+    display: none;
+  }
+
+  .marketing-left-column .marketing-eyebrow,
+  .marketing-left-column .marketing-lead-desc,
+  .marketing-left-column .cinematic-quote-box,
+  .marketing-left-column .marketing-stats-row {
+    display: none;
+  }
+
+  .marketing-main-headline {
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+
+  .glass-login-card {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .login-card-title {
+    font-size: 22px;
+  }
+
+  .cinematic-bottom-footer {
+    padding-top: 8px;
+  }
+
+  .footer-cinematic-motto {
+    font-size: 11.5px;
+  }
+
+  .footer-meta-line {
+    font-size: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
