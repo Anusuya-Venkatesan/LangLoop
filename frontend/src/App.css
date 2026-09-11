@@ -3352,3 +3352,213 @@ button, input, select, textarea {
   }
 }
 
+/* =========================================================
+   17. REGISTRATION PAGE CINEMATIC GLASSMORPHISM STYLES
+========================================================= */
+
+.cinematic-register-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 24px 44px 20px;
+  overflow-x: hidden;
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  z-index: 10;
+}
+
+.register-stage {
+  grid-template-columns: 1fr 540px 0.85fr;
+  max-width: 1480px;
+}
+
+.register-card-anchor {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Specific Section 10 Glassmorphism Style for Registration */
+.glass-register-card {
+  width: 100%;
+  max-width: 540px;
+  padding: 32px 30px;
+  box-sizing: border-box;
+
+  background: rgba(10, 20, 34, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-register-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 35px rgba(124, 58, 237, 0.18);
+}
+
+.register-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.register-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Two-column grid for Password/Confirm and Languages */
+.form-two-column-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Dropdown Select Styling */
+.cinematic-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(10, 18, 34, 0.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C4B5FD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 14px center;
+  background-size: 14px;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.cinematic-select option {
+  background: #0B1728;
+  color: #FFFFFF;
+  padding: 10px;
+}
+
+/* Terms Checkbox Row */
+.terms-row {
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+
+.terms-checkbox-label {
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.4;
+}
+
+.terms-purple-checkbox {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: #7C3AED;
+}
+
+.terms-text {
+  font-size: 12.5px;
+  color: #CBD5E1;
+}
+
+.terms-link {
+  color: #C084FC;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+.terms-link:hover {
+  color: #E9D5FF;
+  text-decoration: underline;
+}
+
+/* Register Button (Section 19: linear-gradient(90deg, #7c3aed, #38bdf8)) */
+.register-submit-btn {
+  background: linear-gradient(90deg, #7C3AED 0%, #38BDF8 100%);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45);
+}
+
+.register-submit-btn:hover {
+  background: linear-gradient(90deg, #8B5CF6 0%, #0EA5E9 100%);
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.55), 0 0 20px rgba(56, 189, 248, 0.35);
+}
+
+/* 23. Right Bottom Extra Decoration */
+.script-doors-quote {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doors-text {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #E2E8F0;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.doors-purple-line {
+  width: 48px;
+  height: 3px;
+  background: linear-gradient(90deg, #7C3AED, #38BDF8);
+  border-radius: 2px;
+}
+
+/* Responsive adjustments for register */
+@media (max-width: 1200px) {
+  .register-stage {
+    grid-template-columns: 1fr 500px;
+  }
+}
+
+@media (max-width: 960px) {
+  .cinematic-register-viewport {
+    padding: 20px 24px;
+  }
+
+  .register-stage {
+    grid-template-columns: 1fr;
+    padding: 16px 0;
+  }
+
+  .glass-register-card {
+    max-width: 500px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cinematic-register-viewport {
+    padding: 16px;
+  }
+
+  .form-two-column-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .glass-register-card {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+
+  .register-title {
+    font-size: 23px;
+  }
+}
+
+
