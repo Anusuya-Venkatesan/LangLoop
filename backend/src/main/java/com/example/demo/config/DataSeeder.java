@@ -1,13 +1,19 @@
 package com.example.demo.config;
 
+import com.example.demo.entity.Flashcard;
 import com.example.demo.entity.LanguageTrack;
+import com.example.demo.entity.StudyDeck;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.repository.FlashcardRepository;
 import com.example.demo.repository.LanguageTrackRepository;
+import com.example.demo.repository.StudyDeckRepository;
 import com.example.demo.repository.SystemUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -19,11 +25,17 @@ public class DataSeeder implements CommandLineRunner {
     private LanguageTrackRepository languageTrackRepository;
 
     @Autowired
+    private StudyDeckRepository studyDeckRepository;
+
+    @Autowired
+    private FlashcardRepository flashcardRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
-        // Seed initial data only if users table is empty to prevent duplicates on restart
+        // 1. Seed initial users if table is empty
         if (systemUserRepository.count() == 0) {
             SystemUser admin = new SystemUser();
             admin.setUsername("admin");
@@ -31,7 +43,7 @@ public class DataSeeder implements CommandLineRunner {
             admin.setEmail("admin@langloop.com");
             admin.setPassword(passwordEncoder.encode("Admin@1234"));
             admin.setRole("ADMIN");
-            admin.setNativeLanguage("English");
+            admin.setNativeLanguage("Tamil");
             systemUserRepository.save(admin);
 
             SystemUser linguist = new SystemUser();
@@ -40,7 +52,7 @@ public class DataSeeder implements CommandLineRunner {
             linguist.setEmail("linguist@langloop.com");
             linguist.setPassword(passwordEncoder.encode("Linguist@1234"));
             linguist.setRole("LINGUIST");
-            linguist.setNativeLanguage("English");
+            linguist.setNativeLanguage("Tamil");
             systemUserRepository.save(linguist);
 
             SystemUser learner = new SystemUser();
@@ -49,10 +61,33 @@ public class DataSeeder implements CommandLineRunner {
             learner.setEmail("learner@langloop.com");
             learner.setPassword(passwordEncoder.encode("Learner@1234"));
             learner.setRole("LEARNER");
-            learner.setNativeLanguage("English");
+            learner.setNativeLanguage("Tamil");
+            learner.setLearningLanguage("English");
             systemUserRepository.save(learner);
         }
 
+        // Ensure existing learner users have nativeLanguage = Tamil & learningLanguage = English
+        systemUserRepository.findByUsername("learner1").ifPresent(l -> {
+            if (l.getNativeLanguage() == null || l.getNativeLanguage().trim().isEmpty()) {
+                l.setNativeLanguage("Tamil");
+            }
+            if (l.getLearningLanguage() == null || l.getLearningLanguage().trim().isEmpty()) {
+                l.setLearningLanguage("English");
+            }
+            systemUserRepository.save(l);
+        });
+
+        systemUserRepository.findByUsername("learner").ifPresent(l -> {
+            if (l.getNativeLanguage() == null || l.getNativeLanguage().trim().isEmpty()) {
+                l.setNativeLanguage("Tamil");
+            }
+            if (l.getLearningLanguage() == null || l.getLearningLanguage().trim().isEmpty()) {
+                l.setLearningLanguage("English");
+            }
+            systemUserRepository.save(l);
+        });
+
+        // 2. Seed language tracks if table is empty
         if (languageTrackRepository.count() == 0) {
             LanguageTrack enBeginner = new LanguageTrack();
             enBeginner.setLanguageName("English");
@@ -81,6 +116,106 @@ public class DataSeeder implements CommandLineRunner {
             taBeginner.setProficiencyLevel("BEGINNER");
             taBeginner.setDescription("Learn basic Tamil vocabulary, alphabets, and everyday phrases.");
             languageTrackRepository.save(taBeginner);
+        }
+
+        LanguageTrack enTrack = languageTrackRepository.findByIsoCode("en").stream()
+                .filter(t -> "BEGINNER".equalsIgnoreCase(t.getProficiencyLevel()))
+                .findFirst()
+                .orElse(null);
+
+        // 3. Seed / Update sample English Beginner cards for Admin Test Deck
+        String[][] sampleCards = {
+            {"How are you?", "நஙகள எபபட இரககறரகள?"},
+            {"What is your name?", "உஙகள பயர எனன?"},
+            {"My name is Anu.", "என பயர அன."},
+            {"Where are you from?", "நஙகள எஙகரநத வரகறரகள?"},
+            {"I am fine.", "நன நனறக இரககறன."},
+            {"Thank you.", "நனற."},
+            {"Please help me.", "தயவசயத எனகக உதவஙகள."},
+            {"Good morning.", "கல வணககம."},
+            {"Good night.", "இனய இரவ வணககம."},
+            {"See you tomorrow.", "நள சநதபபம."}
+        };
+
+        List<StudyDeck> adminDecks = studyDeckRepository.findByTitleContaining("Admin Test Deck");
+        StudyDeck adminDeck = null;
+        if (!adminDecks.isEmpty()) {
+            adminDeck = adminDecks.get(0);
+        } else {
+            SystemUser adminUser = systemUserRepository.findByUsername("admin1")
+                    .orElseGet(() -> systemUserRepository.findByUsername("admin").orElse(null));
+            if (adminUser != null) {
+                adminDeck = new StudyDeck();
+                adminDeck.setTitle("Admin Test Deck");
+                adminDeck.setDescription("A test study deck created by the administrator to verify deck management functionality.");
+                adminDeck.setUser(adminUser);
+                adminDeck.setVisibility("PUBLIC");
+                adminDeck = studyDeckRepository.save(adminDeck);
+            }
+        }
+
+        if (adminDeck != null) {
+            if (adminDeck.getLanguage() == null && enTrack != null) {
+                adminDeck.setLanguage(enTrack);
+                adminDeck = studyDeckRepository.save(adminDeck);
+            }
+
+            List<Flashcard> existingAdminCards = flashcardRepository.findByDeck(adminDeck);
+
+            // If card 1 has legacy English-only content, update it in place to preserve foreign keys
+            if (!existingAdminCards.isEmpty()) {
+                Flashcard firstCard = existingAdminCards.get(0);
+                if (!sampleCards[0][0].equalsIgnoreCase(firstCard.getQuestion()) ||
+                    !sampleCards[0][1].equals(firstCard.getAnswer())) {
+                    firstCard.setQuestion(sampleCards[0][0]);
+                    firstCard.setAnswer(sampleCards[0][1]);
+                    firstCard.setOrderIndex(1);
+                    flashcardRepository.save(firstCard);
+                }
+            }
+
+            // Refresh existing list
+            existingAdminCards = flashcardRepository.findByDeck(adminDeck);
+
+            for (int i = 0; i < sampleCards.length; i++) {
+                final String q = sampleCards[i][0];
+                final String a = sampleCards[i][1];
+                final int order = i + 1;
+
+                boolean exists = existingAdminCards.stream()
+                        .anyMatch(c -> c.getQuestion().equalsIgnoreCase(q));
+
+                if (!exists) {
+                    Flashcard card = new Flashcard();
+                    card.setDeck(adminDeck);
+                    card.setQuestion(q);
+                    card.setAnswer(a);
+                    card.setOrderIndex(order);
+                    flashcardRepository.save(card);
+                }
+            }
+        }
+
+        // 4. Update Linguist Test Deck cards to English -> Tamil as well
+        List<StudyDeck> linguistDecks = studyDeckRepository.findByTitleContaining("Linguist Test Deck");
+        if (!linguistDecks.isEmpty()) {
+            StudyDeck linguistDeck = linguistDecks.get(0);
+            if (linguistDeck.getLanguage() == null && enTrack != null) {
+                linguistDeck.setLanguage(enTrack);
+                studyDeckRepository.save(linguistDeck);
+            }
+
+            List<Flashcard> lCards = flashcardRepository.findByDeck(linguistDeck);
+            for (Flashcard lc : lCards) {
+                if (lc.getQuestion() != null && lc.getQuestion().toLowerCase().contains("how are you doing")) {
+                    lc.setQuestion("How are you?");
+                    lc.setAnswer("நஙகள எபபட இரககறரகள?");
+                    flashcardRepository.save(lc);
+                } else if (lc.getQuestion() != null && lc.getQuestion().equalsIgnoreCase("what is your name?")) {
+                    lc.setAnswer("உஙகள பயர எனன?");
+                    flashcardRepository.save(lc);
+                }
+            }
         }
     }
 
