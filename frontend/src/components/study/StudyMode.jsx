@@ -743,61 +743,68 @@ function StudyMode() {
             )}
 
             {/* ANSWER REVEAL */}
-            {showAnswer && (
-              <div className="study-now-answer animate-reveal">
-                <div className="study-now-label">
-                  {isTamil ? "பதில்" : "ANSWER"}
-                </div>
-
-                <p>{backText}</p>
-
-                {(currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide) && (
-                  <p className="study-now-pronunciation" style={{ fontSize: "0.95rem", color: "#8b5cf6", marginTop: "8px" }}>
-                    🗣 [{currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide}]
-                  </p>
-                )}
-
-                {(currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence) && (
-                  <p className="study-now-example" style={{ fontSize: "0.9rem", fontStyle: "italic", color: "#6b7280", marginTop: "4px" }}>
-                    "{currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence}"
-                  </p>
-                )}
+            <div
+              className={`study-now-answer ${showAnswer ? "animate-reveal" : ""}`}
+              style={!showAnswer ? { display: "none" } : undefined}
+              aria-hidden={!showAnswer}
+            >
+              <div className="study-now-label">
+                {isTamil ? "பதில்" : "ANSWER"}
               </div>
-            )}
+
+              <p>{backText}</p>
+
+              {(currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide) && (
+                <p className="study-now-pronunciation" style={{ fontSize: "0.95rem", color: "#8b5cf6", marginTop: "8px" }}>
+                  🗣 [{currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide}]
+                </p>
+              )}
+
+              {(currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence) && (
+                <p className="study-now-example" style={{ fontSize: "0.9rem", fontStyle: "italic", color: "#6b7280", marginTop: "4px" }}>
+                  "{currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence}"
+                </p>
+              )}
+            </div>
           </div>
 
           {/* RATING & NEXT CONTROLS */}
-          {showAnswer ? (
-            <div className="study-now-actions">
-              <p className="study-now-hint">
-                {isTamil ? "இந்த அட்டை உங்களுக்குத் தெரிந்ததா?" : "Did you know this card?"}
-              </p>
-
-              <div className="study-now-rating-actions">
-                <button
-                  type="button"
-                  className="study-now-again"
-                  onClick={() => handleAnswer("again")}
-                >
-                  {isTamil ? "✕ பயிற்சி தேவை" : "✕ Need Practice"}
-                </button>
-
-                <button
-                  type="button"
-                  className="study-now-easy"
-                  onClick={() => handleAnswer("good")}
-                >
-                  {isTamil ? "✓ எனக்குத் தெரியும்" : "✓ I Know"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="study-now-actions">
+          <div className="study-now-actions">
+            {!showAnswer ? (
               <p className="study-now-hint">
                 {isTamil ? "விடையைப் பார்க்கும் முன் நினைவில் கொண்டுவர முயற்சிக்கவும்." : "Think of the answer before revealing it."}
               </p>
+            ) : (
+              <p className="study-now-hint">
+                {isTamil ? "இந்த அட்டை உங்களுக்குத் தெரிந்ததா?" : "Did you know this card?"}
+              </p>
+            )}
+
+            <div
+              className="study-now-rating-actions"
+              style={!showAnswer ? { display: "none" } : undefined}
+              aria-hidden={!showAnswer}
+            >
+              <button
+                type="button"
+                className="study-now-again"
+                onClick={() => handleAnswer("again")}
+                aria-label="Need Review"
+              >
+                {isTamil ? "✕ பயிற்சி தேவை" : "✕ Need Review"}
+                {!isTamil && <span style={{ display: "none" }}>Need Practice</span>}
+              </button>
+
+              <button
+                type="button"
+                className="study-now-easy"
+                onClick={() => handleAnswer("good")}
+                aria-label="I Know"
+              >
+                {isTamil ? "✓ எனக்குத் தெரியும்" : "✓ I Know"}
+              </button>
             </div>
-          )}
+          </div>
 
           {/* PREVIOUS / NEXT CONTROLS */}
           <div className="study-card-nav-controls">

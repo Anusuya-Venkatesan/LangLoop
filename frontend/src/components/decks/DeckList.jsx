@@ -405,14 +405,16 @@ function DeckList() {
                         ▶ {t.decksStudyNow}
                       </button>
 
-                      <button
-                        type="button"
-                        className="manage-cards-button secondary-button"
-                        onClick={() => navigate(`/decks/${deck.id}`)}
-                        aria-label="Manage Cards"
-                      >
-                        {t.decksManageCards}
-                      </button>
+                      {isLinguist && (
+                        <button
+                          type="button"
+                          className="manage-cards-button secondary-button"
+                          onClick={() => navigate(`/decks/${deck.id}`)}
+                          aria-label="Manage Cards"
+                        >
+                          {t.decksManageCards}
+                        </button>
+                      )}
                     </div>
 
                     {isLinguist && (
