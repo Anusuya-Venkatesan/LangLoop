@@ -122,6 +122,11 @@ function Navbar() {
     }
   };
 
+  // If on login page, let Login component render full-screen cinematic layout
+  if (location.pathname === "/login") {
+    return null;
+  }
+
   // If not logged in or on auth pages, show clean minimal top navbar
   if (!isLoggedIn || isAuthPage) {
     return (
