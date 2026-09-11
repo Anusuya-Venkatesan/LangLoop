@@ -146,13 +146,12 @@ export default function AdminAnalytics({
 
   // Sync with incoming parent props
   useEffect(() => {
-    if (propUsers) setRawUsers(propUsers);
     if (propLanguages) setRawLanguages(propLanguages);
     if (propDecks) setRawDecks(propDecks);
     if (propSessions) setRawSessions(propSessions);
     if (propProgressStats) setProgressData(propProgressStats);
     if (propLinguistStats) setLinguistData(propLinguistStats);
-  }, [propUsers, propLanguages, propDecks, propSessions, propProgressStats, propLinguistStats]);
+  }, [propLanguages, propDecks, propSessions, propProgressStats, propLinguistStats]);
 
   // Click outside listener for date filter dropdown
   useEffect(() => {
