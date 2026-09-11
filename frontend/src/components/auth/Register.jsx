@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useLanguage } from "../../utils/translations";
+import { evaluatePasswordStrength } from "../../utils/passwordStrength";
 import bgImage from "../../assets/images/mountain_lake_study.jpg";
 
 function Register() {
@@ -28,6 +29,25 @@ function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const passwordEvaluation = evaluatePasswordStrength(
+    formData.password,
+    formData.username,
+    formData.email
+  );
+
+  const {
+    requirements,
+    isStrong,
+    strengthState,
+    score,
+    feedbackMessage,
+    isDerived,
+  } = passwordEvaluation;
+
+  const passwordsMatch =
+    formData.confirmPassword.length > 0 &&
+    formData.password === formData.confirmPassword;
+
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
@@ -53,21 +73,43 @@ function Register() {
     event.preventDefault();
     setError("");
 
-    // Validate Passwords Match
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match. Please re-enter.");
+    // 1. Required fields check
+    if (!formData.username || !formData.username.trim()) {
+      setError("Please enter a username.");
       return;
     }
 
-    // Validate Terms
+    if (!formData.email || !formData.email.trim()) {
+      setError("Please enter an email address.");
+      return;
+    }
+
+    if (!formData.password) {
+      setError("Please enter a password.");
+      return;
+    }
+
+    // 2. Reject password based on username/email
+    if (isDerived) {
+      setError("Password should not contain your username or email.");
+      return;
+    }
+
+    // 3. Reject weak or incomplete password requirements
+    if (!isStrong) {
+      setError("Use at least 8 characters with uppercase, lowercase, number and special character.");
+      return;
+    }
+
+    // 4. Validate Passwords Match
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    // 5. Validate Terms
     if (!formData.termsAccepted) {
       setError("Please agree to the Terms of Service and Privacy Policy to continue.");
-      return;
-    }
-
-    // Password strength minimal check
-    if (formData.password.length < 6) {
-      setError("Password should be at least 6 characters long.");
       return;
     }
 
@@ -75,9 +117,9 @@ function Register() {
 
     try {
       const registerData = {
-        username: formData.username,
-        fullName: formData.username,
-        email: formData.email,
+        username: formData.username.trim(),
+        fullName: formData.username.trim(),
+        email: formData.email.trim(),
         password: formData.password,
         role: formData.role,
         nativeLanguage: formData.nativeLanguage,
@@ -94,7 +136,6 @@ function Register() {
 
       navigate("/login");
     } catch (err) {
-      console.error("REGISTRATION ERROR:", err);
       const backendError = err.response?.data;
 
       if (typeof backendError === "string") {
