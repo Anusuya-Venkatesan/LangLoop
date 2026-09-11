@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
-import { setSelectedDeck } from "../../store/slices/deckSlice";
+import { setSelectedDeck, setDecks as setDecksAction, removeDeck } from "../../store/slices/deckSlice";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
 
 function DeckList() {
@@ -11,13 +11,26 @@ function DeckList() {
   const { isTamil, t } = useLanguage();
 
   const authUser = useSelector((state) => state.auth?.user);
-  const reduxDecks = useSelector(
-    (state) =>
+  const reduxDecks = useSelector((state) => {
+    if (Array.isArray(state.decks?.items) && state.decks.items.length > 0) {
+      return state.decks.items;
+    }
+    if (Array.isArray(state.deck?.decks) && state.deck.decks.length > 0) {
+      return state.deck.decks;
+    }
+    if (Array.isArray(state.decks?.decks) && state.decks.decks.length > 0) {
+      return state.decks.decks;
+    }
+    if (Array.isArray(state.deck?.items) && state.deck.items.length > 0) {
+      return state.deck.items;
+    }
+    return (
       state.deck?.decks ||
       state.decks?.items ||
       state.decks?.decks ||
       []
-  );
+    );
+  });
   const reduxLoading = useSelector(
     (state) => state.deck?.loading || state.decks?.loading || false
   );
@@ -102,11 +115,15 @@ function DeckList() {
       setDecks(fetchedDecks);
 
       try {
-        dispatch({
-          type: "deck/setDecks",
-          payload: fetchedDecks,
-        });
-      } catch (e) {}
+        dispatch(setDecksAction(fetchedDecks));
+      } catch (e) {
+        try {
+          dispatch({
+            type: "deck/setDecks",
+            payload: fetchedDecks,
+          });
+        } catch (err) {}
+      }
     } catch (err) {
       console.error("Fetch decks error:", err);
 
@@ -134,7 +151,7 @@ function DeckList() {
   }, []);
 
   useEffect(() => {
-    if (Array.isArray(reduxDecks) && reduxDecks.length > 0) {
+    if (Array.isArray(reduxDecks)) {
       setDecks(reduxDecks);
     }
   }, [reduxDecks]);
@@ -156,6 +173,10 @@ function DeckList() {
       setDecks((currentDecks) =>
         currentDecks.filter((deck) => deck.id !== deckId)
       );
+
+      try {
+        dispatch(removeDeck(deckId));
+      } catch (e) {}
     } catch (err) {
       console.error("Delete deck error:", err);
 

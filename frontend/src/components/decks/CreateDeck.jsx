@@ -149,6 +149,7 @@ const getTrackDisplayName = (track) => {
 
 function CreateDeck() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { id } = useParams();
   const { isTamil, t } = useLanguage();
 
@@ -417,11 +418,37 @@ function CreateDeck() {
       setLoading(true);
 
       if (isEditMode) {
-        await api.put(`/decks/${id}`, payload);
+        const response = await api.put(`/decks/${id}`, payload);
+        const updatedDeck = response?.data || {};
+
+        const mergedDeck = {
+          id: Number(id) || id,
+          ...payload,
+          ...updatedDeck,
+          title: updatedDeck.title || payload.title,
+          description: updatedDeck.description || payload.description,
+          isPublic: updatedDeck.isPublic !== undefined ? updatedDeck.isPublic : payload.isPublic,
+        };
+
+        try {
+          dispatch(updateDeck(mergedDeck));
+          dispatch(setSelectedDeck(mergedDeck));
+        } catch (e) {}
+
+        try {
+          const stored = localStorage.getItem("selectedDeck");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (String(parsed.id) === String(id)) {
+              localStorage.setItem("selectedDeck", JSON.stringify(mergedDeck));
+            }
+          }
+        } catch (e) {}
+
         window.alert("StudyDeck updated successfully.");
       } else {
         const response = await api.post("/decks", payload);
-        const createdDeck = response?.data;
+        const createdDeck = response?.data || { ...payload };
         if (createdDeck?.id && Array.isArray(flashcards) && flashcards.length > 0) {
           for (const card of flashcards) {
             try {
@@ -436,6 +463,11 @@ function CreateDeck() {
             }
           }
         }
+
+        try {
+          dispatch(addDeck(createdDeck));
+        } catch (e) {}
+
         window.alert("StudyDeck created successfully.");
       }
 
