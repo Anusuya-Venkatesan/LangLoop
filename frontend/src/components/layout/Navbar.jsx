@@ -35,6 +35,21 @@ function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const profileMenuRef = useRef(null);
 
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("langloop_theme") || "dark";
+  });
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    localStorage.setItem("langloop_theme", nextTheme);
+    document.documentElement.setAttribute("data-theme", nextTheme);
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
