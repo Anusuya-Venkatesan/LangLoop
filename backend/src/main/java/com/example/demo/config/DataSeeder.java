@@ -182,10 +182,17 @@ public class DataSeeder implements CommandLineRunner {
                 final String a = sampleCards[i][1];
                 final int order = i + 1;
 
-                boolean exists = existingAdminCards.stream()
-                        .anyMatch(c -> c.getQuestion().equalsIgnoreCase(q));
+                java.util.Optional<Flashcard> matchingCard = existingAdminCards.stream()
+                        .filter(c -> c.getQuestion().equalsIgnoreCase(q))
+                        .findFirst();
 
-                if (!exists) {
+                if (matchingCard.isPresent()) {
+                    Flashcard card = matchingCard.get();
+                    if (!a.equals(card.getAnswer())) {
+                        card.setAnswer(a);
+                        flashcardRepository.save(card);
+                    }
+                } else {
                     Flashcard card = new Flashcard();
                     card.setDeck(adminDeck);
                     card.setQuestion(q);
