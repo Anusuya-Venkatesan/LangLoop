@@ -116,6 +116,24 @@ function App() {
         />
 
         <Route
+          path="/admin/linguists"
+          element={
+            <AdminRoute>
+              <AdminDashboard initialNav="linguists" />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/linguists"
+          element={
+            <AdminRoute>
+              <AdminDashboard initialNav="linguists" />
+            </AdminRoute>
+          }
+        />
+
+        <Route
           path="/decks"
           element={<DeckList />}
         />

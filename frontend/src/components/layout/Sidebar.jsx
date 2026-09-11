@@ -327,6 +327,13 @@ export default function Sidebar({
           location.pathname === "/admin/decks"
         );
       }
+      if (item.id === "linguists") {
+        return (
+          activeNav === "linguists" ||
+          location.pathname === "/admin/linguists" ||
+          location.pathname === "/linguists"
+        );
+      }
       return activeNav === item.id;
     }
 
@@ -385,6 +392,8 @@ export default function Sidebar({
         navigate("/admin/languages");
       } else if (item.id === "decks") {
         navigate("/admin/decks");
+      } else if (item.id === "linguists") {
+        navigate("/admin/linguists");
       } else if (item.id === "dashboard") {
         navigate("/dashboard");
       } else {
