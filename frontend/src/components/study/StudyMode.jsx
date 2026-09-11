@@ -292,7 +292,6 @@ function StudyMode() {
   const upcomingReviews = React.useMemo(() => {
     const now = new Date();
     const tomorrowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const in3DaysEnd = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
 
     let dueNowCount = dueCards.length;
     let dueTomorrowCount = 0;
@@ -530,6 +529,7 @@ function StudyMode() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode, showAnswer, submittingRating, currentIndex, dueCards.length]);
 
   // Restart Study Session
