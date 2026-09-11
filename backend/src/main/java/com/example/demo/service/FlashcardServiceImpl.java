@@ -39,7 +39,7 @@ public class FlashcardServiceImpl implements FlashcardService {
         StudyDeck deck = studyDeckRepository
                 .findById(deckId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new com.example.demo.exception.ResourceNotFoundException(
                                 "Deck not found with id: " + deckId
                         )
                 );
@@ -53,6 +53,9 @@ public class FlashcardServiceImpl implements FlashcardService {
         flashcard.setDifficultyRating(difficultyRating);
         flashcard.setDeck(deck);
 
+        int currentCount = flashcardRepository.findFlashcardsByDeckId(deckId).size();
+        flashcard.setOrderIndex(currentCount + 1);
+
         return flashcardRepository.save(flashcard);
     }
 
@@ -60,14 +63,14 @@ public class FlashcardServiceImpl implements FlashcardService {
     public List<Flashcard> getFlashcards(Long deckId) {
 
         return flashcardRepository
-                .findFlashcardsByDeckId(deckId);
+                .findByDeckIdOrderByOrderindexAsc(deckId);
     }
 
     @Override
     public void deleteFlashcard(Long cardId) {
 
         if (!flashcardRepository.existsById(cardId)) {
-            throw new RuntimeException(
+            throw new com.example.demo.exception.ResourceNotFoundException(
                     "Flashcard not found with id: " + cardId
             );
         }

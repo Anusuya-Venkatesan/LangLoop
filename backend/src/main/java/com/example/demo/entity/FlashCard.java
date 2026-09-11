@@ -90,6 +90,14 @@ public class Flashcard {
         this.question = frontText;
     }
 
+    public String getFrontContent() {
+        return question;
+    }
+
+    public void setFrontContent(String frontContent) {
+        this.question = frontContent;
+    }
+
     public String getAnswer() {
         return answer;
     }
@@ -104,6 +112,30 @@ public class Flashcard {
 
     public void setBackText(String backText) {
         this.answer = backText;
+    }
+
+    public String getBackContent() {
+        return answer;
+    }
+
+    public void setBackContent(String backContent) {
+        this.answer = backContent;
+    }
+
+    public Integer getOrderIndex() {
+        return orderIndex;
+    }
+
+    public void setOrderIndex(Integer orderIndex) {
+        this.orderIndex = orderIndex;
+    }
+
+    public Integer getOrderindex() {
+        return orderIndex;
+    }
+
+    public void setOrderindex(Integer orderindex) {
+        this.orderIndex = orderindex;
     }
 
     public String getPronunciationGuide() {

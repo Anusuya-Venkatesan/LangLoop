@@ -6,6 +6,7 @@ import com.example.demo.service.FlashcardService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ public class FlashcardController {
     @Autowired
     private FlashcardService flashcardService;
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
     @PostMapping("/{deckId}/cards")
     public ResponseEntity<Flashcard> addFlashcard(
             @PathVariable Long deckId,
@@ -40,6 +42,7 @@ public class FlashcardController {
                 .body(flashcard);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST', 'LEARNER')")
     @GetMapping("/{deckId}/cards")
     public ResponseEntity<List<Flashcard>> getFlashcards(
             @PathVariable Long deckId) {
@@ -49,6 +52,7 @@ public class FlashcardController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
     @DeleteMapping("/cards/{cardId}")
     public ResponseEntity<String> deleteFlashcard(
             @PathVariable Long cardId) {
