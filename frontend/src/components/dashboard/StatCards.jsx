@@ -11,28 +11,28 @@ function StatCards({ decks = [], stats = {}, completedSessions: propCompleted, r
   const retentionScore = propRetention !== undefined ? propRetention : (stats.retentionScore ?? 0);
 
   return (
-    <div>
-      <div>
+    <div className="stat-cards-wrapper dashboard-stats-grid">
+      <div className="stat-card stat-blue">
         <h3>Total Decks</h3>
-        <p>{totalDecks}</p>
+        <p className="stat-metric">{totalDecks}</p>
       </div>
 
-      <div>
+      <div className="stat-card stat-violet">
         <h3>Total Flashcards</h3>
-        <p>{totalFlashcards}</p>
+        <p className="stat-metric">{totalFlashcards}</p>
       </div>
 
-      <div>
+      <div className="stat-card stat-orange">
         <h3>Completed Sessions</h3>
-        <p>{completedSessions}</p>
+        <p className="stat-metric">{completedSessions}</p>
       </div>
 
-      <div>
+      <div className="stat-card stat-cyan">
         <h3>Retention Score</h3>
-        <p>{retentionScore}</p>
+        <p className="stat-metric">{retentionScore}</p>
       </div>
     </div>
   );
 }
 
-export default StatCards;
+export default StatCards;
