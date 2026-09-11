@@ -38,6 +38,8 @@ const deckSlice = createSlice({
         );
         if (index !== -1) {
           state.decks[index] = { ...state.decks[index], ...updated };
+        } else {
+          state.decks.push(updated);
         }
       }
 
@@ -47,6 +49,8 @@ const deckSlice = createSlice({
         );
         if (index !== -1) {
           state.items[index] = { ...state.items[index], ...updated };
+        } else {
+          state.items.push(updated);
         }
       }
 

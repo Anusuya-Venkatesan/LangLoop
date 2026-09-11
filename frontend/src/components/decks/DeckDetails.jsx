@@ -90,12 +90,13 @@ function DeckDetails() {
       setTitle(data.title || "");
       setDescription(data.description || "");
 
-      setLanguageTrack(
-        data.languageTrack?.id ||
-          data.languageTrack ||
-          data.languageId ||
-          ""
-      );
+      const trackObj = data.languageTrack || data.language;
+      const trackId =
+        trackObj?.id ??
+        data.languageTrackId ??
+        data.languageId ??
+        (typeof trackObj === "string" || typeof trackObj === "number" ? trackObj : "");
+      setLanguageTrack(trackId ? String(trackId) : "");
 
       setIsPublic(Boolean(data.isPublic));
 
