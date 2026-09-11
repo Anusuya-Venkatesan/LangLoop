@@ -347,8 +347,6 @@ export default function UserManagement({
   // Real Historical User Growth Calculation
   const userGrowthData = useMemo(() => {
     const datesWithCount = new Map();
-    let validDateCount = 0;
-
     allUsers.forEach((u) => {
       if (u.createdAt) {
         try {
@@ -356,7 +354,6 @@ export default function UserManagement({
             ? new Date(u.createdAt[0], (u.createdAt[1] || 1) - 1, u.createdAt[2] || 1)
             : new Date(u.createdAt);
           if (!isNaN(d.getTime())) {
-            validDateCount++;
             const monthKey = d.toLocaleDateString("en-US", { month: "short" });
             datesWithCount.set(monthKey, (datesWithCount.get(monthKey) || 0) + 1);
           }

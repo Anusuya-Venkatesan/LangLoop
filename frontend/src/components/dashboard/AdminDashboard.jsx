@@ -52,7 +52,7 @@ export default function AdminDashboard({ initialNav = null }) {
     } else if (location.pathname === "/dashboard" && activeNav === "users" && !initialNav) {
       setActiveNav("dashboard");
     }
-  }, [location.pathname, initialNav]);
+  }, [location.pathname, initialNav, activeNav]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
