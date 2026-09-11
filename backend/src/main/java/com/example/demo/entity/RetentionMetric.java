@@ -21,6 +21,8 @@ public class RetentionMetric {
 
     private Integer intervalDays = 1;
 
+    private String masteryLevel = "NEW";
+
     private LocalDateTime nextReviewDate;
 
     private LocalDateTime lastReviewedAt;
@@ -105,6 +107,14 @@ public class RetentionMetric {
 
     public void setIntervalDays(Integer intervalDays) {
         this.intervalDays = intervalDays;
+    }
+
+    public String getMasteryLevel() {
+        return masteryLevel;
+    }
+
+    public void setMasteryLevel(String masteryLevel) {
+        this.masteryLevel = masteryLevel;
     }
 
     public LocalDateTime getNextReviewDate() {

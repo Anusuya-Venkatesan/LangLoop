@@ -79,6 +79,16 @@ public class RetentionMetricServiceImpl implements RetentionMetricService {
         metric.setEaseFactor(Math.round(easeFactor * 100.0) / 100.0);
         metric.setNextReviewDate(now.plusDays(intervalDays));
 
+        if (isCorrect) {
+            if (repetitionCount >= 3 || intervalDays >= 6 || streak >= 3) {
+                metric.setMasteryLevel("MASTERED");
+            } else {
+                metric.setMasteryLevel("LEARNING");
+            }
+        } else {
+            metric.setMasteryLevel("LEARNING");
+        }
+
         // Update flashcard review count
         int cardReviews = flashcard.getReviewCount() != null ? flashcard.getReviewCount() : 0;
         flashcard.setReviewCount(cardReviews + 1);
