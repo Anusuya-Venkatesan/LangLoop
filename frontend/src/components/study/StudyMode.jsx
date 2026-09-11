@@ -267,7 +267,7 @@ function StudyMode() {
         dispatch(setStudyLoadingAction(false));
       } catch (e) {}
     }
-  }, [deckId, selectedDeck, userId, authUser?.username, dispatch]);
+  }, [deckId, selectedDeck, userId, authUser?.username, authUser?.learningLanguage, storedUser?.learningLanguage, dispatch]);
 
   useEffect(() => {
     loadStudyPageData();
