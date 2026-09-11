@@ -21,7 +21,6 @@ function Register() {
     role: "LEARNER",
     nativeLanguage: "English",
     learningLanguage: "Spanish",
-    termsAccepted: false,
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -93,12 +92,6 @@ function Register() {
     // 3. Validate Passwords Match
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
-      return;
-    }
-
-    // 5. Validate Terms
-    if (!formData.termsAccepted) {
-      setError("Please agree to the Terms of Service and Privacy Policy to continue.");
       return;
     }
 
@@ -605,44 +598,6 @@ function Register() {
                     <option value="ADMIN">Admin</option>
                   </select>
                 </div>
-              </div>
-
-              {/* 18. Terms of Service Checkbox */}
-              <div className="login-meta-options terms-row">
-                <label className="remember-me-checkbox-label terms-checkbox-label">
-                  <input
-                    type="checkbox"
-                    name="termsAccepted"
-                    checked={formData.termsAccepted}
-                    onChange={handleChange}
-                    className="remember-checkbox-input terms-purple-checkbox"
-                    required
-                  />
-                  <span className="remember-text terms-text">
-                    I agree to the{" "}
-                    <a
-                      href="#terms"
-                      className="terms-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        alert("LangLoop Terms of Service: By signing up, you agree to respect learning guidelines and intellectual property.");
-                      }}
-                    >
-                      Terms of Service
-                    </a>{" "}
-                    and{" "}
-                    <a
-                      href="#privacy"
-                      className="terms-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        alert("LangLoop Privacy Policy: We keep your learning records and personal information secure and private.");
-                      }}
-                    >
-                      Privacy Policy
-                    </a>
-                  </span>
-                </label>
               </div>
 
               {/* 19. Create Account Button */}
