@@ -225,6 +225,13 @@ function StudyMode() {
       }
 
       if (!resolvedLang) {
+        const userLang = authUser?.learningLanguage || storedUser?.learningLanguage;
+        if (userLang) {
+          resolvedLang = userLang;
+        }
+      }
+
+      if (!resolvedLang) {
         try {
           const langRes = await api.get("/languages");
           const languagesList = Array.isArray(langRes?.data) ? langRes.data : [];
@@ -426,7 +433,7 @@ function StudyMode() {
         incorrectAnswers: incorrect,
         accuracyRate: Math.round(accuracy),
       });
-      setCompletionError("Unable to complete your study session on server.");
+      setCompletionError("Unable to complete your study session.");
     } finally {
       setSubmittingCompletion(false);
       setViewMode("completed");
