@@ -50,6 +50,7 @@ public class JwtService {
             extractClaims(token);
             return true;
         } catch (Exception e) {
+            System.out.println("validateToken failed: " + e.getClass().getName() + ": " + e.getMessage());
             return false;
         }
     }
