@@ -1,9 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import api from "../../services/api";
+import api, {
+  getDueCards,
+  reviewFlashcard,
+  completeStudy,
+  getUserStudySessions,
+  getStudySessions,
+} from "../../services/api";
 import { setSelectedDeck } from "../../store/slices/deckSlice";
+import {
+  setSessions as setStudySessionsAction,
+  setCurrentSession,
+  setResult as setStudyResultAction,
+  setLoading as setStudyLoadingAction,
+  setError as setStudyErrorAction,
+} from "../../store/slices/studySlice";
 import { useLanguage } from "../../utils/translations";
+import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
+import "./StudyMode.css";
 
 function StudyMode() {
   const { deckId } = useParams();
@@ -11,849 +26,1167 @@ function StudyMode() {
   const dispatch = useDispatch();
   const { isTamil } = useLanguage();
 
-  const user = useSelector((state) => state.auth?.user);
+  const authUser = useSelector((state) => state.auth?.user);
   const selectedDeck = useSelector(
     (state) => state.decks?.selectedDeck || state.deck?.selectedDeck
   );
 
-  const [deck, setDeck] = useState(null);
-  const [flashcards, setFlashcards] = useState([]);
-  const [availableDecks, setAvailableDecks] = useState([]);
+  // User details
+  let storedUser = null;
+  try {
+    const raw = localStorage.getItem("user");
+    if (raw) storedUser = JSON.parse(raw);
+  } catch (e) {
+    storedUser = null;
+  }
 
+  const userId = authUser?.id || storedUser?.id;
+
+  // View state: 'overview' | 'studying' | 'completed'
+  const [viewMode, setViewMode] = useState("overview");
+
+  // Study data loaded from backend
+  const [dueCards, setDueCards] = useState([]);
+  const [userMetrics, setUserMetrics] = useState([]);
+  const [pastSessions, setPastSessions] = useState([]);
+  const [deck, setDeck] = useState(null);
+  const [trackInfo, setTrackInfo] = useState({
+    language: "French",
+    difficulty: "Beginner",
+  });
+
+  // Active Session state
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
-
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
   const [cardReviews, setCardReviews] = useState([]);
+  const [sessionResult, setSessionResult] = useState(null);
 
+  // Status flags
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [completed, setCompleted] = useState(false);
-  const [error, setError] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
+  const [submittingCompletion, setSubmittingCompletion] = useState(false);
+  const [pageError, setPageError] = useState("");
+  const [ratingError, setRatingError] = useState("");
+  const [completionError, setCompletionError] = useState("");
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [pendingRating, setPendingRating] = useState(null);
 
-  const extractDeck = (data) => {
-    if (!data || typeof data !== "object") {
-      return null;
-    }
-
-    if (Array.isArray(data)) {
-      if (data.length > 0) {
-        return data[0]?.deck || data[0]?.card?.deck || null;
-      }
-      return null;
-    }
-
-    if (data.deck && typeof data.deck === "object") {
-      return data.deck;
-    }
-
-    return data;
-  };
-
-  const extractFlashcards = (data) => {
-    if (!data) return [];
-
-    if (Array.isArray(data.flashcards)) {
-      return data.flashcards;
-    }
-
-    if (Array.isArray(data.cards)) {
-      return data.cards;
-    }
-
-    if (Array.isArray(data.questions)) {
-      return data.questions;
-    }
-
-    if (Array.isArray(data.content)) {
-      return data.content;
-    }
-
-    if (Array.isArray(data)) {
-      return data;
-    }
-
-    return [];
-  };
-
+  // Helper to extract front & back text safely
   const getFrontText = (card) => {
-    if (!card || typeof card !== "object") {
-      return "No question available";
-    }
-
+    if (!card || typeof card !== "object") return "";
     const c = card.card || card;
     return (
+      c.frontContent ??
+      c.frontText ??
       c.question ??
       c.questionText ??
       c.front ??
-      c.frontText ??
       c.term ??
       c.prompt ??
-      card.question ??
-      card.questionText ??
-      card.front ??
-      card.frontText ??
-      card.term ??
-      card.prompt ??
-      "No question available"
+      ""
     );
   };
 
   const getBackText = (card) => {
-    if (!card || typeof card !== "object") {
-      return "No answer available";
-    }
-
+    if (!card || typeof card !== "object") return "";
     const c = card.card || card;
     return (
+      c.backContent ??
+      c.backText ??
       c.answer ??
       c.answerText ??
       c.back ??
-      c.backText ??
       c.translation ??
       c.meaning ??
-      card.answer ??
-      card.answerText ??
-      card.back ??
-      card.backText ??
-      card.translation ??
-      card.meaning ??
-      "No answer available"
+      ""
     );
   };
 
-  useEffect(() => {
+  const getPronunciation = (card) => {
+    if (!card || typeof card !== "object") return null;
+    const c = card.card || card;
+    return c.pronunciationGuide || c.pronunciation || null;
+  };
+
+  const getExample = (card) => {
+    if (!card || typeof card !== "object") return null;
+    const c = card.card || card;
+    return c.exampleSentence || c.example || null;
+  };
+
+  // Primary load function: GET /api/study/due, /api/retention, /api/study/sessions
+  const loadStudyPageData = useCallback(async () => {
+    setLoading(true);
+    setPageError("");
+
     const storedDeckId = localStorage.getItem("selectedDeckId");
-    const targetDeckId = deckId || selectedDeck?.id || storedDeckId;
+    const activeDeckId = deckId || (selectedDeck?.id ? String(selectedDeck.id) : null) || (storedDeckId !== "due" ? storedDeckId : null);
 
-    if (!targetDeckId) {
-      setLoading(true);
-      setError("Select a deck to start studying.");
-      api
-        .get("/decks")
-        .then((res) => {
-          const list = Array.isArray(res?.data)
-            ? res.data
-            : res?.data?.decks || res?.data?.content || [];
-          setAvailableDecks(list);
-        })
-        .catch(() => {
-          setAvailableDecks([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-      return;
-    }
-
-    const loadStudyDeck = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        let data = null;
-        if (targetDeckId === "due") {
-          try {
-            const dueRes = await api.get("/study/due");
-            data = dueRes?.data;
-          } catch (dueErr) {
-            console.error("Failed to load due cards:", dueErr);
-            throw dueErr;
-          }
-        } else {
-          try {
-            const response = await api.get(`/decks/${targetDeckId}`);
-            data = response?.data;
-          } catch (fetchErr) {
-            if (fetchErr?.response?.status === 404) {
-              try {
-                const allRes = await api.get("/decks");
-                const list = Array.isArray(allRes?.data)
-                  ? allRes.data
-                  : allRes?.data?.decks || allRes?.data?.content || [];
-                const found = list.find(
-                  (d) => String(d.id) === String(targetDeckId)
-                );
-                if (found) {
-                  data = found;
-                } else {
-                  throw fetchErr;
-                }
-              } catch (fallbackErr) {
-                throw fetchErr;
-              }
-            } else {
-              throw fetchErr;
-            }
-          }
-        }
-
-        const extracted = extractDeck(data);
-        let cards = extractFlashcards(data);
-
-        if (cards.length === 0 && targetDeckId && targetDeckId !== "due") {
-          try {
-            const cardsRes = await api.get(`/decks/${targetDeckId}/cards`);
-            const fallbackCards = extractFlashcards(cardsRes?.data);
-            if (fallbackCards.length > 0) {
-              cards = fallbackCards;
-            }
-          } catch (cardsErr) {
-            // Ignore fallback error
-          }
-        }
-
-        const activeDeck =
-          extracted ||
-          (targetDeckId === "due"
-            ? {
-                id: "due",
-                title: isTamil ? "மீளாய்வு அட்டைகள்" : "Due Flashcards",
-                description: isTamil
-                  ? "மீளாய்வு செய்ய வேண்டிய அட்டைகள்."
-                  : "Cards due for spaced-repetition review.",
-              }
-            : (data && typeof data === "object" && !Array.isArray(data)
-                ? data
-                : null));
-        setDeck(activeDeck);
-        setFlashcards(cards);
-
-        try {
-          if (activeDeck) {
-            dispatch(setSelectedDeck(activeDeck));
-          }
-        } catch (e) {}
-
-        if (targetDeckId) {
-          localStorage.setItem("selectedDeckId", String(targetDeckId));
-        }
-
-        setCurrentIndex(0);
-        setScore(0);
-        setAnswered(0);
-        setCardReviews([]);
-        setShowAnswer(false);
-        setCompleted(false);
-      } catch (err) {
-        console.error("Failed to load study deck:", err);
-
-        const status = err?.response?.status;
-        const msg = err?.response?.data?.message || err?.message || "";
-
-        if (status === 404 || /not found/i.test(msg)) {
-          setError("Study deck not found.");
-          localStorage.removeItem("selectedDeckId");
-        } else if (
-          !err?.response ||
-          status >= 500 ||
-          /network|failed to fetch/i.test(msg)
-        ) {
-          setError("Unable to load study session.");
-        } else {
-          setError(
-            err?.response?.data?.message || "Unable to load study session."
-          );
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadStudyDeck();
-  }, [deckId, selectedDeck?.id, dispatch, isTamil]);
-
-  const submitScore = async (finalScore, totalAnswered, reviewsToSend = cardReviews) => {
     try {
-      setSubmitting(true);
-
-      const targetId =
-        deckId || deck?.id || localStorage.getItem("selectedDeckId");
-      const correct = finalScore;
-      const incorrect = Math.max(0, totalAnswered - finalScore);
-      const accuracy = totalAnswered > 0 ? (finalScore / totalAnswered) * 100 : 0;
-
-      const isDueMode = String(targetId) === "due";
-      const payload = {
-        deckId: isDueMode ? null : Number(targetId),
-        totalCardsReviewed: totalAnswered,
-        correctAnswers: correct,
-        incorrectAnswers: incorrect,
-        accuracyRate: accuracy,
-        score: finalScore,
-        totalQuestions: totalAnswered,
-        userId: user?.id,
-        cardReviews: reviewsToSend,
-        reviews: reviewsToSend,
-      };
-
+      // 1. Fetch Due Cards (Primary API: GET /api/study/due)
+      let cardsResponse = null;
       try {
-        await api.post("/study/complete", payload);
-      } catch (postErr) {
-        await api.post("/study-sessions", payload);
+        if (activeDeckId && activeDeckId !== "due") {
+          cardsResponse = await getDueCards(activeDeckId);
+        } else {
+          cardsResponse = await getDueCards();
+        }
+      } catch (dueErr) {
+        console.warn("getDueCards call failed, attempting fallback:", dueErr);
+        // Fallback to deck cards if specific deck requested and due API threw 404
+        if (activeDeckId && activeDeckId !== "due") {
+          const fallbackRes = await api.get(`/decks/${activeDeckId}/cards`);
+          cardsResponse = fallbackRes;
+        } else {
+          throw dueErr;
+        }
       }
+
+      const rawCards = Array.isArray(cardsResponse?.data)
+        ? cardsResponse.data
+        : cardsResponse?.data?.cards || cardsResponse?.data?.flashcards || [];
+
+      setDueCards(rawCards);
+
+      // 2. Fetch User Retention Metrics for real New vs Review breakdown & Review schedules
+      let metrics = [];
+      try {
+        const retRes = await api.get("/retention");
+        metrics = Array.isArray(retRes?.data) ? retRes.data : [];
+        setUserMetrics(metrics);
+      } catch (retErr) {
+        metrics = [];
+      }
+
+      // 3. Fetch User Study Sessions for Real Study History
+      let sessions = [];
+      try {
+        const sessRes = await getUserStudySessions();
+        sessions = Array.isArray(sessRes?.data) ? sessRes.data : [];
+      } catch (sessErr) {
+        try {
+          const fallbackSess = await getStudySessions();
+          const allSess = Array.isArray(fallbackSess?.data) ? fallbackSess.data : [];
+          sessions = allSess.filter((s) => {
+            if (!s?.user) return true;
+            if (userId && s.user.id === userId) return true;
+            if (authUser?.username && s.user.username === authUser.username) return true;
+            return false;
+          });
+        } catch (e) {
+          sessions = [];
+        }
+      }
+      setPastSessions(sessions);
+      try {
+        dispatch(setStudySessionsAction(sessions));
+      } catch (e) {}
+
+      // 4. Resolve Deck and Language Track Information
+      let resolvedDeck = null;
+      if (activeDeckId && activeDeckId !== "due") {
+        try {
+          const deckRes = await api.get(`/decks/${activeDeckId}`);
+          resolvedDeck = deckRes?.data || null;
+          setDeck(resolvedDeck);
+          try {
+            if (resolvedDeck) dispatch(setSelectedDeck(resolvedDeck));
+          } catch (e) {}
+        } catch (deckErr) {
+          resolvedDeck = selectedDeck || null;
+          setDeck(resolvedDeck);
+        }
+      }
+
+      // Determine Language & Difficulty from real data
+      let resolvedLang = "";
+      let resolvedDiff = "";
+
+      if (resolvedDeck?.language) {
+        resolvedLang = resolvedDeck.language.name || resolvedDeck.language.targetLanguage || "";
+        resolvedDiff = resolvedDeck.language.difficultyLevel || resolvedDeck.difficultyLevel || "";
+      } else if (resolvedDeck?.languageName) {
+        resolvedLang = resolvedDeck.languageName;
+        resolvedDiff = resolvedDeck.difficultyLevel || "";
+      }
+
+      if (!resolvedLang && rawCards.length > 0) {
+        const firstCard = rawCards[0];
+        const cardDeck = firstCard.deck || firstCard.card?.deck;
+        if (cardDeck?.language) {
+          resolvedLang = cardDeck.language.name || "";
+          resolvedDiff = cardDeck.language.difficultyLevel || "";
+        }
+        if (!resolvedDiff && firstCard.difficultyRating) {
+          resolvedDiff = firstCard.difficultyRating;
+        }
+      }
+
+      if (!resolvedLang) {
+        try {
+          const langRes = await api.get("/languages");
+          const languagesList = Array.isArray(langRes?.data) ? langRes.data : [];
+          if (languagesList.length > 0) {
+            resolvedLang = languagesList[0].name || "French";
+            resolvedDiff = languagesList[0].difficultyLevel || "Beginner";
+          }
+        } catch (langErr) {}
+      }
+
+      setTrackInfo({
+        language: resolvedLang || "French",
+        difficulty: resolvedDiff || "Beginner",
+      });
+
     } catch (err) {
-      console.error("Study session submission failed:", err);
-
-      setError(
-        err.response?.data?.message ||
-          "Score could not be submitted."
+      console.error("Failed to load study page data:", err);
+      const status = err?.response?.status;
+      if (status === 401) {
+        // Handled by api interceptor
+        return;
+      }
+      setPageError(
+        err?.response?.data?.message ||
+        "Unable to load your study session."
       );
+      try {
+        dispatch(setStudyErrorAction("Unable to load your study session."));
+      } catch (e) {}
     } finally {
-      setSubmitting(false);
+      setLoading(false);
+      try {
+        dispatch(setStudyLoadingAction(false));
+      } catch (e) {}
     }
-  };
+  }, [deckId, selectedDeck, userId, authUser?.username, dispatch]);
 
-  const handleAnswer = (difficulty) => {
-    const isCorrect =
-      difficulty === "good" ||
-      difficulty === "easy";
+  useEffect(() => {
+    loadStudyPageData();
+  }, [loadStudyPageData]);
 
-    const currentCard = flashcards[currentIndex];
-    const cardId = currentCard?.id || currentCard?.card?.id;
-    const reviewItem = {
-      flashcardId: cardId,
-      cardId: cardId,
-      isCorrect: isCorrect,
-      correct: isCorrect,
-      rating: difficulty,
+  // Real New Cards vs Review Cards classification
+  const metricsMap = React.useMemo(() => {
+    const map = {};
+    userMetrics.forEach((m) => {
+      const cardId = m.flashcard?.id || m.flashcardId;
+      if (cardId) map[cardId] = m;
+    });
+    return map;
+  }, [userMetrics]);
+
+  const newCardsCount = React.useMemo(() => {
+    return dueCards.filter((c) => {
+      const id = c.id || c.card?.id;
+      const m = metricsMap[id];
+      if (!m) return true; // never reviewed
+      return (m.repetitionCount || 0) === 0 || (c.reviewCount || 0) === 0;
+    }).length;
+  }, [dueCards, metricsMap]);
+
+  const reviewCardsCount = Math.max(0, dueCards.length - newCardsCount);
+  const estimatedTimeMinutes = dueCards.length > 0 ? Math.max(1, Math.round(dueCards.length * 0.5)) : 0;
+
+  // Real upcoming reviews grouping
+  const upcomingReviews = React.useMemo(() => {
+    const now = new Date();
+    const tomorrowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const in3DaysEnd = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+
+    let dueNowCount = dueCards.length;
+    let dueTomorrowCount = 0;
+    let laterCount = 0;
+
+    userMetrics.forEach((m) => {
+      if (!m.nextReviewDate) return;
+      const rDate = Array.isArray(m.nextReviewDate)
+        ? new Date(m.nextReviewDate[0], m.nextReviewDate[1] - 1, m.nextReviewDate[2])
+        : new Date(m.nextReviewDate);
+
+      if (rDate <= now) {
+        // already counted in dueNow
+      } else if (rDate <= tomorrowEnd) {
+        dueTomorrowCount++;
+      } else {
+        laterCount++;
+      }
+    });
+
+    return {
+      dueNow: dueNowCount,
+      dueTomorrow: dueTomorrowCount,
+      later: laterCount,
+      hasFutureData: dueTomorrowCount > 0 || laterCount > 0,
     };
-    const updatedReviews = [...cardReviews, reviewItem];
-    setCardReviews(updatedReviews);
+  }, [dueCards.length, userMetrics]);
 
-    const newScore = isCorrect ? score + 1 : score;
-    const newAnswered = answered + 1;
-
-    setScore(newScore);
-    setAnswered(newAnswered);
-    setShowAnswer(false);
-
-    if (currentIndex + 1 >= flashcards.length) {
-      setCompleted(true);
-      submitScore(newScore, newAnswered, updatedReviews);
-      return;
-    }
-
-    setCurrentIndex((index) => index + 1);
-  };
-
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((index) => index - 1);
-      setShowAnswer(false);
-    }
-  };
-
-  const handleNext = () => {
-    if (currentIndex + 1 < flashcards.length) {
-      setCurrentIndex((index) => index + 1);
-      setShowAnswer(false);
-    } else {
-      setCompleted(true);
-      submitScore(score, answered, cardReviews);
-    }
-  };
-
-  const handleRestart = () => {
+  // Start Study Session Handler
+  const handleStartStudy = () => {
+    if (dueCards.length === 0) return;
     setCurrentIndex(0);
+    setShowAnswer(false);
     setScore(0);
     setAnswered(0);
     setCardReviews([]);
-    setShowAnswer(false);
-    setCompleted(false);
-    setError("");
+    setRatingError("");
+    setCompletionError("");
+    setSessionResult(null);
+    setViewMode("studying");
+
+    try {
+      dispatch(
+        setCurrentSession({
+          deckId: deck?.id || null,
+          totalCards: dueCards.length,
+          startTime: new Date().toISOString(),
+        })
+      );
+    } catch (e) {}
   };
 
-  // LOADING
+  // Pronunciation with browser SpeechSynthesis
+  const handlePronounce = (text) => {
+    if (!text || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const langLower = (trackInfo.language || "").toLowerCase();
+      if (langLower.includes("fr")) utterance.lang = "fr-FR";
+      else if (langLower.includes("es")) utterance.lang = "es-ES";
+      else if (langLower.includes("de")) utterance.lang = "de-DE";
+      else if (langLower.includes("it")) utterance.lang = "it-IT";
+      else if (langLower.includes("ta")) utterance.lang = "ta-IN";
+      else utterance.lang = "en-US";
+
+      utterance.rate = 0.9;
+      setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      setIsSpeaking(false);
+    }
+  };
+
+  // Submit Final Session Result (Primary completion API: POST /api/study/complete)
+  const submitFinalSession = async (finalCorrect, finalTotal, allReviews) => {
+    setSubmittingCompletion(true);
+    setCompletionError("");
+
+    const targetDeckId = deckId || deck?.id || localStorage.getItem("selectedDeckId");
+    const isDueMode = !targetDeckId || String(targetDeckId) === "due";
+    const reviewed = finalTotal;
+    const correct = finalCorrect;
+    const incorrect = Math.max(0, reviewed - correct);
+    const accuracy = reviewed > 0 ? (correct / reviewed) * 100 : 0;
+
+    const payload = {
+      deckId: isDueMode ? null : Number(targetDeckId),
+      totalCardsReviewed: reviewed,
+      cardsReviewed: reviewed,
+      totalQuestions: reviewed,
+      correctAnswers: correct,
+      score: correct,
+      incorrectAnswers: incorrect,
+      accuracyRate: Math.round(accuracy * 10) / 10,
+      userId: userId || null,
+      cardReviews: allReviews,
+      reviews: allReviews,
+    };
+
+    try {
+      let response = null;
+      try {
+        response = await completeStudy(payload);
+      } catch (firstErr) {
+        response = await api.post("/study-sessions", payload);
+      }
+
+      const savedSession = response?.data || {};
+      const officialResult = {
+        cardsReviewed: savedSession.cardsReviewed ?? savedSession.totalCardsReviewed ?? reviewed,
+        correctAnswers: savedSession.correctAnswers ?? savedSession.score ?? correct,
+        incorrectAnswers: savedSession.incorrectAnswers ?? incorrect,
+        accuracyRate: savedSession.accuracyRate !== undefined && savedSession.accuracyRate !== null
+          ? Math.round(savedSession.accuracyRate)
+          : Math.round(accuracy),
+      };
+
+      setSessionResult(officialResult);
+      try {
+        dispatch(setStudyResultAction(officialResult));
+      } catch (e) {}
+
+    } catch (err) {
+      console.error("Session completion submission failed:", err);
+      // Fall back to client calculation if network failed at the final step so user doesn't lose completion
+      setSessionResult({
+        cardsReviewed: reviewed,
+        correctAnswers: correct,
+        incorrectAnswers: incorrect,
+        accuracyRate: Math.round(accuracy),
+      });
+      setCompletionError("Unable to complete your study session on server.");
+    } finally {
+      setSubmittingCompletion(false);
+      setViewMode("completed");
+    }
+  };
+
+  // SRS Rating Selection Handler (Sections 11, 12, 13, 15, 16)
+  const handleRatingSubmit = async (rating) => {
+    if (submittingRating) return; // Prevent double submission
+
+    setSubmittingRating(true);
+    setRatingError("");
+    setPendingRating(rating);
+
+    const isCorrect = rating === "good" || rating === "easy";
+    const currentCard = dueCards[currentIndex];
+    const cardId = currentCard?.id || currentCard?.card?.id;
+
+    // Build review item conforming to CardReviewDto
+    const reviewItem = {
+      flashcardId: cardId,
+      cardId: cardId,
+      rating: rating,
+      isCorrect: isCorrect,
+      correct: isCorrect,
+      quality: rating === "easy" ? 5 : rating === "good" ? 4 : rating === "hard" ? 3 : 1,
+      userId: userId || null,
+    };
+
+    try {
+      // 1. Send rating to backend SRS (POST /api/study/review)
+      const reviewRes = await reviewFlashcard(cardId, isCorrect, rating);
+      const updatedMetric = reviewRes?.data;
+
+      // Update local metrics map so mastery badges reflect immediately
+      if (updatedMetric && cardId) {
+        setUserMetrics((prev) => {
+          const filtered = prev.filter((m) => (m.flashcard?.id || m.flashcardId) !== cardId);
+          return [...filtered, updatedMetric];
+        });
+      }
+
+      // 2. Update progress counts
+      const nextScore = isCorrect ? score + 1 : score;
+      const nextAnswered = answered + 1;
+      const updatedReviews = [...cardReviews, reviewItem];
+
+      setScore(nextScore);
+      setAnswered(nextAnswered);
+      setCardReviews(updatedReviews);
+
+      // 3. Move to next card or complete session
+      if (currentIndex + 1 >= dueCards.length) {
+        // Last card completed -> submit overall session
+        await submitFinalSession(nextScore, nextAnswered, updatedReviews);
+      } else {
+        // Reset card UI for next card
+        setCurrentIndex((prev) => prev + 1);
+        setShowAnswer(false);
+      }
+    } catch (err) {
+      console.error("SRS rating update failed:", err);
+      // Keep current card visible, re-enable buttons, show error, allow Retry
+      setRatingError("Unable to save your review.");
+    } finally {
+      setSubmittingRating(false);
+      setPendingRating(null);
+    }
+  };
+
+  // Keyboard accessibility for study workspace (Section 25)
+  useEffect(() => {
+    if (viewMode !== "studying" || loading) return;
+
+    const handleKeyDown = (e) => {
+      // Do not trigger if typing in an input
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+
+      if (!showAnswer) {
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          setShowAnswer(true);
+        }
+      } else if (!submittingRating) {
+        if (e.key === "1") {
+          e.preventDefault();
+          handleRatingSubmit("again");
+        } else if (e.key === "2") {
+          e.preventDefault();
+          handleRatingSubmit("hard");
+        } else if (e.key === "3") {
+          e.preventDefault();
+          handleRatingSubmit("good");
+        } else if (e.key === "4") {
+          e.preventDefault();
+          handleRatingSubmit("easy");
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [viewMode, showAnswer, submittingRating, currentIndex, dueCards.length]);
+
+  // Restart Study Session
+  const handleRestart = () => {
+    loadStudyPageData();
+    setViewMode("overview");
+  };
+
+  // =========================================================
+  // 1. LOADING STATE (SECTION 23 - SKELETON LOADERS)
+  // =========================================================
   if (loading) {
     return (
-      <main className="study-now-page">
-        <div className="study-now-container">
-          <div className="study-now-loading">
-            <div className="study-now-spinner" />
-            <p>Loading study session...</p>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  // ERROR OR DECK SELECTION
-  if (error && flashcards.length === 0) {
-    const isSelectionMode = error === "Select a deck to start studying.";
-
-    return (
-      <main className="study-now-page">
-        <div className="study-now-container">
-          <button
-            type="button"
-            className="study-now-back-button"
-            onClick={() => navigate("/decks")}
-          >
-            ← Back to Decks
-          </button>
-
-          <div className="study-now-error-card">
-            <div className="study-now-error-icon">
-              {isSelectionMode ? "📚" : "!"}
-            </div>
-            <h2>
-              {isSelectionMode
-                ? "Select a deck to start studying."
-                : "Unable to Load Study Session"}
-            </h2>
-            {!isSelectionMode && <p>{error}</p>}
-            {isSelectionMode && (
-              <p>Please select a deck below or return to decks to start studying.</p>
-            )}
-
-            <button
-              type="button"
-              className="study-now-primary-button"
-              onClick={() => navigate("/decks")}
-            >
-              Back to Decks
-            </button>
-
-            {isSelectionMode && availableDecks.length > 0 && (
-              <div className="study-available-decks-section">
-                <h3>Available Decks</h3>
-                <div className="study-available-decks-grid">
-                  {availableDecks.map((d) => (
-                    <div key={d.id} className="study-deck-choice-card">
-                      <div className="study-deck-choice-info">
-                        <h4>{d.title}</h4>
-                        {d.description && <p>{d.description}</p>}
-                      </div>
-                      <button
-                        type="button"
-                        className="study-deck-button"
-                        onClick={() => {
-                          try {
-                            dispatch(setSelectedDeck(d));
-                          } catch (e) {}
-                          localStorage.setItem("selectedDeckId", String(d.id));
-                          navigate(`/study/${d.id}`);
-                        }}
-                      >
-                        ▶ Study Now
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  // EMPTY DECK
-  if (flashcards.length === 0) {
-    return (
-      <main className="study-now-page">
-        <div className="study-now-container">
-          <button
-            type="button"
-            className="study-now-back-button"
-            onClick={() => navigate("/decks")}
-          >
-            ← Back to Decks
-          </button>
-
-          <div className="study-now-header">
+      <div
+        className="cinematic-study-layout study-now-page"
+        style={{ backgroundImage: `url(${mountainLakeBg})` }}
+      >
+        <div className="study-cinematic-overlay" aria-hidden="true" />
+        <main className="study-main-content study-now-container">
+          <div className="study-page-header">
             <div>
-              <h1>{deck?.title || "Study Session"}</h1>
-              <p>{deck?.description || "Study your flashcards and strengthen your memory."}</p>
+              <div className="skeleton-pulse skeleton-header-title" />
+              <div className="skeleton-pulse skeleton-header-sub" />
             </div>
-
-            <span className="study-now-badge">STUDY MODE</span>
           </div>
+          <div className="skeleton-pulse skeleton-overview-card" />
+          <div className="study-overview-secondary-grid">
+            <div className="skeleton-pulse skeleton-secondary-card" />
+            <div className="skeleton-pulse skeleton-secondary-card" />
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-          <div className="study-now-progress-card">
-            <div className="study-now-progress-top">
-              <div>
-                <span>Current Card</span>
-                <strong>0</strong>
-              </div>
-
-              <div className="study-now-progress-count">
-                0 / 0
-              </div>
+  // =========================================================
+  // 2. ERROR STATE (SECTION 22)
+  // =========================================================
+  if (pageError && dueCards.length === 0) {
+    return (
+      <div
+        className="cinematic-study-layout study-now-page"
+        style={{ backgroundImage: `url(${mountainLakeBg})` }}
+      >
+        <div className="study-cinematic-overlay" aria-hidden="true" />
+        <main className="study-main-content study-now-container">
+          <div className="study-empty-card study-now-error-card">
+            <div className="empty-state-icon-circle study-now-error-icon" style={{ borderColor: "#EF4444" }}>
+              <span style={{ fontSize: "28px", color: "#EF4444" }}>⚠️</span>
             </div>
+            <h2>Unable to load your study session.</h2>
+            <p>{pageError}</p>
+            <div className="empty-state-actions">
+              <button
+                type="button"
+                className="study-btn-primary study-now-primary-button"
+                onClick={loadStudyPageData}
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                className="study-btn-secondary study-now-back-button"
+                onClick={() => navigate("/dashboard")}
+              >
+                Back to Dashboard
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-            <div className="study-now-progress-bar">
+  // =========================================================
+  // 3. STUDY WORKSPACE STATE (SECTIONS 7 - 16)
+  // =========================================================
+  if (viewMode === "studying" && dueCards.length > 0) {
+    const currentCard = dueCards[currentIndex] || {};
+    const cardId = currentCard.id || currentCard.card?.id;
+    const frontText = getFrontText(currentCard);
+    const backText = getBackText(currentCard);
+    const pronunciation = getPronunciation(currentCard);
+    const example = getExample(currentCard);
+    const cardNumber = currentIndex + 1;
+    const totalCount = dueCards.length;
+    const progressPct = totalCount > 0 ? ((cardNumber) / totalCount) * 100 : 0;
+
+    const existingMetric = metricsMap[cardId];
+    const rawMastery = existingMetric?.masteryLevel || (existingMetric ? "LEARNING" : "NEW");
+    const masteryLabel = rawMastery.toUpperCase();
+
+    return (
+      <div
+        className="cinematic-study-layout study-now-page"
+        style={{ backgroundImage: `url(${mountainLakeBg})` }}
+      >
+        <div className="study-cinematic-overlay" aria-hidden="true" />
+
+        <main className="study-main-content study-now-container">
+          <div className="study-workspace-container">
+
+            {/* TOP CONTROLS & PROGRESS HEADER */}
+            <header className="workspace-nav-bar study-now-topbar">
+              <button
+                type="button"
+                className="workspace-exit-btn study-now-back-button"
+                onClick={() => setViewMode("overview")}
+                aria-label="Back to Overview"
+              >
+                <span>←</span>
+                <span>{isTamil ? "மீளாய்வுக் கண்ணோட்டம்" : "Exit Review"}</span>
+              </button>
+
+              <div className="workspace-deck-title study-now-header">
+                <span>{deck?.title || trackInfo.language}</span>
+                <span className="study-difficulty-pill study-now-badge">
+                  {trackInfo.difficulty}
+                </span>
+              </div>
+
+              <div className="workspace-counter-pill study-now-progress-count" aria-live="polite">
+                {cardNumber} / {totalCount}
+              </div>
+            </header>
+
+            {/* PROGRESS BAR (SECTION 14) */}
+            <div className="workspace-progress-track study-now-progress-bar" role="progressbar" aria-valuenow={cardNumber} aria-valuemin="1" aria-valuemax={totalCount}>
               <div
-                className="study-now-progress-fill"
-                style={{ width: "0%" }}
+                className="workspace-progress-fill study-now-progress-fill"
+                style={{ width: `${progressPct}%` }}
               />
             </div>
 
-            <div className="study-now-progress-bottom">
-              <span>No cards available</span>
-              <span>0% complete</span>
+            {/* FLASHCARD WORKSPACE STAGE (SECTIONS 8, 9, 10) */}
+            <section
+              className={`study-flashcard-stage study-now-flashcard ${showAnswer ? "revealed" : ""}`}
+              aria-label={`Flashcard ${cardNumber} of ${totalCount}`}
+            >
+              {/* Card Meta Indicator */}
+              <div className="flashcard-top-indicator-row study-now-card-header">
+                <span className="flashcard-stage-badge">
+                  {trackInfo.language.toUpperCase()} · CARD {String(cardNumber).padStart(2, "0")}
+                </span>
+
+                <span
+                  className={`flashcard-mastery-tag ${
+                    masteryLabel === "MASTERED" ? "mastered" : masteryLabel === "NEW" ? "new" : "learning"
+                  }`}
+                >
+                  {masteryLabel}
+                </span>
+              </div>
+
+              {/* Front Content (Question / Term) */}
+              <div className="flashcard-front-content study-now-card-content">
+                <h2 className="flashcard-main-word study-now-front">
+                  {frontText || "No content"}
+                </h2>
+
+                <button
+                  type="button"
+                  className={`flashcard-audio-btn ${isSpeaking ? "speaking" : ""}`}
+                  onClick={() => handlePronounce(frontText)}
+                  title="Listen to pronunciation"
+                  aria-label="Listen to pronunciation"
+                >
+                  🔊
+                </button>
+
+                <p className="flashcard-recall-prompt study-now-hint">
+                  {!showAnswer
+                    ? (isTamil ? "விடையை வெளிப்படுத்தும் முன் நினைவில் கொண்டுவர முயற்சிக்கவும்." : "What does this mean? Think before revealing.")
+                    : (isTamil ? "இந்த அட்டை உங்களுக்கு எவ்வாறு தெரிந்தது?" : "How well did you know this?")}
+                </p>
+              </div>
+
+              {/* Show Answer Action (Hidden after reveal) */}
+              {!showAnswer && (
+                <button
+                  type="button"
+                  className="flashcard-show-answer-btn study-now-show-answer"
+                  onClick={() => setShowAnswer(true)}
+                  aria-label="Show Answer"
+                >
+                  <span>👁 {isTamil ? "விடையைக் காட்டு" : "Show Answer"}</span>
+                  <span className="shortcut-kbd">Space</span>
+                </button>
+              )}
+
+              {/* Answer Reveal Section (Section 9) */}
+              {showAnswer && (
+                <div className="flashcard-answer-revealed-section study-now-answer animate-reveal">
+                  <span className="answer-badge-label">
+                    {isTamil ? "பதில்" : "ANSWER"}
+                  </span>
+
+                  <h3 className="flashcard-back-word">
+                    {backText || "No translation"}
+                  </h3>
+
+                  {pronunciation && (
+                    <p className="flashcard-pronunciation-text study-now-pronunciation">
+                      <span>🗣</span>
+                      <span>[{pronunciation}]</span>
+                    </p>
+                  )}
+
+                  {example && (
+                    <blockquote className="flashcard-example-box study-now-example">
+                      "{example}"
+                    </blockquote>
+                  )}
+                </div>
+              )}
+
+              {/* Rating Actions (Sections 11, 12, 16) */}
+              {showAnswer && (
+                <div className="study-srs-rating-container study-now-actions">
+                  <span className="srs-prompt-text">
+                    {isTamil ? "உங்கள் நினைவாற்றல் எவ்வாறு இருந்தது?" : "How well did you know this?"}
+                  </span>
+
+                  {ratingError && (
+                    <div className="rating-error-banner" role="alert">
+                      <span>{ratingError}</span>
+                      <button
+                        type="button"
+                        className="rating-retry-btn"
+                        onClick={() => handleRatingSubmit(pendingRating || "again")}
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="srs-rating-buttons-grid study-now-rating-actions">
+                    {/* Button 1: Again */}
+                    <button
+                      type="button"
+                      className="srs-btn srs-btn-again study-now-again"
+                      onClick={() => handleRatingSubmit("again")}
+                      disabled={submittingRating}
+                      aria-label="Again: I didn't remember"
+                    >
+                      <span className="srs-btn-name">Again</span>
+                      <span className="srs-btn-desc">I didn't remember.</span>
+                      <span className="srs-btn-key shortcut-kbd">1</span>
+                    </button>
+
+                    {/* Button 2: Hard */}
+                    <button
+                      type="button"
+                      className="srs-btn srs-btn-hard"
+                      onClick={() => handleRatingSubmit("hard")}
+                      disabled={submittingRating}
+                      aria-label="Hard: I remembered, but it was difficult"
+                    >
+                      <span className="srs-btn-name">Hard</span>
+                      <span className="srs-btn-desc">Remembered with difficulty.</span>
+                      <span className="srs-btn-key shortcut-kbd">2</span>
+                    </button>
+
+                    {/* Button 3: Good */}
+                    <button
+                      type="button"
+                      className="srs-btn srs-btn-good study-now-easy"
+                      onClick={() => handleRatingSubmit("good")}
+                      disabled={submittingRating}
+                      aria-label="Good: I remembered normally"
+                    >
+                      <span className="srs-btn-name">Good</span>
+                      <span className="srs-btn-desc">Remembered normally.</span>
+                      <span className="srs-btn-key shortcut-kbd">3</span>
+                    </button>
+
+                    {/* Button 4: Easy */}
+                    <button
+                      type="button"
+                      className="srs-btn srs-btn-easy"
+                      onClick={() => handleRatingSubmit("easy")}
+                      disabled={submittingRating}
+                      aria-label="Easy: I remembered very easily"
+                    >
+                      <span className="srs-btn-name">Easy</span>
+                      <span className="srs-btn-desc">Remembered very easily.</span>
+                      <span className="srs-btn-key shortcut-kbd">4</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // =========================================================
+  // 4. SESSION COMPLETION SCREEN (SECTIONS 17, 18)
+  // =========================================================
+  if (viewMode === "completed") {
+    const totalReviewed = sessionResult?.cardsReviewed ?? dueCards.length;
+    const correctCount = sessionResult?.correctAnswers ?? score;
+    const incorrectCount = sessionResult?.incorrectAnswers ?? Math.max(0, totalReviewed - correctCount);
+    const accuracy = sessionResult?.accuracyRate !== undefined
+      ? sessionResult.accuracyRate
+      : (totalReviewed > 0 ? Math.round((correctCount / totalReviewed) * 100) : 0);
+
+    return (
+      <div
+        className="cinematic-study-layout study-now-page"
+        style={{ backgroundImage: `url(${mountainLakeBg})` }}
+      >
+        <div className="study-cinematic-overlay" aria-hidden="true" />
+
+        <main className="study-main-content study-now-container">
+          <div className="study-complete-container">
+            <div className="study-complete-glass-card study-now-complete-card">
+              <div className="complete-glow-blob" aria-hidden="true" />
+
+              <div className="complete-trophy-orb study-now-complete-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.45 1-1 1H7" />
+                  <path d="M14 14.66V17c0 .55.45 1 1 1h2" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </div>
+
+              <span className="complete-kicker study-now-badge completed">
+                GREAT WORK!
+              </span>
+
+              <h1 className="complete-title">
+                Session Complete
+              </h1>
+
+              <span className="complete-cards-reviewed">
+                {totalReviewed} / {totalReviewed} Cards Reviewed
+              </span>
+
+              {completionError && (
+                <div className="rating-error-banner" role="alert" style={{ margin: "8px 0" }}>
+                  <span>{completionError}</span>
+                  <button
+                    type="button"
+                    className="rating-retry-btn"
+                    onClick={() => submitFinalSession(score, answered, cardReviews)}
+                    disabled={submittingCompletion}
+                  >
+                    {submittingCompletion ? "Saving..." : "Retry Save"}
+                  </button>
+                </div>
+              )}
+
+              {/* Metrics Grid */}
+              <div className="complete-stats-row study-now-results">
+                <div className="complete-stat-box highlight study-now-result-box highlight">
+                  <strong>{accuracy}%</strong>
+                  <span>Accuracy</span>
+                </div>
+
+                <div className="complete-stat-box success study-now-result-box">
+                  <strong>{correctCount}</strong>
+                  <span>Correct</span>
+                </div>
+
+                <div className="complete-stat-box warn study-now-result-box">
+                  <strong>{incorrectCount}</strong>
+                  <span>Incorrect</span>
+                </div>
+              </div>
+
+              {/* Navigation CTAs */}
+              <div className="complete-action-buttons study-now-complete-actions">
+                <button
+                  type="button"
+                  className="study-btn-primary study-now-primary-button"
+                  onClick={() => navigate("/dashboard")}
+                  aria-label="Back to Dashboard"
+                >
+                  <span>Back to Dashboard</span>
+                  <span>→</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="study-btn-secondary study-now-secondary-button"
+                  onClick={handleRestart}
+                  aria-label="Study Again"
+                >
+                  <span>Study Again</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // =========================================================
+  // 5. DEFAULT OVERVIEW STATE (SECTIONS 4, 5, 19, 20, 21)
+  // =========================================================
+  return (
+    <div
+      className="cinematic-study-layout study-now-page"
+      style={{ backgroundImage: `url(${mountainLakeBg})` }}
+    >
+      <div className="study-cinematic-overlay" aria-hidden="true" />
+
+      <main className="study-main-content study-now-container">
+
+        {/* 1. STUDY HEADER (SECTION 4) */}
+        <header className="study-page-header study-now-header">
+          <div className="study-header-left">
+            <div className="study-header-track-row">
+              <span className="study-track-pill">
+                <span className="study-track-dot" />
+                {trackInfo.language}
+              </span>
+              <span className="study-difficulty-pill">
+                {trackInfo.difficulty}
+              </span>
+            </div>
+
+            <h1 className="study-page-title">
+              Study
+            </h1>
+
+            <p className="study-page-subtitle">
+              Ready for your daily review?
+            </p>
+
+            <div className="study-header-due-badge">
+              <span>Today</span>
+              <span>•</span>
+              <span className="study-header-due-count">
+                {dueCards.length} {dueCards.length === 1 ? "card" : "cards"} due
+              </span>
             </div>
           </div>
 
-          <section className="study-now-flashcard">
-            <div className="study-now-card-header">
-              <span>FLASHCARD</span>
-              <span>01</span>
-            </div>
-
-            <div className="study-now-card-content">
-              <div className="study-now-question-number">
-                Q1
-              </div>
-
-              <div className="study-now-label">
-                FLASHCARD
-              </div>
-
-              <h2 className="study-now-front">
-                {deckId === "due" || deck?.id === "due"
-                  ? (isTamil ? "மீளாய்வு செய்ய அட்டைகள் இல்லை" : "No cards due for review")
-                  : "No flashcards available"}
-              </h2>
-
-              <p className="study-now-empty-text">
-                {deckId === "due" || deck?.id === "due"
-                  ? (isTamil ? "அனைத்து அட்டைகளும் புதுப்பிக்கப்பட்டுள்ளன!" : "All cards are up to date! Great job staying on track with your reviews.")
-                  : "Add flashcards to this deck before starting the study session."}
-              </p>
-            </div>
-
-            <div className="study-now-actions">
+          <div className="study-header-actions">
+            {dueCards.length > 0 && (
               <button
                 type="button"
-                className="study-now-primary-button"
-                onClick={() => navigate("/decks")}
+                className="study-btn-primary study-now-primary-button"
+                onClick={handleStartStudy}
+                aria-label="Start Study"
               >
-                ← Back to Decks
+                <span>Start Study</span>
+                <span>→</span>
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* 2. TODAY'S STUDY OVERVIEW OR EMPTY STATE (SECTIONS 5 & 21) */}
+        {dueCards.length > 0 ? (
+          <section className="today-study-overview-card" aria-label="Today's Study Overview">
+            <div className="overview-ambient-glow" aria-hidden="true" />
+
+            <div className="overview-header">
+              <div>
+                <span className="overview-badge">
+                  <span>⚡</span>
+                  <span>SPACED REPETITION WORKSPACE</span>
+                </span>
+                <h2 className="overview-title">
+                  Today's Study
+                </h2>
+              </div>
+            </div>
+
+            <div className="overview-main-metric">
+              <span className="overview-main-count">{dueCards.length}</span>
+              <span>cards ready for review</span>
+            </div>
+
+            {/* Classification & Estimated Time */}
+            <div className="overview-breakdown-grid">
+              <div className="overview-stat-tile">
+                <span className="overview-stat-label">New Cards</span>
+                <span className="overview-stat-value cyan">{newCardsCount}</span>
+              </div>
+
+              <div className="overview-stat-tile">
+                <span className="overview-stat-label">Review Cards</span>
+                <span className="overview-stat-value purple">{reviewCardsCount}</span>
+              </div>
+
+              {estimatedTimeMinutes > 0 && (
+                <div className="overview-stat-tile">
+                  <span className="overview-stat-label">Estimated Time</span>
+                  <span className="overview-stat-value amber">~{estimatedTimeMinutes} min</span>
+                </div>
+              )}
+            </div>
+
+            <div className="overview-footer">
+              <p className="overview-tip-text">
+                Strengthen long-term memory through active recall. Rate honestly to allow the SRS engine to calibrate review intervals.
+              </p>
+
+              <button
+                type="button"
+                className="study-btn-primary"
+                onClick={handleStartStudy}
+                aria-label="Start Review"
+              >
+                <span>Start Review</span>
+                <span>→</span>
               </button>
             </div>
           </section>
-        </div>
-      </main>
-    );
-  }
-
-  // COMPLETED
-  if (completed) {
-    const percentage =
-      flashcards.length > 0
-        ? Math.round((score / flashcards.length) * 100)
-        : 0;
-
-    return (
-      <main className="study-now-page">
-        <div className="study-now-container">
-          <button
-            type="button"
-            className="study-now-back-button"
-            onClick={() => navigate("/decks")}
-          >
-            ← Back to Decks
-          </button>
-
-          <div className="study-now-complete-card">
-            <div className="study-now-complete-icon">
-              ✓
+        ) : (
+          /* EMPTY STATE (SECTION 21) */
+          <section className="study-empty-card" aria-label="No Reviews Due">
+            <div className="empty-state-icon-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
             </div>
 
-            <span className="study-now-badge completed">
-              SESSION COMPLETE
-            </span>
-
-            <h1>Study Session Complete!</h1>
-
+            <h2>You're all caught up!</h2>
             <p>
-              You completed all the flashcards in this study session.
+              No reviews are due right now. Come back later for more practice or explore decks to add more cards.
             </p>
 
-            <div className="study-now-results">
-              <div className="study-now-result-box">
-                <strong>{score}</strong>
-                <span>Known: {score}</span>
-              </div>
-
-              <div className="study-now-result-box">
-                <strong>{flashcards.length - score}</strong>
-                <span>Need Practice: {flashcards.length - score}</span>
-              </div>
-
-              <div className="study-now-result-box highlight">
-                <strong>{percentage}%</strong>
-                <span>Accuracy: {percentage}%</span>
-              </div>
-            </div>
-
-            {submitting && (
-              <p className="study-now-submitting">
-                Saving your study session...
-              </p>
-            )}
-
-            {error && (
-              <p className="study-now-submit-error">
-                {error}
-              </p>
-            )}
-
-            <div className="study-now-complete-actions">
+            <div className="empty-state-actions">
               <button
                 type="button"
-                className="study-now-secondary-button"
-                onClick={handleRestart}
+                className="study-btn-primary"
+                onClick={() => navigate("/dashboard")}
               >
-                Study Again
+                Back to Dashboard
               </button>
 
               <button
                 type="button"
-                className="study-now-primary-button"
+                className="study-btn-secondary"
                 onClick={() => navigate("/decks")}
               >
-                Back to Decks
+                View Decks
               </button>
             </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
+          </section>
+        )}
 
-  // ACTIVE FLASHCARD
-  const currentCard = flashcards[currentIndex] || {};
-  const frontText = getFrontText(currentCard);
-  const backText = getBackText(currentCard);
-  const totalCards = flashcards.length;
-  const cardNumber = currentIndex + 1;
-  const progress =
-    totalCards > 0
-      ? Math.round(((cardNumber) / totalCards) * 100)
-      : 0;
+        {/* 3. YOUR REVIEWS & RECENT SESSIONS (SECTIONS 19 & 20) */}
+        <section className="study-overview-secondary-grid" aria-label="Reviews and History">
+          {/* YOUR REVIEWS CARD (SECTION 20) */}
+          <div className="secondary-glass-panel">
+            <h3 className="secondary-panel-title">
+              <span>📅</span>
+              <span>Your Reviews</span>
+            </h3>
 
-  return (
-    <main className="study-now-page">
-      <div className="study-now-container">
-
-        {/* TOP BAR / FINISH OPTION */}
-        <div className="study-now-topbar">
-          <button
-            type="button"
-            className="study-now-back-button"
-            onClick={() => navigate("/decks")}
-            aria-label="Back to Decks"
-          >
-            ← {isTamil ? "படிப்புக் தொகுப்புகளுக்குத் திரும்பு" : "Back to Decks"}
-          </button>
-
-          <button
-            type="button"
-            className="study-now-exit-button"
-            onClick={() => navigate("/decks")}
-          >
-            {isTamil ? "முடித்து வெளியேறு" : "Finish & Exit"}
-          </button>
-        </div>
-
-        {/* HEADER */}
-        <div className="study-now-header">
-          <div>
-            <h1>{deck?.title || (isTamil ? "படிப்பு அமர்வு" : "Study Session")}</h1>
-            <p>
-              {deck?.description ||
-                (isTamil
-                  ? "உங்கள் ஃபிளாஷ்கார்டுகளைப் படித்து நினைவாற்றலை வலுப்படுத்துங்கள்."
-                  : "Study your flashcards and strengthen your memory.")}
-            </p>
-          </div>
-
-          <span className="study-now-badge">
-            {isTamil ? "படிப்பு முறை" : "STUDY MODE"}
-          </span>
-        </div>
-
-        {/* PROGRESS INDICATOR */}
-        <div className="study-now-progress-card">
-          <div className="study-now-progress-top">
-            <div>
-              <span>{isTamil ? "தற்போதைய அட்டை" : "Current Card"}</span>
-              <strong>{cardNumber}</strong>
-            </div>
-
-            <div className="study-now-progress-count">
-              {cardNumber} / {totalCards}
-            </div>
-          </div>
-
-          <div className="study-now-progress-bar">
-            <div
-              className="study-now-progress-fill"
-              style={{
-                width: `${(cardNumber / totalCards) * 100}%`,
-              }}
-            />
-          </div>
-
-          <div className="study-now-progress-bottom">
-            <span>
-              {isTamil ? `அட்டை ${cardNumber} / ${totalCards}` : `Card ${cardNumber} of ${totalCards}`}
-            </span>
-
-            <span>
-              {progress}% {isTamil ? "நிறைவுற்றது" : "complete"}
-            </span>
-          </div>
-        </div>
-
-        {/* FLASHCARD WITH 3D FLIP / REVEAL ANIMATION */}
-        <section className={`study-now-flashcard ${showAnswer ? "revealed" : ""}`}>
-          <div className="study-now-card-header">
-            <span>{isTamil ? "ஃபிளாஷ்கார்டு" : "FLASHCARD"}</span>
-            <span>{String(cardNumber).padStart(2, "0")}</span>
-          </div>
-
-          <div className="study-now-card-content">
-            <div className="study-now-question-number">
-              {isTamil ? `கேள்வி #${cardNumber}` : `Question #${cardNumber}`}
-            </div>
-
-            <div className="study-now-label">
-              {isTamil ? "கேள்வி" : "QUESTION"}
-            </div>
-
-            <h2 className="study-now-front">
-              {frontText}
-            </h2>
-
-            {/* SHOW ANSWER BUTTON */}
-            {!showAnswer && (
-              <button
-                type="button"
-                className="study-now-show-answer"
-                onClick={() => setShowAnswer(true)}
-              >
-                <span>👁</span>
-                {isTamil ? "விடையைக் காட்டு" : "Show Answer"}
-              </button>
-            )}
-
-            {/* ANSWER REVEAL */}
-            <div
-              className={`study-now-answer ${showAnswer ? "animate-reveal" : ""}`}
-              style={!showAnswer ? { display: "none" } : undefined}
-              aria-hidden={!showAnswer}
-            >
-              <div className="study-now-label">
-                {isTamil ? "பதில்" : "ANSWER"}
+            <div className="review-schedule-pills">
+              <div className="schedule-pill-item">
+                <span className="schedule-pill-label">Due Now</span>
+                <span className="schedule-pill-count" style={{ color: "#38BDF8" }}>
+                  {upcomingReviews.dueNow}
+                </span>
               </div>
 
-              <p>{backText}</p>
+              {upcomingReviews.hasFutureData && (
+                <>
+                  <div className="schedule-pill-item">
+                    <span className="schedule-pill-label">Due Tomorrow</span>
+                    <span className="schedule-pill-count" style={{ color: "#818CF8" }}>
+                      {upcomingReviews.dueTomorrow}
+                    </span>
+                  </div>
 
-              {(currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide) && (
-                <p className="study-now-pronunciation" style={{ fontSize: "0.95rem", color: "#8b5cf6", marginTop: "8px" }}>
-                  🗣 [{currentCard.pronunciationGuide || currentCard.pronunciation || currentCard.card?.pronunciationGuide}]
-                </p>
-              )}
-
-              {(currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence) && (
-                <p className="study-now-example" style={{ fontSize: "0.9rem", fontStyle: "italic", color: "#6b7280", marginTop: "4px" }}>
-                  "{currentCard.exampleSentence || currentCard.example || currentCard.card?.exampleSentence}"
-                </p>
+                  <div className="schedule-pill-item">
+                    <span className="schedule-pill-label">Later</span>
+                    <span className="schedule-pill-count" style={{ color: "#18C98A" }}>
+                      {upcomingReviews.later}
+                    </span>
+                  </div>
+                </>
               )}
             </div>
           </div>
 
-          {/* RATING & NEXT CONTROLS */}
-          <div className="study-now-actions">
-            {!showAnswer ? (
-              <p className="study-now-hint">
-                {isTamil ? "விடையைப் பார்க்கும் முன் நினைவில் கொண்டுவர முயற்சிக்கவும்." : "Think of the answer before revealing it."}
-              </p>
+          {/* RECENT STUDY SESSIONS TABLE (SECTION 19) */}
+          <div className="secondary-glass-panel">
+            <h3 className="secondary-panel-title">
+              <span>📊</span>
+              <span>Recent Study Sessions</span>
+            </h3>
+
+            {pastSessions.length > 0 ? (
+              <div className="study-history-table-wrapper">
+                <table className="study-history-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Cards</th>
+                      <th>Accuracy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pastSessions.slice(0, 4).map((sess, idx) => {
+                      const rawDate = sess.sessionDate || sess.startTime || sess.createdAt;
+                      let dateStr = "Recent";
+                      if (rawDate) {
+                        const d = Array.isArray(rawDate)
+                          ? new Date(rawDate[0], rawDate[1] - 1, rawDate[2])
+                          : new Date(rawDate);
+                        dateStr = d.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        });
+                      }
+
+                      const cards = sess.cardsReviewed ?? sess.totalCardsReviewed ?? 0;
+                      const acc = sess.accuracyRate !== null && sess.accuracyRate !== undefined
+                        ? Math.round(sess.accuracyRate)
+                        : (cards > 0 ? Math.round(((sess.correctAnswers || 0) / cards) * 100) : 0);
+
+                      return (
+                        <tr key={sess.id || idx}>
+                          <td>{dateStr}</td>
+                          <td>{cards}</td>
+                          <td>
+                            <span
+                              className={`history-accuracy-pill ${
+                                acc >= 80 ? "high" : acc >= 60 ? "med" : "low"
+                              }`}
+                            >
+                              {acc}%
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             ) : (
-              <p className="study-now-hint">
-                {isTamil ? "இந்த அட்டை உங்களுக்குத் தெரிந்ததா?" : "Did you know this card?"}
+              <p className="history-empty-note">
+                Study history is not available yet. Complete your first session above!
               </p>
             )}
-
-            <div
-              className="study-now-rating-actions"
-              style={!showAnswer ? { display: "none" } : undefined}
-              aria-hidden={!showAnswer}
-            >
-              <button
-                type="button"
-                className="study-now-again"
-                onClick={() => handleAnswer("again")}
-                aria-label="Need Review"
-              >
-                {isTamil ? "✕ பயிற்சி தேவை" : "✕ Need Review"}
-                {!isTamil && <span style={{ display: "none" }}>Need Practice</span>}
-              </button>
-
-              <button
-                type="button"
-                className="study-now-easy"
-                onClick={() => handleAnswer("good")}
-                aria-label="I Know"
-              >
-                {isTamil ? "✓ எனக்குத் தெரியும்" : "✓ I Know"}
-              </button>
-            </div>
-          </div>
-
-          {/* PREVIOUS / NEXT CONTROLS */}
-          <div className="study-card-nav-controls">
-            <button
-              type="button"
-              className="study-nav-button prev"
-              onClick={handlePrevious}
-              disabled={currentIndex === 0}
-            >
-              ← {isTamil ? "முந்தையது" : "Previous"}
-            </button>
-
-            <span className="study-nav-indicator">
-              {cardNumber} {isTamil ? "இல்" : "of"} {totalCards}
-            </span>
-
-            <button
-              type="button"
-              className="study-nav-button next"
-              onClick={handleNext}
-            >
-              {currentIndex + 1 === totalCards
-                ? (isTamil ? "முடி →" : "Finish →")
-                : (isTamil ? "அடுத்தது →" : "Next →")}
-            </button>
           </div>
         </section>
 
-        {/* STUDY TIPS */}
-        <div className="study-now-info-grid">
-          <div className="study-now-info-card">
-            <div className="study-now-info-icon">✓</div>
-            <div>
-              <strong>Learn actively</strong>
-              <p>Try to remember the answer before revealing it.</p>
-            </div>
-          </div>
-
-          <div className="study-now-info-card">
-            <div className="study-now-info-icon purple">★</div>
-            <div>
-              <strong>Track your progress</strong>
-              <p>Your study progress is recorded automatically after completion.</p>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
 
