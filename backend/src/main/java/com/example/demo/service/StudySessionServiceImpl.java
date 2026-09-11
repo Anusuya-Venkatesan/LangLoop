@@ -163,7 +163,14 @@ public class StudySessionServiceImpl implements StudySessionService {
                     if (review.getFlashcardId() != null) {
                         Optional<Flashcard> cardOpt = flashcardRepository.findById(review.getFlashcardId());
                         if (cardOpt.isPresent()) {
-                            retentionMetricService.recordCardReview(user, cardOpt.get(), review.isCorrect());
+                            Flashcard card = cardOpt.get();
+                            Optional<RetentionMetric> existing = retentionMetricRepository.findByUserAndFlashcard(user, card);
+                            if (existing.isPresent() && existing.get().getLastReviewedAt() != null) {
+                                if (existing.get().getLastReviewedAt().isAfter(LocalDateTime.now().minusSeconds(30))) {
+                                    continue;
+                                }
+                            }
+                            retentionMetricService.recordCardReview(user, card, review.isCorrect());
                         }
                     }
                 }
@@ -171,6 +178,14 @@ public class StudySessionServiceImpl implements StudySessionService {
                 List<Flashcard> deckCards = flashcardRepository.findFlashcardsByDeckId(deckId);
                 int count = 0;
                 for (Flashcard card : deckCards) {
+                    Optional<RetentionMetric> existing = retentionMetricRepository.findByUserAndFlashcard(user, card);
+                    if (existing.isPresent() && existing.get().getLastReviewedAt() != null) {
+                        if (existing.get().getLastReviewedAt().isAfter(LocalDateTime.now().minusSeconds(30))) {
+                            count++;
+                            if (count >= reviewed && reviewed > 0) break;
+                            continue;
+                        }
+                    }
                     boolean isCorrect = count < correct;
                     retentionMetricService.recordCardReview(user, card, isCorrect);
                     count++;
