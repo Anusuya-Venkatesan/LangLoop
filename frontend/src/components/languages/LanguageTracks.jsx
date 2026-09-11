@@ -127,6 +127,12 @@ function LanguageTracks() {
   };
 
   useEffect(() => {
+    if (isAdmin) {
+      navigate("/admin/languages", { replace: true });
+    }
+  }, [isAdmin, navigate]);
+
+  useEffect(() => {
     fetchTracks();
   }, []);
 

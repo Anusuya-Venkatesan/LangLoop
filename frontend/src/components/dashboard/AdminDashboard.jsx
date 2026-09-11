@@ -5,6 +5,7 @@ import api from "../../services/api";
 import StatCards from "./StatCards";
 import Sidebar from "../layout/Sidebar";
 import UserManagement from "../admin/UserManagement";
+import LanguageManagement from "../admin/LanguageManagement";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./AdminDashboard.css";
@@ -43,13 +44,18 @@ export default function AdminDashboard({ initialNav = null }) {
     if (location.pathname === "/admin/users" || location.pathname === "/users") {
       return "users";
     }
+    if (location.pathname === "/admin/languages") {
+      return "languages";
+    }
     return "dashboard";
   });
 
   useEffect(() => {
     if (location.pathname === "/admin/users" || location.pathname === "/users") {
       setActiveNav("users");
-    } else if (location.pathname === "/dashboard" && activeNav === "users" && !initialNav) {
+    } else if (location.pathname === "/admin/languages") {
+      setActiveNav("languages");
+    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages") && !initialNav) {
       setActiveNav("dashboard");
     }
   }, [location.pathname, initialNav, activeNav]);
@@ -589,6 +595,8 @@ export default function AdminDashboard({ initialNav = null }) {
           setMobileMenuOpen(false);
           if (id === "users") {
             navigate("/admin/users");
+          } else if (id === "languages") {
+            navigate("/admin/languages");
           } else if (id === "dashboard") {
             navigate("/dashboard");
           }
@@ -1933,90 +1941,11 @@ export default function AdminDashboard({ initialNav = null }) {
 
         {activeNav === "languages" && (
           <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>Languages & Curriculum</h2>
-                  <p>Manage language tracks, assign linguists, and configure curriculum</p>
-                </div>
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <button
-                    type="button"
-                    className="admin-btn-primary"
-                    onClick={() => setShowAddLanguageModal(true)}
-                  >
-                    + Add New Language
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-btn-secondary"
-                    onClick={() => setShowAssignLinguistModal(true)}
-                  >
-                    Assign Linguist
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-btn-secondary"
-                    onClick={() => navigate("/languages")}
-                  >
-                    Full Track Page →
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "16px" }}>
-                {languages.map((track) => {
-                  const name = track.languageName || track.name;
-                  const iso = track.isoCode;
-                  const level = track.proficiencyLevel || track.difficultyLevel || "BEGINNER";
-                  return (
-                    <div
-                      key={track.id}
-                      style={{
-                        background: "rgba(255,255,255,0.03)",
-                        border: "1px solid var(--admin-border)",
-                        borderRadius: "16px",
-                        padding: "20px",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-                          <span style={{ fontSize: "1.8rem" }}>{getLanguageFlag(name, iso)}</span>
-                          <div>
-                            <h3 style={{ margin: 0, fontSize: "1.05rem", color: "#ffffff" }}>{name}</h3>
-                            <span style={{ fontSize: "0.7rem", color: "#38bdf8", fontWeight: 700 }}>
-                              ISO: {iso ? iso.toUpperCase() : "EN"} • {level}
-                            </span>
-                          </div>
-                        </div>
-                        <p style={{ fontSize: "0.82rem", color: "#94a3b8", lineHeight: 1.4, margin: "0 0 14px" }}>
-                          {track.description || "Language curriculum track for active learners."}
-                        </p>
-                      </div>
-
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "12px" }}>
-                        <span style={{ fontSize: "0.72rem", color: "#cbd5e1" }}>
-                          Lead: {track.user?.username || track.linguist?.username || "Unassigned"}
-                        </span>
-                        <button
-                          type="button"
-                          className="admin-panel-view-all"
-                          onClick={() => {
-                            setAssignTrackId(String(track.id));
-                            setShowAssignLinguistModal(true);
-                          }}
-                        >
-                          Reassign
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <LanguageManagement
+              initialLanguages={languages}
+              onRefreshParent={loadAdminData}
+              availableLinguists={systemUsers}
+            />
           </section>
         )}
 

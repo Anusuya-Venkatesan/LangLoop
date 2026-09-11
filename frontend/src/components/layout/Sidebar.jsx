@@ -315,6 +315,12 @@ export default function Sidebar({
           location.pathname === "/users"
         );
       }
+      if (item.id === "languages") {
+        return (
+          activeNav === "languages" ||
+          location.pathname === "/admin/languages"
+        );
+      }
       return activeNav === item.id;
     }
 
@@ -369,6 +375,8 @@ export default function Sidebar({
     } else if (normalizedRole === "ADMIN") {
       if (item.id === "users") {
         navigate("/admin/users");
+      } else if (item.id === "languages") {
+        navigate("/admin/languages");
       } else if (item.id === "dashboard") {
         navigate("/dashboard");
       } else {
