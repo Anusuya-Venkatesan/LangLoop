@@ -1,0 +1,1662 @@
+/* ==========================================================================
+   LANGLOOP - PREMIUM ENTERPRISE ADMIN LINGUISTS MANAGEMENT STYLES
+   Visual Identity: Cinematic Dark UI, Glassmorphism, Luxury Gradients, Soft Glows
+   ========================================================================== */
+
+/* Keyframe Animations */
+@keyframes lingHeaderFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lingTitleSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lingSearchSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes lingCardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lingTableRowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lingDrawerSlideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes lingModalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes lingBackdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lingPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+@keyframes lingShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Page Root Wrapper */
+.admin-linguists-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  animation: lingHeaderFadeIn 0.5s ease-out forwards;
+}
+
+/* ==========================================================================
+   2. & 3. PAGE HEADER & ANIMATION
+   ========================================================================== */
+.ling-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 0;
+  flex-wrap: wrap;
+}
+
+.ling-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: lingTitleSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ling-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.ling-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: lingPulseDot 2s infinite ease-in-out;
+}
+
+.ling-title {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 60%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+
+.ling-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #94a3b8;
+  line-height: 1.5;
+  max-width: 620px;
+}
+
+/* Header Right Controls */
+.ling-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: lingSearchSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  flex-wrap: wrap;
+}
+
+/* Glass Search Bar */
+.ling-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 280px;
+  height: 44px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 0 14px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.ling-search-box:focus-within {
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+  background: rgba(15, 23, 42, 0.85);
+  width: 320px;
+}
+
+.ling-search-icon {
+  width: 17px;
+  height: 17px;
+  color: #64748b;
+  margin-right: 10px;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.ling-search-box:focus-within .ling-search-icon {
+  color: #38bdf8;
+}
+
+.ling-search-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.88rem;
+  color: #f1f5f9;
+}
+
+.ling-search-input::placeholder {
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.ling-search-clear {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px;
+  margin-left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.ling-search-clear:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Primary Button */
+.ling-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.35);
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.ling-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.5);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.ling-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ling-btn-primary.full-width {
+  width: 100%;
+}
+
+/* Glass Button Secondary */
+.ling-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #e2e8f0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: all 0.25s ease;
+}
+
+.ling-glass-btn:hover:not(:disabled) {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.ling-glass-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Error Banner */
+.ling-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+  color: #fca5a5;
+  font-size: 0.88rem;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.15);
+}
+
+.ling-error-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ling-error-icon {
+  font-size: 1.1rem;
+}
+
+/* ==========================================================================
+   4, 5, 6. STATISTICS CARDS
+   ========================================================================== */
+.ling-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.ling-stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ling-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+}
+
+/* Ambient Glow per Card Accent */
+.ling-stat-glow {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.15;
+  filter: blur(40px);
+  transition: opacity 0.3s ease;
+}
+
+.ling-stat-card:hover .ling-stat-glow {
+  opacity: 0.28;
+}
+
+.ling-stat-card.purple .ling-stat-glow { background: #a855f7; }
+.ling-stat-card.blue .ling-stat-glow { background: #3b82f6; }
+.ling-stat-card.cyan .ling-stat-glow { background: #06b6d4; }
+.ling-stat-card.teal .ling-stat-glow { background: #14b8a6; }
+
+.ling-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ling-stat-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.04);
+}
+
+.ling-stat-card.purple .ling-stat-icon-box {
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #c084fc;
+}
+
+.ling-stat-card.blue .ling-stat-icon-box {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
+}
+
+.ling-stat-card.cyan .ling-stat-icon-box {
+  background: rgba(6, 182, 212, 0.14);
+  border-color: rgba(6, 182, 212, 0.3);
+  color: #38bdf8;
+}
+
+.ling-stat-card.teal .ling-stat-icon-box {
+  background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(20, 184, 166, 0.3);
+  color: #2dd4bf;
+}
+
+.ling-stat-icon-box svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ling-stat-share-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.ling-stat-card.purple .ling-stat-share-pill { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.25); background: rgba(168, 85, 247, 0.1); }
+.ling-stat-card.blue .ling-stat-share-pill { color: #93c5fd; border-color: rgba(59, 130, 246, 0.25); background: rgba(59, 130, 246, 0.1); }
+.ling-stat-card.cyan .ling-stat-share-pill { color: #7dd3fc; border-color: rgba(6, 182, 212, 0.25); background: rgba(6, 182, 212, 0.1); }
+.ling-stat-card.teal .ling-stat-share-pill { color: #5eead4; border-color: rgba(20, 184, 166, 0.25); background: rgba(20, 184, 166, 0.1); }
+
+.ling-stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ling-stat-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ling-stat-number {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ling-stat-subtext {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+/* ==========================================================================
+   9, 10, 11, 12, 13. MAIN LINGUIST TABLE
+   ========================================================================== */
+.ling-table-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.ling-table-card:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ling-table-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ling-table-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ling-table-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.ling-table-count-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+/* Filters and Sort Controls Group */
+.ling-table-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ling-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 38px;
+  transition: all 0.2s ease;
+}
+
+.ling-select-wrapper:focus-within {
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.2);
+}
+
+.ling-select-label {
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-right: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+
+.ling-glass-select {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding-right: 18px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.ling-glass-select option {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.ling-select-chevron {
+  position: absolute;
+  right: 10px;
+  font-size: 0.6rem;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+/* Scroll Container */
+.ling-table-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Premium Table */
+.ling-premium-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.ling-premium-table thead tr {
+  background: rgba(15, 23, 42, 0.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ling-premium-table th {
+  padding: 14px 18px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.ling-premium-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ling-premium-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.ling-premium-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.07);
+  box-shadow: inset 0 0 20px rgba(139, 92, 246, 0.04);
+}
+
+.ling-premium-table td {
+  padding: 16px 18px;
+  vertical-align: middle;
+  color: #cbd5e1;
+}
+
+/* Avatar Cell */
+.ling-avatar-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ling-avatar-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.ling-avatar-circle.mini {
+  width: 34px;
+  height: 34px;
+  font-size: 0.75rem;
+}
+
+/* Username Cell */
+.ling-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ling-cell-username {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+}
+
+.ling-cell-fullname {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+/* Role Badge */
+.ling-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #c084fc;
+}
+
+/* Email Cell */
+.ling-cell-email {
+  color: #94a3b8;
+  font-size: 0.84rem;
+}
+
+/* Assigned Language Cell */
+.ling-assigned-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ling-assigned-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #f1f5f9;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ling-lang-flag {
+  font-size: 0.95rem;
+}
+
+.ling-lang-name {
+  color: #ffffff;
+}
+
+.ling-lang-iso {
+  font-size: 0.68rem;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+/* Unassigned Cell */
+.ling-unassigned-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ling-unassigned-badge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #94a3b8;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ling-inline-assign-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #c084fc;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ling-inline-assign-btn:hover {
+  background: rgba(139, 92, 246, 0.28);
+  border-color: rgba(139, 92, 246, 0.5);
+  color: #ffffff;
+}
+
+/* Difficulty Cell */
+.ling-difficulty-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ling-diff-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ling-diff-pill.beginner {
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #34d399;
+}
+
+.ling-diff-pill.intermediate {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
+.ling-diff-pill.advanced {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+.ling-cell-num {
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.ling-cell-date {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.ling-cell-dash {
+  color: #64748b;
+  font-weight: 400;
+}
+
+/* Actions Menu */
+.ling-actions-cell {
+  text-align: right;
+  position: relative;
+}
+
+.ling-actions-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.ling-actions-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.ling-actions-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  min-width: 175px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ling-action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ling-action-item:hover {
+  background: rgba(139, 92, 246, 0.15);
+  color: #ffffff;
+}
+
+/* Skeletons */
+.ling-skeleton-row td {
+  padding: 16px 18px;
+}
+
+.ling-skeleton-box {
+  height: 14px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: lingShimmer 1.6s infinite;
+}
+
+.ling-skeleton-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: lingShimmer 1.6s infinite;
+}
+
+/* Empty State */
+.ling-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+  gap: 12px;
+}
+
+.ling-empty-icon {
+  font-size: 2.5rem;
+  opacity: 0.7;
+}
+
+.ling-empty-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.ling-empty-subtext {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #94a3b8;
+  max-width: 400px;
+}
+
+/* ==========================================================================
+   18, 19, 20. LINGUIST PROFILE RIGHT-SIDE DRAWER
+   ========================================================================== */
+.ling-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  animation: lingBackdropFadeIn 0.25s ease-out;
+}
+
+.ling-drawer {
+  width: 440px;
+  max-width: 90vw;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.94);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  animation: lingDrawerSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.ling-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ling-drawer-header-title-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ling-drawer-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ling-drawer-id-tag {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.ling-drawer-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.ling-drawer-close-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.ling-drawer-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Profile Hero Card */
+.ling-drawer-profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.12) 0%, rgba(15, 23, 42, 0.5) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.ling-drawer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  margin-bottom: 12px;
+}
+
+.ling-drawer-fullname {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ling-drawer-handle {
+  font-size: 0.86rem;
+  color: #38bdf8;
+  margin-top: 2px;
+  margin-bottom: 8px;
+}
+
+/* Info Grid */
+.ling-drawer-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ling-drawer-info-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ling-drawer-info-box.full-width {
+  grid-column: 1 / -1;
+}
+
+.ling-drawer-info-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ling-drawer-info-value {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #f1f5f9;
+}
+
+/* Sections inside Drawer */
+.ling-drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ling-drawer-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ling-drawer-section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ling-drawer-action-link {
+  background: none;
+  border: none;
+  color: #38bdf8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ling-drawer-action-link:hover {
+  color: #7dd3fc;
+  text-decoration: underline;
+}
+
+/* Assigned Tracks inside Drawer */
+.ling-drawer-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ling-drawer-track-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ling-drawer-track-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ling-drawer-track-flag {
+  font-size: 1.2rem;
+}
+
+.ling-drawer-track-name-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ling-drawer-track-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ling-drawer-track-iso {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.ling-drawer-track-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+/* Unassigned Box */
+.ling-drawer-unassigned-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  gap: 8px;
+}
+
+.ling-drawer-unassigned-icon {
+  font-size: 1.8rem;
+  opacity: 0.6;
+}
+
+.ling-drawer-unassigned-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.ling-drawer-unassigned-text {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #64748b;
+  max-width: 280px;
+  margin-bottom: 6px;
+}
+
+/* Content Contribution Mini Stats */
+.ling-drawer-metric-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ling-drawer-mini-stat {
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ling-drawer-mini-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.ling-drawer-mini-num {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ling-drawer-subheading {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-top: 4px;
+}
+
+.ling-drawer-deck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ling-drawer-deck-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ling-drawer-deck-icon {
+  font-size: 1.2rem;
+}
+
+.ling-drawer-deck-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ling-drawer-deck-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.ling-drawer-deck-meta {
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.ling-drawer-no-content {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+/* Telemetry Analytics Bars */
+.ling-analytics-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ling-progress-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ling-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.ling-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ling-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ling-progress-fill.purple { background: linear-gradient(90deg, #8b5cf6, #c084fc); }
+.ling-progress-fill.blue { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.ling-progress-fill.teal { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+
+/* Drawer Footer */
+.ling-drawer-footer {
+  padding: 18px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.6);
+}
+
+/* ==========================================================================
+   22, 23, 24, 25. ASSIGN LANGUAGE MODAL
+   ========================================================================== */
+.ling-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: lingBackdropFadeIn 0.22s ease-out;
+}
+
+.ling-modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: lingModalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.ling-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ling-modal-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ling-modal-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.ling-modal-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.ling-modal-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Target Linguist Badge in Modal */
+.ling-modal-target-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+}
+
+.ling-modal-target-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ling-modal-target-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ling-modal-target-handle {
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+/* Modal Alerts */
+.ling-modal-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.ling-modal-alert.error {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.ling-modal-alert.success {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+/* Form Elements */
+.ling-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ling-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ling-form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.ling-form-select {
+  height: 44px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0 14px;
+  color: #ffffff;
+  font-size: 0.86rem;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ling-form-select:focus {
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
+}
+
+.ling-form-select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* Selected Track Preview Box */
+.ling-modal-preview-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ling-modal-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ling-modal-preview-flag {
+  font-size: 1.3rem;
+}
+
+.ling-modal-preview-title {
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.ling-modal-preview-iso {
+  font-size: 0.68rem;
+  color: #38bdf8;
+  margin-left: 6px;
+  background: rgba(56, 189, 248, 0.15);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.ling-modal-preview-desc {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.ling-modal-preview-current {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: #f59e0b;
+}
+
+/* Modal Actions */
+.ling-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   39. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .ling-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .ling-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ling-controls {
+    width: 100%;
+  }
+
+  .ling-search-box {
+    width: 100%;
+  }
+
+  .ling-search-box:focus-within {
+    width: 100%;
+  }
+
+  .ling-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ling-table-top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ling-table-filter-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ling-select-wrapper {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ling-glass-select {
+    width: 100%;
+  }
+
+  .ling-drawer {
+    width: 100%;
+    max-width: 100%;
+  }
+}

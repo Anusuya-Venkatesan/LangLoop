@@ -7,6 +7,7 @@ import Sidebar from "../layout/Sidebar";
 import UserManagement from "../admin/UserManagement";
 import LanguageManagement from "../admin/LanguageManagement";
 import DeckManagement from "../admin/DeckManagement";
+import LinguistManagement from "../admin/LinguistManagement";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./AdminDashboard.css";
@@ -51,6 +52,9 @@ export default function AdminDashboard({ initialNav = null }) {
     if (location.pathname === "/admin/decks") {
       return "decks";
     }
+    if (location.pathname === "/admin/linguists" || location.pathname === "/linguists") {
+      return "linguists";
+    }
     return "dashboard";
   });
 
@@ -61,7 +65,9 @@ export default function AdminDashboard({ initialNav = null }) {
       setActiveNav("languages");
     } else if (location.pathname === "/admin/decks") {
       setActiveNav("decks");
-    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks") && !initialNav) {
+    } else if (location.pathname === "/admin/linguists" || location.pathname === "/linguists") {
+      setActiveNav("linguists");
+    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks" || activeNav === "linguists") && !initialNav) {
       setActiveNav("dashboard");
     }
   }, [location.pathname, initialNav, activeNav]);
@@ -605,6 +611,8 @@ export default function AdminDashboard({ initialNav = null }) {
             navigate("/admin/languages");
           } else if (id === "decks") {
             navigate("/admin/decks");
+          } else if (id === "linguists") {
+            navigate("/admin/linguists");
           } else if (id === "dashboard") {
             navigate("/dashboard");
           }
@@ -1980,67 +1988,14 @@ export default function AdminDashboard({ initialNav = null }) {
 
         {activeNav === "linguists" && (
           <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>Linguists & Contributors</h2>
-                  <p>Curator assignments, language track distribution, and accuracy ratings</p>
-                </div>
-                <button
-                  type="button"
-                  className="admin-btn-primary"
-                  onClick={() => setShowAssignLinguistModal(true)}
-                >
-                  Assign Linguist Track
-                </button>
-              </div>
-
-              <div className="admin-users-table-wrapper">
-                <table className="admin-users-table">
-                  <thead>
-                    <tr>
-                      <th>Linguist Name</th>
-                      <th>Username</th>
-                      <th>Assigned Tracks</th>
-                      <th>Email</th>
-                      <th>Accuracy</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {systemUsers
-                      .filter((u) => u.role.includes("LINGUIST") || u.role.includes("ADMIN"))
-                      .map((ling) => {
-                        const assigned = languages.filter(
-                          (l) => l.user?.username === ling.username || l.linguist?.username === ling.username
-                        );
-                        return (
-                          <tr key={ling.id}>
-                            <td style={{ color: "#ffffff", fontWeight: 600 }}>{ling.fullName}</td>
-                            <td>@{ling.username}</td>
-                            <td>
-                              {assigned.length > 0
-                                ? assigned.map((a) => a.languageName || a.name).join(", ")
-                                : "General Contributor"}
-                            </td>
-                            <td>{ling.email}</td>
-                            <td style={{ color: "#38bdf8", fontWeight: 700 }}>{averageAccuracy}%</td>
-                            <td>
-                              <button
-                                type="button"
-                                className="admin-panel-view-all"
-                                onClick={() => setShowAssignLinguistModal(true)}
-                              >
-                                Allocate
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <LinguistManagement
+              initialLanguages={languages}
+              initialDecks={decks}
+              initialUsers={systemUsers}
+              initialSessions={sessions}
+              linguistStats={linguistStats}
+              onRefreshParent={loadAdminData}
+            />
           </section>
         )}
 
