@@ -305,6 +305,7 @@ function Register() {
               >
                 <option value="LEARNER">Learner</option>
                 <option value="LINGUIST">Linguist</option>
+                <option value="ADMIN">Admin</option>
               </select>
             </div>
 
