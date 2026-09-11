@@ -95,7 +95,11 @@ function Navbar() {
     "LEARNER"
   ).toUpperCase();
 
-  const isLinguistOrAdmin = role === "LINGUIST" || role === "ADMIN";
+  const isLinguistOrAdmin =
+    role === "LINGUIST" ||
+    role === "ROLE_LINGUIST" ||
+    role === "ADMIN" ||
+    role === "ROLE_ADMIN";
 
   const isLoggedIn = Boolean(token || reduxUser);
   const isAuthPage = location.pathname === "/login" || location.pathname === "/register";

@@ -7,6 +7,7 @@ import StatCards from "./StatCards";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import LinguistDashboard from "./LinguistDashboard";
+import AdminDashboard from "./AdminDashboard";
 
 function LearnerDashboard() {
   const navigate = useNavigate();
@@ -1195,11 +1196,17 @@ function Dashboard() {
     ""
   ).toUpperCase();
 
-  const isLinguist =
-    role === "LINGUIST" ||
-    role === "ROLE_LINGUIST" ||
+  const isAdmin =
     role === "ADMIN" ||
     role === "ROLE_ADMIN";
+
+  const isLinguist =
+    role === "LINGUIST" ||
+    role === "ROLE_LINGUIST";
+
+  if (isAdmin) {
+    return <AdminDashboard />;
+  }
 
   if (isLinguist) {
     return <LinguistDashboard />;
