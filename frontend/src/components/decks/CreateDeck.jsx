@@ -388,6 +388,11 @@ function CreateDeck() {
 
   // REMOVE FLASHCARD
   const handleRemoveFlashcard = (index) => {
+    const cardToRemove = flashcards[index];
+    const cardId = cardToRemove?.id || cardToRemove?.cardId || cardToRemove?._id;
+    if (cardId) {
+      setDeletedCardIds((prev) => [...prev, cardId]);
+    }
     setFlashcards((current) =>
       current.filter((_, i) => i !== index)
     );
@@ -397,6 +402,7 @@ function CreateDeck() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    setSuccess("");
 
     if (!title.trim()) {
       setError("Deck title is required.");
@@ -423,6 +429,41 @@ function CreateDeck() {
         const response = await api.put(`/decks/${id}`, payload);
         const updatedDeck = response?.data || {};
 
+        // 1. Delete any cards that were removed
+        for (const cardId of deletedCardIds) {
+          try {
+            await api.delete(`/decks/cards/${cardId}`);
+          } catch (delErr) {
+            console.error("Error deleting card:", delErr);
+          }
+        }
+
+        // 2. Post any newly added cards that don't have an ID
+        const finalCards = [];
+        for (const card of flashcards) {
+          const cardId = card.id || card.cardId || card._id;
+          if (!cardId) {
+            try {
+              const cardRes = await api.post(`/decks/${id}/cards`, {
+                question: card.front || card.question,
+                answer: card.back || card.answer,
+                frontText: card.front || card.question,
+                backText: card.back || card.answer,
+              });
+              if (cardRes?.data) {
+                finalCards.push(cardRes.data);
+              } else {
+                finalCards.push(card);
+              }
+            } catch (cardErr) {
+              console.error("Error saving new card:", cardErr);
+              finalCards.push(card);
+            }
+          } else {
+            finalCards.push(card);
+          }
+        }
+
         const mergedDeck = {
           id: Number(id) || id,
           ...payload,
@@ -430,6 +471,11 @@ function CreateDeck() {
           title: updatedDeck.title || payload.title,
           description: updatedDeck.description || payload.description,
           isPublic: updatedDeck.isPublic !== undefined ? updatedDeck.isPublic : payload.isPublic,
+          language: updatedDeck.language || selectedTrackObj,
+          languageTrack: updatedDeck.languageTrack || languageTrack,
+          flashcards: finalCards,
+          cards: finalCards,
+          flashcardCount: finalCards.length,
         };
 
         try {
@@ -447,6 +493,7 @@ function CreateDeck() {
           }
         } catch (e) {}
 
+        setSuccess("StudyDeck updated successfully.");
         window.alert("StudyDeck updated successfully.");
       } else {
         const response = await api.post("/decks", payload);
@@ -541,6 +588,31 @@ function CreateDeck() {
             </p>
           </div>
         </section>
+
+        {/* SUCCESS */}
+        {success && (
+          <div
+            className="create-deck-success"
+            role="status"
+            aria-live="polite"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              padding: "14px 18px",
+              background: "rgba(16, 185, 129, 0.12)",
+              border: "1px solid rgba(16, 185, 129, 0.3)",
+              borderRadius: "8px",
+              color: "#10b981",
+              fontWeight: 600,
+              fontSize: "0.95rem",
+              marginBottom: "20px",
+            }}
+          >
+            <span>✓</span>
+            <span>{success}</span>
+          </div>
+        )}
 
         {/* ERROR */}
         {error && (
