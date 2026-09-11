@@ -203,6 +203,9 @@ export default function AdminDashboard({ initialNav = null }) {
       fullName: adminName,
       email: reduxUser?.email || storedUser?.email || "admin@langloop.com",
       role: "ADMIN",
+      nativeLanguage: reduxUser?.nativeLanguage || storedUser?.nativeLanguage || "Tamil",
+      learningLanguage: reduxUser?.learningLanguage || storedUser?.learningLanguage || null,
+      createdAt: reduxUser?.createdAt || storedUser?.createdAt || null,
       status: "Active",
       lastActive: "Just now",
     });
@@ -218,9 +221,17 @@ export default function AdminDashboard({ initialNav = null }) {
             fullName: u.fullName || u.username,
             email: u.email || `${u.username}@langloop.com`,
             role: (u.role || "LEARNER").toUpperCase(),
+            nativeLanguage: u.nativeLanguage || null,
+            learningLanguage: u.learningLanguage || null,
+            createdAt: u.createdAt || null,
             status: "Active",
             lastActive: "Recent",
           });
+        } else {
+          const existing = usersMap.get(u.username);
+          if (u.nativeLanguage && !existing.nativeLanguage) existing.nativeLanguage = u.nativeLanguage;
+          if (u.learningLanguage && !existing.learningLanguage) existing.learningLanguage = u.learningLanguage;
+          if (u.createdAt && !existing.createdAt) existing.createdAt = u.createdAt;
         }
       }
     });
@@ -236,9 +247,17 @@ export default function AdminDashboard({ initialNav = null }) {
             fullName: ling.fullName || ling.username,
             email: ling.email || `${ling.username}@langloop.com`,
             role: "LINGUIST",
+            nativeLanguage: ling.nativeLanguage || null,
+            learningLanguage: ling.learningLanguage || null,
+            createdAt: ling.createdAt || null,
             status: "Active",
             lastActive: "Active today",
           });
+        } else {
+          const existing = usersMap.get(ling.username);
+          if (ling.nativeLanguage && !existing.nativeLanguage) existing.nativeLanguage = ling.nativeLanguage;
+          if (ling.learningLanguage && !existing.learningLanguage) existing.learningLanguage = ling.learningLanguage;
+          if (ling.createdAt && !existing.createdAt) existing.createdAt = ling.createdAt;
         }
       }
     });
@@ -262,6 +281,9 @@ export default function AdminDashboard({ initialNav = null }) {
             fullName: u.fullName || u.username,
             email: u.email || `${u.username}@langloop.com`,
             role: (u.role || "LEARNER").toUpperCase(),
+            nativeLanguage: u.nativeLanguage || null,
+            learningLanguage: u.learningLanguage || null,
+            createdAt: u.createdAt || null,
             status: "Active",
             lastActive: formattedDate,
           });
@@ -270,6 +292,9 @@ export default function AdminDashboard({ initialNav = null }) {
           if (existing.lastActive === "Recent" && formattedDate !== "Recent") {
             existing.lastActive = formattedDate;
           }
+          if (u.nativeLanguage && !existing.nativeLanguage) existing.nativeLanguage = u.nativeLanguage;
+          if (u.learningLanguage && !existing.learningLanguage) existing.learningLanguage = u.learningLanguage;
+          if (u.createdAt && !existing.createdAt) existing.createdAt = u.createdAt;
         }
       }
     });
@@ -562,6 +587,11 @@ export default function AdminDashboard({ initialNav = null }) {
         onNavClick={(id) => {
           setActiveNav(id);
           setMobileMenuOpen(false);
+          if (id === "users") {
+            navigate("/admin/users");
+          } else if (id === "dashboard") {
+            navigate("/dashboard");
+          }
         }}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -1893,67 +1923,11 @@ export default function AdminDashboard({ initialNav = null }) {
             ================================================================== */}
         {activeNav === "users" && (
           <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>User Management</h2>
-                  <p>Comprehensive roster of platform users, administrators, and linguists</p>
-                </div>
-                <button
-                  type="button"
-                  className="admin-btn-secondary"
-                  onClick={() => setActiveNav("dashboard")}
-                >
-                  ← Back to Dashboard
-                </button>
-              </div>
-
-              <div className="admin-users-table-wrapper">
-                <table className="admin-users-table">
-                  <thead>
-                    <tr>
-                      <th>User ID</th>
-                      <th>Full Name</th>
-                      <th>Username</th>
-                      <th>Email</th>
-                      <th>Role</th>
-                      <th>Last Active</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {systemUsers.map((u) => (
-                      <tr key={u.id}>
-                        <td style={{ color: "#38bdf8", fontWeight: 700 }}>#{u.id}</td>
-                        <td style={{ color: "#ffffff", fontWeight: 600 }}>{u.fullName}</td>
-                        <td>@{u.username}</td>
-                        <td>{u.email}</td>
-                        <td>
-                          <span
-                            className={`admin-role-pill ${
-                              u.role.includes("ADMIN")
-                                ? "admin"
-                                : u.role.includes("LINGUIST")
-                                ? "linguist"
-                                : "learner"
-                            }`}
-                          >
-                            {u.role}
-                          </span>
-                        </td>
-                        <td>{u.lastActive}</td>
-                        <td>
-                          <span style={{ color: "#34d399", fontWeight: 600 }}>
-                            <span className="admin-status-dot-active" />
-                            {u.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <UserManagement
+              initialUsers={systemUsers}
+              initialSessions={sessions}
+              onRefreshParent={loadAdminData}
+            />
           </section>
         )}
 

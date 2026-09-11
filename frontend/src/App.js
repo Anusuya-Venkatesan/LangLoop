@@ -5,16 +5,47 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import Navbar from "./components/layout/Navbar";
 import Login from "./components/auth/Login";
 import Register from "./components/auth/Register";
 import Dashboard from "./components/dashboard/Dashboard";
+import AdminDashboard from "./components/dashboard/AdminDashboard";
 import CreateDeck from "./components/decks/CreateDeck";
 import DeckDetails from "./components/decks/DeckDetails";
 import DeckList from "./components/decks/DeckList";
 import StudyMode from "./components/study/StudyMode";
 import LanguageTracks from "./components/languages/LanguageTracks";
+
+function AdminRoute({ children }) {
+  const reduxUser = useSelector((state) => state.auth?.user);
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
+  const token = localStorage.getItem("token") || localStorage.getItem("langloop_token");
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const role = (
+    reduxUser?.role ||
+    storedUserRole ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    ""
+  ).toUpperCase();
+
+  const isAdmin = role.includes("ADMIN");
+  if (!isAdmin) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   return (
@@ -46,6 +77,24 @@ function App() {
         <Route
           path="/dashboard"
           element={<Dashboard />}
+        />
+
+        <Route
+          path="/admin/users"
+          element={
+            <AdminRoute>
+              <AdminDashboard initialNav="users" />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/users"
+          element={
+            <AdminRoute>
+              <AdminDashboard initialNav="users" />
+            </AdminRoute>
+          }
         />
 
         <Route
