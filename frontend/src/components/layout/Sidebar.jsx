@@ -341,6 +341,13 @@ export default function Sidebar({
           location.pathname === "/analytics"
         );
       }
+      if (item.id === "reports") {
+        return (
+          activeNav === "reports" ||
+          location.pathname === "/admin/reports" ||
+          location.pathname === "/reports"
+        );
+      }
       return activeNav === item.id;
     }
 

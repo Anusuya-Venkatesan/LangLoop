@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import api from "../../services/api";
 import "./AdminReports.css";
 
@@ -132,7 +132,6 @@ export default function AdminReports({
   const [deckLangFilter, setDeckLangFilter] = useState("ALL");
   const [deckVisFilter, setDeckVisFilter] = useState("ALL");
   const [langLevelFilter, setLangLevelFilter] = useState("ALL");
-  const [srsMasteryFilter, setSrsMasteryFilter] = useState("ALL");
 
   // Loading & generation state
   const [loading, setLoading] = useState(false);
