@@ -262,17 +262,30 @@ function DeckDetails() {
 
       const updatedDeck = response.data || {};
 
-      setDeck((current) => ({
-        ...current,
+      const mergedDeck = {
+        ...(deck || {}),
         ...updatedDeck,
         title: updatedDeck.title || title.trim(),
         description: updatedDeck.description || description.trim(),
         isPublic: updatedDeck.isPublic !== undefined ? updatedDeck.isPublic : isPublic,
-      }));
+      };
 
-      setTitle(updatedDeck.title || title.trim());
-      setDescription(updatedDeck.description || description.trim());
+      setDeck(mergedDeck);
+      setTitle(mergedDeck.title);
+      setDescription(mergedDeck.description);
+      setIsPublic(Boolean(mergedDeck.isPublic));
       setEditing(false);
+      setSuccess("StudyDeck updated successfully.");
+      setTimeout(() => setSuccess(""), 4000);
+
+      try {
+        dispatch(updateDeck(mergedDeck));
+        dispatch(setSelectedDeck(mergedDeck));
+      } catch (e) {}
+
+      try {
+        localStorage.setItem("selectedDeck", JSON.stringify(mergedDeck));
+      } catch (e) {}
 
       alert("StudyDeck updated successfully.");
     } catch (err) {
@@ -556,6 +569,31 @@ function DeckDetails() {
           </div>
         </section>
 
+        {/* SUCCESS */}
+        {success && (
+          <div
+            className="deck-inline-success"
+            role="status"
+            aria-live="polite"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "12px 16px",
+              background: "rgba(16, 185, 129, 0.12)",
+              border: "1px solid rgba(16, 185, 129, 0.3)",
+              borderRadius: "8px",
+              color: "#10b981",
+              fontWeight: 600,
+              fontSize: "0.9rem",
+              marginBottom: "16px",
+            }}
+          >
+            <span>✓</span>
+            <span>{success}</span>
+          </div>
+        )}
+
         {/* ERROR */}
         {error && (
           <div
@@ -698,8 +736,10 @@ function DeckDetails() {
               <button
                 type="submit"
                 className="deck-save-button"
+                aria-label="Update Deck"
+                title="Update Deck"
               >
-                {isTamil ? "மாற்றங்களைச் சேமி" : "Save Changes"}
+                {isTamil ? "தொகுப்பைப் புதுப்பிக்கவும்" : "Update Deck"}
               </button>
 
               <button
