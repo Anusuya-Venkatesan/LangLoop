@@ -420,6 +420,8 @@ export default function LinguistDashboard() {
         }}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onLogout={handleLogout}
+        onToggleTheme={toggleTheme}
       />
 
       {/* =========================================================================

@@ -11,11 +11,6 @@ function Navbar() {
   const { isTamil, t, setNativeLanguage } = useLanguage();
 
   const reduxUser = useSelector((state) => state.auth?.user);
-  const selectedDeck = useSelector(
-    (state) => state.decks?.selectedDeck || state.deck?.selectedDeck
-  );
-  const currentDeckId =
-    selectedDeck?.id || localStorage.getItem("selectedDeckId");
 
   let storedUser = null;
   try {
@@ -221,6 +216,7 @@ function Navbar() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onSettingsClick={() => setDropdownOpen((prev) => !prev)}
+        onToggleTheme={toggleTheme}
       />
 
       {/* =====================================================
