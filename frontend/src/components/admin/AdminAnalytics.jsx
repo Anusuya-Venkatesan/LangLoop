@@ -128,7 +128,6 @@ export default function AdminAnalytics({
   const [linguistError, setLinguistError] = useState("");
 
   // Data states
-  const [rawUsers, setRawUsers] = useState(propUsers || []);
   const [rawLanguages, setRawLanguages] = useState(propLanguages || []);
   const [rawDecks, setRawDecks] = useState(propDecks || []);
   const [rawSessions, setRawSessions] = useState(propSessions || []);
@@ -142,7 +141,6 @@ export default function AdminAnalytics({
   const [exportToast, setExportToast] = useState("");
   const [hoveredProgressPoint, setHoveredProgressPoint] = useState(null);
   const [hoveredActivityBar, setHoveredActivityBar] = useState(null);
-  const [hoveredDonutSegment, setHoveredDonutSegment] = useState(null);
 
   const dropdownRef = useRef(null);
 
@@ -832,7 +830,8 @@ export default function AdminAnalytics({
   // Export Client-Side CSV Report Handler
   const handleExportReport = () => {
     try {
-      const todayStr = new Date().toISOString().split("T")[0];
+      const fileDate = new Date().toISOString().split("T")[0];
+      const todayStr = formatDisplayDate(new Date());
       const selectedRangeLabel = DATE_RANGES.find((r) => r.id === dateRange)?.label || "Last 7 Days";
 
       let csv = "LANGLOOP ADMIN ANALYTICS REPORT\n";
@@ -891,7 +890,7 @@ export default function AdminAnalytics({
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.setAttribute("href", url);
-      link.setAttribute("download", `langloop-admin-analytics-${todayStr}.csv`);
+      link.setAttribute("download", `langloop-admin-analytics-${fileDate}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
