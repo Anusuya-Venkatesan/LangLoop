@@ -269,6 +269,8 @@ function DeckDetails() {
         title: updatedDeck.title || title.trim(),
         description: updatedDeck.description || description.trim(),
         isPublic: updatedDeck.isPublic !== undefined ? updatedDeck.isPublic : isPublic,
+        language: updatedDeck.language || deck?.language,
+        languageTrack: updatedDeck.languageTrack || deck?.languageTrack,
       };
 
       setDeck(mergedDeck);

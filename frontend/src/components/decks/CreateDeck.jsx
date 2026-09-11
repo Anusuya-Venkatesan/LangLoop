@@ -181,6 +181,8 @@ function CreateDeck() {
   const [loading, setLoading] = useState(false);
   const [loadingDeck, setLoadingDeck] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [deletedCardIds, setDeletedCardIds] = useState([]);
 
   // LOAD LANGUAGES FROM REAL API
   const fetchLanguages = async () => {
