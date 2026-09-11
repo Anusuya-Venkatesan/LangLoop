@@ -30,7 +30,7 @@ public class LanguageController {
         return ResponseEntity.ok(languageService.addLanguage(languageTrack));
     }
 
-    @PreAuthorize("hasAnyRole('LINGUIST', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{trackId}/assign/{linguistId}")
     public ResponseEntity<LanguageTrack> assignLinguist(
             @PathVariable Long trackId,

@@ -28,6 +28,8 @@ public class Flashcard {
 
     private Integer reviewCount = 0;
 
+    private Integer orderIndex = 0;
+
     private LocalDateTime createdAt;
 
     @JsonBackReference
