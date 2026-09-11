@@ -6,8 +6,9 @@ import { useLanguage, formatDifficulty } from "../../utils/translations";
 import StatCards from "./StatCards";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
+import LinguistDashboard from "./LinguistDashboard";
 
-function Dashboard() {
+function LearnerDashboard() {
   const navigate = useNavigate();
   const reduxUser = useSelector((state) => state.auth?.user);
   const { isTamil, t } = useLanguage();
@@ -1175,6 +1176,36 @@ function Dashboard() {
       </main>
     </div>
   );
+}
+
+function Dashboard() {
+  const reduxUser = useSelector((state) => state.auth?.user);
+
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
+  const role = (
+    reduxUser?.role ||
+    storedUserRole ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    ""
+  ).toUpperCase();
+
+  const isLinguist =
+    role === "LINGUIST" ||
+    role === "ROLE_LINGUIST" ||
+    role === "ADMIN" ||
+    role === "ROLE_ADMIN";
+
+  if (isLinguist) {
+    return <LinguistDashboard />;
+  }
+
+  return <LearnerDashboard />;
 }
 
 export default Dashboard;

@@ -142,6 +142,11 @@ function Navbar() {
     return null;
   }
 
+  // If on linguist dashboard, let the Linguist dashboard's dedicated left sidebar and top header render
+  if (isLinguistOrAdmin && location.pathname === "/dashboard") {
+    return null;
+  }
+
   // If not logged in or on auth pages, show clean minimal top navbar
   if (!isLoggedIn || isAuthPage) {
     return (
