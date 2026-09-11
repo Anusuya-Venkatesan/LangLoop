@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../services/api";
-import { setSelectedDeck, updateDeck } from "../../store/slices/deckSlice";
+import { setSelectedDeck, updateDeck, removeDeck } from "../../store/slices/deckSlice";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
 
 function DeckDetails() {
@@ -317,9 +317,17 @@ function DeckDetails() {
     try {
       setError("");
 
-      await api.delete(`/decks/${id}`);
+      const response = await api.delete(`/decks/${id}`);
+
+      if (response && response.status && (response.status < 200 || response.status >= 300)) {
+        throw new Error(response.data?.message || response.data || "Failed to delete deck.");
+      }
 
       alert("StudyDeck deleted successfully.");
+
+      try {
+        dispatch(removeDeck(id));
+      } catch (e) {}
 
       navigate("/decks");
     } catch (err) {
@@ -328,6 +336,7 @@ function DeckDetails() {
       setError(
         err.response?.data?.message ||
           err.response?.data ||
+          err?.message ||
           "Failed to delete deck."
       );
     }

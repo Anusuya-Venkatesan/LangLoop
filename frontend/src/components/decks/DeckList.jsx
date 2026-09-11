@@ -166,12 +166,18 @@ function DeckList() {
     }
 
     try {
-      await api.delete(`/decks/${deckId}`);
+      const response = await api.delete(`/decks/${deckId}`);
+
+      if (response && response.status && (response.status < 200 || response.status >= 300)) {
+        throw new Error(response.data?.message || response.data || "Failed to delete deck.");
+      }
 
       window.alert("StudyDeck deleted successfully.");
 
       setDecks((currentDecks) =>
-        currentDecks.filter((deck) => deck.id !== deckId)
+        currentDecks.filter(
+          (deck) => String(deck.id ?? deck.deckId ?? "") !== String(deckId)
+        )
       );
 
       try {
@@ -182,6 +188,8 @@ function DeckList() {
 
       window.alert(
         err?.response?.data?.message ||
+          err?.response?.data ||
+          err?.message ||
           "Failed to delete deck."
       );
     }

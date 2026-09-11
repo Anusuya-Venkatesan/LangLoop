@@ -19,6 +19,9 @@ public class FlashcardServiceImpl implements FlashcardService {
     @Autowired
     private StudyDeckRepository studyDeckRepository;
 
+    @Autowired
+    private com.example.demo.repository.RetentionMetricRepository retentionMetricRepository;
+
     @Override
     public Flashcard addFlashcard(
             Long deckId,
@@ -66,6 +69,7 @@ public class FlashcardServiceImpl implements FlashcardService {
                 .findByDeckIdOrderByOrderindexAsc(deckId);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @Override
     public void deleteFlashcard(Long cardId) {
 
@@ -75,6 +79,14 @@ public class FlashcardServiceImpl implements FlashcardService {
             );
         }
 
+        List<com.example.demo.entity.RetentionMetric> metrics =
+                retentionMetricRepository.findByFlashcardId(cardId);
+        if (metrics != null && !metrics.isEmpty()) {
+            retentionMetricRepository.deleteAll(metrics);
+            retentionMetricRepository.flush();
+        }
+
         flashcardRepository.deleteById(cardId);
+        flashcardRepository.flush();
     }
 }

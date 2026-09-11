@@ -63,15 +63,18 @@ const deckSlice = createSlice({
       const targetId = String(action.payload);
       if (Array.isArray(state.decks)) {
         state.decks = state.decks.filter(
-          (deck) => String(deck?.id) !== targetId
+          (deck) => String(deck?.id ?? deck?.deckId ?? deck?._id ?? "") !== targetId
         );
       }
       if (Array.isArray(state.items)) {
         state.items = state.items.filter(
-          (deck) => String(deck?.id) !== targetId
+          (deck) => String(deck?.id ?? deck?.deckId ?? deck?._id ?? "") !== targetId
         );
       }
-      if (state.selectedDeck && String(state.selectedDeck?.id) === targetId) {
+      if (
+        state.selectedDeck &&
+        String(state.selectedDeck?.id ?? state.selectedDeck?.deckId ?? state.selectedDeck?._id ?? "") === targetId
+      ) {
         state.selectedDeck = null;
       }
     },
