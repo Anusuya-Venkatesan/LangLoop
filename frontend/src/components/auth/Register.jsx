@@ -399,6 +399,75 @@ function Register() {
                       )}
                     </button>
                   </div>
+
+                  {/* Live Password Strength UI */}
+                  <div className="password-strength-widget">
+                    <div className="strength-status-row">
+                      <span className="strength-caption">Password strength:</span>
+                      <span className={`strength-badge strength-${strengthState.toLowerCase()}`}>
+                        {strengthState}
+                      </span>
+                    </div>
+
+                    <div
+                      className="strength-meter-bar"
+                      role="progressbar"
+                      aria-valuenow={score}
+                      aria-valuemin="0"
+                      aria-valuemax="3"
+                      aria-label="Password strength meter"
+                    >
+                      <div className={`meter-segment segment-1 ${score >= 1 ? `active-${strengthState.toLowerCase()}` : ""}`} />
+                      <div className={`meter-segment segment-2 ${score >= 2 ? `active-${strengthState.toLowerCase()}` : ""}`} />
+                      <div className={`meter-segment segment-3 ${score >= 3 ? `active-${strengthState.toLowerCase()}` : ""}`} />
+                    </div>
+
+                    <div className={`strength-feedback-message msg-${strengthState.toLowerCase()}`}>
+                      {feedbackMessage}
+                    </div>
+
+                    <div className="password-checklist-wrapper">
+                      <div className="checklist-heading">Password requirements:</div>
+                      <ul className="password-checklist">
+                        <li className={`checklist-item ${requirements.hasMinLength ? "checked" : "unchecked"}`}>
+                          <span className="check-icon" aria-hidden="true">
+                            {requirements.hasMinLength ? "✓" : "○"}
+                          </span>
+                          <span className="check-text">At least 8 characters</span>
+                        </li>
+                        <li className={`checklist-item ${requirements.hasUpper ? "checked" : "unchecked"}`}>
+                          <span className="check-icon" aria-hidden="true">
+                            {requirements.hasUpper ? "✓" : "○"}
+                          </span>
+                          <span className="check-text">Uppercase letter</span>
+                        </li>
+                        <li className={`checklist-item ${requirements.hasLower ? "checked" : "unchecked"}`}>
+                          <span className="check-icon" aria-hidden="true">
+                            {requirements.hasLower ? "✓" : "○"}
+                          </span>
+                          <span className="check-text">Lowercase letter</span>
+                        </li>
+                        <li className={`checklist-item ${requirements.hasNumber ? "checked" : "unchecked"}`}>
+                          <span className="check-icon" aria-hidden="true">
+                            {requirements.hasNumber ? "✓" : "○"}
+                          </span>
+                          <span className="check-text">Number</span>
+                        </li>
+                        <li className={`checklist-item ${requirements.hasSpecial ? "checked" : "unchecked"}`}>
+                          <span className="check-icon" aria-hidden="true">
+                            {requirements.hasSpecial ? "✓" : "○"}
+                          </span>
+                          <span className="check-text">Special character</span>
+                        </li>
+                        <li className={`checklist-item ${requirements.notDerived ? "checked" : "unchecked"}`}>
+                          <span className="check-icon" aria-hidden="true">
+                            {requirements.notDerived ? "✓" : "○"}
+                          </span>
+                          <span className="check-text">Not based on username/email</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Confirm Password */}
@@ -444,6 +513,22 @@ function Register() {
                       )}
                     </button>
                   </div>
+
+                  {/* Confirm Password Feedback */}
+                  {formData.confirmPassword ? (
+                    <div
+                      className={`confirm-password-status ${
+                        passwordsMatch ? "status-match" : "status-mismatch"
+                      }`}
+                    >
+                      <span className="status-icon" aria-hidden="true">
+                        {passwordsMatch ? "✓" : "✕"}
+                      </span>
+                      <span className="status-text">
+                        {passwordsMatch ? "Passwords match" : "Passwords do not match."}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
