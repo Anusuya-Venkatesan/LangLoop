@@ -308,6 +308,13 @@ export default function Sidebar({
       if (item.id === "dashboard") {
         return (activeNav === "dashboard" || (!activeNav && location.pathname === "/dashboard"));
       }
+      if (item.id === "users") {
+        return (
+          activeNav === "users" ||
+          location.pathname === "/admin/users" ||
+          location.pathname === "/users"
+        );
+      }
       return activeNav === item.id;
     }
 
@@ -360,7 +367,13 @@ export default function Sidebar({
         navigate("/dashboard");
       }
     } else if (normalizedRole === "ADMIN") {
-      navigate("/dashboard");
+      if (item.id === "users") {
+        navigate("/admin/users");
+      } else if (item.id === "dashboard") {
+        navigate("/dashboard");
+      } else {
+        navigate("/dashboard");
+      }
     }
   };
 

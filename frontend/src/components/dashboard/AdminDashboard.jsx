@@ -1,15 +1,17 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
 import StatCards from "./StatCards";
 import Sidebar from "../layout/Sidebar";
+import UserManagement from "../admin/UserManagement";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./AdminDashboard.css";
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ initialNav = null }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const reduxUser = useSelector((state) => state.auth?.user);
 
@@ -36,7 +38,21 @@ export default function AdminDashboard() {
   const adminInitial = adminName.charAt(0).toUpperCase();
 
   // Navigation and view state
-  const [activeNav, setActiveNav] = useState("dashboard");
+  const [activeNav, setActiveNav] = useState(() => {
+    if (initialNav) return initialNav;
+    if (location.pathname === "/admin/users" || location.pathname === "/users") {
+      return "users";
+    }
+    return "dashboard";
+  });
+
+  useEffect(() => {
+    if (location.pathname === "/admin/users" || location.pathname === "/users") {
+      setActiveNav("users");
+    } else if (location.pathname === "/dashboard" && activeNav === "users" && !initialNav) {
+      setActiveNav("dashboard");
+    }
+  }, [location.pathname, initialNav]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
