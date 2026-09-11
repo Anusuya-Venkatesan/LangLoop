@@ -93,10 +93,9 @@ function getLinguistInitials(fullName, username) {
 }
 
 export default function LinguistManagement({
-  initialLanguages = null,
-  initialDecks = null,
-  initialUsers = null,
-  initialSessions = null,
+  languages: initialLanguages = [],
+  decks: initialDecks = [],
+  sessions: initialSessions = [],
   linguistStats: propLinguistStats = null,
   onRefreshParent = null,
 }) {
@@ -106,7 +105,6 @@ export default function LinguistManagement({
   const [rawLanguages, setRawLanguages] = useState(initialLanguages || []);
   const [rawDecks, setRawDecks] = useState(initialDecks || []);
   const [rawSessions, setRawSessions] = useState(initialSessions || []);
-  const [rawUsers, setRawUsers] = useState(initialUsers || []);
   const [analyticsData, setAnalyticsData] = useState(propLinguistStats || null);
 
   // Search, Filter & Sort State
