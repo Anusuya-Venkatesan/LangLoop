@@ -399,7 +399,6 @@ export default function Sidebar({
       <aside
         className={`langloop-premium-sidebar app-sidebar linguist-sidebar admin-sidebar ${mobileOpen ? "mobile-open" : ""}`}
         aria-label="Main Navigation"
-        role="navigation"
       >
         {/* Ambient Backlight Glows */}
         <div className="sidebar-ambient-light" aria-hidden="true" />
