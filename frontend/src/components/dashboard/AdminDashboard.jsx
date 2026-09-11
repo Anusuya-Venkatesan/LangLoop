@@ -8,6 +8,7 @@ import UserManagement from "../admin/UserManagement";
 import LanguageManagement from "../admin/LanguageManagement";
 import DeckManagement from "../admin/DeckManagement";
 import LinguistManagement from "../admin/LinguistManagement";
+import AdminAnalytics from "../admin/AdminAnalytics";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./AdminDashboard.css";
@@ -55,6 +56,9 @@ export default function AdminDashboard({ initialNav = null }) {
     if (location.pathname === "/admin/linguists" || location.pathname === "/linguists") {
       return "linguists";
     }
+    if (location.pathname === "/admin/analytics" || location.pathname === "/analytics") {
+      return "analytics";
+    }
     return "dashboard";
   });
 
@@ -67,7 +71,9 @@ export default function AdminDashboard({ initialNav = null }) {
       setActiveNav("decks");
     } else if (location.pathname === "/admin/linguists" || location.pathname === "/linguists") {
       setActiveNav("linguists");
-    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks" || activeNav === "linguists") && !initialNav) {
+    } else if (location.pathname === "/admin/analytics" || location.pathname === "/analytics") {
+      setActiveNav("analytics");
+    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks" || activeNav === "linguists" || activeNav === "analytics") && !initialNav) {
       setActiveNav("dashboard");
     }
   }, [location.pathname, initialNav, activeNav]);
@@ -613,6 +619,8 @@ export default function AdminDashboard({ initialNav = null }) {
             navigate("/admin/decks");
           } else if (id === "linguists") {
             navigate("/admin/linguists");
+          } else if (id === "analytics") {
+            navigate("/admin/analytics");
           } else if (id === "dashboard") {
             navigate("/dashboard");
           }
@@ -2000,42 +2008,16 @@ export default function AdminDashboard({ initialNav = null }) {
         )}
 
         {activeNav === "analytics" && (
-          <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>Platform Analytics & Telemetry</h2>
-                  <p>Spaced repetition retention, completion rates, and learning curves</p>
-                </div>
-                <button
-                  type="button"
-                  className="admin-btn-secondary"
-                  onClick={() => setActiveNav("dashboard")}
-                >
-                  ← Back to Dashboard
-                </button>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px", marginBottom: "24px" }}>
-                <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid var(--admin-border)", borderRadius: "14px", padding: "18px" }}>
-                  <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>Total Study Sessions</div>
-                  <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#ffffff", marginTop: "4px" }}>{completedSessionsCount}</div>
-                  <div style={{ fontSize: "0.72rem", color: "#34d399", marginTop: "4px" }}>↑ Telemetry continuous</div>
-                </div>
-
-                <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid var(--admin-border)", borderRadius: "14px", padding: "18px" }}>
-                  <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>Average Accuracy</div>
-                  <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#ffffff", marginTop: "4px" }}>{averageAccuracy}%</div>
-                  <div style={{ fontSize: "0.72rem", color: "#38bdf8", marginTop: "4px" }}>Spaced repetition rate</div>
-                </div>
-
-                <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid var(--admin-border)", borderRadius: "14px", padding: "18px" }}>
-                  <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>Active Study Decks</div>
-                  <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#ffffff", marginTop: "4px" }}>{decksCount}</div>
-                  <div style={{ fontSize: "0.72rem", color: "#c084fc", marginTop: "4px" }}>{flashcardsCount} total cards</div>
-                </div>
-              </div>
-            </div>
+          <section className="admin-content-section" aria-label="Admin Platform Analytics View">
+            <AdminAnalytics
+              systemUsers={systemUsers}
+              languages={languages}
+              decks={decks}
+              sessions={sessions}
+              linguistStats={linguistStats}
+              progressStats={progressStats}
+              onRefreshParent={loadAdminData}
+            />
           </section>
         )}
 
