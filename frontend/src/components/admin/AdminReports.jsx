@@ -363,14 +363,17 @@ export default function AdminReports({
   }, [dateBounds]);
 
   // Helper: check if a record timestamp is within selected period
-  const isWithinPeriod = (rawDate) => {
-    if (dateBounds.isAllTime) return true;
-    const d = parseRawDate(rawDate);
-    if (!d) return true; // If record lacks timestamp, safely retain
-    if (dateBounds.start && d < dateBounds.start) return false;
-    if (dateBounds.end && d > dateBounds.end) return false;
-    return true;
-  };
+  const isWithinPeriod = useCallback(
+    (rawDate) => {
+      if (dateBounds.isAllTime) return true;
+      const d = parseRawDate(rawDate);
+      if (!d) return true; // If record lacks timestamp, safely retain
+      if (dateBounds.start && d < dateBounds.start) return false;
+      if (dateBounds.end && d > dateBounds.end) return false;
+      return true;
+    },
+    [dateBounds]
+  );
 
   // Filtered Study Sessions within selected period
   const periodSessions = useMemo(() => {
@@ -378,7 +381,7 @@ export default function AdminReports({
       const stamp = s.sessionDate || s.startTime || s.createdAt;
       return isWithinPeriod(stamp);
     });
-  }, [rawSessions, dateBounds]);
+  }, [rawSessions, isWithinPeriod]);
 
   // Filtered Decks within selected period
   const periodDecks = useMemo(() => {
@@ -401,7 +404,7 @@ export default function AdminReports({
 
       return matchesDate && matchesLang && matchesVis;
     });
-  }, [rawDecks, dateBounds, deckLangFilter, deckVisFilter]);
+  }, [rawDecks, dateBounds, deckLangFilter, deckVisFilter, isWithinPeriod]);
 
   // Filtered Users within selected period
   const periodNewUsers = useMemo(() => {
@@ -410,7 +413,7 @@ export default function AdminReports({
       if (!u.createdAt) return false;
       return isWithinPeriod(u.createdAt);
     });
-  }, [consolidatedUsers, dateBounds]);
+  }, [consolidatedUsers, dateBounds, isWithinPeriod]);
 
   // Compute Total Flashcards from Decks and Analytics
   const computedTotalFlashcards = useMemo(() => {
