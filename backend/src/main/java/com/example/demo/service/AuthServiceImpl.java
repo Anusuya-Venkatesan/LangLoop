@@ -292,11 +292,6 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Password is required");
         }
 
-        // Check if password is based on username or email
-        if (isPasswordDerivedFromCredentials(password, username.trim(), registerDto.getEmail())) {
-            throw new RuntimeException("Password should not contain your username or email.");
-        }
-
         // Validate password strength
         if (!isPasswordStrong(password)) {
             throw new RuntimeException("Use at least 8 characters with uppercase, lowercase, number and special character.");
@@ -388,59 +383,5 @@ public class AuthServiceImpl implements AuthService {
         boolean hasSpecial = password.chars().anyMatch(ch -> !Character.isLetterOrDigit(ch) && !Character.isWhitespace(ch));
 
         return hasUpper && hasLower && hasDigit && hasSpecial;
-    }
-
-    public static boolean isPasswordDerivedFromCredentials(String password, String username, String email) {
-        if (password == null || password.isEmpty()) {
-            return false;
-        }
-        String p = password.toLowerCase();
-        java.util.Set<String> candidates = new java.util.HashSet<>();
-
-        if (username != null) {
-            String u = username.trim().toLowerCase();
-            if (u.length() >= 3) {
-                candidates.add(u);
-            }
-            String[] uParts = u.split("[^a-zA-Z0-9]+");
-            for (String part : uParts) {
-                if (part.length() >= 3) {
-                    candidates.add(part);
-                }
-            }
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("[a-zA-Z]{3,}").matcher(u);
-            while (m.find()) {
-                candidates.add(m.group());
-            }
-        }
-
-        if (email != null) {
-            String e = email.trim().toLowerCase();
-            if (e.length() >= 3) {
-                candidates.add(e);
-            }
-            String localPart = e.contains("@") ? e.split("@")[0] : e;
-            if (localPart.length() >= 3) {
-                candidates.add(localPart);
-            }
-            String[] eParts = localPart.split("[^a-zA-Z0-9]+");
-            for (String part : eParts) {
-                if (part.length() >= 3) {
-                    candidates.add(part);
-                }
-            }
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("[a-zA-Z]{3,}").matcher(localPart);
-            while (m.find()) {
-                candidates.add(m.group());
-            }
-        }
-
-        for (String candidate : candidates) {
-            if (!candidate.isEmpty() && p.contains(candidate)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
