@@ -128,6 +128,14 @@ public class StudySession {
         this.correctAnswers = correctAnswers;
     }
 
+    public Integer getScore() {
+        return correctAnswers;
+    }
+
+    public void setScore(Integer score) {
+        this.correctAnswers = score;
+    }
+
     public Integer getIncorrectAnswers() {
         return incorrectAnswers;
     }

@@ -10,4 +10,10 @@ public interface LanguageTrackRepository extends JpaRepository<LanguageTrack, Lo
 
     List<LanguageTrack> findByUser(SystemUser user);
 
+    List<LanguageTrack> findByIsoCode(String isoCode);
+
+    List<LanguageTrack> findByLanguageName(String languageName);
+
+    List<LanguageTrack> findByProficiencyLevel(String proficiencyLevel);
+
 }
