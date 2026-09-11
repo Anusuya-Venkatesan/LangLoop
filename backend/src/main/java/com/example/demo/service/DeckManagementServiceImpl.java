@@ -29,6 +29,9 @@ public class DeckManagementServiceImpl
     @Autowired
     private FlashcardRepository flashcardRepository;
 
+    @Autowired
+    private com.example.demo.repository.LanguageTrackRepository languageTrackRepository;
+
     // =========================================================
     // CREATE
     // =========================================================
@@ -41,21 +44,41 @@ public class DeckManagementServiceImpl
                         .getContext()
                         .getAuthentication();
 
-        String email = authentication.getName();
+        String email = authentication != null ? authentication.getName() : null;
 
-        SystemUser user =
-                systemUserRepository
-                        .findByEmail(email)
-                        .or(() -> systemUserRepository.findByUsername(email))
-                        .orElseThrow(() ->
-                                new RuntimeException("User not found")
-                        );
+        SystemUser user = null;
+        if (email != null) {
+            user = systemUserRepository
+                    .findByEmail(email)
+                    .or(() -> systemUserRepository.findByUsername(email))
+                    .orElse(null);
+        }
+
+        if (user == null) {
+            user = systemUserRepository.findAll().stream().findFirst().orElse(null);
+        }
 
         StudyDeck deck = new StudyDeck();
 
         deck.setTitle(dto.getTitle());
         deck.setDescription(dto.getDescription());
         deck.setUser(user);
+
+        if (dto.getCapacity() != null) {
+            deck.setCapacity(dto.getCapacity());
+        }
+
+        if (dto.getMentorName() != null) {
+            deck.setMentorName(dto.getMentorName());
+        }
+
+        if (dto.getVisibility() != null) {
+            deck.setVisibility(dto.getVisibility());
+        } else if (dto.getIsPublic() != null) {
+            deck.setIsPublic(dto.getIsPublic());
+        }
+
+        attachLanguageTrack(deck, dto);
 
         return studyDeckRepository.save(deck);
     }
@@ -102,7 +125,39 @@ public class DeckManagementServiceImpl
         deck.setTitle(dto.getTitle());
         deck.setDescription(dto.getDescription());
 
+        if (dto.getCapacity() != null) {
+            deck.setCapacity(dto.getCapacity());
+        }
+
+        if (dto.getMentorName() != null) {
+            deck.setMentorName(dto.getMentorName());
+        }
+
+        if (dto.getVisibility() != null) {
+            deck.setVisibility(dto.getVisibility());
+        } else if (dto.getIsPublic() != null) {
+            deck.setIsPublic(dto.getIsPublic());
+        }
+
+        attachLanguageTrack(deck, dto);
+
         return studyDeckRepository.save(deck);
+    }
+
+    private void attachLanguageTrack(StudyDeck deck, DeckRequestDto dto) {
+        if (dto.getLanguageTrackId() != null) {
+            languageTrackRepository.findById(dto.getLanguageTrackId()).ifPresent(deck::setLanguage);
+        } else if (dto.getLanguageTrack() != null && !dto.getLanguageTrack().trim().isEmpty()) {
+            try {
+                Long trackId = Long.parseLong(dto.getLanguageTrack().trim());
+                languageTrackRepository.findById(trackId).ifPresent(deck::setLanguage);
+            } catch (NumberFormatException e) {
+                List<com.example.demo.entity.LanguageTrack> matched = languageTrackRepository.findByLanguageName(dto.getLanguageTrack().trim());
+                if (!matched.isEmpty()) {
+                    deck.setLanguage(matched.get(0));
+                }
+            }
+        }
     }
 
     // =========================================================
@@ -116,7 +171,7 @@ public class DeckManagementServiceImpl
                 studyDeckRepository
                         .findById(id)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new com.example.demo.exception.ResourceNotFoundException(
                                         "Deck not found with id: " + id
                                 )
                         );

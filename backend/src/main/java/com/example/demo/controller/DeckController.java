@@ -154,7 +154,7 @@ public class DeckController {
     // DELETE DECK
     // =========================================================
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'LINGUIST')")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteDeck(
             @PathVariable Long id) {
@@ -162,7 +162,7 @@ public class DeckController {
         deckManagementService.deleteDeck(id);
 
         return ResponseEntity.ok(
-                "Deck deleted successfully"
+                "StudyDeck deleted successfully."
         );
     }
 
