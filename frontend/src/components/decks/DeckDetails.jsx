@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../services/api";
-import { setSelectedDeck } from "../../store/slices/deckSlice";
+import { setSelectedDeck, updateDeck } from "../../store/slices/deckSlice";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
 
 function DeckDetails() {
@@ -46,6 +46,7 @@ function DeckDetails() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [editing, setEditing] = useState(false);
 

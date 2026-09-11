@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   decks: [],
+  items: [],
   selectedDeck: null,
   loading: false,
   error: null,
@@ -13,27 +14,62 @@ const deckSlice = createSlice({
 
   reducers: {
     setDecks: (state, action) => {
-      state.decks = action.payload;
+      const list = Array.isArray(action.payload) ? action.payload : [];
+      state.decks = list;
+      state.items = list;
     },
 
     addDeck: (state, action) => {
+      if (!action.payload) return;
+      if (!Array.isArray(state.decks)) state.decks = [];
+      if (!Array.isArray(state.items)) state.items = [];
       state.decks.push(action.payload);
+      state.items.push(action.payload);
     },
 
     updateDeck: (state, action) => {
-      const index = state.decks.findIndex(
-        (deck) => deck.id === action.payload.id
-      );
+      const updated = action.payload;
+      if (!updated) return;
+      const targetId = String(updated.id);
 
-      if (index !== -1) {
-        state.decks[index] = action.payload;
+      if (Array.isArray(state.decks)) {
+        const index = state.decks.findIndex(
+          (deck) => String(deck?.id) === targetId
+        );
+        if (index !== -1) {
+          state.decks[index] = { ...state.decks[index], ...updated };
+        }
+      }
+
+      if (Array.isArray(state.items)) {
+        const index = state.items.findIndex(
+          (deck) => String(deck?.id) === targetId
+        );
+        if (index !== -1) {
+          state.items[index] = { ...state.items[index], ...updated };
+        }
+      }
+
+      if (state.selectedDeck && String(state.selectedDeck?.id) === targetId) {
+        state.selectedDeck = { ...state.selectedDeck, ...updated };
       }
     },
 
     removeDeck: (state, action) => {
-      state.decks = state.decks.filter(
-        (deck) => deck.id !== action.payload
-      );
+      const targetId = String(action.payload);
+      if (Array.isArray(state.decks)) {
+        state.decks = state.decks.filter(
+          (deck) => String(deck?.id) !== targetId
+        );
+      }
+      if (Array.isArray(state.items)) {
+        state.items = state.items.filter(
+          (deck) => String(deck?.id) !== targetId
+        );
+      }
+      if (state.selectedDeck && String(state.selectedDeck?.id) === targetId) {
+        state.selectedDeck = null;
+      }
     },
 
     setSelectedDeck: (state, action) => {
