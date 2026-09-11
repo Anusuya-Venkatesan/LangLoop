@@ -107,6 +107,15 @@ function App() {
         />
 
         <Route
+          path="/admin/decks"
+          element={
+            <AdminRoute>
+              <AdminDashboard initialNav="decks" />
+            </AdminRoute>
+          }
+        />
+
+        <Route
           path="/decks"
           element={<DeckList />}
         />

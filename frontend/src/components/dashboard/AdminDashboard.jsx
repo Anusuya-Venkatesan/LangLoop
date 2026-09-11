@@ -6,6 +6,7 @@ import StatCards from "./StatCards";
 import Sidebar from "../layout/Sidebar";
 import UserManagement from "../admin/UserManagement";
 import LanguageManagement from "../admin/LanguageManagement";
+import DeckManagement from "../admin/DeckManagement";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./AdminDashboard.css";
@@ -47,6 +48,9 @@ export default function AdminDashboard({ initialNav = null }) {
     if (location.pathname === "/admin/languages") {
       return "languages";
     }
+    if (location.pathname === "/admin/decks") {
+      return "decks";
+    }
     return "dashboard";
   });
 
@@ -55,7 +59,9 @@ export default function AdminDashboard({ initialNav = null }) {
       setActiveNav("users");
     } else if (location.pathname === "/admin/languages") {
       setActiveNav("languages");
-    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages") && !initialNav) {
+    } else if (location.pathname === "/admin/decks") {
+      setActiveNav("decks");
+    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks") && !initialNav) {
       setActiveNav("dashboard");
     }
   }, [location.pathname, initialNav, activeNav]);
@@ -597,6 +603,8 @@ export default function AdminDashboard({ initialNav = null }) {
             navigate("/admin/users");
           } else if (id === "languages") {
             navigate("/admin/languages");
+          } else if (id === "decks") {
+            navigate("/admin/decks");
           } else if (id === "dashboard") {
             navigate("/dashboard");
           }
@@ -693,7 +701,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         key={d.id}
                         className="admin-search-result-row"
                         onClick={() => {
-                          navigate(`/decks/${d.id}`);
+                          setActiveNav("decks");
+                          navigate("/admin/decks");
                           setSearchDropdownOpen(false);
                         }}
                       >
