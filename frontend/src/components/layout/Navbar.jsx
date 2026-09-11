@@ -419,7 +419,39 @@ function Navbar() {
           </div>
         )}
 
-        {/* SIDEBAR BOTTOM PROFILE (Subtle Dark Card) */}
+        {/* SIDEBAR BOTTOM: MOTIVATIONAL QUOTE */}
+        <div className="sidebar-quote-card">
+          <div className="sidebar-quote-mountain-bg" aria-hidden="true">
+            <svg viewBox="0 0 220 50" fill="none" preserveAspectRatio="none">
+              <path d="M0 50 L40 24 L80 40 L125 14 L165 34 L195 20 L220 30 L220 50 Z" fill="rgba(255,255,255,0.06)" />
+              <path d="M25 50 L65 30 L105 44 L145 22 L180 38 L220 28 L220 50 Z" fill="rgba(109,93,251,0.12)" />
+            </svg>
+          </div>
+          <p className="sidebar-quote-text">
+            <em>“A new language<br />is a new world.”</em>
+          </p>
+        </div>
+
+        {/* LIGHT / DARK THEME SWITCH */}
+        <div className="sidebar-theme-row">
+          <button
+            type="button"
+            className="sidebar-theme-switch"
+            onClick={toggleTheme}
+            aria-label="Toggle dark and light theme"
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <span className="theme-switch-indicator">
+              <span className="theme-switch-icon">{theme === "dark" ? "🌙" : "☀️"}</span>
+              <span className="theme-switch-text">{theme === "dark" ? "Dark Mode" : "Light Mode"}</span>
+            </span>
+            <span className={`theme-switch-pill ${theme}`}>
+              <span className="theme-switch-knob" />
+            </span>
+          </button>
+        </div>
+
+        {/* SIDEBAR BOTTOM PROFILE */}
         <div className="sidebar-footer">
           <div className="sidebar-profile-card">
             <div className="sidebar-avatar navbar-avatar">
@@ -475,7 +507,7 @@ function Navbar() {
               </svg>
             </button>
 
-            {/* LARGE SEARCH BOX */}
+            {/* LARGE GLASS SEARCH BOX WITH KEYBOARD SHORTCUT */}
             <form className="topbar-search-form" onSubmit={handleSearchSubmit} role="search">
               <span className="search-icon-wrapper" aria-hidden="true">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -491,11 +523,21 @@ function Navbar() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search decks and languages"
               />
+              <span className="topbar-search-shortcut" aria-hidden="true">
+                <kbd className="kbd-shortcut">⌘</kbd>
+                <kbd className="kbd-shortcut">K</kbd>
+              </span>
             </form>
           </div>
 
-          {/* RIGHT: Notifications, Language Selector, Compact Profile */}
+          {/* RIGHT: Motivational text, Notifications, Language Selector, Compact Profile */}
           <div className="topbar-right navbar-right">
+            {/* Short Motivational Text */}
+            <div className="topbar-motivation-block" aria-label={`Keep going, ${formattedUsername}`}>
+              <span className="topbar-moti-sub">Keep going,</span>
+              <span className="topbar-moti-name">{formattedUsername} ✨</span>
+            </div>
+
             {/* Notification Button */}
             <button
               type="button"
@@ -535,7 +577,7 @@ function Navbar() {
                   {avatarLetter}
                 </span>
                 <span className="topbar-user-name navbar-user">
-                  Hi, {formattedUsername}
+                  {formattedUsername}
                 </span>
                 <span className={`topbar-dropdown-arrow navbar-dropdown-arrow ${dropdownOpen ? "open" : ""}`} aria-hidden="true">
                   ▾
