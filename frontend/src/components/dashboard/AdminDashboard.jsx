@@ -672,6 +672,7 @@ export default function AdminDashboard({ initialNav = null }) {
                         className="admin-search-result-row"
                         onClick={() => {
                           setActiveNav("languages");
+                          navigate("/admin/languages");
                           setSearchDropdownOpen(false);
                         }}
                       >
@@ -1149,7 +1150,10 @@ export default function AdminDashboard({ initialNav = null }) {
                 {/* 5. Languages */}
                 <div
                   className="admin-stat-card card-accent-purple"
-                  onClick={() => setActiveNav("languages")}
+                  onClick={() => {
+                    setActiveNav("languages");
+                    navigate("/admin/languages");
+                  }}
                   role="button"
                   tabIndex={0}
                 >
