@@ -23,6 +23,10 @@ public class StudyDeck {
     @Column(nullable = false, length = 500)
     private String description;
 
+    private Integer capacity = 50;
+
+    private String mentorName;
+
     private String visibility = "PUBLIC";
 
     private LocalDateTime createdAt;
@@ -161,6 +165,34 @@ public class StudyDeck {
 
     public void setLanguage(LanguageTrack language) {
         this.language = language;
+    }
+
+    public Integer getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
+    }
+
+    public String getMentorName() {
+        return mentorName;
+    }
+
+    public void setMentorName(String mentorName) {
+        this.mentorName = mentorName;
+    }
+
+    public Long getOwnerId() {
+        return user != null ? user.getId() : null;
+    }
+
+    public LanguageTrack getLanguageTrack() {
+        return language;
+    }
+
+    public void setLanguageTrack(LanguageTrack languageTrack) {
+        this.language = languageTrack;
     }
 
     public List<Flashcard> getFlashcards() {
