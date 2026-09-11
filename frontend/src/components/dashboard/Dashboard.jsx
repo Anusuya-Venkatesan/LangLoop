@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
@@ -961,7 +961,7 @@ function Dashboard() {
                       className="deck-scenic-thumbnail"
                       style={{ backgroundImage: `url('${getDeckImage(deck, idx)}')` }}
                     >
-                      <span className="deck-level-pill">{level}</span>
+                      <span className="deck-level-pill">{formatDifficulty(level, isTamil)}</span>
                     </div>
 
                     {/* White Card Body */}
