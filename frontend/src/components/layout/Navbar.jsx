@@ -122,8 +122,8 @@ function Navbar() {
     }
   };
 
-  // If on login page, let Login component render full-screen cinematic layout
-  if (location.pathname === "/login") {
+  // If on login or register page, let auth components render full-screen cinematic layout
+  if (location.pathname === "/login" || location.pathname === "/register") {
     return null;
   }
 
