@@ -33,6 +33,12 @@ public interface RetentionMetricRepository extends JpaRepository<RetentionMetric
     @Query("SELECT r FROM RetentionMetric r WHERE r.flashcard.deck.id = :deckId AND r.user = :user")
     List<RetentionMetric> findByDeckIdAndUser(@Param("deckId") Long deckId, @Param("user") SystemUser user);
 
+    @Query("SELECT r FROM RetentionMetric r WHERE r.flashcard.deck.id = :deckId")
+    List<RetentionMetric> findByDeckId(@Param("deckId") Long deckId);
+
+    @Query("SELECT r FROM RetentionMetric r WHERE r.flashcard.id = :flashcardId")
+    List<RetentionMetric> findByFlashcardId(@Param("flashcardId") Long flashcardId);
+
     List<RetentionMetric> findByNextReviewDateBefore(LocalDateTime cutoff);
 
     List<RetentionMetric> findByNextReviewDateLessThanEqual(LocalDateTime cutoff);

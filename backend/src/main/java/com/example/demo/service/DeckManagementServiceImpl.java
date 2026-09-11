@@ -32,6 +32,12 @@ public class DeckManagementServiceImpl
     @Autowired
     private com.example.demo.repository.LanguageTrackRepository languageTrackRepository;
 
+    @Autowired
+    private com.example.demo.repository.StudySessionRepository studySessionRepository;
+
+    @Autowired
+    private com.example.demo.repository.RetentionMetricRepository retentionMetricRepository;
+
     // =========================================================
     // CREATE
     // =========================================================
@@ -164,6 +170,7 @@ public class DeckManagementServiceImpl
     // DELETE
     // =========================================================
 
+    @org.springframework.transaction.annotation.Transactional
     @Override
     public void deleteDeck(Long id) {
 
@@ -176,7 +183,32 @@ public class DeckManagementServiceImpl
                                 )
                         );
 
+        // 1. Delete associated retention metrics for all cards in this deck
+        List<com.example.demo.entity.RetentionMetric> metrics =
+                retentionMetricRepository.findByDeckId(id);
+        if (metrics != null && !metrics.isEmpty()) {
+            retentionMetricRepository.deleteAll(metrics);
+            retentionMetricRepository.flush();
+        }
+
+        // 2. Delete associated study sessions for this deck
+        List<com.example.demo.entity.StudySession> sessions =
+                studySessionRepository.findByDeckId(id);
+        if (sessions != null && !sessions.isEmpty()) {
+            studySessionRepository.deleteAll(sessions);
+            studySessionRepository.flush();
+        }
+
+        // 3. Delete associated flashcards for this deck
+        List<Flashcard> cards = flashcardRepository.findFlashcardsByDeckId(id);
+        if (cards != null && !cards.isEmpty()) {
+            flashcardRepository.deleteAll(cards);
+            flashcardRepository.flush();
+        }
+
+        // 4. Delete the study deck itself
         studyDeckRepository.delete(deck);
+        studyDeckRepository.flush();
     }
 
     // =========================================================
