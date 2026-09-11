@@ -244,6 +244,7 @@ import com.example.demo.entity.SystemUser;
 import com.example.demo.repository.SystemUserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -254,6 +255,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private SystemUserRepository systemUserRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     // =========================
     // REGISTER
@@ -294,11 +298,18 @@ public class AuthServiceImpl implements AuthService {
         // Save email
         user.setEmail(registerDto.getEmail());
 
-        // Save password
-        user.setPassword(registerDto.getPassword());
+        // Save password using BCrypt encoding
+        user.setPassword(passwordEncoder.encode(registerDto.getPassword()));
 
         // Save role
         user.setRole(registerDto.getRole());
+
+        // Save native language
+        if (registerDto.getNativeLanguage() != null && !registerDto.getNativeLanguage().trim().isEmpty()) {
+            user.setNativeLanguage(registerDto.getNativeLanguage().trim());
+        } else {
+            user.setNativeLanguage("English");
+        }
 
         // Save user to database
         systemUserRepository.save(user);
@@ -329,8 +340,11 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() ->
                         new RuntimeException("Invalid username or password"));
 
-        // Check password
-        if (!user.getPassword().equals(authRequestDto.getPassword())) {
+        // Check password with BCrypt, with fallback to equals for legacy plaintext
+        boolean matches = passwordEncoder.matches(authRequestDto.getPassword(), user.getPassword())
+                || user.getPassword().equals(authRequestDto.getPassword());
+
+        if (!matches) {
             throw new RuntimeException("Invalid username or password");
         }
 

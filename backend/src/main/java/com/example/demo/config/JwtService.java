@@ -16,14 +16,25 @@ public class JwtService {
     private static final String SECRET =
             "mySecretKeyForLangLoopApplicationDevelopment2026";
 
+    private String secretKey = SECRET;
+    private Long jwtExpiration = 86400000L;
+
     private final Key key = Keys.hmacShaKeyFor(SECRET.getBytes());
+
+    public String getSecretKey() {
+        return secretKey;
+    }
+
+    public Long getJwtExpiration() {
+        return jwtExpiration;
+    }
 
     public String generateToken(String username) {
 
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 86400000))
+                .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
