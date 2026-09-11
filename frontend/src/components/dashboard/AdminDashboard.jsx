@@ -9,6 +9,7 @@ import LanguageManagement from "../admin/LanguageManagement";
 import DeckManagement from "../admin/DeckManagement";
 import LinguistManagement from "../admin/LinguistManagement";
 import AdminAnalytics from "../admin/AdminAnalytics";
+import AdminReports from "../admin/AdminReports";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./AdminDashboard.css";
@@ -59,6 +60,9 @@ export default function AdminDashboard({ initialNav = null }) {
     if (location.pathname === "/admin/analytics" || location.pathname === "/analytics") {
       return "analytics";
     }
+    if (location.pathname === "/admin/reports" || location.pathname === "/reports") {
+      return "reports";
+    }
     return "dashboard";
   });
 
@@ -73,7 +77,9 @@ export default function AdminDashboard({ initialNav = null }) {
       setActiveNav("linguists");
     } else if (location.pathname === "/admin/analytics" || location.pathname === "/analytics") {
       setActiveNav("analytics");
-    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks" || activeNav === "linguists" || activeNav === "analytics") && !initialNav) {
+    } else if (location.pathname === "/admin/reports" || location.pathname === "/reports") {
+      setActiveNav("reports");
+    } else if (location.pathname === "/dashboard" && (activeNav === "users" || activeNav === "languages" || activeNav === "decks" || activeNav === "linguists" || activeNav === "analytics" || activeNav === "reports") && !initialNav) {
       setActiveNav("dashboard");
     }
   }, [location.pathname, initialNav, activeNav]);
@@ -621,6 +627,8 @@ export default function AdminDashboard({ initialNav = null }) {
             navigate("/admin/linguists");
           } else if (id === "analytics") {
             navigate("/admin/analytics");
+          } else if (id === "reports") {
+            navigate("/admin/reports");
           } else if (id === "dashboard") {
             navigate("/dashboard");
           }
@@ -2022,46 +2030,16 @@ export default function AdminDashboard({ initialNav = null }) {
         )}
 
         {activeNav === "reports" && (
-          <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>System Reports & Audit Log</h2>
-                  <p>Comprehensive system health logs, security records, and deck completions</p>
-                </div>
-                <button
-                  type="button"
-                  className="admin-btn-secondary"
-                  onClick={() => setActiveNav("dashboard")}
-                >
-                  ← Back to Dashboard
-                </button>
-              </div>
-
-              <div className="admin-services-list">
-                <div className="admin-service-row">
-                  <div>
-                    <div className="admin-service-name">Database Integrity Verification</div>
-                    <div className="admin-service-latency">All entity constraints and foreign keys validated.</div>
-                  </div>
-                  <span className="admin-status-pill healthy">Verified</span>
-                </div>
-                <div className="admin-service-row">
-                  <div>
-                    <div className="admin-service-name">Spaced Repetition SM-2 Telemetry</div>
-                    <div className="admin-service-latency">Due cards calculation engine active for all active learners.</div>
-                  </div>
-                  <span className="admin-status-pill healthy">Optimal</span>
-                </div>
-                <div className="admin-service-row">
-                  <div>
-                    <div className="admin-service-name">Security & Role Authorization</div>
-                    <div className="admin-service-latency">PreAuthorize role constraints active on all admin APIs.</div>
-                  </div>
-                  <span className="admin-status-pill healthy">Enforced</span>
-                </div>
-              </div>
-            </div>
+          <section className="admin-content-section admin-reports-section">
+            <AdminReports
+              systemUsers={systemUsers}
+              languages={languages}
+              decks={decks}
+              sessions={sessions}
+              linguistStats={linguistStats}
+              progressStats={progressStats}
+              onRefreshParent={loadAdminData}
+            />
           </section>
         )}
 
