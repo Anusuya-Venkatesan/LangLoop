@@ -622,6 +622,16 @@
   gap: 8px;
 }
 
+.study-session-heading {
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.study-header-sep {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 12px;
+}
+
 .workspace-counter-pill {
   font-size: 14px;
   font-weight: 800;
@@ -894,6 +904,42 @@
   line-height: 1.5;
 }
 
+.flashcard-meta-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.flashcard-meta-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.flashcard-meta-content {
+  font-size: 15px;
+  font-weight: 600;
+  color: #C4B5FD;
+  margin: 0;
+}
+
+.flashcard-meta-content.example-quote {
+  font-size: 14.5px;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 10px 20px;
+  margin: 2px 0 0;
+  max-width: 620px;
+  line-height: 1.5;
+}
+
 /* =========================================================
    SRS RATING CONTROLS (SECTIONS 11, 12, 16)
 ========================================================= */
@@ -1144,6 +1190,14 @@
   padding: 6px 18px;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.complete-accuracy-line {
+  font-size: 20px;
+  font-weight: 800;
+  color: #38BDF8;
+  letter-spacing: -0.01em;
+  margin-top: -4px;
 }
 
 .complete-stats-row {

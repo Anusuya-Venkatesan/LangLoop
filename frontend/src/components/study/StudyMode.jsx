@@ -652,6 +652,8 @@ function StudyMode() {
               </button>
 
               <div className="workspace-deck-title study-now-header">
+                <span className="study-session-heading">Study Session</span>
+                <span className="study-header-sep">•</span>
                 <span>{deck?.title || trackInfo.language}</span>
                 <span className="study-difficulty-pill study-now-badge">
                   {trackInfo.difficulty}
@@ -679,16 +681,21 @@ function StudyMode() {
               {/* Card Meta Indicator */}
               <div className="flashcard-top-indicator-row study-now-card-header">
                 <span className="flashcard-stage-badge">
-                  {trackInfo.language.toUpperCase()} · CARD {String(cardNumber).padStart(2, "0")}
+                  {deck?.title || trackInfo.language}
                 </span>
 
-                <span
-                  className={`flashcard-mastery-tag ${
-                    masteryLabel === "MASTERED" ? "mastered" : masteryLabel === "NEW" ? "new" : "learning"
-                  }`}
-                >
-                  {masteryLabel}
-                </span>
+                <div className="flashcard-top-right-meta" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <span
+                    className={`flashcard-mastery-tag ${
+                      masteryLabel === "MASTERED" ? "mastered" : masteryLabel === "NEW" ? "new" : "learning"
+                    }`}
+                  >
+                    {masteryLabel}
+                  </span>
+                  <span className="flashcard-stage-progress" style={{ fontSize: "12px", fontWeight: "700", color: "#38BDF8" }}>
+                    {cardNumber} / {totalCount}
+                  </span>
+                </div>
               </div>
 
               {/* Front Content (Question / Term) */}
@@ -709,7 +716,7 @@ function StudyMode() {
 
                 <p className="flashcard-recall-prompt study-now-hint">
                   {!showAnswer
-                    ? (isTamil ? "விடையை வெளிப்படுத்தும் முன் நினைவில் கொண்டுவர முயற்சிக்கவும்." : "What does this mean? Think before revealing.")
+                    ? (isTamil ? "இதன் பொருள் என்ன?" : "What does this mean?")
                     : (isTamil ? "இந்த அட்டை உங்களுக்கு எவ்வாறு தெரிந்தது?" : "How well did you know this?")}
                 </p>
               </div>
@@ -739,16 +746,17 @@ function StudyMode() {
                   </h3>
 
                   {pronunciation && (
-                    <p className="flashcard-pronunciation-text study-now-pronunciation">
-                      <span>🗣</span>
-                      <span>[{pronunciation}]</span>
-                    </p>
+                    <div className="flashcard-meta-block study-now-pronunciation">
+                      <span className="flashcard-meta-title">Pronunciation:</span>
+                      <span className="flashcard-meta-content">{pronunciation}</span>
+                    </div>
                   )}
 
                   {example && (
-                    <blockquote className="flashcard-example-box study-now-example">
-                      "{example}"
-                    </blockquote>
+                    <div className="flashcard-meta-block study-now-example">
+                      <span className="flashcard-meta-title">Example:</span>
+                      <blockquote className="flashcard-meta-content example-quote">"{example}"</blockquote>
+                    </div>
                   )}
                 </div>
               )}
@@ -780,7 +788,7 @@ function StudyMode() {
                       className="srs-btn srs-btn-again study-now-again"
                       onClick={() => handleRatingSubmit("again")}
                       disabled={submittingRating}
-                      aria-label="Again: I didn't remember"
+                      aria-label="Again: I didn't remember."
                     >
                       <span className="srs-btn-name">Again</span>
                       <span className="srs-btn-desc">I didn't remember.</span>
@@ -793,10 +801,10 @@ function StudyMode() {
                       className="srs-btn srs-btn-hard"
                       onClick={() => handleRatingSubmit("hard")}
                       disabled={submittingRating}
-                      aria-label="Hard: I remembered, but it was difficult"
+                      aria-label="Hard: I remembered, but it was difficult."
                     >
                       <span className="srs-btn-name">Hard</span>
-                      <span className="srs-btn-desc">Remembered with difficulty.</span>
+                      <span className="srs-btn-desc">I remembered, but it was difficult.</span>
                       <span className="srs-btn-key shortcut-kbd">2</span>
                     </button>
 
@@ -806,10 +814,10 @@ function StudyMode() {
                       className="srs-btn srs-btn-good study-now-easy"
                       onClick={() => handleRatingSubmit("good")}
                       disabled={submittingRating}
-                      aria-label="Good: I remembered normally"
+                      aria-label="Good: I remembered normally."
                     >
                       <span className="srs-btn-name">Good</span>
-                      <span className="srs-btn-desc">Remembered normally.</span>
+                      <span className="srs-btn-desc">I remembered normally.</span>
                       <span className="srs-btn-key shortcut-kbd">3</span>
                     </button>
 
@@ -819,10 +827,10 @@ function StudyMode() {
                       className="srs-btn srs-btn-easy"
                       onClick={() => handleRatingSubmit("easy")}
                       disabled={submittingRating}
-                      aria-label="Easy: I remembered very easily"
+                      aria-label="Easy: I remembered very easily."
                     >
                       <span className="srs-btn-name">Easy</span>
-                      <span className="srs-btn-desc">Remembered very easily.</span>
+                      <span className="srs-btn-desc">I remembered very easily.</span>
                       <span className="srs-btn-key shortcut-kbd">4</span>
                     </button>
                   </div>
@@ -871,16 +879,20 @@ function StudyMode() {
               </div>
 
               <span className="complete-kicker study-now-badge completed">
-                GREAT WORK!
+                Great Work!
               </span>
 
               <h1 className="complete-title">
                 Session Complete
               </h1>
 
-              <span className="complete-cards-reviewed">
-                {totalReviewed} / {totalReviewed} Cards Reviewed
-              </span>
+              <div className="complete-cards-reviewed">
+                {totalReviewed} / {totalReviewed}
+              </div>
+
+              <div className="complete-accuracy-line">
+                Accuracy: {accuracy}%
+              </div>
 
               {completionError && (
                 <div className="rating-error-banner" role="alert" style={{ margin: "8px 0" }}>
@@ -891,7 +903,7 @@ function StudyMode() {
                     onClick={() => submitFinalSession(score, answered, cardReviews)}
                     disabled={submittingCompletion}
                   >
-                    {submittingCompletion ? "Saving..." : "Retry Save"}
+                    {submittingCompletion ? "Saving..." : "Retry"}
                   </button>
                 </div>
               )}
@@ -904,13 +916,11 @@ function StudyMode() {
                 </div>
 
                 <div className="complete-stat-box success study-now-result-box">
-                  <strong>{correctCount}</strong>
-                  <span>Correct</span>
+                  <strong>{correctCount} Correct</strong>
                 </div>
 
                 <div className="complete-stat-box warn study-now-result-box">
-                  <strong>{incorrectCount}</strong>
-                  <span>Incorrect</span>
+                  <strong>{incorrectCount} Incorrect</strong>
                 </div>
               </div>
 
@@ -1023,24 +1033,30 @@ function StudyMode() {
             </div>
 
             {/* Classification & Estimated Time */}
-            <div className="overview-breakdown-grid">
-              <div className="overview-stat-tile">
-                <span className="overview-stat-label">New Cards</span>
-                <span className="overview-stat-value cyan">{newCardsCount}</span>
-              </div>
+            {(userMetrics.length > 0 || estimatedTimeMinutes > 0) && (
+              <div className="overview-breakdown-grid">
+                {userMetrics.length > 0 && (
+                  <>
+                    <div className="overview-stat-tile">
+                      <span className="overview-stat-label">New Cards</span>
+                      <span className="overview-stat-value cyan">{newCardsCount}</span>
+                    </div>
 
-              <div className="overview-stat-tile">
-                <span className="overview-stat-label">Review Cards</span>
-                <span className="overview-stat-value purple">{reviewCardsCount}</span>
-              </div>
+                    <div className="overview-stat-tile">
+                      <span className="overview-stat-label">Review Cards</span>
+                      <span className="overview-stat-value purple">{reviewCardsCount}</span>
+                    </div>
+                  </>
+                )}
 
-              {estimatedTimeMinutes > 0 && (
-                <div className="overview-stat-tile">
-                  <span className="overview-stat-label">Estimated Time</span>
-                  <span className="overview-stat-value amber">~{estimatedTimeMinutes} min</span>
-                </div>
-              )}
-            </div>
+                {estimatedTimeMinutes > 0 && (
+                  <div className="overview-stat-tile">
+                    <span className="overview-stat-label">Estimated Time</span>
+                    <span className="overview-stat-value amber">~{estimatedTimeMinutes} min</span>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="overview-footer">
               <p className="overview-tip-text">
