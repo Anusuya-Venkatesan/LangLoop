@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Checks whether the password is equal to or contains username/email
  * or obvious username/email fragments (length >= 3).
  *
