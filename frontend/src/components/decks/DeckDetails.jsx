@@ -609,115 +609,117 @@ function DeckDetails() {
         </div>
 
         {/* EDIT DECK FORM */}
-        <form
-          className={
-            editing
-              ? "deck-edit-form visible"
-              : "deck-edit-form"
-          }
-          onSubmit={handleUpdate}
-        >
-          <div className="deck-edit-form-header">
-            <div>
-              <h2>{isTamil ? "படிப்புத் தொகுப்பைத் திருத்தவும்" : "Edit StudyDeck"}</h2>
-              <p>{isTamil ? "உங்கள் தொகுப்பு தகவலைப் புதுப்பிக்கவும்." : "Update your deck information."}</p>
+        {isLinguist && (
+          <form
+            className={
+              editing
+                ? "deck-edit-form visible"
+                : "deck-edit-form"
+            }
+            onSubmit={handleUpdate}
+          >
+            <div className="deck-edit-form-header">
+              <div>
+                <h2>{isTamil ? "படிப்புத் தொகுப்பைத் திருத்தவும்" : "Edit StudyDeck"}</h2>
+                <p>{isTamil ? "உங்கள் தொகுப்பு தகவலைப் புதுப்பிக்கவும்." : "Update your deck information."}</p>
+              </div>
             </div>
-          </div>
 
-          <div className="deck-edit-grid">
+            <div className="deck-edit-grid">
+              <div className="form-group">
+                <label htmlFor="deck-title">
+                  {isTamil ? "தொகுப்பின் தலைப்பு" : "Deck Title"}
+                </label>
+
+                <input
+                  id="deck-title"
+                  aria-label="Deck Title"
+                  ref={titleRef}
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="language-track">
+                  {isTamil ? "மொழிக் கற்றல் பாதை" : "Language Track"}
+                </label>
+
+                <select
+                  id="language-track"
+                  aria-label="Language Track"
+                  value={languageTrack}
+                  onChange={(e) => setLanguageTrack(e.target.value)}
+                >
+                  <option value="">{isTamil ? "மொழியைத் தேர்ந்தெடுக்கவும்" : "Select Language"}</option>
+                  <option value="1">English</option>
+                  <option value="2">Spanish</option>
+                  <option value="3">French</option>
+                  <option value="4">German</option>
+                  <option value="5">Tamil</option>
+                  <option value="6">Hindi</option>
+                  <option value="7">Japanese</option>
+                </select>
+              </div>
+            </div>
+
             <div className="form-group">
-              <label htmlFor="deck-title">
-                {isTamil ? "தொகுப்பின் தலைப்பு" : "Deck Title"}
+              <label htmlFor="deck-description">
+                {isTamil ? "விளக்கம்" : "Description"}
               </label>
 
-              <input
-                id="deck-title"
-                aria-label="Deck Title"
-                ref={titleRef}
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
+              <textarea
+                id="deck-description"
+                aria-label="Description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows="4"
               />
             </div>
 
-            <div className="form-group">
-              <label htmlFor="language-track">
-                {isTamil ? "மொழிக் கற்றல் பாதை" : "Language Track"}
-              </label>
-
-              <select
-                id="language-track"
-                aria-label="Language Track"
-                value={languageTrack}
-                onChange={(e) => setLanguageTrack(e.target.value)}
-              >
-                <option value="">{isTamil ? "மொழியைத் தேர்ந்தெடுக்கவும்" : "Select Language"}</option>
-                <option value="1">English</option>
-                <option value="2">Spanish</option>
-                <option value="3">French</option>
-                <option value="4">German</option>
-                <option value="5">Tamil</option>
-                <option value="6">Hindi</option>
-                <option value="7">Japanese</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="deck-description">
-              {isTamil ? "விளக்கம்" : "Description"}
+            <label
+              htmlFor="public-deck"
+              className="public-checkbox"
+            >
+              <input
+                id="public-deck"
+                aria-label="Make this deck public"
+                type="checkbox"
+                checked={isPublic}
+                onChange={(e) => setIsPublic(e.target.checked)}
+              />
+              <span>{isTamil ? "இந்தத் தொகுப்பைப் பொதுவில் காண்பிக்கவும்" : "Make this deck public"}</span>
             </label>
 
-            <textarea
-              id="deck-description"
-              aria-label="Description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows="4"
-            />
-          </div>
+            <div className="deck-edit-actions">
+              <button
+                type="submit"
+                className="deck-save-button"
+              >
+                {isTamil ? "மாற்றங்களைச் சேமி" : "Save Changes"}
+              </button>
 
-          <label
-            htmlFor="public-deck"
-            className="public-checkbox"
-          >
-            <input
-              id="public-deck"
-              aria-label="Make this deck public"
-              type="checkbox"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-            />
-            <span>{isTamil ? "இந்தத் தொகுப்பைப் பொதுவில் காண்பிக்கவும்" : "Make this deck public"}</span>
-          </label>
-
-          <div className="deck-edit-actions">
-            <button
-              type="submit"
-              className="deck-save-button"
-            >
-              {isTamil ? "மாற்றங்களைச் சேமி" : "Save Changes"}
-            </button>
-
-            <button
-              type="button"
-              className="deck-cancel-button"
-              onClick={() => {
-                setTitle(deck.title || "");
-                setDescription(deck.description || "");
-                setIsPublic(Boolean(deck.isPublic));
-                setEditing(false);
-                setError("");
-              }}
-            >
-              {isTamil ? "ரத்து செய்" : "Cancel"}
-            </button>
-          </div>
-        </form>
+              <button
+                type="button"
+                className="deck-cancel-button"
+                onClick={() => {
+                  setTitle(deck.title || "");
+                  setDescription(deck.description || "");
+                  setIsPublic(Boolean(deck.isPublic));
+                  setEditing(false);
+                  setError("");
+                }}
+              >
+                {isTamil ? "ரத்து செய்" : "Cancel"}
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* MANAGE CARDS LAYOUT */}
-        <section className="flashcard-layout">
+        <section className="flashcard-layout" style={!isLinguist ? { gridTemplateColumns: "1fr" } : undefined}>
           {/* LEFT SIDE - CURRENT CARDS */}
           <div className="flashcard-list-card">
             <div className="flashcard-list-header">
@@ -789,21 +791,23 @@ function DeckDetails() {
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        className="flashcard-delete-button"
-                        onClick={() => handleDeleteCardClick(card, index)}
-                        disabled={
-                          deletingCardId ===
-                          (card.id || card.cardId || card._id || index)
-                        }
-                        title={isTamil ? "ஃபிளாஷ்கார்டை நீக்கு" : "Delete Flashcard"}
-                      >
-                        <span className="delete-icon" aria-hidden="true">
-                          🗑
-                        </span>
-                        <span>{isTamil ? "நீக்கு" : "Delete"}</span>
-                      </button>
+                      {isLinguist && (
+                        <button
+                          type="button"
+                          className="flashcard-delete-button"
+                          onClick={() => handleDeleteCardClick(card, index)}
+                          disabled={
+                            deletingCardId ===
+                            (card.id || card.cardId || card._id || index)
+                          }
+                          title={isTamil ? "ஃபிளாஷ்கார்டை நீக்கு" : "Delete Flashcard"}
+                        >
+                          <span className="delete-icon" aria-hidden="true">
+                            🗑
+                          </span>
+                          <span>{isTamil ? "நீக்கு" : "Delete"}</span>
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -812,73 +816,75 @@ function DeckDetails() {
           </div>
 
           {/* RIGHT SIDE - ADD CARD */}
-          <div className="add-flashcard-card">
-            <div className="add-flashcard-header">
-              <div className="add-flashcard-icon">+</div>
+          {isLinguist && (
+            <div className="add-flashcard-card">
+              <div className="add-flashcard-header">
+                <div className="add-flashcard-icon">+</div>
 
-              <div>
-                <h2>{isTamil ? "புதிய ஃபிளாஷ்கார்டைச் சேர்க்கவும்" : "Add New Flashcard"}</h2>
-                <p>{isTamil ? "இந்தத் தொகுப்பில் ஒரு புதிய அட்டையைச் சேர்க்கவும்." : "Add a new card to this deck."}</p>
+                <div>
+                  <h2>{isTamil ? "புதிய ஃபிளாஷ்கார்டைச் சேர்க்கவும்" : "Add New Flashcard"}</h2>
+                  <p>{isTamil ? "இந்தத் தொகுப்பில் ஒரு புதிய அட்டையைச் சேர்க்கவும்." : "Add a new card to this deck."}</p>
+                </div>
+              </div>
+
+              <div className="flashcard-form">
+                <div className="form-group">
+                  <label htmlFor="front">{isTamil ? "கேள்வி" : "Question"}</label>
+                  <input
+                    id="front"
+                    aria-label="Question"
+                    type="text"
+                    placeholder="e.g., Hello"
+                    value={front}
+                    onChange={(e) => setFront(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="back">{isTamil ? "பதில்" : "Answer"}</label>
+                  <input
+                    id="back"
+                    aria-label="Answer"
+                    type="text"
+                    placeholder="e.g., Hola"
+                    value={back}
+                    onChange={(e) => setBack(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="pronunciation">{isTamil ? "உச்சரிப்பு வழிகாட்டி (விருப்பத்தேர்வு)" : "Pronunciation Guide (Optional)"}</label>
+                  <input
+                    id="pronunciation"
+                    type="text"
+                    placeholder="e.g., /həˈloʊ/ or Oh-lah"
+                    value={pronunciation}
+                    onChange={(e) => setPronunciation(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="exampleSentence">{isTamil ? "உதாரண வாக்கியம் (விருப்பத்தேர்வு)" : "Example Sentence (Optional)"}</label>
+                  <input
+                    id="exampleSentence"
+                    type="text"
+                    placeholder="e.g., How are you doing today?"
+                    value={exampleSentence}
+                    onChange={(e) => setExampleSentence(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="add-card-button"
+                  onClick={handleAddFlashcard}
+                  aria-label="+ Add to Deck"
+                >
+                  {isTamil ? "+ தொகுப்பில் சேர்க்கவும்" : "+ Add to Deck"}
+                </button>
               </div>
             </div>
-
-            <div className="flashcard-form">
-              <div className="form-group">
-                <label htmlFor="front">{isTamil ? "கேள்வி" : "Question"}</label>
-                <input
-                  id="front"
-                  aria-label="Question"
-                  type="text"
-                  placeholder="e.g., Hello"
-                  value={front}
-                  onChange={(e) => setFront(e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="back">{isTamil ? "பதில்" : "Answer"}</label>
-                <input
-                  id="back"
-                  aria-label="Answer"
-                  type="text"
-                  placeholder="e.g., Hola"
-                  value={back}
-                  onChange={(e) => setBack(e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="pronunciation">{isTamil ? "உச்சரிப்பு வழிகாட்டி (விருப்பத்தேர்வு)" : "Pronunciation Guide (Optional)"}</label>
-                <input
-                  id="pronunciation"
-                  type="text"
-                  placeholder="e.g., /həˈloʊ/ or Oh-lah"
-                  value={pronunciation}
-                  onChange={(e) => setPronunciation(e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="exampleSentence">{isTamil ? "உதாரண வாக்கியம் (விருப்பத்தேர்வு)" : "Example Sentence (Optional)"}</label>
-                <input
-                  id="exampleSentence"
-                  type="text"
-                  placeholder="e.g., How are you doing today?"
-                  value={exampleSentence}
-                  onChange={(e) => setExampleSentence(e.target.value)}
-                />
-              </div>
-
-              <button
-                type="button"
-                className="add-card-button"
-                onClick={handleAddFlashcard}
-                aria-label="+ Add to Deck"
-              >
-                {isTamil ? "+ தொகுப்பில் சேர்க்கவும்" : "+ Add to Deck"}
-              </button>
-            </div>
-          </div>
+          )}
         </section>
 
         {/* BOTTOM BACK */}

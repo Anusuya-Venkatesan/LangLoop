@@ -262,7 +262,7 @@ function StudyMode() {
     };
 
     loadStudyDeck();
-  }, [deckId, selectedDeck?.id, dispatch]);
+  }, [deckId, selectedDeck?.id, dispatch, isTamil]);
 
   const submitScore = async (finalScore, totalAnswered, reviewsToSend = cardReviews) => {
     try {
