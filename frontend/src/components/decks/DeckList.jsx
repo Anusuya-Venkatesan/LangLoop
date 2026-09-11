@@ -428,16 +428,14 @@ function DeckList() {
                           {t.decksEdit}
                         </button>
 
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            className="delete-deck-button"
-                            onClick={() => handleDelete(deck.id)}
-                            aria-label="Delete"
-                          >
-                            {t.decksDelete}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          className="delete-deck-button"
+                          onClick={() => handleDelete(deck.id)}
+                          aria-label="Delete"
+                        >
+                          {t.decksDelete}
+                        </button>
 
                         <button
                           type="button"

@@ -597,7 +597,7 @@ function DeckDetails() {
             {isTamil ? "📋 நகலெடு" : "📋 Clone Deck"}
           </button>
 
-          {isAdmin && (
+          {isLinguist && (
             <button
               type="button"
               className="deck-delete-button"
