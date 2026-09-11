@@ -29,11 +29,7 @@ function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const passwordEvaluation = evaluatePasswordStrength(
-    formData.password,
-    formData.username,
-    formData.email
-  );
+  const passwordEvaluation = evaluatePasswordStrength(formData.password);
 
   const {
     requirements,
@@ -41,7 +37,6 @@ function Register() {
     strengthState,
     score,
     feedbackMessage,
-    isDerived,
   } = passwordEvaluation;
 
   const passwordsMatch =
@@ -89,19 +84,13 @@ function Register() {
       return;
     }
 
-    // 2. Reject password based on username/email
-    if (isDerived) {
-      setError("Password should not contain your username or email.");
-      return;
-    }
-
-    // 3. Reject weak or incomplete password requirements
+    // 2. Reject weak or incomplete password requirements
     if (!isStrong) {
       setError("Use at least 8 characters with uppercase, lowercase, number and special character.");
       return;
     }
 
-    // 4. Validate Passwords Match
+    // 3. Validate Passwords Match
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -458,12 +447,6 @@ function Register() {
                             {requirements.hasSpecial ? "✓" : "○"}
                           </span>
                           <span className="check-text">Special character</span>
-                        </li>
-                        <li className={`checklist-item ${requirements.notDerived ? "checked" : "unchecked"}`}>
-                          <span className="check-icon" aria-hidden="true">
-                            {requirements.notDerived ? "✓" : "○"}
-                          </span>
-                          <span className="check-text">Not based on username/email</span>
                         </li>
                       </ul>
                     </div>
