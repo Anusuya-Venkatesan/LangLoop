@@ -45,11 +45,14 @@ function DeckList() {
     String(role).toUpperCase() === "LEARNER" ||
     String(role).toUpperCase() === "ROLE_LEARNER";
 
+  const isAdmin =
+    String(role).toUpperCase() === "ADMIN" ||
+    String(role).toUpperCase() === "ROLE_ADMIN";
+
   const isLinguist =
     String(role).toUpperCase() === "LINGUIST" ||
     String(role).toUpperCase() === "ROLE_LINGUIST" ||
-    String(role).toUpperCase() === "ADMIN" ||
-    String(role).toUpperCase() === "ROLE_ADMIN" ||
+    isAdmin ||
     (!isLearner && (!role || !authUser));
 
   const normalizeDecks = (data) => {
