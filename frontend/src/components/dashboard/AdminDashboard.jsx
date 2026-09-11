@@ -1191,7 +1191,10 @@ export default function AdminDashboard({ initialNav = null }) {
                 {/* 6. Decks */}
                 <div
                   className="admin-stat-card card-accent-blue"
-                  onClick={() => setActiveNav("decks")}
+                  onClick={() => {
+                    setActiveNav("decks");
+                    navigate("/admin/decks");
+                  }}
                   role="button"
                   tabIndex={0}
                 >
@@ -1220,7 +1223,10 @@ export default function AdminDashboard({ initialNav = null }) {
                 {/* 7. Flashcards */}
                 <div
                   className="admin-stat-card card-accent-cyan"
-                  onClick={() => setActiveNav("decks")}
+                  onClick={() => {
+                    setActiveNav("decks");
+                    navigate("/admin/decks");
+                  }}
                   role="button"
                   tabIndex={0}
                 >
@@ -1964,59 +1970,11 @@ export default function AdminDashboard({ initialNav = null }) {
 
         {activeNav === "decks" && (
           <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>Decks & Study Modules</h2>
-                  <p>Review, create, and moderate all platform study modules</p>
-                </div>
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <button
-                    type="button"
-                    className="admin-btn-primary"
-                    onClick={() => navigate("/decks/create")}
-                  >
-                    + Create New Deck
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-btn-secondary"
-                    onClick={() => navigate("/decks")}
-                  >
-                    Browse All Decks →
-                  </button>
-                </div>
-              </div>
-
-              <div className="admin-content-cards-grid">
-                {decks.map((deck, idx) => (
-                  <div
-                    className="admin-deck-card"
-                    key={deck.id}
-                    onClick={() => navigate(`/decks/${deck.id}`)}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <div
-                      className="admin-deck-thumb-header"
-                      style={{ backgroundImage: `url(${getDeckThumb(deck, idx)})` }}
-                    >
-                      <span className="admin-deck-badge-vis">{deck.visibility || "PUBLIC"}</span>
-                    </div>
-                    <div className="admin-deck-card-body">
-                      <h3 className="admin-deck-card-title">{deck.title}</h3>
-                      <p style={{ fontSize: "0.78rem", color: "#94a3b8", margin: 0, lineClamp: 2, WebkitLineClamp: 2, display: "-webkit-box", WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                        {deck.description || "Language vocabulary study deck."}
-                      </p>
-                      <div className="admin-deck-card-meta">
-                        <span>📚 {deck.flashcards?.length || deck.cardCount || 0} cards</span>
-                        <span style={{ color: "#38bdf8" }}>Inspect →</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <DeckManagement
+              initialDecks={decks}
+              initialLanguages={languages}
+              onRefreshParent={loadAdminData}
+            />
           </section>
         )}
 
