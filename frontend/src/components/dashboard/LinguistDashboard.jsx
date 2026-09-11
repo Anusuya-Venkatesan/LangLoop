@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
 import StatCards from "./StatCards";
+import Sidebar from "../layout/Sidebar";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 
 export default function LinguistDashboard() {
