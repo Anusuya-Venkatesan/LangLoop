@@ -79,6 +79,10 @@ function LanguageTracks() {
     String(role).toUpperCase() === "ADMIN" ||
     String(role).toUpperCase() === "ROLE_ADMIN";
 
+  const isAdmin =
+    String(role).toUpperCase() === "ADMIN" ||
+    String(role).toUpperCase() === "ROLE_ADMIN";
+
   const [tracks, setTracks] = useState(DEFAULT_ENGLISH_TRACKS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -487,8 +491,8 @@ function LanguageTracks() {
                     </button>
                   </div>
 
-                  {/* LINGUIST ASSIGNMENT (REAL BACKEND TRACKS ONLY) */}
-                  {isLinguistOrAdmin && track.id && !track.isDefault && (
+                  {/* LINGUIST ASSIGNMENT (REAL BACKEND TRACKS ONLY - ADMIN ONLY) */}
+                  {isAdmin && track.id && !track.isDefault && (
                     <div className="language-track-admin-actions">
                       {assigningTrackId === track.id ? (
                         <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "10px" }}>

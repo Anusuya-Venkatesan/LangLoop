@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import api from "../../services/api";
 import { setSelectedDeck } from "../../store/slices/deckSlice";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
@@ -10,6 +10,34 @@ function DeckDetails() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { isTamil } = useLanguage();
+
+  const authUser = useSelector((state) => state.auth?.user);
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
+  const role =
+    authUser?.role ||
+    storedUserRole ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    "";
+
+  const isLearner =
+    String(role).toUpperCase() === "LEARNER" ||
+    String(role).toUpperCase() === "ROLE_LEARNER";
+
+  const isAdmin =
+    String(role).toUpperCase() === "ADMIN" ||
+    String(role).toUpperCase() === "ROLE_ADMIN";
+
+  const isLinguist =
+    String(role).toUpperCase() === "LINGUIST" ||
+    String(role).toUpperCase() === "ROLE_LINGUIST" ||
+    isAdmin ||
+    (!isLearner && (!role || !authUser));
 
   const titleRef = useRef(null);
 
@@ -548,7 +576,7 @@ function DeckDetails() {
             {isTamil ? "▶ இப்போது படிக்கவும்" : "▶ Study Now"}
           </button>
 
-          {!editing && (
+          {!editing && isLinguist && (
             <button
               type="button"
               className="deck-edit-button"
@@ -569,13 +597,15 @@ function DeckDetails() {
             {isTamil ? "📋 நகலெடு" : "📋 Clone Deck"}
           </button>
 
-          <button
-            type="button"
-            className="deck-delete-button"
-            onClick={handleDelete}
-          >
-            {isTamil ? "🗑 தொகுப்பை நீக்கு" : "🗑 Delete Deck"}
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="deck-delete-button"
+              onClick={handleDelete}
+            >
+              {isTamil ? "🗑 தொகுப்பை நீக்கு" : "🗑 Delete Deck"}
+            </button>
+          )}
         </div>
 
         {/* EDIT DECK FORM */}
