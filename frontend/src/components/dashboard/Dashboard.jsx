@@ -490,32 +490,6 @@ function LearnerDashboard() {
     return { id: s.id || idx, date: formattedDate, deck: deckName, cards, accuracy, duration };
   });
 
-  // Scenic Deck Images
-  const getDeckImage = (deck, index) => {
-    const lang = (deck.language?.name || deck.languageName || deck.title || "").toLowerCase();
-    if (lang.includes("french") || lang.includes("fr")) {
-      return "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80";
-    }
-    if (lang.includes("span") || lang.includes("es")) {
-      return "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=600&q=80";
-    }
-    if (lang.includes("japan") || lang.includes("ja")) {
-      return "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&q=80";
-    }
-    if (lang.includes("germ") || lang.includes("de")) {
-      return "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=600&q=80";
-    }
-    if (lang.includes("ital") || lang.includes("it")) {
-      return "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=600&q=80";
-    }
-    const defaultImages = [
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80",
-    ];
-    return defaultImages[index % defaultImages.length];
-  };
-
   const getDeckStats = (deck) => {
     const cards = deck?.flashcards || deck?.cards || [];
     const totalCards = cards.length || deck?.flashcardCount || deck?.cardCount || 0;
