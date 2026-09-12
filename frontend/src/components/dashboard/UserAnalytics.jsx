@@ -202,29 +202,37 @@ export default function UserAnalytics() {
     setError("");
 
     try {
-      // 1. Fetch /analytics/progress
+      const [pResult, sResult, rResult, dResult] = await Promise.allSettled([
+        api.get("/analytics/progress"),
+        api.get("/study/sessions"),
+        api.get("/retention"),
+        api.get("/decks"),
+      ]);
+
+      const allFailed = [pResult, sResult, rResult, dResult].every(
+        (r) => r.status === "rejected"
+      );
+      if (allFailed) {
+        throw new Error("Unable to load analytics. Please try again.");
+      }
+
+      // 1. Progress stats
       let pData = {};
-      try {
-        const pRes = await getProgress();
-        pData = pRes?.data || {};
-      } catch (e) {
-        console.warn("Analytics progress fetch error:", e);
+      if (pResult.status === "fulfilled") {
+        pData = pResult.value?.data || {};
       }
       setStats(pData);
 
-      // 2. Fetch /study/sessions (User sessions)
+      // 2. Study sessions
       let sList = [];
-      try {
-        const sRes = await getUserStudySessions();
-        sList = Array.isArray(sRes.data)
-          ? sRes.data
-          : sRes.data?.sessions || [];
-      } catch (sessionErr) {
+      if (sResult.status === "fulfilled") {
+        const raw = sResult.value?.data;
+        sList = Array.isArray(raw) ? raw : raw?.sessions || [];
+      } else {
+        // Fallback to /study
         try {
           const fallbackRes = await api.get("/study");
-          const allList = Array.isArray(fallbackRes.data)
-            ? fallbackRes.data
-            : [];
+          const allList = Array.isArray(fallbackRes?.data) ? fallbackRes.data : [];
           const curId = reduxUser?.id || reduxUser?.userId;
           const curUser = reduxUser?.username;
           sList = allList.filter((s) => {
@@ -239,25 +247,18 @@ export default function UserAnalytics() {
       }
       setSessions(sList);
 
-      // 3. Fetch /retention
+      // 3. Retention metrics
       let rList = [];
-      try {
-        const rRes = await getRetentionMetrics();
-        rList = Array.isArray(rRes.data) ? rRes.data : [];
-      } catch (e) {
-        rList = [];
+      if (rResult.status === "fulfilled") {
+        rList = Array.isArray(rResult.value?.data) ? rResult.value.data : [];
       }
       setRetentionMetrics(rList);
 
-      // 4. Fetch /decks
+      // 4. Decks
       let dList = [];
-      try {
-        const dRes = await getDecks();
-        dList = Array.isArray(dRes.data)
-          ? dRes.data
-          : dRes.data?.decks || [];
-      } catch (e) {
-        dList = [];
+      if (dResult.status === "fulfilled") {
+        const rawDecks = dResult.value?.data;
+        dList = Array.isArray(rawDecks) ? rawDecks : rawDecks?.decks || [];
       }
       setDecks(dList);
     } catch (err) {
@@ -275,7 +276,11 @@ export default function UserAnalytics() {
 
   useEffect(() => {
     loadAnalyticsData();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    try {
+      if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (e) {}
   }, [loadAnalyticsData]);
 
   // Safe collections

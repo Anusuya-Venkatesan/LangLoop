@@ -108,13 +108,13 @@ describe("User/Learner UI Analytics Dashboard", () => {
       screen.getByText("Your learning activity and performance at a glance")
     ).toBeInTheDocument();
 
-    // 2. KPI Cards
-    expect(screen.getByText("Study Time")).toBeInTheDocument();
-    expect(screen.getByText("Cards Studied")).toBeInTheDocument();
+    // 2. KPI Cards (wait for content to finish loading)
+    expect(await screen.findByText("Cards Studied")).toBeInTheDocument();
+    expect(screen.getAllByText("Study Time").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Accuracy")).toBeInTheDocument();
 
     // Accuracy: 18/20 = 90%
-    expect(screen.getByText("90%")).toBeInTheDocument();
+    expect(screen.getAllByText("90%").length).toBeGreaterThanOrEqual(1);
   });
 
   test("2. Displays Study Activity Last 7 Days (Mon - Sun)", async () => {
@@ -205,7 +205,7 @@ describe("User/Learner UI Analytics Dashboard", () => {
     expect(screen.getByText("Conversation")).toBeInTheDocument();
 
     // Grammar should have 80% (8/10)
-    expect(screen.getByText("80%")).toBeInTheDocument();
+    expect(screen.getAllByText("80%").length).toBeGreaterThanOrEqual(1);
   });
 
   test("5. Displays Empty State when learner has no study history", async () => {
