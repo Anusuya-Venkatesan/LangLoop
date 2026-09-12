@@ -17,6 +17,7 @@ import DeckDetails from "./components/decks/DeckDetails";
 import DeckList from "./components/decks/DeckList";
 import StudyMode from "./components/study/StudyMode";
 import LanguageTracks from "./components/languages/LanguageTracks";
+import ProgressPage from "./components/dashboard/ProgressPage";
 
 function AdminRoute({ children }) {
   const reduxUser = useSelector((state) => state.auth?.user);
@@ -77,6 +78,26 @@ function App() {
         <Route
           path="/dashboard"
           element={<Dashboard />}
+        />
+
+        <Route
+          path="/dashboard/progress"
+          element={<ProgressPage />}
+        />
+
+        <Route
+          path="/progress"
+          element={<Navigate to="/dashboard/progress" replace />}
+        />
+
+        <Route
+          path="/dashboard/study"
+          element={<StudyMode />}
+        />
+
+        <Route
+          path="/dashboard/decks"
+          element={<DeckList />}
         />
 
         <Route
