@@ -537,9 +537,11 @@ export default function Languages({ onSwitchToTracks }) {
             </button>
             <button
               type="button"
-              className={linguistViewMode === "tracks" ? "user-lang-btn-add" : "user-lang-btn-secondary"}
+              className="user-lang-btn-secondary"
               style={{ fontSize: "13px", padding: "8px 16px" }}
-              onClick={() => setLinguistViewMode("tracks")}
+              onClick={() => {
+                if (onSwitchToTracks) onSwitchToTracks();
+              }}
             >
               Curriculum Tracks (Linguist)
             </button>

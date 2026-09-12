@@ -84,6 +84,12 @@ function LanguageTracks() {
     String(role).toUpperCase() === "ADMIN" ||
     String(role).toUpperCase() === "ROLE_ADMIN";
 
+  const isLinguist =
+    String(role).toUpperCase() === "LINGUIST" ||
+    String(role).toUpperCase() === "ROLE_LINGUIST";
+
+  const [linguistMode, setLinguistMode] = useState("learning");
+
   const [tracks, setTracks] = useState(DEFAULT_ENGLISH_TRACKS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -186,6 +192,10 @@ function LanguageTracks() {
     }
   };
 
+  if (!isLinguistOrAdmin || (isLinguist && linguistMode === "learning")) {
+    return <Languages onSwitchToTracks={() => setLinguistMode("tracks")} />;
+  }
+
   return (
     <main className="deck-list-page languages-page">
       <div className="deck-list-container">
@@ -198,6 +208,15 @@ function LanguageTracks() {
           </div>
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+            {isLinguist && (
+              <button
+                type="button"
+                className="manage-cards-button secondary-button"
+                onClick={() => setLinguistMode("learning")}
+              >
+                ← My Learning Languages
+              </button>
+            )}
             {isLinguistOrAdmin && (
               <button
                 type="button"
