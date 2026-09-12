@@ -58,6 +58,7 @@ function LearnerDashboard() {
   const [userSessions, setUserSessions] = useState([]);
   const [retentionMetrics, setRetentionMetrics] = useState([]);
   const [recentDecks, setRecentDecks] = useState([]);
+  const [decksError, setDecksError] = useState("");
   const [linguistStats, setLinguistStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pronouncing, setPronouncing] = useState(false);
@@ -153,8 +154,10 @@ function LearnerDashboard() {
       const dRes = await api.get("/decks");
       decksList = Array.isArray(dRes.data) ? dRes.data : dRes.data?.decks || [];
       setRecentDecks(decksList);
+      setDecksError("");
     } catch (err) {
       decksList = [];
+      setDecksError(err?.response?.data?.message || "Unable to load your decks");
     }
 
     // Load due cards count
