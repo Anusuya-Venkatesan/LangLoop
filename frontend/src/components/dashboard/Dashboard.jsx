@@ -8,7 +8,6 @@ import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import LinguistDashboard from "./LinguistDashboard";
 import AdminDashboard from "./AdminDashboard";
 import DeckLearningWorkspace from "./DeckLearningWorkspace";
-import ProgressDashboard from "./ProgressDashboard";
 import "./MyDecks.css";
 
 function LearnerDashboard() {
@@ -78,18 +77,6 @@ function LearnerDashboard() {
     }
 
     loadDashboardData();
-
-    const handleHashScroll = () => {
-      if (window.location.hash === "#progress" || window.location.hash === "#progress-section") {
-        const el = document.getElementById("progress-section") || document.getElementById("progress");
-        if (el) {
-          setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
-        }
-      }
-    };
-    handleHashScroll();
-    window.addEventListener("hashchange", handleHashScroll);
-    return () => window.removeEventListener("hashchange", handleHashScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -973,21 +960,7 @@ function LearnerDashboard() {
           )}
         </section>
 
-        {/* =====================================================
-            5. ROW 2: PROGRESS & MASTERY DASHBOARD SECTION
-        ===================================================== */}
-        <ProgressDashboard
-          id="progress-section"
-          decks={recentDecks}
-          stats={stats}
-          retentionMetrics={retentionMetrics}
-          userSessions={userSessions}
-          dueCardsCount={stats.dueCount}
-          loading={loading}
-          error={decksError}
-          onRetry={loadDashboardData}
-          isTamil={isTamil}
-        />
+
 
 
 
