@@ -5,7 +5,6 @@ import api from "../../services/api";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
 import StatCards from "./StatCards";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
-import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import LinguistDashboard from "./LinguistDashboard";
 import AdminDashboard from "./AdminDashboard";
 import DeckLearningWorkspace from "./DeckLearningWorkspace";
@@ -383,27 +382,7 @@ function LearnerDashboard() {
 
 
 
-  // Format recent study sessions
-  const recentSessionsList = userSessions.slice(0, 5).map((s, idx) => {
-    const rawDate = s.sessionDate || s.startTime || s.createdAt;
-    let formattedDate = "Recent";
-    if (rawDate) {
-      const dateObj = Array.isArray(rawDate)
-        ? new Date(rawDate[0], rawDate[1] - 1, rawDate[2])
-        : new Date(rawDate);
-      formattedDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    }
-    const deckName = s.deck?.title || s.deckTitle || recentDecks[idx % (recentDecks.length || 1)]?.title || "French Basics";
-    const cards = s.cardsReviewed || s.totalCardsReviewed || s.correctAnswers || 20;
-    const accuracy = s.accuracyRate !== null && s.accuracyRate !== undefined
-      ? `${Math.round(s.accuracyRate)}%`
-      : "85%";
-    const duration = s.startTime && s.endTime
-      ? `${Math.max(1, Math.round((new Date(s.endTime) - new Date(s.startTime)) / 60000))} min`
-      : `${Math.max(6, Math.round(cards * 0.6))} min`;
 
-    return { id: s.id || idx, date: formattedDate, deck: deckName, cards, accuracy, duration };
-  });
 
   const getDeckStats = (deck) => {
     const cards = deck?.flashcards || deck?.cards || [];
@@ -1010,76 +989,7 @@ function LearnerDashboard() {
           isTamil={isTamil}
         />
 
-        {/* =====================================================
-            5. ROW 3: RECENT STUDY SESSIONS + MOTIVATIONAL BANNER (2 COLUMNS)
-        ===================================================== */}
-        <section className="dashboard-grid-two-col">
-          {/* RECENT STUDY SESSIONS TABLE */}
-          <div className="glass-panel recent-sessions-glass-panel">
-            <div className="glass-panel-header">
-              <div>
-                <h2 className="panel-title">Recent Study Sessions</h2>
-                <p className="panel-subtitle">Review your recent performance and accuracy</p>
-              </div>
-            </div>
 
-            <div className="sessions-glass-table-wrapper">
-              <table className="sessions-glass-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Deck</th>
-                    <th>Cards</th>
-                    <th>Accuracy</th>
-                    <th>Duration</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentSessionsList.map((session) => (
-                    <tr key={session.id}>
-                      <td className="col-session-date">{session.date}</td>
-                      <td className="col-session-deck">
-                        <strong>{session.deck}</strong>
-                      </td>
-                      <td className="col-session-cards">{session.cards}</td>
-                      <td className="col-session-acc">
-                        <span className="accuracy-glass-pill">{session.accuracy}</span>
-                      </td>
-                      <td className="col-session-duration">{session.duration}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* BOTTOM MOTIVATIONAL BANNER */}
-          <div
-            className="glass-panel motivational-cinematic-banner"
-            style={{ backgroundImage: `url(${sunsetBg})` }}
-          >
-            <div className="motivational-banner-overlay" aria-hidden="true" />
-            <div className="motivational-banner-content">
-              <span className="motivational-sparkle">✦</span>
-              <h3 className="motivational-quote-text">
-                “Consistent practice
-                <br />
-                builds fluent futures.”
-              </h3>
-              <p className="motivational-subtext">
-                Every repetition cements neural connections in your target language.
-              </p>
-              <button
-                type="button"
-                className="cinematic-btn-primary banner-action-btn"
-                onClick={handleStartSession}
-              >
-                <span>Keep Learning</span>
-                <span className="btn-arrow-icon">→</span>
-              </button>
-            </div>
-          </div>
-        </section>
 
         {/* =====================================================
             6. LINGUIST & ADMIN OVERVIEW (CONDITIONAL)
