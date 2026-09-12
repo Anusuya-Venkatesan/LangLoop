@@ -467,7 +467,6 @@ export default function LinguistDashboard() {
             <button
               type="button"
               className="header-notification-btn"
-              onClick={() => setShowMessagesDrawer(true)}
               aria-label="Notifications"
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1339,61 +1338,6 @@ export default function LinguistDashboard() {
                 onClick={() => setShowFeedbackModal(false)}
               >
                 Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          DRAWER: MESSAGES
-      ========================================================================= */}
-      {showMessagesDrawer && (
-        <div className="linguist-modal-overlay" onClick={() => setShowMessagesDrawer(false)}>
-          <div className="linguist-drawer-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header-row">
-              <h3>Direct Inquiries & Messages</h3>
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={() => setShowMessagesDrawer(false)}
-                aria-label="Close drawer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="drawer-messages-list">
-              <div className="drawer-msg-item unread">
-                <div className="msg-avatar">SM</div>
-                <div className="msg-body">
-                  <div className="msg-top">
-                    <strong>Sophie Martin</strong>
-                    <span>10m ago</span>
-                  </div>
-                  <p>Could you explain the difference between 'en train de' and 'venir de'?</p>
-                </div>
-              </div>
-
-              <div className="drawer-msg-item">
-                <div className="msg-avatar">AR</div>
-                <div className="msg-body">
-                  <div className="msg-top">
-                    <strong>Admin Review</strong>
-                    <span>Yesterday</span>
-                  </div>
-                  <p>Your new Italian track has been verified and featured on the homepage.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="modal-action-row">
-              <button
-                type="button"
-                className="modal-submit-btn"
-                onClick={() => setShowMessagesDrawer(false)}
-              >
-                Done
               </button>
             </div>
           </div>
