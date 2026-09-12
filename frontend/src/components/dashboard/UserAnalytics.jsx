@@ -277,7 +277,11 @@ export default function UserAnalytics() {
   useEffect(() => {
     loadAnalyticsData();
     try {
-      if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      if (
+        typeof window !== "undefined" &&
+        typeof window.scrollTo === "function" &&
+        process.env.NODE_ENV !== "test"
+      ) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (e) {}
