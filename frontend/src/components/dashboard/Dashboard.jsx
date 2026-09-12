@@ -8,6 +8,7 @@ import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import LinguistDashboard from "./LinguistDashboard";
 import AdminDashboard from "./AdminDashboard";
+import DeckLearningWorkspace from "./DeckLearningWorkspace";
 
 function LearnerDashboard() {
   const navigate = useNavigate();
@@ -59,6 +60,7 @@ function LearnerDashboard() {
   const [linguistStats, setLinguistStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pronouncing, setPronouncing] = useState(false);
+  const [selectedDeckForWorkspace, setSelectedDeckForWorkspace] = useState(null);
 
   useEffect(() => {
     let resolvedName =
@@ -512,6 +514,108 @@ function LearnerDashboard() {
     ];
     return defaultImages[index % defaultImages.length];
   };
+
+  const getDeckStats = (deck) => {
+    const cards = deck?.flashcards || deck?.cards || [];
+    const totalCards = cards.length || deck?.flashcardCount || deck?.cardCount || 0;
+
+    if (totalCards === 0) {
+      return {
+        totalCards: 0,
+        masteredCount: 0,
+        learningCount: 0,
+        progressPct: 0,
+        hasProgress: false,
+      };
+    }
+
+    const deckCardIdSet = new Set(cards.map((c) => c?.id).filter(Boolean));
+    let masteredCount = 0;
+    let learningCount = 0;
+
+    if (Array.isArray(retentionMetrics) && retentionMetrics.length > 0 && deckCardIdSet.size > 0) {
+      retentionMetrics.forEach((m) => {
+        const cardId = m?.flashcard?.id || m?.flashcardId;
+        if (cardId && deckCardIdSet.has(cardId)) {
+          const level = (m.masteryLevel || "").toUpperCase();
+          const score = m.retentionScore || 0;
+          const reps = m.repetitionCount || 0;
+
+          if (level === "MASTERED" || score >= 80) {
+            masteredCount++;
+          } else if (level === "LEARNING" || level === "REVIEW" || reps > 0 || score > 0) {
+            learningCount++;
+          }
+        }
+      });
+    }
+
+    // Also check userSessions for this deck if retention metrics didn't track cards yet
+    const deckSessions = Array.isArray(userSessions)
+      ? userSessions.filter((s) => (s?.deck?.id || s?.deckId) === deck?.id)
+      : [];
+
+    let progressPct = 0;
+    if (masteredCount > 0 || learningCount > 0) {
+      progressPct = Math.min(100, Math.round(((masteredCount + learningCount) / totalCards) * 100));
+    } else if (deckSessions.length > 0) {
+      const cardsReviewedInSessions = deckSessions.reduce(
+        (sum, s) => sum + (s?.cardsReviewed || s?.totalCardsReviewed || 0),
+        0
+      );
+      learningCount = Math.min(cardsReviewedInSessions, totalCards);
+      progressPct = totalCards > 0 ? Math.min(100, Math.round((learningCount / totalCards) * 100)) : 0;
+    }
+
+    return {
+      totalCards,
+      masteredCount: Math.min(masteredCount, totalCards),
+      learningCount: Math.min(learningCount, Math.max(0, totalCards - masteredCount)),
+      progressPct,
+      hasProgress: progressPct > 0 || masteredCount > 0 || learningCount > 0,
+    };
+  };
+
+  if (selectedDeckForWorkspace) {
+    return (
+      <div
+        className="dashboard-layout cinematic-glass-dashboard"
+        style={{ backgroundImage: `url(${mountainLakeBg})` }}
+      >
+        <div className="dashboard-cinematic-overlay" aria-hidden="true" />
+        <main className="dashboard-main-content">
+          <div
+            style={{
+              position: "absolute",
+              width: "1px",
+              height: "1px",
+              padding: 0,
+              margin: "-1px",
+              overflow: "hidden",
+              clip: "rect(0,0,0,0)",
+              border: 0,
+            }}
+          >
+            <StatCards
+              decks={recentDecks}
+              stats={stats}
+              completedSessions={stats.completedSessions}
+              retentionScore={stats.retentionScore}
+            />
+          </div>
+          <DeckLearningWorkspace
+            deck={selectedDeckForWorkspace}
+            user={reduxUser}
+            isTamil={isTamil}
+            onBack={() => {
+              setSelectedDeckForWorkspace(null);
+              loadDashboardData();
+            }}
+          />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div
