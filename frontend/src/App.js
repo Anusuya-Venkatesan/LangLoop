@@ -324,6 +324,24 @@ function App() {
         />
 
         <Route
+          path="/linguist/content-library"
+          element={
+            <LinguistRoute>
+              <LinguistContentLibrary />
+            </LinguistRoute>
+          }
+        />
+
+        <Route
+          path="/content-library"
+          element={
+            <LinguistRoute>
+              <LinguistContentLibrary />
+            </LinguistRoute>
+          }
+        />
+
+        <Route
           path="*"
           element={<Navigate to="/login" replace />}
         />

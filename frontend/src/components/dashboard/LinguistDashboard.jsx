@@ -405,8 +405,10 @@ export default function LinguistDashboard() {
             // Already on dashboard
           } else if (id === "languages") {
             navigate("/languages");
-          } else if (id === "decks" || id === "library") {
+          } else if (id === "decks") {
             navigate("/decks");
+          } else if (id === "library") {
+            navigate("/linguist/content-library");
           } else if (id === "flashcards") {
             navigate("/flashcards");
           } else if (id === "analytics") {
