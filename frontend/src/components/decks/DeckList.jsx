@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
 import { setSelectedDeck, setDecks as setDecksAction, removeDeck } from "../../store/slices/deckSlice";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
+import "../dashboard/MyDecks.css";
 
 function DeckList() {
   const navigate = useNavigate();
