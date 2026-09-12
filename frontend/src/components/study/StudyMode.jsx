@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import api, {
@@ -27,9 +27,21 @@ function StudyMode() {
   const { isTamil } = useLanguage();
 
   const authUser = useSelector((state) => state.auth?.user);
-  const selectedDeck = useSelector(
-    (state) => state.decks?.selectedDeck || state.deck?.selectedDeck
+  const selectedDeckId = useSelector(
+    (state) => state.decks?.selectedDeck?.id || state.deck?.selectedDeck?.id || null
   );
+
+  // Keep stable refs to prevent re-render loops and multiple simultaneous submissions
+  const authUserRef = useRef(authUser);
+  authUserRef.current = authUser;
+
+  const selectedDeckIdRef = useRef(selectedDeckId);
+  selectedDeckIdRef.current = selectedDeckId;
+
+  const requestIdRef = useRef(0);
+  const isFetchingRef = useRef(false);
+  const submittingRatingRef = useRef(false);
+  const submittingCompletionRef = useRef(false);
 
   // User details
   let storedUser = null;
@@ -118,11 +130,27 @@ function StudyMode() {
 
   // Primary load function: GET /api/study/due, /api/retention, /api/study/sessions
   const loadStudyPageData = useCallback(async () => {
+    const currentRequestId = ++requestIdRef.current;
+    isFetchingRef.current = true;
     setLoading(true);
     setPageError("");
 
     const storedDeckId = localStorage.getItem("selectedDeckId");
-    const activeDeckId = deckId || (selectedDeck?.id ? String(selectedDeck.id) : null) || (storedDeckId !== "due" ? storedDeckId : null);
+    const currentSelectedDeckId = selectedDeckIdRef.current;
+    const activeDeckId =
+      deckId ||
+      (currentSelectedDeckId ? String(currentSelectedDeckId) : null) ||
+      (storedDeckId && storedDeckId !== "due" ? storedDeckId : null);
+
+    const currentAuthUser = authUserRef.current;
+    let localStoredUser = null;
+    try {
+      const raw = localStorage.getItem("user");
+      if (raw) localStoredUser = JSON.parse(raw);
+    } catch (e) {
+      localStoredUser = null;
+    }
+    const currentUserId = currentAuthUser?.id || localStoredUser?.id;
 
     try {
       // 1. Fetch Due Cards (Primary API: GET /api/study/due)
@@ -144,6 +172,8 @@ function StudyMode() {
         }
       }
 
+      if (currentRequestId !== requestIdRef.current) return;
+
       const rawCards = Array.isArray(cardsResponse?.data)
         ? cardsResponse.data
         : cardsResponse?.data?.cards || cardsResponse?.data?.flashcards || [];
@@ -155,7 +185,9 @@ function StudyMode() {
       try {
         const retRes = await api.get("/retention");
         metrics = Array.isArray(retRes?.data) ? retRes.data : [];
-        setUserMetrics(metrics);
+        if (currentRequestId === requestIdRef.current) {
+          setUserMetrics(metrics);
+        }
       } catch (retErr) {
         metrics = [];
       }
@@ -171,18 +203,20 @@ function StudyMode() {
           const allSess = Array.isArray(fallbackSess?.data) ? fallbackSess.data : [];
           sessions = allSess.filter((s) => {
             if (!s?.user) return true;
-            if (userId && s.user.id === userId) return true;
-            if (authUser?.username && s.user.username === authUser.username) return true;
+            if (currentUserId && s.user.id === currentUserId) return true;
+            if (currentAuthUser?.username && s.user.username === currentAuthUser.username) return true;
             return false;
           });
         } catch (e) {
           sessions = [];
         }
       }
-      setPastSessions(sessions);
-      try {
-        dispatch(setStudySessionsAction(sessions));
-      } catch (e) {}
+      if (currentRequestId === requestIdRef.current) {
+        setPastSessions(sessions);
+        try {
+          dispatch(setStudySessionsAction(sessions));
+        } catch (e) {}
+      }
 
       // 4. Resolve Deck and Language Track Information
       let resolvedDeck = null;
@@ -190,13 +224,16 @@ function StudyMode() {
         try {
           const deckRes = await api.get(`/decks/${activeDeckId}`);
           resolvedDeck = deckRes?.data || null;
-          setDeck(resolvedDeck);
-          try {
-            if (resolvedDeck) dispatch(setSelectedDeck(resolvedDeck));
-          } catch (e) {}
+          if (currentRequestId === requestIdRef.current) {
+            setDeck(resolvedDeck);
+            try {
+              if (resolvedDeck && String(currentSelectedDeckId) !== String(resolvedDeck.id)) {
+                dispatch(setSelectedDeck(resolvedDeck));
+              }
+            } catch (e) {}
+          }
         } catch (deckErr) {
-          resolvedDeck = selectedDeck || null;
-          setDeck(resolvedDeck);
+          resolvedDeck = null;
         }
       }
 
@@ -225,7 +262,7 @@ function StudyMode() {
       }
 
       if (!resolvedLang) {
-        const userLang = authUser?.learningLanguage || storedUser?.learningLanguage;
+        const userLang = currentAuthUser?.learningLanguage || localStoredUser?.learningLanguage;
         if (userLang) {
           resolvedLang = userLang;
         }
@@ -242,10 +279,12 @@ function StudyMode() {
         } catch (langErr) {}
       }
 
-      setTrackInfo({
-        language: resolvedLang || "French",
-        difficulty: resolvedDiff || "Beginner",
-      });
+      if (currentRequestId === requestIdRef.current) {
+        setTrackInfo({
+          language: resolvedLang || "French",
+          difficulty: resolvedDiff || "Beginner",
+        });
+      }
 
     } catch (err) {
       console.error("Failed to load study page data:", err);
@@ -254,20 +293,25 @@ function StudyMode() {
         // Handled by api interceptor
         return;
       }
-      setPageError(
-        err?.response?.data?.message ||
-        "Unable to load your study session."
-      );
-      try {
-        dispatch(setStudyErrorAction("Unable to load your study session."));
-      } catch (e) {}
+      if (currentRequestId === requestIdRef.current) {
+        setPageError(
+          err?.response?.data?.message ||
+          "Unable to load your study session."
+        );
+        try {
+          dispatch(setStudyErrorAction("Unable to load your study session."));
+        } catch (e) {}
+      }
     } finally {
-      setLoading(false);
-      try {
-        dispatch(setStudyLoadingAction(false));
-      } catch (e) {}
+      if (currentRequestId === requestIdRef.current) {
+        setLoading(false);
+        isFetchingRef.current = false;
+        try {
+          dispatch(setStudyLoadingAction(false));
+        } catch (e) {}
+      }
     }
-  }, [deckId, selectedDeck, userId, authUser?.username, authUser?.learningLanguage, storedUser?.learningLanguage, dispatch]);
+  }, [deckId, dispatch]);
 
   useEffect(() => {
     loadStudyPageData();
@@ -377,6 +421,8 @@ function StudyMode() {
 
   // Submit Final Session Result (Primary completion API: POST /api/study/complete)
   const submitFinalSession = async (finalCorrect, finalTotal, allReviews) => {
+    if (submittingCompletionRef.current || submittingCompletion) return;
+    submittingCompletionRef.current = true;
     setSubmittingCompletion(true);
     setCompletionError("");
 
@@ -435,6 +481,7 @@ function StudyMode() {
       });
       setCompletionError("Unable to complete your study session.");
     } finally {
+      submittingCompletionRef.current = false;
       setSubmittingCompletion(false);
       setViewMode("completed");
     }
@@ -442,8 +489,8 @@ function StudyMode() {
 
   // SRS Rating Selection Handler (Sections 11, 12, 13, 15, 16)
   const handleRatingSubmit = async (rating) => {
-    if (submittingRating) return; // Prevent double submission
-
+    if (submittingRatingRef.current || submittingRating) return; // Prevent double submission
+    submittingRatingRef.current = true;
     setSubmittingRating(true);
     setRatingError("");
     setPendingRating(rating);
@@ -499,6 +546,7 @@ function StudyMode() {
       // Keep current card visible, re-enable buttons, show error, allow Retry
       setRatingError("Unable to save your review.");
     } finally {
+      submittingRatingRef.current = false;
       setSubmittingRating(false);
       setPendingRating(null);
     }
