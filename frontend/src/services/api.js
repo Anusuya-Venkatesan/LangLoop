@@ -65,8 +65,26 @@ export const deleteDeck = (id) =>
 export const addFlashcard = (deckId, data) =>
   api.post(`/decks/${deckId}/cards`, data);
 
+export const createFlashcard = (data) =>
+  api.post("/decks/cards", data);
+
+export const createFlashcardsBatch = (data) =>
+  api.post("/decks/cards/batch", data);
+
 export const getFlashcards = (deckId) =>
   api.get(`/decks/${deckId}/cards`);
+
+export const getAllFlashcards = () =>
+  api.get("/decks/cards");
+
+export const updateFlashcard = (cardId, data) =>
+  api.put(`/decks/cards/${cardId}`, data);
+
+export const duplicateFlashcard = (cardId) =>
+  api.post(`/decks/cards/${cardId}/duplicate`);
+
+export const archiveFlashcard = (cardId) =>
+  api.post(`/decks/cards/${cardId}/archive`);
 
 export const deleteFlashcard = (cardId) =>
   api.delete(`/decks/cards/${cardId}`);
