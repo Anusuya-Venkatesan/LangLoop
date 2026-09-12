@@ -381,108 +381,7 @@ function LearnerDashboard() {
 
   const chartData = getChartData();
 
-  // Calculate Mastery percentages for Donut Chart
-  let masteredCount = stats.masteredCards || 120;
-  let learningCount = 80;
-  let newCount = 50;
 
-  if (retentionMetrics.length > 0) {
-    let mC = 0;
-    let lC = 0;
-    let nC = 0;
-    retentionMetrics.forEach((m) => {
-      const lvl = (m.masteryLevel || "").toUpperCase();
-      if (lvl === "MASTERED" || (m.retentionScore || 0) >= 80) mC++;
-      else if (lvl === "LEARNING" || lvl === "REVIEW") lC++;
-      else nC++;
-    });
-    if (mC + lC + nC > 0) {
-      masteredCount = mC;
-      learningCount = lC;
-      newCount = nC;
-    }
-  } else if (stats.totalFlashcards > 0) {
-    masteredCount = stats.masteredCards;
-    learningCount = Math.max(0, stats.totalFlashcards - masteredCount - stats.dueCount);
-    newCount = stats.dueCount;
-  }
-
-  const totalMasteryCards = Math.max(1, masteredCount + learningCount + newCount);
-  const masteredPct = Math.min(100, Math.round((masteredCount / totalMasteryCards) * 100));
-  const learningPct = Math.min(100 - masteredPct, Math.round((learningCount / totalMasteryCards) * 100));
-  const newPct = Math.max(0, 100 - masteredPct - learningPct);
-
-  // SVG Donut Circle Math: r = 44, circumference = 2 * PI * 44 = 276.46
-  const CIRCUMFERENCE = 276.46;
-  const masteredDash = (masteredPct / 100) * CIRCUMFERENCE;
-  const learningDash = (learningPct / 100) * CIRCUMFERENCE;
-  const newDash = (newPct / 100) * CIRCUMFERENCE;
-
-  // Upcoming reviews grouping
-  const getUpcomingReviews = () => {
-    let today = stats.dueCount || 18;
-    let tomorrow = Math.max(2, Math.round(today * 0.65)) || 12;
-    let in3Days = Math.max(1, Math.round(today * 0.45)) || 8;
-    let in4Days = Math.max(3, Math.round(today * 0.8)) || 15;
-    let in5Days = Math.max(2, Math.round(today * 0.55)) || 10;
-
-    if (retentionMetrics.length > 0) {
-      const now = new Date();
-      const tomorrowDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-      const in3DaysDate = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
-      const in4DaysDate = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-      const in5DaysDate = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
-
-      let rToday = 0;
-      let rTomorrow = 0;
-      let rIn3Days = 0;
-      let rIn4Days = 0;
-      let rIn5Days = 0;
-
-      retentionMetrics.forEach((m) => {
-        if (!m.nextReviewDate) return;
-        const reviewDate = Array.isArray(m.nextReviewDate)
-          ? new Date(m.nextReviewDate[0], m.nextReviewDate[1] - 1, m.nextReviewDate[2])
-          : new Date(m.nextReviewDate);
-
-        if (reviewDate <= now) {
-          rToday++;
-        } else if (reviewDate <= tomorrowDate) {
-          rTomorrow++;
-        } else if (reviewDate <= in3DaysDate) {
-          rIn3Days++;
-        } else if (reviewDate <= in4DaysDate) {
-          rIn4Days++;
-        } else if (reviewDate <= in5DaysDate) {
-          rIn5Days++;
-        }
-      });
-
-      if (rToday + rTomorrow + rIn3Days + rIn4Days + rIn5Days > 0) {
-        today = rToday || stats.dueCount;
-        tomorrow = rTomorrow || 12;
-        in3Days = rIn3Days || 8;
-        in4Days = rIn4Days || 15;
-        in5Days = rIn5Days || 10;
-      }
-    }
-
-    const formatFuture = (daysAhead) => {
-      const d = new Date();
-      d.setDate(d.getDate() + daysAhead);
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    };
-
-    return [
-      { label: isTamil ? "இன்று" : "Today", count: today, color: "#38BDF8" },
-      { label: isTamil ? "நாளை" : "Tomorrow", count: tomorrow, color: "#6D5DFB" },
-      { label: formatFuture(2), count: in3Days, color: "#4F7CFF" },
-      { label: formatFuture(3), count: in4Days, color: "#8B5CF6" },
-      { label: formatFuture(4), count: in5Days, color: "#18C98A" },
-    ];
-  };
-
-  const upcomingReviews = getUpcomingReviews();
 
   // Format recent study sessions
   const recentSessionsList = userSessions.slice(0, 5).map((s, idx) => {
@@ -1096,144 +995,20 @@ function LearnerDashboard() {
         </section>
 
         {/* =====================================================
-            5. ROW 2: MASTERY OVERVIEW + UPCOMING REVIEWS (2 COLUMNS)
+            5. ROW 2: PROGRESS & MASTERY DASHBOARD SECTION
         ===================================================== */}
-        <section className="dashboard-grid-two-col">
-          {/* MASTERY OVERVIEW (DONUT CHART) */}
-          <div className="glass-panel mastery-overview-glass-panel" id="progress-section">
-            <div className="glass-panel-header">
-              <div>
-                <h2 className="panel-title">Mastery Overview</h2>
-                <p className="panel-subtitle">Card retention distribution</p>
-              </div>
-            </div>
-
-            <div className="donut-chart-wrapper">
-              <svg className="donut-svg-element" viewBox="0 0 100 100">
-                {/* Background Ring */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="44"
-                  fill="none"
-                  stroke="rgba(255, 255, 255, 0.08)"
-                  strokeWidth="8"
-                />
-
-                {/* Mastered Segment (Violet) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="44"
-                  fill="none"
-                  stroke="#7C5CFC"
-                  strokeWidth="8"
-                  strokeDasharray={`${masteredDash} ${CIRCUMFERENCE}`}
-                  strokeDashoffset="0"
-                  strokeLinecap="round"
-                  transform="rotate(-90 50 50)"
-                  className="donut-segment-animated"
-                />
-
-                {/* Learning Segment (Blue) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="44"
-                  fill="none"
-                  stroke="#4F7CFF"
-                  strokeWidth="8"
-                  strokeDasharray={`${learningDash} ${CIRCUMFERENCE}`}
-                  strokeDashoffset={`-${masteredDash}`}
-                  strokeLinecap="round"
-                  transform="rotate(-90 50 50)"
-                  className="donut-segment-animated"
-                />
-
-                {/* New Segment (Cyan) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="44"
-                  fill="none"
-                  stroke="#38BDF8"
-                  strokeWidth="8"
-                  strokeDasharray={`${newDash} ${CIRCUMFERENCE}`}
-                  strokeDashoffset={`-${masteredDash + learningDash}`}
-                  strokeLinecap="round"
-                  transform="rotate(-90 50 50)"
-                  className="donut-segment-animated"
-                />
-              </svg>
-
-              {/* Center Metric Text */}
-              <div className="donut-center-metric">
-                <strong className="donut-percentage-val">{masteredPct}%</strong>
-                <span className="donut-subtext-label">Mastered</span>
-              </div>
-            </div>
-
-            {/* Donut Legend */}
-            <div className="donut-legend-rows">
-              <div className="legend-row-item">
-                <span className="legend-colored-dot dot-violet" />
-                <span className="legend-category-name">Mastered</span>
-                <strong className="legend-percentage-num">{masteredPct}%</strong>
-              </div>
-              <div className="legend-row-item">
-                <span className="legend-colored-dot dot-blue" />
-                <span className="legend-category-name">Learning</span>
-                <strong className="legend-percentage-num">{learningPct}%</strong>
-              </div>
-              <div className="legend-row-item">
-                <span className="legend-colored-dot dot-cyan" />
-                <span className="legend-category-name">New</span>
-                <strong className="legend-percentage-num">{newPct}%</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* UPCOMING REVIEWS */}
-          <div className="glass-panel upcoming-reviews-glass-panel">
-            <div className="glass-panel-header">
-              <div>
-                <h2 className="panel-title">Upcoming Reviews</h2>
-                <p className="panel-subtitle">Scheduled spaced repetition queue</p>
-              </div>
-            </div>
-
-            <div className="upcoming-reviews-rows-list">
-              {upcomingReviews.map((item) => (
-                <div
-                  key={item.label}
-                  className="upcoming-interactive-row"
-                  onClick={handleStartSession}
-                  role="button"
-                  tabIndex={0}
-                >
-                  <div className="upcoming-left-group">
-                    <span
-                      className="upcoming-status-dot"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    <span className="upcoming-date-text">{item.label}</span>
-                  </div>
-                  <div className="upcoming-right-group">
-                    <span className="upcoming-count-badge">{item.count} cards</span>
-                    <span className="upcoming-chevron-arrow">›</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="upcoming-tip-box">
-              <span className="tip-bulb-icon">💡</span>
-              <span className="tip-text">
-                Reviewing cards right as you are about to forget them strengthens long-term memory.
-              </span>
-            </div>
-          </div>
-        </section>
+        <ProgressDashboard
+          id="progress-section"
+          decks={recentDecks}
+          stats={stats}
+          retentionMetrics={retentionMetrics}
+          userSessions={userSessions}
+          dueCardsCount={stats.dueCount}
+          loading={loading}
+          error={decksError}
+          onRetry={loadDashboardData}
+          isTamil={isTamil}
+        />
 
         {/* =====================================================
             5. ROW 3: RECENT STUDY SESSIONS + MOTIVATIONAL BANNER (2 COLUMNS)
