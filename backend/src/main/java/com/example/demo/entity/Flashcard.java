@@ -30,6 +30,8 @@ public class Flashcard {
 
     private Integer orderIndex = 0;
 
+    private String status = "PUBLISHED";
+
     private LocalDateTime createdAt;
 
     @JsonBackReference
@@ -63,6 +65,9 @@ public class Flashcard {
         }
         if (this.reviewCount == null) {
             this.reviewCount = 0;
+        }
+        if (this.status == null || this.status.trim().isEmpty()) {
+            this.status = "PUBLISHED";
         }
     }
 
@@ -184,5 +189,43 @@ public class Flashcard {
 
     public void setDeck(StudyDeck deck) {
         this.deck = deck;
+    }
+
+    public String getStatus() {
+        return (status != null && !status.trim().isEmpty()) ? status : "PUBLISHED";
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public Long getDeckId() {
+        return deck != null ? deck.getId() : null;
+    }
+
+    public String getDeckTitle() {
+        return deck != null ? deck.getTitle() : null;
+    }
+
+    public String getLanguageName() {
+        if (deck != null && deck.getLanguage() != null) {
+            return deck.getLanguage().getLanguageName();
+        }
+        return null;
+    }
+
+    public Long getLanguageId() {
+        if (deck != null && deck.getLanguage() != null) {
+            return deck.getLanguage().getId();
+        }
+        return null;
+    }
+
+    public String getLevel() {
+        return difficultyRating;
+    }
+
+    public void setLevel(String level) {
+        this.difficultyRating = level;
     }
 }

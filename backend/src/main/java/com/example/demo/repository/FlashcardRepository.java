@@ -23,4 +23,10 @@ public interface FlashcardRepository extends JpaRepository<Flashcard, Long> {
 
     @Query("SELECT f FROM Flashcard f WHERE f.deck.id = :deckId ORDER BY f.orderIndex ASC")
     List<Flashcard> findByDeck_IdOrderByOrderIndexAsc(Long deckId);
+
+    List<Flashcard> findByStatus(String status);
+
+    List<Flashcard> findByDeckId(Long deckId);
+
+    List<Flashcard> findByDeckIdAndStatus(Long deckId, String status);
 }
