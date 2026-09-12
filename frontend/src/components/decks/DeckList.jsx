@@ -376,7 +376,7 @@ function DeckList() {
             </div>
 
             <h2 className="empty-state-title">
-              {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : "No decks available yet"}
+              {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : (t.decksEmptyLead || "No Decks Found")}
             </h2>
 
             <p className="empty-state-text">

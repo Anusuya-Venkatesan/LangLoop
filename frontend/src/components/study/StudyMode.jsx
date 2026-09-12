@@ -55,7 +55,7 @@ function StudyMode() {
   const userId = authUser?.id || storedUser?.id;
 
   // View state: 'overview' | 'studying' | 'completed'
-  const [viewMode, setViewMode] = useState("overview");
+  const [viewMode, setViewMode] = useState(deckId && deckId !== "due" ? "studying" : "overview");
 
   // Study data loaded from backend
   const [dueCards, setDueCards] = useState([]);
@@ -179,6 +179,9 @@ function StudyMode() {
         : cardsResponse?.data?.cards || cardsResponse?.data?.flashcards || [];
 
       setDueCards(rawCards);
+      if (activeDeckId && activeDeckId !== "due" && rawCards.length > 0) {
+        setViewMode((prev) => (prev !== "completed" ? "studying" : prev));
+      }
 
       // 2. Fetch User Retention Metrics for real New vs Review breakdown & Review schedules
       let metrics = [];
