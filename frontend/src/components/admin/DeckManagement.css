@@ -109,6 +109,8 @@
   max-width: 1400px;
   margin: 0 auto;
   box-sizing: border-box;
+  font-family: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  color: #FFFFFF;
   animation: deckHeaderFadeIn 0.5s ease-out forwards;
 }
 
@@ -128,35 +130,36 @@
   border-radius: 12px;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  font-size: 0.92rem;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(79, 124, 255, 0.25);
   animation: deckToastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .deck-toast.success {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: rgba(24, 201, 138, 0.2);
+  border: 1px solid rgba(24, 201, 138, 0.4);
+  color: #18C98A;
 }
 
 .deck-toast.error {
   background: rgba(239, 68, 68, 0.2);
   border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #f87171;
+  color: #F87171;
 }
 
 .deck-toast.info {
   background: rgba(56, 189, 248, 0.2);
   border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #38bdf8;
+  color: #38BDF8;
 }
 
 .deck-toast-close {
   background: none;
   border: none;
   color: inherit;
-  font-size: 1.1rem;
+  font-size: 16px;
   cursor: pointer;
   padding: 0 4px;
   opacity: 0.8;
@@ -189,40 +192,48 @@
 .deck-mgmt-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.72rem;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(79, 124, 255, 0.16);
+  border: 1px solid rgba(79, 124, 255, 0.32);
+  border-radius: 9999px;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #38bdf8;
+  color: #38BDF8;
 }
 
 .deck-mgmt-eyebrow-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #38bdf8;
-  box-shadow: 0 0 8px #38bdf8;
+  background: #38BDF8;
+  box-shadow: 0 0 8px #38BDF8;
   animation: deckPulseDot 2s infinite ease-in-out;
 }
 
 .deck-mgmt-title {
   margin: 0;
-  font-size: 2.2rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 32px;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 60%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  line-height: 1.25;
+  background: none;
+  -webkit-text-fill-color: initial;
 }
 
 .deck-mgmt-subtitle {
   margin: 0;
-  font-size: 0.92rem;
-  color: #94a3b8;
+  font-family: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
   max-width: 680px;
   line-height: 1.5;
+  font-weight: 400;
 }
 
 .deck-mgmt-actions {
@@ -234,23 +245,29 @@
 .deck-create-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 12px 22px;
-  border-radius: 12px;
-  font-size: 0.9rem;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 14px;
   font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(135deg, #6366f1 0%, #3b82f6 50%, #06b6d4 100%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35), 0 0 16px rgba(56, 189, 248, 0.2);
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #4F7CFF 0%, #6D5DFB 100%);
+  border: none;
+  box-shadow: 0 6px 24px rgba(79, 124, 255, 0.4);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
 }
 
 .deck-create-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5), 0 0 24px rgba(56, 189, 248, 0.4);
-  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 30px rgba(79, 124, 255, 0.55);
+  background: linear-gradient(135deg, #5D87FF 0%, #7C6CFC 100%);
+  color: #FFFFFF;
 }
 
 .deck-create-btn:active {
@@ -258,7 +275,7 @@
 }
 
 .deck-create-icon {
-  font-size: 1.1rem;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1;
 }
@@ -359,15 +376,40 @@
 }
 
 .deck-stat-badge {
-  font-size: 0.68rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.12);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+}
+
+.card-total .deck-stat-badge {
+  background: rgba(79, 124, 255, 0.14);
+  border-color: rgba(79, 124, 255, 0.3);
+  color: #93C5FD;
+}
+
+.card-public .deck-stat-badge {
+  background: rgba(24, 201, 138, 0.14);
+  border-color: rgba(24, 201, 138, 0.3);
+  color: #18C98A;
+}
+
+.card-private .deck-stat-badge {
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #C4B5FD;
+}
+
+.card-flashcards .deck-stat-badge {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #38BDF8;
 }
 
 .deck-stat-body {
@@ -377,24 +419,46 @@
 }
 
 .deck-stat-label {
-  font-size: 0.82rem;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 12px;
   font-weight: 600;
-  color: #94a3b8;
-  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .deck-stat-number {
-  font-size: 2.2rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 32px;
   font-weight: 800;
-  color: #ffffff;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
   line-height: 1.1;
   font-feature-settings: "tnum";
 }
 
+.card-total .deck-stat-number {
+  color: #FFFFFF;
+}
+
+.card-public .deck-stat-number {
+  color: #34D399;
+}
+
+.card-private .deck-stat-number {
+  color: #C084FC;
+}
+
+.card-flashcards .deck-stat-number {
+  color: #38BDF8;
+}
+
 .deck-stat-hint {
-  font-size: 0.74rem;
-  color: #64748b;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
   margin: 0;
+  line-height: 1.4;
 }
 
 /* --------------------------------------------------------------------------
