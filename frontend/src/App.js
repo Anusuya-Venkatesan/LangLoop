@@ -18,6 +18,7 @@ import DeckList from "./components/decks/DeckList";
 import StudyMode from "./components/study/StudyMode";
 import LanguageTracks from "./components/languages/LanguageTracks";
 import ProgressPage from "./components/dashboard/ProgressPage";
+import UserAnalytics from "./components/dashboard/UserAnalytics";
 
 function AdminRoute({ children }) {
   const reduxUser = useSelector((state) => state.auth?.user);
@@ -46,6 +47,34 @@ function AdminRoute({ children }) {
   }
 
   return children;
+}
+
+function AnalyticsRoute() {
+  const reduxUser = useSelector((state) => state.auth?.user);
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
+  const role = (
+    reduxUser?.role ||
+    storedUserRole ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    ""
+  ).toUpperCase();
+
+  const isAdmin = role.includes("ADMIN");
+  if (isAdmin) {
+    return (
+      <AdminRoute>
+        <AdminDashboard initialNav="analytics" />
+      </AdminRoute>
+    );
+  }
+
+  return <UserAnalytics />;
 }
 
 function App() {
@@ -88,6 +117,11 @@ function App() {
         <Route
           path="/progress"
           element={<Navigate to="/dashboard/progress" replace />}
+        />
+
+        <Route
+          path="/dashboard/analytics"
+          element={<UserAnalytics />}
         />
 
         <Route
@@ -165,11 +199,7 @@ function App() {
 
         <Route
           path="/analytics"
-          element={
-            <AdminRoute>
-              <AdminDashboard initialNav="analytics" />
-            </AdminRoute>
-          }
+          element={<AnalyticsRoute />}
         />
 
         <Route

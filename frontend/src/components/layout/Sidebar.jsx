@@ -7,11 +7,11 @@ import "./Sidebar.css";
 const NAV_CONFIGS = {
   LEARNER: [
     { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: "dashboard" },
-    { id: "study", label: "Study", path: "/study", icon: "study", badge: "Active" },
     { id: "decks", label: "My Decks", path: "/decks", icon: "decks" },
+    { id: "study", label: "Study", path: "/study", icon: "study", badge: "Active" },
     { id: "progress", label: "Progress", path: "/dashboard/progress", icon: "progress" },
+    { id: "analytics", label: "Analytics", path: "/dashboard/analytics", icon: "analytics" },
     { id: "languages", label: "Languages", path: "/languages", icon: "languages" },
-    { id: "analytics", label: "Analytics", hash: "#analytics", icon: "analytics" },
     { id: "settings", label: "Settings", icon: "settings" },
   ],
   LINGUIST: [
@@ -281,7 +281,11 @@ export default function Sidebar({
         return location.pathname.startsWith("/languages");
       }
       if (item.id === "analytics") {
-        return location.pathname === "/dashboard" && location.hash === "#analytics";
+        return (
+          location.pathname === "/dashboard/analytics" ||
+          location.pathname === "/analytics" ||
+          (location.pathname === "/dashboard" && location.hash === "#analytics")
+        );
       }
       if (item.id === "settings") {
         return activeNav === "settings";
@@ -379,11 +383,7 @@ export default function Sidebar({
       } else if (item.id === "languages") {
         navigate("/languages");
       } else if (item.id === "analytics") {
-        navigate("/dashboard#analytics");
-        setTimeout(() => {
-          const el = document.getElementById("analytics-section");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+        navigate("/dashboard/analytics");
       } else if (item.id === "settings") {
         if (onSettingsClick) onSettingsClick();
         else navigate("/dashboard");
