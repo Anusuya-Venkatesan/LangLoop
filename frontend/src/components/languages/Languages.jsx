@@ -149,7 +149,7 @@ export default function Languages({ onSwitchToTracks }) {
 
     try {
       const [langRes, deckRes, sessionRes, retRes] = await Promise.all([
-        api.get("/languages").catch(() => ({ data: [] })),
+        api.get("/languages"),
         api.get("/decks").catch(() => ({ data: [] })),
         api.get("/study/sessions").catch(() => api.get("/study").catch(() => ({ data: [] }))),
         api.get("/retention").catch(() => ({ data: [] })),
