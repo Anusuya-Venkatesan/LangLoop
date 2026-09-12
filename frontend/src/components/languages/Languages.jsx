@@ -80,13 +80,14 @@ export default function Languages({ onSwitchToTracks }) {
   const { language: uiNativeLanguage } = useLanguage();
 
   // Authentication & Role Detection
-  let storedUser = null;
-  try {
-    const raw = localStorage.getItem("user");
-    if (raw) storedUser = JSON.parse(raw);
-  } catch (e) {
-    storedUser = null;
-  }
+  const storedUser = useMemo(() => {
+    try {
+      const raw = localStorage.getItem("user");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }, []);
 
   const role = (
     reduxUser?.role ||
@@ -135,6 +136,21 @@ export default function Languages({ onSwitchToTracks }) {
   const [modalError, setModalError] = useState("");
   const [modalSuccess, setModalSuccess] = useState("");
 
+  const hasLoadedRef = React.useRef(false);
+  const userInfoRef = React.useRef({
+    nativeLanguage,
+    rawUsername,
+    reduxUser,
+    storedUser,
+  });
+
+  userInfoRef.current = {
+    nativeLanguage,
+    rawUsername,
+    reduxUser,
+    storedUser,
+  };
+
   // Redirect admin to admin dashboard languages
   useEffect(() => {
     if (isAdmin) {
@@ -143,17 +159,28 @@ export default function Languages({ onSwitchToTracks }) {
   }, [isAdmin, navigate]);
 
   // Load All Relevant Backend Data
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (isRetry = false, getIsCancelled = () => false) => {
+    if (isRetry || !hasLoadedRef.current) {
+      setLoading(true);
+    }
     setError("");
 
     try {
+      const {
+        nativeLanguage: currentNative,
+        rawUsername: currentUsername,
+        reduxUser: currentReduxUser,
+        storedUser: currentStoredUser,
+      } = userInfoRef.current;
+
       const [langRes, deckRes, sessionRes, retRes] = await Promise.all([
         api.get("/languages"),
         api.get("/decks").catch(() => ({ data: [] })),
         api.get("/study/sessions").catch(() => api.get("/study").catch(() => ({ data: [] }))),
         api.get("/retention").catch(() => ({ data: [] })),
       ]);
+
+      if (getIsCancelled()) return;
 
       const backendTracks = Array.isArray(langRes.data)
         ? langRes.data
@@ -174,8 +201,8 @@ export default function Languages({ onSwitchToTracks }) {
       setRetentionMetrics(backendRetention);
 
       // Determine Enrolled Learning Languages
-      const nativeNorm = nativeLanguage.toLowerCase();
-      const userKey = rawUsername ? `langloop_enrolled_languages_${rawUsername}` : null;
+      const nativeNorm = (currentNative || "tamil").toLowerCase().trim();
+      const userKey = currentUsername ? `langloop_enrolled_languages_${currentUsername}` : null;
       let saved = [];
       try {
         const rawSaved = (userKey && localStorage.getItem(userKey)) ||
@@ -198,12 +225,16 @@ export default function Languages({ onSwitchToTracks }) {
         const key = name.toLowerCase();
         if (!enrolledMap.has(key)) {
           enrolledMap.set(key, {
+            id: candidate.id || `lang-${key}`,
             languageName: name,
             isoCode: candidate.isoCode || "en",
             level: candidate.level || candidate.proficiencyLevel || candidate.difficultyLevel || "Beginner",
           });
         } else {
           const existing = enrolledMap.get(key);
+          if (candidate.id && !existing.id) {
+            existing.id = candidate.id;
+          }
           if (candidate.level && !existing.level) {
             existing.level = candidate.level;
           }
@@ -217,19 +248,27 @@ export default function Languages({ onSwitchToTracks }) {
       saved.forEach(addCandidate);
 
       // 2. Add profile learningLanguage from user data
-      const profileLearning =
-        reduxUser?.learningLanguage ||
-        storedUser?.learningLanguage ||
-        localStorage.getItem("langloop_learning_language") ||
-        localStorage.getItem("learningLanguage");
+      let profileLearning = "";
+      if (currentReduxUser && currentReduxUser.learningLanguage !== undefined) {
+        profileLearning = currentReduxUser.learningLanguage || "";
+      } else if (currentStoredUser && currentStoredUser.learningLanguage !== undefined) {
+        profileLearning = currentStoredUser.learningLanguage || "";
+      } else {
+        profileLearning =
+          localStorage.getItem("langloop_learning_language") ||
+          localStorage.getItem("learningLanguage") ||
+          "";
+      }
 
-      if (profileLearning && profileLearning.toLowerCase() !== nativeNorm) {
+      if (profileLearning && profileLearning.trim() && profileLearning.trim().toLowerCase() !== nativeNorm) {
+        const trimmedProfileLearning = profileLearning.trim();
         const matchingTrack = backendTracks.find(
-          (t) => (t.languageName || t.name || "").toLowerCase() === profileLearning.toLowerCase()
+          (t) => (t.languageName || t.name || "").toLowerCase() === trimmedProfileLearning.toLowerCase()
         );
         addCandidate({
-          languageName: profileLearning,
-          isoCode: matchingTrack?.isoCode || (profileLearning.toLowerCase() === "english" ? "en" : ""),
+          id: matchingTrack?.id || `lang-${trimmedProfileLearning.toLowerCase()}`,
+          languageName: trimmedProfileLearning,
+          isoCode: matchingTrack?.isoCode || (trimmedProfileLearning.toLowerCase() === "english" ? "en" : ""),
           level: matchingTrack?.proficiencyLevel || "Beginner",
         });
       }
@@ -239,6 +278,7 @@ export default function Languages({ onSwitchToTracks }) {
         const dLangName = d.language?.languageName || d.language?.name || d.languageName;
         if (dLangName && dLangName.toLowerCase() !== nativeNorm) {
           addCandidate({
+            id: d.language?.id || `lang-${dLangName.toLowerCase()}`,
             languageName: dLangName,
             isoCode: d.language?.isoCode || "",
             level: d.language?.proficiencyLevel || d.difficultyLevel || "Beginner",
@@ -252,9 +292,11 @@ export default function Languages({ onSwitchToTracks }) {
       // Determine Current Learning Language
       const explicitCurrent =
         localStorage.getItem("langloop_current_learning_language") ||
-        localStorage.getItem("langloop_learning_language") ||
-        reduxUser?.learningLanguage ||
-        storedUser?.learningLanguage;
+        (currentReduxUser && currentReduxUser.learningLanguage !== undefined
+          ? currentReduxUser.learningLanguage
+          : currentStoredUser && currentStoredUser.learningLanguage !== undefined
+          ? currentStoredUser.learningLanguage
+          : localStorage.getItem("langloop_learning_language") || "");
 
       if (explicitCurrent && list.some((l) => l.languageName.toLowerCase() === explicitCurrent.toLowerCase())) {
         const matched = list.find((l) => l.languageName.toLowerCase() === explicitCurrent.toLowerCase());
@@ -265,16 +307,25 @@ export default function Languages({ onSwitchToTracks }) {
       } else {
         setCurrentLangName("");
       }
+
+      hasLoadedRef.current = true;
     } catch (err) {
+      if (getIsCancelled()) return;
       console.error("Failed to load user languages data:", err);
       setError("Unable to load your languages.");
     } finally {
-      setLoading(false);
+      if (!getIsCancelled()) {
+        setLoading(false);
+      }
     }
-  }, [nativeLanguage, rawUsername, reduxUser, storedUser]);
+  }, []);
 
   useEffect(() => {
-    loadData();
+    let isCancelled = false;
+    loadData(false, () => isCancelled);
+    return () => {
+      isCancelled = true;
+    };
   }, [loadData]);
 
   // Compute Real Metrics for a Given Language
@@ -595,7 +646,7 @@ export default function Languages({ onSwitchToTracks }) {
             <button
               type="button"
               className="user-lang-retry-btn"
-              onClick={loadData}
+              onClick={() => loadData(true)}
             >
               Retry
             </button>
@@ -671,7 +722,7 @@ export default function Languages({ onSwitchToTracks }) {
                         <div className="current-lang-name-row">
                           <h3 className="current-lang-name">{currentLearningLanguage.languageName}</h3>
                           <span className="current-lang-level-badge">
-                            {formatLevelDisplay(currentLearningLanguage.level)}
+                            Level: {formatLevelDisplay(currentLearningLanguage.level)}
                           </span>
                         </div>
                         <p className="current-lang-subtext">
@@ -776,7 +827,7 @@ export default function Languages({ onSwitchToTracks }) {
 
                     return (
                       <article
-                        key={langItem.languageName}
+                        key={langItem.id || langItem.languageName}
                         className={`user-lang-card ${isCurrent ? "is-current" : ""}`}
                       >
                         {/* Top: Flag, Name, Level Badge */}
@@ -797,7 +848,7 @@ export default function Languages({ onSwitchToTracks }) {
 
                           <span className="user-lang-level-pill">
                             <span className="user-lang-level-dot" aria-hidden="true" />
-                            <span>{formatLevelDisplay(langItem.level)}</span>
+                            <span>Level: {formatLevelDisplay(langItem.level)}</span>
                           </span>
                         </div>
 
