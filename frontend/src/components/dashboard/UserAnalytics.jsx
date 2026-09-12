@@ -1,12 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import api, {
-  getProgress,
-  getUserStudySessions,
-  getRetentionMetrics,
-  getDecks,
-} from "../../services/api";
+import api from "../../services/api";
 import { useLanguage } from "../../utils/translations";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./UserAnalytics.css";
