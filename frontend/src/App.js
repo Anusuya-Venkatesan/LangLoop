@@ -19,6 +19,36 @@ import StudyMode from "./components/study/StudyMode";
 import LanguageTracks from "./components/languages/LanguageTracks";
 import ProgressPage from "./components/dashboard/ProgressPage";
 import UserAnalytics from "./components/dashboard/UserAnalytics";
+import LinguistFlashcards from "./components/linguist/LinguistFlashcards";
+
+function LinguistRoute({ children }) {
+  const reduxUser = useSelector((state) => state.auth?.user);
+  let storedUserRole = "";
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "{}");
+    storedUserRole = parsed.role || "";
+  } catch (e) {}
+
+  const token = localStorage.getItem("token") || localStorage.getItem("langloop_token");
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const role = (
+    reduxUser?.role ||
+    storedUserRole ||
+    localStorage.getItem("role") ||
+    localStorage.getItem("langloop_role") ||
+    ""
+  ).toUpperCase();
+
+  const isLinguistOrAdmin = role.includes("LINGUIST") || role.includes("ADMIN");
+  if (!isLinguistOrAdmin) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
 
 function AdminRoute({ children }) {
   const reduxUser = useSelector((state) => state.auth?.user);
@@ -253,6 +283,24 @@ function App() {
         <Route
           path="/study/:deckId"
           element={<StudyMode />}
+        />
+
+        <Route
+          path="/flashcards"
+          element={
+            <LinguistRoute>
+              <LinguistFlashcards />
+            </LinguistRoute>
+          }
+        />
+
+        <Route
+          path="/linguist/flashcards"
+          element={
+            <LinguistRoute>
+              <LinguistFlashcards />
+            </LinguistRoute>
+          }
         />
 
         <Route

@@ -18,7 +18,7 @@ const NAV_CONFIGS = {
     { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: "dashboard" },
     { id: "languages", label: "My Languages", path: "/languages", icon: "languages" },
     { id: "decks", label: "My Decks", path: "/decks", icon: "decks" },
-    { id: "flashcards", label: "Flashcards", icon: "flashcards" },
+    { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: "flashcards" },
     { id: "analytics", label: "Learner Analytics", icon: "analytics" },
     { id: "library", label: "Content Library", path: "/decks", icon: "library" },
     { id: "messages", label: "Messages", icon: "messages" },
