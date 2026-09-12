@@ -302,7 +302,9 @@ export default function Sidebar({
       if (item.id === "decks") {
         return activeNav === "decks" || (location.pathname === "/decks" && !activeNav);
       }
-      if (item.id === "flashcards") return activeNav === "flashcards";
+      if (item.id === "flashcards") {
+        return activeNav === "flashcards" || location.pathname.startsWith("/flashcards") || location.pathname.startsWith("/linguist/flashcards");
+      }
       if (item.id === "analytics") return activeNav === "analytics";
       if (item.id === "library") return activeNav === "library";
       if (item.id === "messages") return activeNav === "messages";
@@ -395,6 +397,8 @@ export default function Sidebar({
         navigate("/languages");
       } else if (item.id === "decks" || item.id === "library") {
         navigate("/decks");
+      } else if (item.id === "flashcards") {
+        navigate("/flashcards");
       } else {
         navigate("/dashboard");
       }
