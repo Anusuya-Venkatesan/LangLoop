@@ -41,6 +41,7 @@ function DeckList() {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [retentionMetrics, setRetentionMetrics] = useState([]);
 
   let storedUserRole = "";
   try {
@@ -105,6 +106,31 @@ function DeckList() {
     return 0;
   };
 
+  const getDeckProgress = (deck) => {
+    const cards = deck?.flashcards || deck?.cards || [];
+    const totalCards = cards.length || deck?.flashcardCount || deck?.cardCount || 0;
+    if (totalCards === 0 || !Array.isArray(retentionMetrics) || retentionMetrics.length === 0) {
+      return null;
+    }
+    const cardIdSet = new Set(cards.map((c) => c?.id).filter(Boolean));
+    if (cardIdSet.size === 0) return null;
+
+    let mastered = 0;
+    let learning = 0;
+    retentionMetrics.forEach((m) => {
+      const cid = m?.flashcard?.id || m?.flashcardId;
+      if (cid && cardIdSet.has(cid)) {
+        const lvl = (m.masteryLevel || "").toUpperCase();
+        const sc = m.retentionScore || 0;
+        if (lvl === "MASTERED" || sc >= 80) mastered++;
+        else if (lvl === "LEARNING" || sc > 0 || m.repetitionCount > 0) learning++;
+      }
+    });
+
+    if (mastered === 0 && learning === 0) return null;
+    return Math.min(100, Math.round(((mastered + learning) / totalCards) * 100));
+  };
+
   const fetchDecks = async () => {
     try {
       setLoading(true);
@@ -114,6 +140,13 @@ function DeckList() {
       const fetchedDecks = normalizeDecks(response?.data);
 
       setDecks(fetchedDecks);
+
+      try {
+        const retRes = await api.get("/retention");
+        if (Array.isArray(retRes?.data)) {
+          setRetentionMetrics(retRes.data);
+        }
+      } catch (e) {}
 
       try {
         dispatch(setDecksAction(fetchedDecks));
@@ -227,11 +260,39 @@ function DeckList() {
 
   if ((loading || reduxLoading) && visibleDecks.length === 0) {
     return (
-      <main className="deck-list-page">
+      <main className="deck-list-page my-decks-page-bg">
         <div className="deck-list-container">
-          <div className="deck-loading-state">
-            <div className="deck-loading-spinner" />
-            <p>{t.decksLoading}</p>
+          <section className="my-decks-header-wrap deck-list-header">
+            <div className="my-decks-header-top deck-list-header-text">
+              <div>
+                <h1 className="my-decks-title">{isTamil ? "என் படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
+                <p className="my-decks-subtitle">
+                  {isTamil
+                    ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
+                    : "Continue your language learning journey and improve your skills every day."}
+                </p>
+                <div className="my-decks-accent-bar" />
+              </div>
+            </div>
+          </section>
+
+          <div className="my-decks-cards-grid deck-grid">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="dark-glass-deck-card dark-skeleton-card deck-card" aria-hidden="true">
+                <div className="skeleton-icon-shimmer" />
+                <div className="skeleton-line shimmer-title" />
+                <div className="skeleton-line shimmer-desc" />
+                <div className="skeleton-line shimmer-desc-short" />
+                <div className="skeleton-badges-shimmer">
+                  <span className="skeleton-pill" />
+                  <span className="skeleton-pill" />
+                </div>
+                <div className="skeleton-footer-shimmer">
+                  <span className="skeleton-line shimmer-small" />
+                  <span className="skeleton-pill shimmer-btn" />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </main>
@@ -240,18 +301,33 @@ function DeckList() {
 
   if (error && visibleDecks.length === 0) {
     return (
-      <main className="deck-list-page">
+      <main className="deck-list-page my-decks-page-bg">
         <div className="deck-list-container">
-          <div className="deck-error-state">
-            <h2>{t.decksErrorTitle}</h2>
-            <p role="alert">{error}</p>
+          <section className="my-decks-header-wrap deck-list-header">
+            <div className="my-decks-header-top deck-list-header-text">
+              <div>
+                <h1 className="my-decks-title">{isTamil ? "என் படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
+                <p className="my-decks-subtitle">
+                  {isTamil
+                    ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
+                    : "Continue your language learning journey and improve your skills every day."}
+                </p>
+                <div className="my-decks-accent-bar" />
+              </div>
+            </div>
+          </section>
+
+          <div className="dark-decks-error-card deck-error-state">
+            <div className="error-icon-box" aria-hidden="true">⚠️</div>
+            <h2 className="error-card-title">{t.decksErrorTitle || "Unable to load your decks"}</h2>
+            <p className="error-card-message" role="alert">{error}</p>
 
             <button
               type="button"
               onClick={fetchDecks}
-              className="retry-button"
+              className="dark-retry-btn retry-button"
             >
-              {t.decksRetry}
+              {t.decksRetry || "Retry"}
             </button>
           </div>
         </div>
@@ -260,59 +336,73 @@ function DeckList() {
   }
 
   return (
-    <main className="deck-list-page">
+    <main className="deck-list-page my-decks-page-bg">
       <div className="deck-list-container">
 
         {/* HEADER */}
-        <section className="deck-list-header">
-          <div className="deck-list-header-text">
-            <h1>{t.decksTitle}</h1>
-            <p>{t.decksSubtitle}</p>
-          </div>
+        <section className="my-decks-header-wrap deck-list-header">
+          <div className="my-decks-header-top deck-list-header-text">
+            <div>
+              <h1 className="my-decks-title">{isTamil ? "என் படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
+              <p className="my-decks-subtitle">
+                {isTamil
+                  ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
+                  : "Continue your language learning journey and improve your skills every day."}
+              </p>
+              <div className="my-decks-accent-bar" />
+            </div>
 
-          {isLinguist && (
-            <button
-              type="button"
-              className="create-deck-button"
-              onClick={() => navigate("/decks/create")}
-              aria-label="+ Create New Deck"
-            >
-              {t.decksCreateBtn}
-            </button>
-          )}
+            {isLinguist && (
+              <button
+                type="button"
+                className="create-deck-button dark-premium-action-btn"
+                onClick={() => navigate("/decks/create")}
+                aria-label="+ Create New Deck"
+              >
+                {t.decksCreateBtn || "+ Create New Deck"}
+              </button>
+            )}
+          </div>
         </section>
 
         {/* EMPTY STATE */}
         {visibleDecks.length === 0 ? (
-          <section className="deck-empty-state">
-            <div className="deck-empty-icon" aria-hidden="true">
-              📚
+          <section className="deck-empty-state dark-decks-empty-state">
+            <div className="empty-state-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
             </div>
 
-            <h2>{t.decksEmptyTitle}</h2>
+            <h2 className="empty-state-title">
+              {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : "No decks available yet"}
+            </h2>
 
-            <p className="deck-empty-lead">{isTamil ? "படிப்புக் தொகுப்புகள் எதுவும் இல்லை" : "No Decks Found"}</p>
-
-            <p>
-              {isTamil ? "கற்கத் தொடங்க ஒரு தொகுப்பை உருவாக்கவும்." : "Create a deck to start learning."}
+            <p className="empty-state-text">
+              {isTamil
+                ? "உங்கள் கற்றல் டெக்குகள் கிடைக்கும்போது இங்கே தோன்றும்."
+                : "Your learning decks will appear here when they are available."}
             </p>
 
             {isLinguist && (
               <button
                 type="button"
-                className="create-first-deck-button"
+                className="create-first-deck-button dark-premium-action-btn"
+                style={{ marginTop: "20px" }}
                 onClick={() => navigate("/decks/create")}
                 aria-label="Create Your First Deck"
               >
-                {t.decksCreateFirst}
+                {t.decksCreateFirst || "+ Create First Deck"}
               </button>
             )}
           </section>
         ) : (
-          /* DECK GRID */
-          <section className="deck-grid">
+          /* DECK GRID: Desktop 3-col, Tablet 2-col, Mobile 1-col */
+          <section className="my-decks-cards-grid deck-grid">
             {visibleDecks.map((deck, index) => {
               const cardCount = getCardCount(deck);
+              const realProgress = getDeckProgress(deck);
 
               const isDeckPublic =
                 deck.isPublic !== undefined
@@ -327,7 +417,7 @@ function DeckList() {
                   ? langObj?.name || langObj?.languageName
                   : typeof langObj === "string" && isNaN(Number(langObj))
                   ? langObj
-                  : deck.languageName || "";
+                  : deck.languageName || (isTamil ? "ஆங்கிலம்" : "English");
 
               const rawLevel =
                 (typeof langObj === "object"
@@ -335,28 +425,28 @@ function DeckList() {
                   : "") ||
                 deck.difficultyLevel ||
                 deck.level ||
-                "";
-              const level = rawLevel ? rawLevel.toLowerCase() : "";
+                "Beginner";
+              const level = rawLevel ? rawLevel.toLowerCase() : "beginner";
 
               return (
                 <article
                   key={deck.id || index}
-                  className="deck-card"
-                  style={{ animationDelay: `${index * 60}ms` }}
+                  className="dark-glass-deck-card deck-card"
+                  style={{ animationDelay: `${index * 50}ms` }}
                 >
-                  {/* CARD TOP */}
-                  <div className="deck-card-header">
-                    <div className="deck-card-header-left">
-                      <span className="deck-card-top-icon" aria-hidden="true">
-                        📚
-                      </span>
-                      <h2 className="deck-card-title">
-                        {deck.title || "Untitled Deck"}
-                      </h2>
+                  {/* Top-left Line-style Deck Icon */}
+                  <div className="deck-icon-header-row">
+                    <div className="deck-premium-icon-box" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        <path d="M9 7h6" />
+                        <path d="M9 11h6" />
+                      </svg>
                     </div>
 
                     <span
-                      className={`public-badge ${
+                      className={`public-badge deck-public-pill ${
                         isDeckPublic ? "public" : "private"
                       }`}
                     >
@@ -364,120 +454,96 @@ function DeckList() {
                     </span>
                   </div>
 
-                  {/* CARD BODY */}
-                  <div className="deck-card-body">
-                    <p className="deck-description">
-                      {deck.description || (isTamil ? "விளக்கம் வழங்கப்படவில்லை." : "No description provided.")}
-                    </p>
+                  {/* Deck Title */}
+                  <h2 className="deck-card-title deck-title-heading">
+                    {deck.title || (isTamil ? "பெயரிடப்படாத டெக்" : "Untitled Deck")}
+                  </h2>
 
-                    {(langName || level) && (
-                      <div className="deck-associated-track">
-                        {langName && (
-                          <div className="deck-track-row">
-                            <span className="deck-track-label">
-                              {t.decksLanguageTrackLabel}
-                            </span>
-                            <span className="deck-track-value">
-                              🌐 {langName}
-                            </span>
-                          </div>
-                        )}
-                        {level && (
-                          <div className="deck-track-row">
-                            <span className="deck-track-label">{t.decksLevelLabel}</span>
-                            <span className={`deck-level-badge ${level}`}>
-                              <span className="level-dot" />
-                              {formatDifficulty(level, isTamil)}
-                            </span>
-                          </div>
-                        )}
+                  {/* Description */}
+                  <p className="deck-card-description deck-description" title={deck.description}>
+                    {deck.description || (isTamil ? "விளக்கம் வழங்கப்படவில்லை." : "Learn everyday English vocabulary and phrases.")}
+                  </p>
+
+                  {/* Badges: Language + Level */}
+                  <div className="deck-badges-row">
+                    <span className="deck-premium-badge">🌐 {langName}</span>
+                    <span className="deck-premium-badge">⭐ {formatDifficulty(level, isTamil)}</span>
+                  </div>
+
+                  {/* Real Progress (only if exists) */}
+                  {realProgress !== null && (
+                    <div className="deck-premium-progress-block">
+                      <div className="deck-progress-header-row">
+                        <span className="deck-progress-label-text">Progress</span>
+                        <span className="deck-progress-pct-text">{realProgress}%</span>
                       </div>
-                    )}
-                  </div>
+                      <div className="deck-premium-progress-track">
+                        <div
+                          className="deck-premium-progress-fill"
+                          style={{ width: `${realProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
 
-                  {/* METADATA */}
-                  <div className="deck-card-meta">
-                    <span className="deck-card-count-badge">
-                      📚 {t.decksCardCount(cardCount)}
+                  {/* Card Footer */}
+                  <div className="deck-card-premium-footer">
+                    <span className="deck-card-count-text">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <line x1="3" y1="9" x2="21" y2="9" />
+                      </svg>
+                      {cardCount} Cards
                     </span>
 
-                    {langName && (
-                      <span className="deck-meta-chip">
-                        🌐 {langName}
-                      </span>
-                    )}
-
-                    {level && (
-                      <span className={`deck-level-badge ${level}`}>
-                        <span className="level-dot" />
-                        {formatDifficulty(level, isTamil)}
-                      </span>
-                    )}
-
-                    <span
-                      className={`deck-visibility-badge ${
-                        isDeckPublic ? "public" : "private"
-                      }`}
+                    <button
+                      type="button"
+                      className="deck-premium-action-btn study-deck-button"
+                      onClick={() => handleStudyNow(deck)}
+                      aria-label="Continue Learning"
                     >
-                      {isDeckPublic ? (isTamil ? "பொது" : "Public") : (isTamil ? "தனிப்பட்டது" : "Private")}
-                    </span>
+                      <span>
+                        {realProgress !== null && realProgress > 0
+                          ? (isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning")
+                          : (isTamil ? "கற்க தொடங்குங்கள்" : "Continue Learning")}
+                      </span>
+                      <span className="deck-btn-arrow">→</span>
+                    </button>
                   </div>
 
-                  {/* ACTIONS */}
-                  <div className="deck-card-actions">
-                    <div className="deck-action-row primary-actions">
+                  {/* Linguist / Admin subtle actions */}
+                  {isLinguist && (
+                    <div className="deck-admin-subactions">
                       <button
                         type="button"
-                        className="study-deck-button dashboard-primary-button"
-                        onClick={() => handleStudyNow(deck)}
-                        aria-label="Study Now"
+                        className="deck-subaction-btn manage-cards-button"
+                        onClick={() => navigate(`/decks/${deck.id}`)}
                       >
-                        ▶ {t.decksStudyNow}
+                        Cards
                       </button>
-
-                      {isLinguist && (
-                        <button
-                          type="button"
-                          className="manage-cards-button secondary-button"
-                          onClick={() => navigate(`/decks/${deck.id}`)}
-                          aria-label="Manage Cards"
-                        >
-                          {t.decksManageCards}
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        className="deck-subaction-btn edit-deck-button"
+                        onClick={() => navigate(`/decks/${deck.id}/edit`)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="deck-subaction-btn delete delete-deck-button"
+                        onClick={() => handleDelete(deck.id)}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        className="deck-subaction-btn clone-deck-button"
+                        onClick={() => handleClone(deck.id)}
+                      >
+                        Clone
+                      </button>
                     </div>
-
-                    {isLinguist && (
-                      <div className="deck-action-row admin-actions">
-                        <button
-                          type="button"
-                          className="edit-deck-button"
-                          onClick={() => navigate(`/decks/${deck.id}/edit`)}
-                          aria-label="Edit"
-                        >
-                          {t.decksEdit}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="delete-deck-button"
-                          onClick={() => handleDelete(deck.id)}
-                          aria-label="Delete"
-                        >
-                          {t.decksDelete}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="clone-deck-button"
-                          onClick={() => handleClone(deck.id)}
-                          aria-label="Clone"
-                        >
-                          {t.decksClone}
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </article>
               );
             })}
