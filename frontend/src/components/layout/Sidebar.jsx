@@ -21,7 +21,6 @@ const NAV_CONFIGS = {
     { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: "flashcards" },
     { id: "analytics", label: "Learner Analytics", path: "/linguist/analytics", icon: "analytics" },
     { id: "library", label: "Content Library", path: "/linguist/content-library", icon: "library" },
-    { id: "messages", label: "Messages", icon: "messages" },
     { id: "profile_settings", label: "Profile & Settings", icon: "settings" },
   ],
   ADMIN: [
