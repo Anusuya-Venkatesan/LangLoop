@@ -157,9 +157,9 @@ function StudyMode() {
       let cardsResponse = null;
       try {
         if (activeDeckId && activeDeckId !== "due") {
-          cardsResponse = await getDueCards(activeDeckId);
+          cardsResponse = await api.get(`/study/due?deckId=${activeDeckId}`);
         } else {
-          cardsResponse = await getDueCards();
+          cardsResponse = await api.get("/study/due");
         }
       } catch (dueErr) {
         console.warn("getDueCards call failed, attempting fallback:", dueErr);
@@ -198,11 +198,11 @@ function StudyMode() {
       // 3. Fetch User Study Sessions for Real Study History
       let sessions = [];
       try {
-        const sessRes = await getUserStudySessions();
+        const sessRes = await api.get("/study/sessions");
         sessions = Array.isArray(sessRes?.data) ? sessRes.data : [];
       } catch (sessErr) {
         try {
-          const fallbackSess = await getStudySessions();
+          const fallbackSess = await api.get("/study");
           const allSess = Array.isArray(fallbackSess?.data) ? fallbackSess.data : [];
           sessions = allSess.filter((s) => {
             if (!s?.user) return true;
