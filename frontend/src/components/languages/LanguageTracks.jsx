@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
+import Languages from "./Languages";
 
 const DEFAULT_ENGLISH_TRACKS = [
   {
