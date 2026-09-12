@@ -222,8 +222,8 @@ export default function LinguistLearnerAnalytics() {
   // --------------------------------------------------------------------------
   // 4. DECK PERFORMANCE & SORTING
   // --------------------------------------------------------------------------
-  const rawDecks = analytics?.deckPerformance || [];
   const sortedDecks = useMemo(() => {
+    const rawDecks = analytics?.deckPerformance || [];
     const list = [...rawDecks];
     switch (deckSort) {
       case "highestCompletion":
@@ -237,7 +237,7 @@ export default function LinguistLearnerAnalytics() {
       default:
         return list;
     }
-  }, [rawDecks, deckSort]);
+  }, [analytics?.deckPerformance, deckSort]);
 
   // --------------------------------------------------------------------------
   // 5. FLASHCARD PERFORMANCE (Difficult & Successful)
@@ -257,7 +257,7 @@ export default function LinguistLearnerAnalytics() {
   // --------------------------------------------------------------------------
   // 6. LEARNERS LIST & FILTERING
   // --------------------------------------------------------------------------
-  const rawLearners = analytics?.learners || [];
+  const rawLearners = useMemo(() => analytics?.learners || [], [analytics?.learners]);
 
   const availableLanguages = useMemo(() => {
     const set = new Set();
