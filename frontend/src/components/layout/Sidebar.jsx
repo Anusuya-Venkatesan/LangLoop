@@ -19,7 +19,7 @@ const NAV_CONFIGS = {
     { id: "languages", label: "My Languages", path: "/languages", icon: "languages" },
     { id: "decks", label: "My Decks", path: "/decks", icon: "decks" },
     { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: "flashcards" },
-    { id: "analytics", label: "Learner Analytics", icon: "analytics" },
+    { id: "analytics", label: "Learner Analytics", path: "/linguist/analytics", icon: "analytics" },
     { id: "library", label: "Content Library", path: "/decks", icon: "library" },
     { id: "messages", label: "Messages", icon: "messages" },
     { id: "profile_settings", label: "Profile & Settings", icon: "settings" },
@@ -305,7 +305,13 @@ export default function Sidebar({
       if (item.id === "flashcards") {
         return activeNav === "flashcards" || location.pathname.startsWith("/flashcards") || location.pathname.startsWith("/linguist/flashcards");
       }
-      if (item.id === "analytics") return activeNav === "analytics";
+      if (item.id === "analytics") {
+        return (
+          activeNav === "analytics" ||
+          location.pathname.startsWith("/linguist/analytics") ||
+          (location.pathname === "/analytics" && !activeNav)
+        );
+      }
       if (item.id === "library") return activeNav === "library";
       if (item.id === "messages") return activeNav === "messages";
       if (item.id === "profile_settings") {
@@ -399,6 +405,8 @@ export default function Sidebar({
         navigate("/decks");
       } else if (item.id === "flashcards") {
         navigate("/flashcards");
+      } else if (item.id === "analytics") {
+        navigate("/linguist/analytics");
       } else {
         navigate("/dashboard");
       }

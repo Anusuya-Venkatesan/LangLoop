@@ -20,6 +20,7 @@ import LanguageTracks from "./components/languages/LanguageTracks";
 import ProgressPage from "./components/dashboard/ProgressPage";
 import UserAnalytics from "./components/dashboard/UserAnalytics";
 import LinguistFlashcards from "./components/linguist/LinguistFlashcards";
+import LinguistLearnerAnalytics from "./components/linguist/LinguistLearnerAnalytics";
 
 function LinguistRoute({ children }) {
   const reduxUser = useSelector((state) => state.auth?.user);
@@ -101,6 +102,15 @@ function AnalyticsRoute() {
       <AdminRoute>
         <AdminDashboard initialNav="analytics" />
       </AdminRoute>
+    );
+  }
+
+  const isLinguist = role.includes("LINGUIST");
+  if (isLinguist) {
+    return (
+      <LinguistRoute>
+        <LinguistLearnerAnalytics />
+      </LinguistRoute>
     );
   }
 
@@ -299,6 +309,15 @@ function App() {
           element={
             <LinguistRoute>
               <LinguistFlashcards />
+            </LinguistRoute>
+          }
+        />
+
+        <Route
+          path="/linguist/analytics"
+          element={
+            <LinguistRoute>
+              <LinguistLearnerAnalytics />
             </LinguistRoute>
           }
         />

@@ -410,8 +410,7 @@ export default function LinguistDashboard() {
           } else if (id === "flashcards") {
             navigate("/flashcards");
           } else if (id === "analytics") {
-            const el = document.getElementById("analytics-section");
-            if (el) el.scrollIntoView({ behavior: "smooth" });
+            navigate("/linguist/analytics");
           } else if (id === "messages") {
             setShowMessagesDrawer(true);
           } else if (id === "profile_settings") {
