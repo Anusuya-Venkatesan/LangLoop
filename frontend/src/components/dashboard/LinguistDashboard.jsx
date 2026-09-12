@@ -83,7 +83,6 @@ export default function LinguistDashboard() {
   // Modals state
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const [showMessagesDrawer, setShowMessagesDrawer] = useState(false);
   const [selectedDeckForCard, setSelectedDeckForCard] = useState("");
   const [cardFront, setCardFront] = useState("");
   const [cardBack, setCardBack] = useState("");
@@ -413,8 +412,6 @@ export default function LinguistDashboard() {
             navigate("/flashcards");
           } else if (id === "analytics") {
             navigate("/linguist/analytics");
-          } else if (id === "messages") {
-            setShowMessagesDrawer(true);
           } else if (id === "profile_settings") {
             setShowFeedbackModal(true);
           }
