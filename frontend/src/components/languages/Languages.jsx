@@ -77,7 +77,7 @@ export const mapLevelToBackend = (level) => {
 export default function Languages({ onSwitchToTracks }) {
   const navigate = useNavigate();
   const reduxUser = useSelector((state) => state.auth?.user);
-  const { isTamil, language: uiNativeLanguage } = useLanguage();
+  const { language: uiNativeLanguage } = useLanguage();
 
   // Authentication & Role Detection
   let storedUser = null;
