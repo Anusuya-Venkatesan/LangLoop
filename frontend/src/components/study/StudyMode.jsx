@@ -2,11 +2,8 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import api, {
-  getDueCards,
   reviewFlashcard,
   completeStudy,
-  getUserStudySessions,
-  getStudySessions,
 } from "../../services/api";
 import { setSelectedDeck } from "../../store/slices/deckSlice";
 import {

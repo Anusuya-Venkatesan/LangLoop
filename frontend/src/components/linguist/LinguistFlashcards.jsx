@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
-import { useSelector } from "react-redux";
+import React, { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import api from "../../services/api";
-import { useLanguage, formatDifficulty } from "../../utils/translations";
 import "./LinguistFlashcards.css";
 
 // SVG Line Icons for consistent LangLoop styling
@@ -123,9 +121,7 @@ const getLanguageFlag = (name = "", code = "") => {
 };
 
 export default function LinguistFlashcards() {
-  const navigate = useNavigate();
   const location = useLocation();
-  const { isTamil, t } = useLanguage();
 
   // Theme support
   const [theme, setTheme] = useState(() => {
