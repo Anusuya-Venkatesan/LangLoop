@@ -557,15 +557,13 @@ export default function Languages({ onSwitchToTracks }) {
           <div className="user-lang-header-left">
             <div className="user-lang-eyebrow">
               <span className="user-lang-eyebrow-dot" />
-              <span>{isTamil ? "எனது மொழிகள்" : "MY LANGUAGES"}</span>
+              <span>MY LANGUAGES</span>
             </div>
             <h1 className="user-lang-page-title">
-              {isTamil ? "எனது மொழிகள்" : "My Languages"}
+              My Languages
             </h1>
             <p className="user-lang-page-subtitle">
-              {isTamil
-                ? "நீங்கள் கற்கும் மொழிகளை நிர்வகிக்கவும், உங்கள் கற்றல் பயணத்தைத் தொடரவும்."
-                : "Manage the languages you're learning and continue your learning journey."}
+              Manage the languages you're learning and continue your learning journey.
             </p>
           </div>
 
@@ -577,7 +575,7 @@ export default function Languages({ onSwitchToTracks }) {
               aria-label="Add Language"
             >
               <span aria-hidden="true">＋</span>
-              <span>{isTamil ? "மொழியைச் சேர்க்க" : "Add Language"}</span>
+              <span>Add Language</span>
             </button>
           </div>
         </header>
@@ -589,17 +587,17 @@ export default function Languages({ onSwitchToTracks }) {
           <div className="user-lang-error-state" role="alert">
             <div className="user-lang-error-icon" aria-hidden="true">⚠️</div>
             <h2 className="user-lang-error-title">
-              {isTamil ? "உங்கள் மொழிகளை ஏற்றுவதில் தோல்வி" : "Unable to load your languages."}
+              Unable to load your languages.
             </h2>
             <p className="user-lang-error-message">
-              {isTamil ? "பிணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்." : "Please check your connection and try again."}
+              Please check your connection and try again.
             </p>
             <button
               type="button"
               className="user-lang-retry-btn"
               onClick={loadData}
             >
-              {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
+              Retry
             </button>
           </div>
         )}
@@ -651,12 +649,12 @@ export default function Languages({ onSwitchToTracks }) {
                 <div className="current-lang-header-row">
                   <h2 className="current-lang-section-title">
                     <span className="current-lang-pulse-indicator" aria-hidden="true" />
-                    <span>{isTamil ? "தற்போதைய கற்றல் மொழி" : "Current Learning Language"}</span>
+                    <span>Current Learning Language</span>
                   </h2>
 
                   {currentLearningLanguage && (
                     <span className="current-lang-tag">
-                      {isTamil ? "செயலில் உள்ளது" : "Active"}
+                      Active
                     </span>
                   )}
                 </div>
@@ -677,9 +675,7 @@ export default function Languages({ onSwitchToTracks }) {
                           </span>
                         </div>
                         <p className="current-lang-subtext">
-                          {isTamil
-                            ? `நீங்கள் தற்போது ${currentLearningLanguage.languageName} மொழியைக் கற்கிறீர்கள்`
-                            : `You're currently learning ${currentLearningLanguage.languageName}`}
+                          {`You're currently learning ${currentLearningLanguage.languageName}`}
                         </p>
                       </div>
                     </div>
@@ -688,10 +684,10 @@ export default function Languages({ onSwitchToTracks }) {
                     <div className="current-lang-progress-col">
                       <div className="current-lang-progress-header">
                         <span className="current-lang-pct-label">
-                          {isTamil ? "முன்னேற்றம்" : "Progress"}
+                          Progress
                         </span>
                         <span className="current-lang-pct-number">
-                          {currentLearningLanguage.progressPct}% {isTamil ? "நிறைவுற்றது" : "completed"}
+                          {currentLearningLanguage.progressPct}% completed
                         </span>
                       </div>
                       <div className="current-lang-progress-track">
@@ -710,7 +706,7 @@ export default function Languages({ onSwitchToTracks }) {
                         onClick={() => handleContinueLearning(currentLearningLanguage)}
                         aria-label={`Continue learning ${currentLearningLanguage.languageName}`}
                       >
-                        <span>{isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning"}</span>
+                        <span>Continue Learning</span>
                         <span className="btn-arrow" aria-hidden="true">→</span>
                       </button>
                     </div>
@@ -721,9 +717,7 @@ export default function Languages({ onSwitchToTracks }) {
                     <div className="current-lang-empty-left">
                       <div className="current-lang-empty-icon" aria-hidden="true">🌐</div>
                       <p className="current-lang-empty-text">
-                        {isTamil
-                          ? "தற்போதைய கற்றல் மொழி எதுவும் தேர்ந்தெடுக்கப்படவில்லை."
-                          : "No current learning language selected."}
+                        No current learning language selected.
                       </p>
                     </div>
 
@@ -732,7 +726,7 @@ export default function Languages({ onSwitchToTracks }) {
                       className="user-lang-btn-add"
                       onClick={handleOpenAddModal}
                     >
-                      <span>＋ {isTamil ? "மொழியைச் சேர்க்க" : "Add Language"}</span>
+                      <span>＋ Add Language</span>
                     </button>
                   </div>
                 )}
@@ -745,7 +739,7 @@ export default function Languages({ onSwitchToTracks }) {
             <section className="my-languages-section" aria-label="My Languages List">
               <div className="my-languages-section-header">
                 <h2 className="my-languages-section-title">
-                  <span>{isTamil ? "எனது மொழிகள்" : "MY LANGUAGES"}</span>
+                  <span>MY LANGUAGES</span>
                   {enrolledList.length > 0 && (
                     <span className="my-languages-count-pill">
                       {enrolledList.length}
@@ -759,19 +753,17 @@ export default function Languages({ onSwitchToTracks }) {
                 <div className="user-lang-empty-state">
                   <div className="user-lang-empty-globe" aria-hidden="true">🌐</div>
                   <h3 className="user-lang-empty-title">
-                    {isTamil ? "கற்றல் மொழிகள் எதுவும் இன்னும் இல்லை." : "No learning languages yet."}
+                    No learning languages yet.
                   </h3>
                   <p className="user-lang-empty-desc">
-                    {isTamil
-                      ? "உங்கள் கற்றல் பயணத்தைத் தொடங்க ஒரு மொழியைச் சேர்க்கவும்."
-                      : "Add a language to start your learning journey."}
+                    Add a language to start your learning journey.
                   </p>
                   <button
                     type="button"
                     className="user-lang-btn-add"
                     onClick={handleOpenAddModal}
                   >
-                    <span>＋ {isTamil ? "மொழியைச் சேர்க்க" : "Add Language"}</span>
+                    <span>＋ Add Language</span>
                   </button>
                 </div>
               ) : (
@@ -797,7 +789,7 @@ export default function Languages({ onSwitchToTracks }) {
                               <h3 className="user-lang-card-title">{langItem.languageName}</h3>
                               {isCurrent && (
                                 <span className="user-lang-card-status-label">
-                                  {isTamil ? "தற்போதைய மொழி" : "Current Language"}
+                                  Current Language
                                 </span>
                               )}
                             </div>
@@ -813,7 +805,7 @@ export default function Languages({ onSwitchToTracks }) {
                         <div className="user-lang-progress-block">
                           <div className="user-lang-progress-meta">
                             <span className="user-lang-progress-label">
-                              {isTamil ? "முன்னேற்றம்" : "Progress"}
+                              Progress
                             </span>
                             <span className="user-lang-progress-pct">
                               {metrics.progressPct}%
@@ -864,7 +856,7 @@ export default function Languages({ onSwitchToTracks }) {
                               onClick={(e) => handleSetCurrent(langItem.languageName, e)}
                               aria-label={`Set ${langItem.languageName} as current learning language`}
                             >
-                              {isTamil ? "தற்போதையதாக அமைக்க" : "Set as Current"}
+                              Set as Current
                             </button>
                           )}
 
@@ -874,7 +866,7 @@ export default function Languages({ onSwitchToTracks }) {
                             onClick={() => handleContinueLearning(langItem)}
                             aria-label={`Continue learning ${langItem.languageName}`}
                           >
-                            <span>{isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning"}</span>
+                            <span>Continue Learning</span>
                             <span aria-hidden="true">→</span>
                           </button>
                         </div>
@@ -893,7 +885,7 @@ export default function Languages({ onSwitchToTracks }) {
                     onClick={handleOpenAddModal}
                   >
                     <span aria-hidden="true">＋</span>
-                    <span>{isTamil ? "புதிய மொழியைச் சேர்க்க" : "Add Language"}</span>
+                    <span>Add Language</span>
                   </button>
                 </div>
               )}
@@ -921,13 +913,13 @@ export default function Languages({ onSwitchToTracks }) {
                 <div className="user-lang-modal-title-wrap">
                   <h2 id="add-language-modal-title" className="user-lang-modal-title">
                     {modalStep === 1
-                      ? isTamil ? "ஒரு மொழியைத் தேர்வுசெய்க" : "Choose a language"
-                      : isTamil ? "உங்கள் நிலை என்ன?" : "What's your level?"}
+                      ? "Choose a language"
+                      : "What's your level?"}
                   </h2>
                   <p className="user-lang-modal-subtitle">
                     {modalStep === 1
-                      ? isTamil ? "நீங்கள் கற்க விரும்பும் மொழியைத் தேர்ந்தெடுக்கவும்." : "Select the language you want to start learning."
-                      : isTamil ? `${selectedLangForAdd?.languageName} மொழிக்கான உங்கள் கற்றல் நிலையைத் தேர்வுசெய்க.` : `Select your learning level for ${selectedLangForAdd?.languageName}.`}
+                      ? "Select the language you want to start learning."
+                      : `Select your learning level for ${selectedLangForAdd?.languageName}.`}
                   </p>
                 </div>
 
@@ -989,9 +981,7 @@ export default function Languages({ onSwitchToTracks }) {
                           <div className="user-lang-choice-info">
                             <span className="user-lang-choice-name">{item.languageName}</span>
                             <span className="user-lang-choice-meta">
-                              {isEnrolled
-                                ? (isTamil ? "ஏற்கனவே கற்கப்படுகிறது" : "Enrolled")
-                                : (isTamil ? "கிடைக்கக்கூடியது" : "Available")}
+                              {isEnrolled ? "Enrolled" : "Available"}
                             </span>
                           </div>
                         </div>
@@ -1006,23 +996,23 @@ export default function Languages({ onSwitchToTracks }) {
                     {[
                       {
                         key: "Beginner",
-                        label: isTamil ? "தொடக்கநிலை (Beginner)" : "Beginner",
-                        desc: isTamil ? "அடிப்படை சொற்களஞ்சியம் மற்றும் பழக்கமான சொற்றொடர்கள்" : "Starting from scratch with foundational vocabulary and essentials",
+                        label: "Beginner",
+                        desc: "Starting from scratch with foundational vocabulary and essentials",
                       },
                       {
                         key: "Elementary",
-                        label: isTamil ? "அடிப்படை நிலை (Elementary)" : "Elementary",
-                        desc: isTamil ? "எளிய வாக்கியங்கள் மற்றும் அன்றாட தகவல் பரிமாற்றம்" : "Basic sentence structures and practical communication",
+                        label: "Elementary",
+                        desc: "Basic sentence structures and practical communication",
                       },
                       {
                         key: "Intermediate",
-                        label: isTamil ? "இடைநிலை (Intermediate)" : "Intermediate",
-                        desc: isTamil ? "உரையாடல் சரளமும் பொதுவான இலக்கண வடிவங்களும்" : "Conversational fluency and common grammatical patterns",
+                        label: "Intermediate",
+                        desc: "Conversational fluency and common grammatical patterns",
                       },
                       {
                         key: "Advanced",
-                        label: isTamil ? "மேம்பட்ட நிலை (Advanced)" : "Advanced",
-                        desc: isTamil ? "நுணுக்கமான வெளிப்பாடு மற்றும் ஆழமான சரளம்" : "Nuanced expression, complex texts, and deep fluency",
+                        label: "Advanced",
+                        desc: "Nuanced expression, complex texts, and deep fluency",
                       },
                     ].map((lvl) => {
                       const isSelected = selectedLevelForAdd === lvl.key;
@@ -1060,7 +1050,7 @@ export default function Languages({ onSwitchToTracks }) {
                     className="user-lang-btn-cancel"
                     onClick={() => setModalStep(1)}
                   >
-                    ← {isTamil ? "பின்செல்" : "Back"}
+                    ← Back
                   </button>
                 )}
 
@@ -1070,7 +1060,7 @@ export default function Languages({ onSwitchToTracks }) {
                     className="user-lang-btn-cancel"
                     onClick={() => setShowAddModal(false)}
                   >
-                    {isTamil ? "ரத்து செய்" : "Cancel"}
+                    Cancel
                   </button>
 
                   {modalStep === 1 ? (
@@ -1080,7 +1070,7 @@ export default function Languages({ onSwitchToTracks }) {
                       disabled={!selectedLangForAdd}
                       onClick={() => setModalStep(2)}
                     >
-                      {isTamil ? "அடுத்து" : "Next"} →
+                      Next →
                     </button>
                   ) : (
                     <button
@@ -1088,7 +1078,7 @@ export default function Languages({ onSwitchToTracks }) {
                       className="user-lang-btn-confirm"
                       onClick={handleConfirmAddLanguage}
                     >
-                      {isTamil ? "உறுதி செய்" : "Confirm"}
+                      Confirm
                     </button>
                   )}
                 </div>
