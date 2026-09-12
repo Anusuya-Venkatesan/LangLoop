@@ -918,159 +918,174 @@ function LearnerDashboard() {
         </section>
 
         {/* =====================================================
-            4. ROW 2: MY DECKS + MASTERY OVERVIEW + UPCOMING REVIEWS (3 COLUMNS)
+            4. MY DECKS SECTION (DEDICATED FULL-WIDTH 3-COLUMN GLASS GRID)
         ===================================================== */}
-        <section className="dashboard-grid-three-col">
-          {/* MY DECKS SECTION */}
-          <div className="glass-panel my-decks-glass-panel">
-            <div className="glass-panel-header my-decks-header-top">
-              <div>
-                <h2 className="panel-title my-decks-title">{t.dashMyDecks || "My Decks"}</h2>
-                <p className="panel-subtitle my-decks-subtitle">
-                  {isTamil
-                    ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
-                    : "Continue your language learning journey and improve your skills every day."}
-                </p>
-                <div className="my-decks-accent-bar" />
-              </div>
-
-              <button
-                type="button"
-                className="view-all-decks-link"
-                onClick={handleViewDecks}
-              >
-                {t.dashViewAll || "View All →"}
-              </button>
+        <section className="glass-panel my-decks-glass-panel" id="my-decks-section">
+          <div className="glass-panel-header my-decks-header-top">
+            <div>
+              <h2 className="panel-title my-decks-title">{t.dashMyDecks || "My Decks"}</h2>
+              <p className="panel-subtitle my-decks-subtitle">
+                {isTamil
+                  ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
+                  : "Continue your language learning journey and improve your skills every day."}
+              </p>
+              <div className="my-decks-accent-bar" />
             </div>
 
-            {loading && recentDecks.length === 0 ? (
-              <div className="my-decks-cards-grid">
-                {[1, 2, 3].map((n) => (
-                  <div key={n} className="dark-glass-deck-card dark-skeleton-card" aria-hidden="true">
-                    <div className="skeleton-icon-shimmer" />
-                    <div className="skeleton-line shimmer-title" />
-                    <div className="skeleton-line shimmer-desc" />
-                    <div className="skeleton-line shimmer-desc-short" />
-                    <div className="skeleton-badges-shimmer">
-                      <span className="skeleton-pill" />
-                      <span className="skeleton-pill" />
-                    </div>
-                    <div className="skeleton-footer-shimmer">
-                      <span className="skeleton-line shimmer-small" />
-                      <span className="skeleton-pill shimmer-btn" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : recentDecks.length === 0 ? (
-              <div className="dark-decks-empty-state">
-                <div className="empty-state-icon-box" aria-hidden="true">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
-                </div>
-                <h3 className="empty-state-title">
-                  {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : "No decks available yet"}
-                </h3>
-                <p className="empty-state-text">
-                  {isTamil
-                    ? "உங்கள் கற்றல் டெக்குகள் கிடைக்கும்போது இங்கே தோன்றும்."
-                    : "Your learning decks will appear here when they are available."}
-                </p>
-              </div>
-            ) : (
-              <div className="my-decks-cards-grid">
-                {recentDecks.map((deck, idx) => {
-                  const deckStats = getDeckStats(deck);
-                  const langName =
-                    deck.language?.languageName ||
-                    deck.language?.name ||
-                    deck.languageName ||
-                    (isTamil ? "மொழி" : "Language");
-                  const level =
-                    deck.language?.proficiencyLevel ||
-                    deck.difficultyLevel ||
-                    deck.level ||
-                    "Beginner";
-
-                  return (
-                    <article key={deck.id || idx} className="dark-glass-deck-card">
-                      {/* Top-left Line-style Deck Icon */}
-                      <div className="deck-icon-header-row">
-                        <div className="deck-premium-icon-box" aria-hidden="true">
-                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                            <path d="M9 7h6" />
-                            <path d="M9 11h6" />
-                          </svg>
-                        </div>
-                        <span className="deck-public-pill">
-                          {deck.isPublic !== false ? (isTamil ? "பொது" : "Public") : (isTamil ? "டெக்" : "Deck")}
-                        </span>
-                      </div>
-
-                      {/* Deck Title */}
-                      <h3 className="deck-card-title">{deck.title}</h3>
-
-                      {/* Description */}
-                      <p className="deck-card-description" title={deck.description}>
-                        {deck.description || (isTamil ? "அன்றாட சொற்களஞ்சியத்தைக் கற்கவும்." : "Learn everyday English vocabulary and phrases.")}
-                      </p>
-
-                      {/* Badges: Language + Level */}
-                      <div className="deck-badges-row">
-                        <span className="deck-premium-badge">🌐 {langName}</span>
-                        <span className="deck-premium-badge">⭐ {formatDifficulty(level, isTamil)}</span>
-                      </div>
-
-                      {/* Progress: Only if real progress exists */}
-                      {deckStats.hasProgress ? (
-                        <div className="deck-premium-progress-block">
-                          <div className="deck-progress-header-row">
-                            <span className="deck-progress-label-text">Progress</span>
-                            <span className="deck-progress-pct-text">{deckStats.progressPct}%</span>
-                          </div>
-                          <div className="deck-premium-progress-track">
-                            <div
-                              className="deck-premium-progress-fill"
-                              style={{ width: `${deckStats.progressPct}%` }}
-                            />
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {/* Card Footer */}
-                      <div className="deck-card-premium-footer">
-                        <span className="deck-card-count-text">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="3" width="18" height="18" rx="2" />
-                            <line x1="3" y1="9" x2="21" y2="9" />
-                          </svg>
-                          {deckStats.totalCards} Cards
-                        </span>
-
-                        <button
-                          type="button"
-                          className="deck-premium-action-btn deck-continue-action-btn"
-                          onClick={() => setSelectedDeckForWorkspace(deck)}
-                        >
-                          <span>
-                            {deckStats.hasProgress
-                              ? (isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning")
-                              : (isTamil ? "கற்க தொடங்குங்கள்" : "Start Learning")}
-                          </span>
-                          <span className="deck-btn-arrow">→</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+            <button
+              type="button"
+              className="view-all-decks-link"
+              onClick={handleViewDecks}
+            >
+              {t.dashViewAll || "View All →"}
+            </button>
           </div>
 
+          {loading && recentDecks.length === 0 ? (
+            <div className="my-decks-cards-grid">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="dark-glass-deck-card dark-skeleton-card" aria-hidden="true">
+                  <div className="skeleton-icon-shimmer" />
+                  <div className="skeleton-line shimmer-title" />
+                  <div className="skeleton-line shimmer-desc" />
+                  <div className="skeleton-line shimmer-desc-short" />
+                  <div className="skeleton-badges-shimmer">
+                    <span className="skeleton-pill" />
+                    <span className="skeleton-pill" />
+                  </div>
+                  <div className="skeleton-footer-shimmer">
+                    <span className="skeleton-line shimmer-small" />
+                    <span className="skeleton-pill shimmer-btn" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : decksError && recentDecks.length === 0 ? (
+            <div className="dark-decks-error-card">
+              <div className="error-icon-box" aria-hidden="true">⚠️</div>
+              <h3 className="error-card-title">{t.decksErrorTitle || "Unable to load your decks"}</h3>
+              <p className="error-card-message">{decksError}</p>
+              <button
+                type="button"
+                className="dark-retry-btn"
+                onClick={loadDashboardData}
+              >
+                {t.decksRetry || "Retry"}
+              </button>
+            </div>
+          ) : recentDecks.length === 0 ? (
+            <div className="dark-decks-empty-state">
+              <div className="empty-state-icon-box" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <h3 className="empty-state-title">
+                {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : "No decks available yet"}
+              </h3>
+              <p className="empty-state-text">
+                {isTamil
+                  ? "உங்கள் கற்றல் டெக்குகள் கிடைக்கும்போது இங்கே தோன்றும்."
+                  : "Your learning decks will appear here when they are available."}
+              </p>
+            </div>
+          ) : (
+            <div className="my-decks-cards-grid">
+              {recentDecks.map((deck, idx) => {
+                const deckStats = getDeckStats(deck);
+                const langName =
+                  deck.language?.languageName ||
+                  deck.language?.name ||
+                  deck.languageName ||
+                  (isTamil ? "English" : "English");
+                const level =
+                  deck.language?.proficiencyLevel ||
+                  deck.difficultyLevel ||
+                  deck.level ||
+                  "Beginner";
+
+                return (
+                  <article key={deck.id || idx} className="dark-glass-deck-card">
+                    {/* Top-left Line-style Deck Icon */}
+                    <div className="deck-icon-header-row">
+                      <div className="deck-premium-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                          <path d="M9 7h6" />
+                          <path d="M9 11h6" />
+                        </svg>
+                      </div>
+                      <span className="deck-public-pill">
+                        {deck.isPublic !== false ? (isTamil ? "பொது" : "Public") : (isTamil ? "தனிப்பட்டது" : "Private")}
+                      </span>
+                    </div>
+
+                    {/* Deck Title */}
+                    <h3 className="deck-card-title">{deck.title || (isTamil ? "பெயரிடப்படாத டெக்" : "Untitled Deck")}</h3>
+
+                    {/* Description */}
+                    <p className="deck-card-description" title={deck.description}>
+                      {deck.description || (isTamil ? "அன்றாட சொற்களஞ்சியத்தைக் கற்கவும்." : "Learn everyday English vocabulary and phrases.")}
+                    </p>
+
+                    {/* Badges: Language + Level */}
+                    <div className="deck-badges-row">
+                      <span className="deck-premium-badge">{langName}</span>
+                      <span className="deck-premium-badge">{formatDifficulty(level, isTamil)}</span>
+                    </div>
+
+                    {/* Progress: Only if real progress exists */}
+                    {deckStats.hasProgress && deckStats.progressPct > 0 ? (
+                      <div className="deck-premium-progress-block">
+                        <div className="deck-progress-header-row">
+                          <span className="deck-progress-label-text">Progress</span>
+                          <span className="deck-progress-pct-text">{deckStats.progressPct}%</span>
+                        </div>
+                        <div className="deck-premium-progress-track">
+                          <div
+                            className="deck-premium-progress-fill"
+                            style={{ width: `${deckStats.progressPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {/* Card Footer */}
+                    <div className="deck-card-premium-footer">
+                      <span className="deck-card-count-text">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="18" height="18" rx="2" />
+                          <line x1="3" y1="9" x2="21" y2="9" />
+                          <line x1="9" y1="21" x2="9" y2="9" />
+                        </svg>
+                        {deckStats.totalCards} Cards
+                      </span>
+
+                      <button
+                        type="button"
+                        className="deck-premium-action-btn deck-continue-action-btn"
+                        onClick={() => setSelectedDeckForWorkspace(deck)}
+                        aria-label="Continue Learning"
+                      >
+                        <span>
+                          {isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning"}
+                        </span>
+                        <span className="deck-btn-arrow" aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* =====================================================
+            5. ROW 2: MASTERY OVERVIEW + UPCOMING REVIEWS (2 COLUMNS)
+        ===================================================== */}
+        <section className="dashboard-grid-two-col">
           {/* MASTERY OVERVIEW (DONUT CHART) */}
           <div className="glass-panel mastery-overview-glass-panel" id="progress-section">
             <div className="glass-panel-header">

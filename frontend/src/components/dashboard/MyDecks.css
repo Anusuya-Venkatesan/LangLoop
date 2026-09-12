@@ -1,14 +1,17 @@
-﻿/* ==========================================================================
-   MY DECKS - DARK PREMIUM LANGUAGE LEARNING WORKSPACE THEME
-   Sophisticated deep black / dark navy, dark glassmorphism, purple+electric blue
+/* ==========================================================================
+   LANGLOOP - MY DECKS (DARK PREMIUM THEME)
+   User / Learner Dashboard My Decks Section
+   Dark navy / near-black background, premium glassmorphism, backdrop blur,
+   subtle borders, soft shadows, purple/blue gradient accents, elegant line icons.
    ========================================================================== */
 
-/* Page Background for My Decks */
+/* Page Background for My Decks Page (/decks) */
 .my-decks-page-bg {
   background: radial-gradient(circle at 50% 0%, #0d1527 0%, #080b18 55%, #050816 100%) !important;
   min-height: calc(100vh - 68px);
   position: relative;
   overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 /* Subtle Ambient Glow Blobs in Background */
@@ -38,9 +41,23 @@
   filter: blur(60px);
 }
 
+/* Dashboard Panel Integration for My Decks */
+.my-decks-glass-panel {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-bottom: 24px !important;
+  background: rgba(10, 22, 44, 0.65) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 22px !important;
+  padding: 28px 30px !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
 /* Header Section */
 .my-decks-header-wrap {
-  margin-bottom: 26px;
+  margin-bottom: 28px;
   position: relative;
   z-index: 1;
 }
@@ -49,29 +66,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
+  margin-bottom: 22px;
 }
 
-.my-decks-title {
-  color: #ffffff;
-  font-size: 26px;
-  font-weight: 700;
+.my-decks-title,
+.deck-list-header-text h1.my-decks-title,
+h1.my-decks-title,
+h2.my-decks-title {
+  color: #ffffff !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em;
   margin: 0;
   line-height: 1.25;
 }
 
-.my-decks-subtitle {
-  color: #94a3b8;
-  font-size: 14.5px;
+.my-decks-subtitle,
+.deck-list-header-text p.my-decks-subtitle,
+p.my-decks-subtitle {
+  color: #94a3b8 !important;
+  font-size: 14.5px !important;
   line-height: 1.5;
   margin: 6px 0 0 0;
   font-weight: 400;
 }
 
 .my-decks-accent-bar {
-  width: 42px;
+  width: 44px;
   height: 3px;
   background: linear-gradient(90deg, #6366f1 0%, #38bdf8 100%);
   border-radius: 9999px;
@@ -79,40 +102,85 @@
   box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
 }
 
-/* Grid Layout: Desktop 3-col, Tablet 2-col, Mobile 1-col */
+.view-all-decks-link {
+  background: none;
+  border: none;
+  color: #38bdf8;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 200ms ease, transform 200ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.view-all-decks-link:hover {
+  color: #93c5fd;
+  text-decoration: none;
+  transform: translateX(2px);
+}
+
+.view-all-decks-link:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   GRID LAYOUT
+   Desktop: 3-column card grid where space allows.
+   Tablet: 2-column grid.
+   Mobile: 1-column grid.
+   Cards have equal visual height.
+   ========================================================================== */
 .my-decks-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 22px !important;
   position: relative;
   z-index: 1;
+  align-items: stretch !important;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 1100px) {
   .my-decks-cards-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
 @media (max-width: 680px) {
   .my-decks-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
   }
 }
 
-/* Dark Glass Deck Card */
+/* ==========================================================================
+   DECK CARDS
+   background: rgba(255,255,255,0.04)
+   border: 1px solid rgba(255,255,255,0.08)
+   border-radius: 18px–24px (20px)
+   backdrop-filter: blur(18px)
+   box-shadow: soft dark shadow
+   ========================================================================== */
 .dark-glass-deck-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55) !important;
+  padding: 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  min-height: 240px;
+  box-sizing: border-box !important;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease !important;
   position: relative;
   overflow: hidden;
 }
@@ -128,23 +196,24 @@
   pointer-events: none;
 }
 
-/* Card Hover State */
+/* Card Hover: Smooth 180-250ms ease
+   Card moves slightly upward (-4px), border brighter, purple/blue glow subtly, deeper shadow */
 .dark-glass-deck-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(165, 180, 252, 0.35);
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 24px rgba(99, 102, 241, 0.18);
+  transform: translateY(-4px) !important;
+  border-color: rgba(165, 180, 252, 0.35) !important;
+  box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.7), 0 0 24px rgba(99, 102, 241, 0.2) !important;
 }
 
 .dark-glass-deck-card:hover .deck-premium-action-btn {
-  border-color: rgba(165, 180, 252, 0.6);
-  box-shadow: 0 0 14px rgba(99, 102, 241, 0.35);
+  border-color: rgba(165, 180, 252, 0.6) !important;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.35) !important;
 }
 
 .dark-glass-deck-card:hover .deck-btn-arrow {
   transform: translateX(4px);
 }
 
-/* Top-Left Line Icon Container */
+/* Top-Left Line-style Deck Icon & Public Badge Header */
 .deck-icon-header-row {
   display: flex;
   align-items: center;
@@ -156,43 +225,58 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(56, 189, 248, 0.12) 100%);
-  border: 1px solid rgba(129, 140, 248, 0.28);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(56, 189, 248, 0.12) 100%) !important;
+  border: 1px solid rgba(129, 140, 248, 0.28) !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #c7d2fe;
-  box-shadow: 0 0 16px rgba(99, 102, 241, 0.25);
+  color: #c7d2fe !important;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.25) !important;
   flex-shrink: 0;
 }
 
-.deck-public-pill {
-  font-size: 10.5px;
-  font-weight: 600;
+.deck-public-pill,
+.dark-glass-deck-card .public-badge {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #94a3b8;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3px 9px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Deck Title & Description */
-.deck-card-title {
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 19px;
-  line-height: 1.35;
-  margin: 0 0 6px 0;
+.deck-public-pill.public,
+.dark-glass-deck-card .public-badge.public {
+  background: rgba(99, 102, 241, 0.12) !important;
+  color: #a5b4fc !important;
+  border-color: rgba(129, 140, 248, 0.22) !important;
+}
+
+/* Deck Title: Bright white, semi-bold, 18–20px */
+.deck-card-title,
+.dark-glass-deck-card .deck-card-title,
+.dark-glass-deck-card h2.deck-card-title,
+.dark-glass-deck-card h3.deck-card-title {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 19px !important;
+  line-height: 1.35 !important;
+  margin: 0 0 6px 0 !important;
   word-break: break-word;
+  letter-spacing: -0.01em;
 }
 
-.deck-card-description {
-  color: #94a3b8;
-  font-size: 14.5px;
-  line-height: 1.5;
-  margin: 0 0 16px 0;
+/* Description: Muted gray, 14–15px, readable contrast */
+.deck-card-description,
+.dark-glass-deck-card .deck-card-description,
+.dark-glass-deck-card p.deck-description {
+  color: #94a3b8 !important;
+  font-size: 14.5px !important;
+  line-height: 1.5 !important;
+  margin: 0 0 16px 0 !important;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -200,7 +284,11 @@
   min-height: 44px;
 }
 
-/* Language & Level Badges */
+/* Badges: Language + Level
+   background: rgba(99,102,241,0.12)
+   border: rgba(129,140,248,0.20)
+   text: light purple/blue
+   rounded pill */
 .deck-badges-row {
   display: flex;
   align-items: center;
@@ -210,20 +298,22 @@
 }
 
 .deck-premium-badge {
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(129, 140, 248, 0.20);
-  color: #c7d2fe;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 12px;
-  border-radius: 9999px;
+  background: rgba(99, 102, 241, 0.12) !important;
+  border: 1px solid rgba(129, 140, 248, 0.20) !important;
+  color: #c7d2fe !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 4px 12px !important;
+  border-radius: 9999px !important;
   letter-spacing: 0.02em;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  text-transform: capitalize;
 }
 
-/* Real Progress Section */
+/* Progress: Slim progress bar with dark track, purple-to-blue gradient fill, subtle glow, rounded ends
+   Only rendered when real progress exists */
 .deck-premium-progress-block {
   margin-bottom: 16px;
   background: rgba(15, 23, 42, 0.4);
@@ -266,7 +356,7 @@
   transition: width 0.4s ease;
 }
 
-/* Card Footer */
+/* Card Footer: 10 Cards and [ Continue Learning → ] */
 .deck-card-premium-footer {
   display: flex;
   align-items: center;
@@ -278,35 +368,54 @@
 }
 
 .deck-card-count-text {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #94a3b8;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #94a3b8 !important;
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
-.deck-premium-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(129, 140, 248, 0.35);
-  border-radius: 10px;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 220ms ease;
-  backdrop-filter: blur(8px);
+/* Continue Learning Button
+   dark translucent base, purple/blue gradient border, white text, subtle glow on hover, rounded corners */
+.deck-premium-action-btn,
+button.deck-premium-action-btn.study-deck-button,
+button.deck-premium-action-btn.deck-continue-action-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 8px 18px !important;
+  height: auto !important;
+  min-height: 38px !important;
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(129, 140, 248, 0.35) !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 220ms ease !important;
+  backdrop-filter: blur(8px) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
 }
 
-.deck-premium-action-btn:hover {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(56, 189, 248, 0.2) 100%);
-  border-color: rgba(165, 180, 252, 0.6);
-  box-shadow: 0 0 16px rgba(99, 102, 241, 0.35);
-  transform: translateY(-1px);
+.deck-premium-action-btn:hover,
+button.deck-premium-action-btn.study-deck-button:hover,
+button.deck-premium-action-btn.deck-continue-action-btn:hover {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(56, 189, 248, 0.2) 100%) !important;
+  border-color: rgba(165, 180, 252, 0.6) !important;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.35) !important;
+  transform: translateY(-1px) !important;
+}
+
+.deck-premium-action-btn:focus-visible,
+button.deck-premium-action-btn.study-deck-button:focus-visible,
+button.deck-premium-action-btn.deck-continue-action-btn:focus-visible {
+  outline: 2px solid #818cf8 !important;
+  outline-offset: 2px !important;
 }
 
 .deck-btn-arrow {
@@ -314,7 +423,7 @@
   display: inline-block;
 }
 
-/* Secondary Admin/Linguist Controls (kept subtle) */
+/* Secondary Admin/Linguist Controls (kept subtle, functional) */
 .deck-admin-subactions {
   display: flex;
   align-items: center;
@@ -346,16 +455,23 @@
   border-color: rgba(239, 68, 68, 0.3);
 }
 
-/* Empty State */
+/* ==========================================================================
+   EMPTY STATE
+   Dark empty state with line icon
+   "No decks available yet"
+   "Your learning decks will appear here when they are available."
+   ========================================================================== */
 .dark-decks-empty-state {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  padding: 48px 24px;
-  text-align: center;
-  backdrop-filter: blur(14px);
-  margin: 12px 0;
-  grid-column: 1 / -1;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.12) !important;
+  border-radius: 20px !important;
+  padding: 48px 24px !important;
+  text-align: center !important;
+  backdrop-filter: blur(14px) !important;
+  margin: 12px 0 !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .empty-state-icon-box {
@@ -373,21 +489,25 @@
 }
 
 .empty-state-title {
-  color: #ffffff;
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 6px;
+  color: #ffffff !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  margin: 0 0 6px !important;
 }
 
 .empty-state-text {
-  color: #94a3b8;
-  font-size: 14px;
-  max-width: 400px;
+  color: #94a3b8 !important;
+  font-size: 14px !important;
+  max-width: 420px;
   margin: 0 auto;
   line-height: 1.5;
 }
 
-/* Skeleton Loading State */
+/* ==========================================================================
+   LOADING STATE
+   Dark skeleton loaders matching dark theme.
+   Subtle animation, no white flash, no blinking/flickering.
+   ========================================================================== */
 .dark-skeleton-card {
   min-height: 250px;
   pointer-events: none;
@@ -467,16 +587,23 @@
   border-radius: 10px;
 }
 
-/* Error State */
+/* ==========================================================================
+   ERROR STATE
+   Unable to load your decks
+   [ Retry ]
+   Dark glass error card
+   ========================================================================== */
 .dark-decks-error-card {
-  background: rgba(239, 68, 68, 0.06);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  border-radius: 20px;
-  padding: 40px 24px;
-  text-align: center;
-  backdrop-filter: blur(16px);
-  margin: 16px 0;
-  grid-column: 1 / -1;
+  background: rgba(239, 68, 68, 0.06) !important;
+  border: 1px solid rgba(239, 68, 68, 0.25) !important;
+  border-radius: 20px !important;
+  padding: 40px 24px !important;
+  text-align: center !important;
+  backdrop-filter: blur(16px) !important;
+  margin: 16px 0 !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .error-icon-box {
@@ -485,32 +612,37 @@
 }
 
 .error-card-title {
-  color: #fca5a5;
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 6px;
+  color: #fca5a5 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  margin: 0 0 6px !important;
 }
 
 .error-card-message {
-  color: #94a3b8;
-  font-size: 14px;
-  margin: 0 0 18px;
+  color: #94a3b8 !important;
+  font-size: 14px !important;
+  margin: 0 0 18px !important;
 }
 
 .dark-retry-btn {
-  padding: 9px 26px;
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #fee2e2;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 200ms ease;
+  padding: 9px 26px !important;
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  color: #fee2e2 !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  transition: all 200ms ease !important;
 }
 
 .dark-retry-btn:hover {
-  background: rgba(239, 68, 68, 0.25);
-  border-color: rgba(239, 68, 68, 0.5);
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35) !important;
+}
+
+.dark-retry-btn:focus-visible {
+  outline: 2px solid #ef4444 !important;
+  outline-offset: 2px !important;
 }
