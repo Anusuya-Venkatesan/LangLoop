@@ -1832,7 +1832,7 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">Recent Content</h2>
+                      <h2 className="admin-panel-title">My Decks & Content</h2>
                       <p className="admin-panel-subtitle">Latest study decks & flashcards</p>
                     </div>
                     <button

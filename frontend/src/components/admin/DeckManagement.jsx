@@ -770,7 +770,7 @@ export default function DeckManagement({
             <span className="deck-mgmt-eyebrow-dot" />
             ADMIN CURATION CONSOLE
           </span>
-          <h1 className="deck-mgmt-title">Decks & Content</h1>
+          <h1 className="deck-mgmt-title">My Decks</h1>
           <p className="deck-mgmt-subtitle">
             Manage learning decks, flashcards, visibility, language categories, and content quality.
           </p>
@@ -1068,15 +1068,22 @@ export default function DeckManagement({
                           </div>
                         </td>
 
-                        {/* Language */}
+                        {/* Language & Level */}
                         <td>
                           {lang?.name ? (
-                            <span className="deck-lang-pill">
-                              <span>{getFlag(lang.iso, lang.name)}</span>
-                              <span>{lang.name}</span>
-                            </span>
+                            <div className="deck-lang-level-wrap">
+                              <span className="deck-lang-pill">
+                                <span>{getFlag(lang.iso, lang.name)}</span>
+                                <span>{lang.name}</span>
+                              </span>
+                              {lang.level && (
+                                <span className="deck-level-pill">
+                                  {lang.level}
+                                </span>
+                              )}
+                            </div>
                           ) : (
-                            <span style={{ color: "#64748b" }}>—</span>
+                            <span style={{ color: "rgba(255, 255, 255, 0.45)" }}>—</span>
                           )}
                         </td>
 
@@ -1352,7 +1359,7 @@ export default function DeckManagement({
                   {(() => {
                     const l = getDeckLanguage(selectedDeck);
                     return l?.level ? (
-                      <span className="deck-lang-pill" style={{ color: "#c084fc", borderColor: "rgba(192, 132, 252, 0.3)" }}>
+                      <span className="deck-level-pill">
                         {l.level}
                       </span>
                     ) : null;

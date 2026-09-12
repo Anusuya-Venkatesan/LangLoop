@@ -28,7 +28,7 @@ const NAV_CONFIGS = {
     { id: "dashboard", label: "Dashboard", icon: "dashboard" },
     { id: "users", label: "User Management", icon: "users" },
     { id: "languages", label: "Languages", icon: "languages" },
-    { id: "decks", label: "Decks & Content", icon: "decks" },
+    { id: "decks", label: "My Decks", icon: "decks" },
     { id: "linguists", label: "Linguists", icon: "linguists" },
     { id: "analytics", label: "Analytics", icon: "analytics" },
     { id: "reports", label: "Reports", icon: "reports" },
