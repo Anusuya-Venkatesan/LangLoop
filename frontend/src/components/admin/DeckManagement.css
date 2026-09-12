@@ -1251,29 +1251,31 @@
 
 .deck-modal-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 20px;
   font-weight: 800;
-  color: #ffffff;
+  color: #FFFFFF;
+  letter-spacing: -0.015em;
 }
 
 .deck-modal-close-btn {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  color: #94a3b8;
+  color: rgba(255, 255, 255, 0.7);
   width: 32px;
   height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.1rem;
+  font-size: 16px;
   transition: all 0.15s;
 }
 
 .deck-modal-close-btn:hover {
   background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .deck-modal-body {
@@ -1292,14 +1294,15 @@
 }
 
 .deck-form-label {
-  font-size: 0.82rem;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 13px;
   font-weight: 600;
-  color: #e2e8f0;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .deck-form-label-optional {
-  font-size: 0.74rem;
-  color: #64748b;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.5);
   font-weight: 400;
 }
 
@@ -1311,8 +1314,9 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   padding: 12px 14px;
-  font-size: 0.9rem;
-  color: #f1f5f9;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 14px;
+  color: #FFFFFF;
   outline: none;
   transition: all 0.2s ease;
   box-sizing: border-box;
@@ -1321,8 +1325,8 @@
 .deck-form-input:focus,
 .deck-form-textarea:focus,
 .deck-form-select:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  border-color: #4F7CFF;
+  box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.25);
 }
 
 .deck-form-textarea {
@@ -1332,8 +1336,8 @@
 }
 
 .deck-form-select option {
-  background: #0f172a;
-  color: #f1f5f9;
+  background: #0B1930;
+  color: #FFFFFF;
 }
 
 .deck-form-row-two {
@@ -1357,28 +1361,29 @@
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(2, 6, 23, 0.4);
-  color: #94a3b8;
-  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .deck-vis-option:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
 }
 
 .deck-vis-option.selected.public {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: rgba(24, 201, 138, 0.15);
+  border-color: rgba(24, 201, 138, 0.4);
+  color: #18C98A;
 }
 
 .deck-vis-option.selected.private {
-  background: rgba(168, 85, 247, 0.15);
-  border-color: rgba(168, 85, 247, 0.4);
-  color: #c084fc;
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.4);
+  color: #C4B5FD;
 }
 
 .deck-modal-footer {
@@ -1407,24 +1412,27 @@
   border-radius: 50%;
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  color: #EF4444;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 24px;
 }
 
 .deck-delete-heading {
   margin: 0;
-  font-size: 1.3rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 22px;
   font-weight: 800;
-  color: #ffffff;
+  color: #FFFFFF;
+  letter-spacing: -0.015em;
 }
 
 .deck-delete-msg {
   margin: 0;
-  font-size: 0.9rem;
-  color: #94a3b8;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
   line-height: 1.5;
 }
 
@@ -1433,25 +1441,28 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  color: #FFFFFF;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 14px;
 }
 
 /* Flashcards Inspection View */
 .deck-cards-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 13.5px;
+  font-family: var(--font-body, "Inter", sans-serif);
 }
 
 .deck-cards-table th {
   padding: 12px 14px;
-  font-size: 0.72rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.5);
   background: rgba(2, 6, 23, 0.5);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -1459,7 +1470,7 @@
 .deck-cards-table td {
   padding: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  color: #cbd5e1;
+  color: rgba(255, 255, 255, 0.85);
   vertical-align: top;
 }
 
@@ -1468,29 +1479,32 @@
 }
 
 .card-diff-badge {
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
 }
 
 .card-diff-badge.beginner {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(24, 201, 138, 0.15);
+  color: #18C98A;
+  border: 1px solid rgba(24, 201, 138, 0.3);
 }
 
 .card-diff-badge.intermediate {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: rgba(56, 189, 248, 0.15);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 .card-diff-badge.advanced {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: rgba(139, 92, 246, 0.16);
+  color: #C4B5FD;
+  border: 1px solid rgba(139, 92, 246, 0.3);
 }
 
 /* --------------------------------------------------------------------------
@@ -1523,15 +1537,18 @@
 
 .deck-quality-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 18px;
   font-weight: 700;
-  color: #f1f5f9;
+  color: #FFFFFF;
 }
 
 .deck-quality-subtitle {
   margin: 0;
-  font-size: 0.8rem;
-  color: #94a3b8;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.5;
 }
 
 .deck-quality-grid {
@@ -1558,20 +1575,26 @@
 }
 
 .deck-quality-metric-name {
-  font-size: 0.82rem;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 12px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .deck-quality-metric-pct {
-  font-size: 1.1rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 20px;
   font-weight: 800;
-  color: #38bdf8;
+  color: #38BDF8;
+  letter-spacing: -0.01em;
+  font-feature-settings: "tnum";
 }
 
 .deck-quality-bar-track {
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
@@ -1580,16 +1603,19 @@
 .deck-quality-bar-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #6366f1, #38bdf8);
+  background: linear-gradient(90deg, #4F7CFF 0%, #8B5CF6 50%, #38BDF8 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
   transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .deck-quality-bar-fill.emerald {
-  background: linear-gradient(90deg, #059669, #10b981);
+  background: linear-gradient(90deg, #10B981 0%, #18C98A 100%);
+  box-shadow: 0 0 10px rgba(24, 201, 138, 0.4);
 }
 
 .deck-quality-bar-fill.amber {
-  background: linear-gradient(90deg, #d97706, #f59e0b);
+  background: linear-gradient(90deg, #D97706 0%, #F59E0B 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
 }
 
 /* --------------------------------------------------------------------------
@@ -1609,28 +1635,30 @@
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: rgba(79, 124, 255, 0.12);
+  border: 1px solid rgba(79, 124, 255, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #818cf8;
-  font-size: 2rem;
+  color: #38BDF8;
+  font-size: 32px;
 }
 
 .deck-empty-title {
   margin: 0;
-  font-size: 1.4rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 24px;
   font-weight: 800;
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .deck-empty-desc {
   margin: 0;
-  font-size: 0.92rem;
-  color: #94a3b8;
-  max-width: 420px;
-  line-height: 1.5;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 440px;
+  line-height: 1.6;
 }
 
 .deck-error-state {
@@ -1648,31 +1676,35 @@
 
 .deck-error-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 20px;
   font-weight: 800;
-  color: #f87171;
+  color: #F87171;
 }
 
 .deck-error-desc {
   margin: 0;
-  font-size: 0.88rem;
-  color: #cbd5e1;
+  font-family: var(--font-body, "Inter", sans-serif);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.5;
 }
 
 .deck-retry-btn {
-  padding: 10px 20px;
-  border-radius: 10px;
-  background: #ef4444;
-  color: #ffffff;
-  border: none;
-  font-size: 0.86rem;
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #FFFFFF;
+  font-family: var(--font-display, "Plus Jakarta Sans", "Inter", sans-serif);
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s;
 }
 
 .deck-retry-btn:hover {
-  opacity: 0.9;
+  background: rgba(239, 68, 68, 0.4);
 }
 
 /* Skeleton Loading Shimmer */
