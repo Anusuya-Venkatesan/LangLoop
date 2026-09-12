@@ -9,6 +9,7 @@ import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import LinguistDashboard from "./LinguistDashboard";
 import AdminDashboard from "./AdminDashboard";
 import DeckLearningWorkspace from "./DeckLearningWorkspace";
+import ProgressDashboard from "./ProgressDashboard";
 import "./MyDecks.css";
 
 function LearnerDashboard() {
@@ -78,6 +79,18 @@ function LearnerDashboard() {
     }
 
     loadDashboardData();
+
+    const handleHashScroll = () => {
+      if (window.location.hash === "#progress" || window.location.hash === "#progress-section") {
+        const el = document.getElementById("progress-section") || document.getElementById("progress");
+        if (el) {
+          setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+        }
+      }
+    };
+    handleHashScroll();
+    window.addEventListener("hashchange", handleHashScroll);
+    return () => window.removeEventListener("hashchange", handleHashScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
