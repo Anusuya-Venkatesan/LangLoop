@@ -96,30 +96,25 @@ public class AnalyticsController {
         return ResponseEntity.ok(dto);
     }
 
+    @Autowired
+    private com.example.demo.service.LinguistAnalyticsService linguistAnalyticsService;
+
     @GetMapping("/linguist")
     @PreAuthorize("hasAnyRole('ADMIN','LINGUIST') or hasAnyAuthority('ROLE_ADMIN','ROLE_LINGUIST','ADMIN','LINGUIST')")
     public ResponseEntity<Map<String, Object>> getLinguistAnalytics() {
-        long tracksCount = languageTrackRepository.count();
-        long totalDecks = studyDeckRepository.count();
-        long totalFlashcards = flashcardRepository.count();
-        List<StudySession> allSessions = studySessionRepository.findAll();
-        long completedSessions = allSessions.size();
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
+                ? auth.getName()
+                : null;
 
-        double averageAccuracy = 0.0;
-        if (!allSessions.isEmpty()) {
-            double sum = allSessions.stream()
-                    .mapToDouble(s -> s.getAccuracyRate() != null ? s.getAccuracyRate() : 0.0)
-                    .sum();
-            averageAccuracy = Math.round((sum / allSessions.size()) * 10.0) / 10.0;
-        }
-
-        Map<String, Object> stats = new HashMap<>();
-        stats.put("tracksCount", tracksCount);
-        stats.put("totalDecks", totalDecks);
-        stats.put("totalFlashcards", totalFlashcards);
-        stats.put("completedSessions", completedSessions);
-        stats.put("averageAccuracy", averageAccuracy);
-
+        Map<String, Object> stats = linguistAnalyticsService.getComprehensiveLinguistAnalytics(username);
         return ResponseEntity.ok(stats);
+    }
+
+    @GetMapping("/linguist/learner/{userId}")
+    @PreAuthorize("hasAnyRole('ADMIN','LINGUIST') or hasAnyAuthority('ROLE_ADMIN','ROLE_LINGUIST','ADMIN','LINGUIST')")
+    public ResponseEntity<Map<String, Object>> getLearnerDetail(@PathVariable Long userId) {
+        Map<String, Object> detail = linguistAnalyticsService.getLearnerDetailAnalytics(userId);
+        return ResponseEntity.ok(detail);
     }
 }
