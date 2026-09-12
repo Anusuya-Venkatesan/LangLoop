@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import api, {
   getFlashcards,
   reviewFlashcard,
@@ -124,7 +124,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
   };
 
   // Generate Questions for Practice & Test using real deck cards
-  const generateQuestions = (cardList) => {
+  const generateQuestions = useCallback((cardList) => {
     if (!cardList || cardList.length === 0) return [];
 
     return cardList.map((card, idx) => {
@@ -151,15 +151,15 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
         example: getExample(card),
       };
     });
-  };
+  }, []);
 
   const practiceQuestions = useMemo(() => {
     return generateQuestions(cards);
-  }, [cards]);
+  }, [cards, generateQuestions]);
 
   const testQuestions = useMemo(() => {
     return generateQuestions(cards);
-  }, [cards]);
+  }, [cards, generateQuestions]);
 
   // Current Card in Learn Phase
   const currentLearnCard = cards[learnIndex] || null;

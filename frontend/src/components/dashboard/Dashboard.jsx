@@ -960,29 +960,36 @@ function LearnerDashboard() {
               </button>
             </div>
 
-            {recentDecks.length === 0 && stats.totalDecks === 0 ? (
+            {recentDecks.length === 0 ? (
               <div className="deck-empty-placeholder">
                 <span className="empty-book-icon">📚</span>
-                <p className="empty-text">Start studying a deck to see your progress here.</p>
+                <p className="empty-text">
+                  {isTamil
+                    ? "இங்கே உங்கள் கற்றல் பயணத்தைக் காண ஒரு டெக்கைத் தொடங்குங்கள்."
+                    : "Start studying a deck to see your learning journey here."}
+                </p>
                 <button
                   type="button"
                   className="cinematic-btn-primary"
                   onClick={handleViewDecks}
                 >
-                  Browse Decks
+                  {isTamil ? "டெக்குகளைப் பார்க்க" : "Browse Decks"}
                 </button>
               </div>
             ) : (
               <div className="cinematic-decks-list">
-                {(recentDecks.length > 0 ? recentDecks.slice(0, 3) : [
-                  { id: 1, title: "French Basics", flashcards: Array(30).fill(0), level: "Beginner", languageName: "French", progress: 80 },
-                  { id: 2, title: "Italian Essentials", flashcards: Array(45).fill(0), level: "Beginner", languageName: "Italian", progress: 60 },
-                  { id: 3, title: "Japanese Basics", flashcards: Array(25).fill(0), level: "Beginner", languageName: "Japanese", progress: 40 },
-                ]).map((deck, idx) => {
-                  const cardCount = deck.flashcards?.length || deck.cards?.length || deck.cardCount || 30;
-                  const langName = deck.language?.name || deck.languageName || "Language";
-                  const level = deck.difficultyLevel || deck.level || "Beginner";
-                  const progressPct = deck.progress !== undefined ? deck.progress : Math.max(30, (80 - idx * 20));
+                {recentDecks.map((deck, idx) => {
+                  const deckStats = getDeckStats(deck);
+                  const langName =
+                    deck.language?.languageName ||
+                    deck.language?.name ||
+                    deck.languageName ||
+                    (isTamil ? "மொழி" : "Language");
+                  const level =
+                    deck.language?.proficiencyLevel ||
+                    deck.difficultyLevel ||
+                    deck.level ||
+                    "Beginner";
 
                   return (
                     <article key={deck.id || idx} className="cinematic-deck-card">
@@ -995,34 +1002,89 @@ function LearnerDashboard() {
 
                       <div className="deck-details-area">
                         <h3 className="deck-title-text">{deck.title}</h3>
+                        {deck.description && (
+                          <p
+                            className="deck-description-text"
+                            style={{
+                              fontSize: "0.8rem",
+                              color: "rgba(255, 255, 255, 0.7)",
+                              margin: "4px 0 8px",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                            title={deck.description}
+                          >
+                            {deck.description}
+                          </p>
+                        )}
 
                         <div className="deck-meta-tags">
-                          <span className="meta-card-count">📚 {cardCount} cards</span>
+                          <span className="meta-card-count">📚 {deckStats.totalCards} cards</span>
                           <span className="meta-lang-tag">🌐 {langName}</span>
                         </div>
 
-                        {/* Thin Progress Bar */}
+                        {/* Real Progress Bar and Breakdown */}
                         <div className="deck-progress-container">
                           <div className="deck-progress-labels">
-                            <span className="progress-title">Progress</span>
-                            <span className="progress-percentage">{progressPct}%</span>
+                            <span className="progress-title">
+                              {deckStats.hasProgress ? "Progress" : "Not Started"}
+                            </span>
+                            <span className="progress-percentage">{deckStats.progressPct}%</span>
                           </div>
                           <div className="deck-progress-track">
                             <div
                               className="deck-progress-fill"
-                              style={{ width: `${progressPct}%` }}
+                              style={{ width: `${deckStats.progressPct}%` }}
                             />
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              fontSize: "0.72rem",
+                              color: "rgba(255, 255, 255, 0.65)",
+                              marginTop: "4px",
+                            }}
+                          >
+                            <span>✓ {deckStats.masteredCount} mastered</span>
+                            <span>⏳ {deckStats.learningCount} learning</span>
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          className="deck-continue-action-btn"
-                          onClick={() => navigate(`/study/${deck.id}`)}
-                        >
-                          <span>Continue</span>
-                          <span className="btn-small-arrow">→</span>
-                        </button>
+                        <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+                          <button
+                            type="button"
+                            className="deck-continue-action-btn"
+                            style={{ flex: 1 }}
+                            onClick={() => setSelectedDeckForWorkspace(deck)}
+                          >
+                            <span>
+                              {deckStats.hasProgress
+                                ? (isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning")
+                                : (isTamil ? "கற்க தொடங்குங்கள்" : "Start Learning")}
+                            </span>
+                            <span className="btn-small-arrow">→</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="deck-srs-mode-btn"
+                            style={{
+                              background: "rgba(255, 255, 255, 0.08)",
+                              border: "1px solid rgba(255, 255, 255, 0.15)",
+                              color: "rgba(255, 255, 255, 0.8)",
+                              borderRadius: "8px",
+                              padding: "0 10px",
+                              fontSize: "0.78rem",
+                              cursor: "pointer",
+                              transition: "all 0.2s ease",
+                            }}
+                            title="Spaced Repetition Flashcard Mode"
+                            onClick={() => navigate(`/study/${deck.id}`)}
+                          >
+                            SRS ⚡
+                          </button>
+                        </div>
                       </div>
                     </article>
                   );
