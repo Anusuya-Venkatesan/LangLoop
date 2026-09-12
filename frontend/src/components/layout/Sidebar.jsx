@@ -9,7 +9,7 @@ const NAV_CONFIGS = {
     { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: "dashboard" },
     { id: "study", label: "Study", path: "/study", icon: "study", badge: "Active" },
     { id: "decks", label: "My Decks", path: "/decks", icon: "decks" },
-    { id: "progress", label: "Progress", hash: "#progress", icon: "progress" },
+    { id: "progress", label: "Progress", path: "/dashboard/progress", icon: "progress" },
     { id: "languages", label: "Languages", path: "/languages", icon: "languages" },
     { id: "analytics", label: "Analytics", hash: "#analytics", icon: "analytics" },
     { id: "settings", label: "Settings", icon: "settings" },
@@ -272,7 +272,10 @@ export default function Sidebar({
         return location.pathname.startsWith("/decks") && !location.pathname.includes("/decks/create");
       }
       if (item.id === "progress") {
-        return location.pathname === "/dashboard" && location.hash === "#progress";
+        return (
+          location.pathname === "/dashboard/progress" ||
+          location.pathname === "/progress"
+        );
       }
       if (item.id === "languages") {
         return location.pathname.startsWith("/languages");
@@ -372,11 +375,7 @@ export default function Sidebar({
       } else if (item.id === "decks") {
         navigate("/decks");
       } else if (item.id === "progress") {
-        navigate("/dashboard#progress");
-        setTimeout(() => {
-          const el = document.getElementById("progress-section") || document.getElementById("stats-overview");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+        navigate("/dashboard/progress");
       } else if (item.id === "languages") {
         navigate("/languages");
       } else if (item.id === "analytics") {

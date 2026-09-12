@@ -124,8 +124,9 @@ function Navbar() {
     if (path === "/study" && location.pathname.startsWith("/study")) return true;
     if (path === "/decks" && location.pathname.startsWith("/decks")) return true;
     if (path === "/languages" && location.pathname.startsWith("/languages")) return true;
-    if (path === "/dashboard#progress" || path === "/dashboard#analytics") {
-      return location.pathname === "/dashboard" && location.hash === path.replace("/dashboard", "");
+    if (path === "/dashboard/progress" && (location.pathname === "/dashboard/progress" || location.pathname === "/progress")) return true;
+    if (path === "/dashboard#analytics") {
+      return location.pathname === "/dashboard" && location.hash === "#analytics";
     }
     return location.pathname === path;
   };
