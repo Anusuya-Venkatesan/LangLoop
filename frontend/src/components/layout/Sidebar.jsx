@@ -318,7 +318,6 @@ export default function Sidebar({
           location.pathname === "/content-library"
         );
       }
-      if (item.id === "messages") return activeNav === "messages";
       if (item.id === "profile_settings") {
         return activeNav === "profile_settings" || activeNav === "feedback" || activeNav === "settings";
       }
