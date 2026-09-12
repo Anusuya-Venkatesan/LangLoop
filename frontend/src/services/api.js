@@ -145,4 +145,7 @@ export const getProgress = () =>
 export const getLinguistAnalytics = () =>
   api.get("/analytics/linguist");
 
+export const getLearnerDetail = (userId) =>
+  api.get(`/analytics/linguist/learner/${userId}`);
+
 export default api;

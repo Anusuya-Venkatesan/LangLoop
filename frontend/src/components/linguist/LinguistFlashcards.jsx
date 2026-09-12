@@ -264,6 +264,14 @@ export default function LinguistFlashcards() {
       }
 
       setCards(cardList);
+
+      const editParam = new URLSearchParams(window.location.search).get("edit");
+      if (editParam) {
+        const target = cardList.find((c) => String(c.id) === String(editParam));
+        if (target) {
+          handleOpenEditModal(target);
+        }
+      }
     } catch (err) {
       console.error("Failed to load flashcard management data:", err);
       setError("Unable to load flashcards and decks. Please check your connection and retry.");
