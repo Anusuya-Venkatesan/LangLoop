@@ -21,6 +21,7 @@ import ProgressPage from "./components/dashboard/ProgressPage";
 import UserAnalytics from "./components/dashboard/UserAnalytics";
 import LinguistFlashcards from "./components/linguist/LinguistFlashcards";
 import LinguistLearnerAnalytics from "./components/linguist/LinguistLearnerAnalytics";
+import LinguistContentLibrary from "./components/linguist/LinguistContentLibrary";
 
 function LinguistRoute({ children }) {
   const reduxUser = useSelector((state) => state.auth?.user);
