@@ -21,7 +21,7 @@ function StudyMode() {
   const { deckId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { isTamil } = useLanguage();
+  const { isTamil, t, languageCode } = useLanguage();
 
   const authUser = useSelector((state) => state.auth?.user);
   const selectedDeckId = useSelector(
@@ -696,11 +696,11 @@ function StudyMode() {
                 aria-label="Back to Overview"
               >
                 <span>←</span>
-                <span>{isTamil ? "மீளாய்வுக் கண்ணோட்டம்" : "Exit Review"}</span>
+                <span>{t.studyExitReview || "Exit Review"}</span>
               </button>
 
               <div className="workspace-deck-title study-now-header">
-                <span className="study-session-heading">Study Session</span>
+                <span className="study-session-heading">{t.studySessionTitle || "Study Session"}</span>
                 <span className="study-header-sep">•</span>
                 <span>{deck?.title || trackInfo.language}</span>
                 <span className="study-difficulty-pill study-now-badge">
@@ -764,8 +764,8 @@ function StudyMode() {
 
                 <p className="flashcard-recall-prompt study-now-hint">
                   {!showAnswer
-                    ? (isTamil ? "இதன் பொருள் என்ன?" : "What does this mean?")
-                    : (isTamil ? "இந்த அட்டை உங்களுக்கு எவ்வாறு தெரிந்தது?" : "How well did you know this?")}
+                    ? (t.studyWhatDoesThisMean || "What does this mean?")
+                    : (t.studyHowWellDidYouKnow || "How well did you know this?")}
                 </p>
               </div>
 
@@ -777,7 +777,7 @@ function StudyMode() {
                   onClick={() => setShowAnswer(true)}
                   aria-label="Show Answer"
                 >
-                  <span>👁 {isTamil ? "விடையைக் காட்டு" : "Show Answer"}</span>
+                  <span>👁 {t.studyShowAnswer || "Show Answer"}</span>
                   <span className="shortcut-kbd">Space</span>
                 </button>
               )}
@@ -786,7 +786,7 @@ function StudyMode() {
               {showAnswer && (
                 <div className="flashcard-answer-revealed-section study-now-answer animate-reveal">
                   <span className="answer-badge-label">
-                    {isTamil ? "பதில்" : "ANSWER"}
+                    {t.studyAnswer || "ANSWER"}
                   </span>
 
                   <h3 className="flashcard-back-word">
@@ -795,14 +795,14 @@ function StudyMode() {
 
                   {pronunciation && (
                     <div className="flashcard-meta-block study-now-pronunciation">
-                      <span className="flashcard-meta-title">Pronunciation:</span>
+                      <span className="flashcard-meta-title">{t.studyPronunciation || "Pronunciation:"}</span>
                       <span className="flashcard-meta-content">{pronunciation}</span>
                     </div>
                   )}
 
                   {example && (
                     <div className="flashcard-meta-block study-now-example">
-                      <span className="flashcard-meta-title">Example:</span>
+                      <span className="flashcard-meta-title">{t.studyExample || "Example:"}</span>
                       <blockquote className="flashcard-meta-content example-quote">"{example}"</blockquote>
                     </div>
                   )}
@@ -813,7 +813,7 @@ function StudyMode() {
               {showAnswer && (
                 <div className="study-srs-rating-container study-now-actions">
                   <span className="srs-prompt-text">
-                    {isTamil ? "உங்கள் நினைவாற்றல் எவ்வாறு இருந்தது?" : "How well did you know this?"}
+                    {t.studyRatePrompt || "How well did you know this?"}
                   </span>
 
                   {ratingError && (
@@ -838,8 +838,8 @@ function StudyMode() {
                       disabled={submittingRating}
                       aria-label="Again: I didn't remember."
                     >
-                      <span className="srs-btn-name">Again</span>
-                      <span className="srs-btn-desc">I didn't remember.</span>
+                      <span className="srs-btn-name">{t.studyAgain || "Again"}</span>
+                      <span className="srs-btn-desc">{t.studyAgainDesc || "I didn't remember."}</span>
                       <span className="srs-btn-key shortcut-kbd">1</span>
                     </button>
 
@@ -851,8 +851,8 @@ function StudyMode() {
                       disabled={submittingRating}
                       aria-label="Hard: I remembered, but it was difficult."
                     >
-                      <span className="srs-btn-name">Hard</span>
-                      <span className="srs-btn-desc">I remembered, but it was difficult.</span>
+                      <span className="srs-btn-name">{t.studyHard || "Hard"}</span>
+                      <span className="srs-btn-desc">{t.studyHardDesc || "I remembered, but it was difficult."}</span>
                       <span className="srs-btn-key shortcut-kbd">2</span>
                     </button>
 
@@ -864,8 +864,8 @@ function StudyMode() {
                       disabled={submittingRating}
                       aria-label="Good: I remembered normally."
                     >
-                      <span className="srs-btn-name">Good</span>
-                      <span className="srs-btn-desc">I remembered normally.</span>
+                      <span className="srs-btn-name">{t.studyGood || "Good"}</span>
+                      <span className="srs-btn-desc">{t.studyGoodDesc || "I remembered normally."}</span>
                       <span className="srs-btn-key shortcut-kbd">3</span>
                     </button>
 
@@ -877,8 +877,8 @@ function StudyMode() {
                       disabled={submittingRating}
                       aria-label="Easy: I remembered very easily."
                     >
-                      <span className="srs-btn-name">Easy</span>
-                      <span className="srs-btn-desc">I remembered very easily.</span>
+                      <span className="srs-btn-name">{t.studyEasy || "Easy"}</span>
+                      <span className="srs-btn-desc">{t.studyEasyDesc || "I remembered very easily."}</span>
                       <span className="srs-btn-key shortcut-kbd">4</span>
                     </button>
                   </div>
@@ -927,11 +927,11 @@ function StudyMode() {
               </div>
 
               <span className="complete-kicker study-now-badge completed">
-                Great Work!
+                {t.studyGreatWork || "Great Work!"}
               </span>
 
               <h1 className="complete-title">
-                Session Complete
+                {t.studySessionComplete || "Session Complete"}
               </h1>
 
               <div className="complete-cards-reviewed">
@@ -939,7 +939,7 @@ function StudyMode() {
               </div>
 
               <div className="complete-accuracy-line">
-                Accuracy: {accuracy}%
+                {t.studyAccuracy || "Accuracy"}: {accuracy}%
               </div>
 
               {completionError && (
@@ -960,7 +960,7 @@ function StudyMode() {
               <div className="complete-stats-row study-now-results">
                 <div className="complete-stat-box highlight study-now-result-box highlight">
                   <strong>{accuracy}%</strong>
-                  <span>Accuracy</span>
+                  <span>{t.studyAccuracy || "Accuracy"}</span>
                 </div>
 
                 <div className="complete-stat-box success study-now-result-box">
@@ -980,7 +980,7 @@ function StudyMode() {
                   onClick={() => navigate("/dashboard")}
                   aria-label="Back to Dashboard"
                 >
-                  <span>Back to Dashboard</span>
+                  <span>{t.studyBackToDashboard || "Back to Dashboard"}</span>
                   <span>→</span>
                 </button>
 
@@ -990,7 +990,7 @@ function StudyMode() {
                   onClick={handleRestart}
                   aria-label="Study Again"
                 >
-                  <span>Study Again</span>
+                  <span>{t.studyStudyAgain || "Study Again"}</span>
                 </button>
               </div>
 

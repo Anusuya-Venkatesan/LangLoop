@@ -9,7 +9,7 @@ import "../dashboard/MyDecks.css";
 function DeckList() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { isTamil, t } = useLanguage();
+  const { isTamil, t, languageCode } = useLanguage();
 
   const authUser = useSelector((state) => state.auth?.user);
   const reduxDecks = useSelector((state) => {
@@ -265,11 +265,9 @@ function DeckList() {
           <section className="my-decks-header-wrap deck-list-header">
             <div className="my-decks-header-top deck-list-header-text">
               <div>
-                <h1 className="my-decks-title">{isTamil ? "என் படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
+                <h1 className="my-decks-title">{t.decksTitle || "My Decks"}</h1>
                 <p className="my-decks-subtitle">
-                  {isTamil
-                    ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
-                    : "Continue your language learning journey and improve your skills every day."}
+                  {t.decksSubtitle || "Continue your language learning journey and improve your skills every day."}
                 </p>
                 <div className="my-decks-accent-bar" />
               </div>
@@ -306,11 +304,9 @@ function DeckList() {
           <section className="my-decks-header-wrap deck-list-header">
             <div className="my-decks-header-top deck-list-header-text">
               <div>
-                <h1 className="my-decks-title">{isTamil ? "என் படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
+                <h1 className="my-decks-title">{t.decksTitle || "My Decks"}</h1>
                 <p className="my-decks-subtitle">
-                  {isTamil
-                    ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
-                    : "Continue your language learning journey and improve your skills every day."}
+                  {t.decksSubtitle || "Continue your language learning journey and improve your skills every day."}
                 </p>
                 <div className="my-decks-accent-bar" />
               </div>
@@ -343,11 +339,9 @@ function DeckList() {
         <section className="my-decks-header-wrap deck-list-header">
           <div className="my-decks-header-top deck-list-header-text">
             <div>
-              <h1 className="my-decks-title">{isTamil ? "என் படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
+              <h1 className="my-decks-title">{t.decksTitle || "My Decks"}</h1>
               <p className="my-decks-subtitle">
-                {isTamil
-                  ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
-                  : "Continue your language learning journey and improve your skills every day."}
+                {t.decksSubtitle || "Continue your language learning journey and improve your skills every day."}
               </p>
               <div className="my-decks-accent-bar" />
             </div>
@@ -376,13 +370,11 @@ function DeckList() {
             </div>
 
             <h2 className="empty-state-title">
-              {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : (t.decksEmptyLead || "No Decks Found")}
+              {t.decksEmptyLead || "No Decks Found"}
             </h2>
 
             <p className="empty-state-text">
-              {isTamil
-                ? "உங்கள் கற்றல் டெக்குகள் கிடைக்கும்போது இங்கே தோன்றும்."
-                : "Your learning decks will appear here when they are available."}
+              {t.decksEmptyDesc || "Your learning decks will appear here when they are available."}
             </p>
 
             {isLinguist && (
@@ -393,6 +385,11 @@ function DeckList() {
                 onClick={() => navigate("/decks/create")}
                 aria-label="Create Your First Deck"
               >
+                {t.decksCreateFirst || "+ Create First Deck"}
+              </button>
+            )}
+          </section>
+
                 {t.decksCreateFirst || "+ Create First Deck"}
               </button>
             )}
