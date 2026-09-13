@@ -480,15 +480,13 @@ export default function ProgressPage() {
             <div className="progress-header-left">
               <span className="progress-badge-tag">
                 <span className="progress-badge-dot" />
-                {isTamil ? "கற்றல் முன்னேற்றம்" : "PROGRESS"}
+                {t.progressTitle || "PROGRESS"}
               </span>
               <h1 className="progress-section-title">
-                {isTamil ? "முன்னேற்றம்" : "Progress"}
+                {t.progressTitle || "Progress"}
               </h1>
               <p className="progress-section-subtitle">
-                {isTamil
-                  ? "நீங்கள் என்ன கற்றுக்கொண்டீர்கள், எவ்வளவு முடித்துள்ளீர்கள், மற்றும் உங்கள் தற்போதைய கற்றல் செயல்பாடு ஆகியவற்றைக் கண்காணிக்கவும்."
-                  : "Track what you learned, how much you completed, and your current learning activity."}
+                {t.progressSubtitle || "Track what you learned, how much you completed, and your current learning activity."}
               </p>
             </div>
           </div>
@@ -506,11 +504,11 @@ export default function ProgressPage() {
             <div className="progress-glass-panel progress-error-state-card">
               <div className="error-icon-circle" aria-hidden="true">⚠️</div>
               <h3 className="empty-state-title">
-                {isTamil ? "முன்னேற்றத் தரவை ஏற்ற முடியவில்லை" : "Unable to Load Progress"}
+                {t.decksErrorTitle || "Unable to Load Progress"}
               </h3>
               <p className="empty-state-desc">{error}</p>
               <button type="button" className="error-retry-btn" onClick={loadProgressData}>
-                {isTamil ? "மீண்டும் முயற்சிக்கவும்" : "Retry Loading"}
+                {t.commonRetry || "Retry Loading"}
               </button>
             </div>
           ) : !hasAnyProgress && totalCards === 0 ? (
@@ -518,9 +516,7 @@ export default function ProgressPage() {
             <div className="progress-glass-panel progress-empty-card">
               <div className="progress-empty-inner">
                 <p className="progress-empty-text">
-                  {isTamil
-                    ? "முன்னேற்றத் தரவு எதுவும் இதுவரை கிடைக்கவில்லை."
-                    : "No progress data available yet."}
+                  {t.decksEmptyDesc || "No progress data available yet."}
                 </p>
               </div>
             </div>
@@ -546,14 +542,12 @@ export default function ProgressPage() {
                     </div>
                     <div>
                       <h2 className="overall-hero-heading">
-                        {isTamil
-                          ? `ஒட்டுமொத்த கற்றல் முன்னேற்றம் — ${overallPct}%`
+                        {typeof t.progressOverallTitle === "function"
+                          ? t.progressOverallTitle(overallPct)
                           : `Overall Learning Progress — ${overallPct}%`}
                       </h2>
                       <p className="overall-hero-formula">
-                        {isTamil
-                          ? "தேர்ந்தெடுக்கப்பட்ட கற்றல் உள்ளடக்கத்தில் உங்கள் ஒட்டுமொத்த நிறைவு."
-                          : "Your overall completion across the selected learning content."}
+                        {t.progressOverallDesc || "Your overall completion across the selected learning content."}
                       </p>
                     </div>
                   </div>
@@ -561,7 +555,7 @@ export default function ProgressPage() {
                   <div className="overall-hero-percentage-wrap">
                     <span className="overall-hero-percentage-number">{overallPct}%</span>
                     <span className="overall-hero-percentage-label">
-                      {isTamil ? "முடிக்கப்பட்டது" : "Completed"}
+                      {t.analyticsCompletion || "Completed"}
                     </span>
                   </div>
                 </div>
@@ -588,21 +582,21 @@ export default function ProgressPage() {
                   <div className="overall-metric-chip">
                     <span className="chip-accent-dot learned" />
                     <span>
-                      {isTamil ? "கற்றவை:" : "Learned:"}{" "}
-                      <strong>{learnedCards} / {totalCards} {isTamil ? "அட்டைகள்" : "cards"}</strong>
+                      {t.progressLearned || "Learned:"}{" "}
+                      <strong>{learnedCards} / {totalCards} {t.decksCardCount ? t.decksCardCount(totalCards) : "cards"}</strong>
                     </span>
                   </div>
                   <div className="overall-metric-chip">
                     <span className="chip-accent-dot mastered" />
                     <span>
-                      {isTamil ? "தேர்ச்சி பெற்றவை:" : "Mastered:"}{" "}
+                      {t.progressMastered || "Mastered:"}{" "}
                       <strong>{masteredCards}</strong>
                     </span>
                   </div>
                   <div className="overall-metric-chip">
                     <span className="chip-accent-dot practice" />
                     <span>
-                      {isTamil ? "பயிற்சி தேவை:" : "Need Practice:"}{" "}
+                      {t.progressNeedPractice || "Need Practice:"}{" "}
                       <strong>{needPracticeCards}</strong>
                     </span>
                   </div>
@@ -621,12 +615,10 @@ export default function ProgressPage() {
                 <div className="decks-progress-header">
                   <div>
                     <h3 className="decks-progress-title">
-                      {isTamil ? "தொகுப்பு முன்னேற்றம்" : "Deck Progress"}
+                      {t.progressDeckProgress || "Deck Progress"}
                     </h3>
                     <p className="decks-progress-subtitle">
-                      {isTamil
-                        ? "உங்கள் ஒவ்வொரு படிப்புத் தொகுப்பின் கற்றல் நிறைவு நிலை."
-                        : "Completion progress for each of your learning decks."}
+                      {t.decksSubtitle || "Completion progress for each of your learning decks."}
                     </p>
                   </div>
                 </div>
