@@ -389,11 +389,6 @@ function DeckList() {
               </button>
             )}
           </section>
-
-                {t.decksCreateFirst || "+ Create First Deck"}
-              </button>
-            )}
-          </section>
         ) : (
           /* DECK GRID: Desktop 3-col, Tablet 2-col, Mobile 1-col */
           <section className="my-decks-cards-grid deck-grid">
@@ -447,31 +442,31 @@ function DeckList() {
                         isDeckPublic ? "public" : "private"
                       }`}
                     >
-                      {isDeckPublic ? (isTamil ? "பொது" : "PUBLIC") : (isTamil ? "தனிப்பட்டது" : "PRIVATE")}
+                      {isDeckPublic ? (t.decksPublicBadge || "PUBLIC") : (t.decksPrivateBadge || "PRIVATE")}
                     </span>
                   </div>
 
                   {/* Deck Title */}
                   <h2 className="deck-card-title deck-title-heading">
-                    {deck.title || (isTamil ? "பெயரிடப்படாத டெக்" : "Untitled Deck")}
+                    {deck.title || "Untitled Deck"}
                   </h2>
 
                   {/* Description */}
                   <p className="deck-card-description deck-description" title={deck.description}>
-                    {deck.description || (isTamil ? "விளக்கம் வழங்கப்படவில்லை." : "Learn everyday English vocabulary and phrases.")}
+                    {deck.description || "Learn everyday vocabulary and phrases."}
                   </p>
 
                   {/* Badges: Language + Level */}
                   <div className="deck-badges-row">
                     <span className="deck-premium-badge">{langName}</span>
-                    <span className="deck-premium-badge">{formatDifficulty(level, isTamil)}</span>
+                    <span className="deck-premium-badge">{formatDifficulty(level, languageCode)}</span>
                   </div>
 
                   {/* Real Progress (only if exists) */}
                   {realProgress !== null && realProgress > 0 && (
                     <div className="deck-premium-progress-block">
                       <div className="deck-progress-header-row">
-                        <span className="deck-progress-label-text">Progress</span>
+                        <span className="deck-progress-label-text">{t.progressTitle || "Progress"}</span>
                         <span className="deck-progress-pct-text">{realProgress}%</span>
                       </div>
                       <div className="deck-premium-progress-track">
@@ -489,8 +484,9 @@ function DeckList() {
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="2" />
                         <line x1="3" y1="9" x2="21" y2="9" />
+                        <line x1="9" y1="21" x2="9" y2="9" />
                       </svg>
-                      {cardCount} Cards
+                      {cardCount} {t.decksCardCount ? t.decksCardCount(cardCount) : "Cards"}
                     </span>
 
                     <button
@@ -500,7 +496,7 @@ function DeckList() {
                       aria-label="Continue Learning"
                     >
                       <span>
-                        {isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning"}
+                        {t.decksStudyNow || "Study Now"}
                       </span>
                       <span className="deck-btn-arrow" aria-hidden="true">→</span>
                     </button>
