@@ -8,7 +8,14 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
-  const { isTamil, t, setNativeLanguage } = useLanguage();
+  const {
+    languageCode,
+    nativeName,
+    setUiLanguage,
+    supportedLanguages,
+    learningLanguage,
+    t,
+  } = useLanguage();
 
   const reduxUser = useSelector((state) => state.auth?.user);
 
@@ -27,9 +34,13 @@ function Navbar() {
     localStorage.getItem("langloop_token");
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [authLangDropdownOpen, setAuthLangDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const profileMenuRef = useRef(null);
+  const langMenuRef = useRef(null);
+  const authLangMenuRef = useRef(null);
 
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("langloop_theme") || "dark";
@@ -51,21 +62,27 @@ function Navbar() {
       if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
+      if (langMenuRef.current && !langMenuRef.current.contains(event.target)) {
+        setLangDropdownOpen(false);
+      }
+      if (authLangMenuRef.current && !authLangMenuRef.current.contains(event.target)) {
+        setAuthLangDropdownOpen(false);
+      }
     };
 
-    if (dropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("touchstart", handleClickOutside);
-    }
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
-  }, [dropdownOpen]);
+  }, []);
 
   useEffect(() => {
     setDropdownOpen(false);
+    setLangDropdownOpen(false);
+    setAuthLangDropdownOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
@@ -116,10 +133,6 @@ function Navbar() {
     navigate("/login");
   };
 
-  const toggleLanguage = () => {
-    setNativeLanguage(isTamil ? "English" : "Tamil");
-  };
-
   const isActive = (path) => {
     if (path === "/study" && location.pathname.startsWith("/study")) return true;
     if (path === "/decks" && location.pathname.startsWith("/decks")) return true;
@@ -148,7 +161,7 @@ function Navbar() {
     return null;
   }
 
-  // If not logged in or on auth pages, show clean minimal top navbar
+  // If not logged in or on auth pages, show clean minimal top navbar with 4-language switcher
   if (!isLoggedIn || isAuthPage) {
     return (
       <nav className="navbar auth-navbar">
@@ -179,14 +192,50 @@ function Navbar() {
           </div>
 
           <div className="navbar-right">
-            <button
-              type="button"
-              className="navbar-lang-toggle"
-              onClick={toggleLanguage}
-              title={isTamil ? "Switch to English UI" : "தமிழுக்கு மாற்றவும்"}
-            >
-              🌐 {isTamil ? "English" : "தமிழ்"}
-            </button>
+            {/* 4-Language Switcher Dropdown */}
+            <div className="topbar-lang-dropdown-wrapper" ref={authLangMenuRef}>
+              <button
+                type="button"
+                className="navbar-lang-toggle topbar-lang-toggle"
+                onClick={() => setAuthLangDropdownOpen((prev) => !prev)}
+                aria-label={`UI Language: ${nativeName}`}
+                title={`UI Language: ${nativeName}`}
+              >
+                <span className="lang-globe-icon">🌐</span>
+                <span className="lang-toggle-text">{nativeName}</span>
+                <span className="lang-toggle-arrow">▾</span>
+              </button>
+
+              {authLangDropdownOpen && (
+                <div className="topbar-lang-dropdown-menu" role="menu" aria-label="Select UI Language">
+                  <div className="lang-dropdown-header">
+                    <span>{t.navUiLang || "UI Language"}</span>
+                  </div>
+                  {supportedLanguages.map((lang) => {
+                    const isSelected = languageCode === lang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        className={`lang-dropdown-option ${isSelected ? "selected" : ""}`}
+                        role="menuitem"
+                        onClick={() => {
+                          setUiLanguage(lang.code);
+                          setAuthLangDropdownOpen(false);
+                        }}
+                      >
+                        <span className="lang-option-flag">{lang.flag}</span>
+                        <div className="lang-option-text">
+                          <strong className="lang-option-native">{lang.nativeName}</strong>
+                          <span className="lang-option-name">{lang.name}</span>
+                        </div>
+                        {isSelected && <span className="lang-option-check">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <div className="navbar-auth-links">
               <Link
@@ -251,7 +300,7 @@ function Navbar() {
               <input
                 type="search"
                 className="topbar-search-input"
-                placeholder={isTamil ? "தொகுப்புகள், மொழிகளைத் தேட..." : "Search decks, languages, or anything..."}
+                placeholder={t.navSearchPlaceholder || "Search decks, languages, or anything..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search decks and languages"
@@ -263,11 +312,22 @@ function Navbar() {
             </form>
           </div>
 
-          {/* RIGHT: Motivational text, Notifications, Language Selector, Compact Profile */}
+          {/* RIGHT: Learning Language Indicator, Motivational text, Language Selector, Compact Profile */}
           <div className="topbar-right navbar-right">
+            {/* Clear Separation: Current Learning Language Indicator */}
+            <div
+              className="topbar-learning-indicator"
+              title={`Current Learning Language: ${learningLanguage}`}
+              aria-label={`Current Learning Language: ${learningLanguage}`}
+            >
+              <span className="learning-indicator-icon">🎯</span>
+              <span className="learning-indicator-label">{t.navLearningBadge || "Learning:"}</span>
+              <strong className="learning-indicator-name">{learningLanguage}</strong>
+            </div>
+
             {/* Short Motivational Text */}
             <div className="topbar-motivation-block" aria-label={`Keep going, ${formattedUsername}`}>
-              <span className="topbar-moti-sub">Keep going,</span>
+              <span className="topbar-moti-sub">{t.navKeepGoing || "Keep going,"}</span>
               <span className="topbar-moti-name">{formattedUsername} ✨</span>
             </div>
 
@@ -285,16 +345,52 @@ function Navbar() {
               <span className="notification-dot" />
             </button>
 
-            {/* Language Selector */}
-            <button
-              type="button"
-              className="topbar-lang-toggle navbar-lang-toggle"
-              onClick={toggleLanguage}
-              title={isTamil ? "Switch to English UI" : "தமிழுக்கு மாற்றவும்"}
-            >
-              <span className="lang-globe-icon">🌐</span>
-              <span className="lang-toggle-text">{isTamil ? "English" : "தமிழ்"}</span>
-            </button>
+            {/* 4-Language UI Switcher Dropdown (Supports Tamil, English, Malayalam, Hindi) */}
+            <div className="topbar-lang-dropdown-wrapper" ref={langMenuRef}>
+              <button
+                type="button"
+                className={`topbar-lang-toggle navbar-lang-toggle ${langDropdownOpen ? "open" : ""}`}
+                onClick={() => setLangDropdownOpen((prev) => !prev)}
+                aria-haspopup="true"
+                aria-expanded={langDropdownOpen}
+                aria-label={`UI Language: ${nativeName}`}
+                title={`UI Language: ${nativeName}`}
+              >
+                <span className="lang-globe-icon">🌐</span>
+                <span className="lang-toggle-text">{nativeName}</span>
+                <span className="lang-toggle-arrow">▾</span>
+              </button>
+
+              {langDropdownOpen && (
+                <div className="topbar-lang-dropdown-menu" role="menu" aria-label="Select UI Language">
+                  <div className="lang-dropdown-header">
+                    <span>{t.navUiLang || "UI Language"}</span>
+                  </div>
+                  {supportedLanguages.map((lang) => {
+                    const isSelected = languageCode === lang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        className={`lang-dropdown-option ${isSelected ? "selected" : ""}`}
+                        role="menuitem"
+                        onClick={() => {
+                          setUiLanguage(lang.code);
+                          setLangDropdownOpen(false);
+                        }}
+                      >
+                        <span className="lang-option-flag">{lang.flag}</span>
+                        <div className="lang-option-text">
+                          <strong className="lang-option-native">{lang.nativeName}</strong>
+                          <span className="lang-option-name">{lang.name}</span>
+                        </div>
+                        {isSelected && <span className="lang-option-check">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {/* Compact Profile with Dropdown */}
             <div className="topbar-profile-wrapper navbar-profile-wrapper" ref={profileMenuRef}>
@@ -343,7 +439,7 @@ function Navbar() {
                   }}
                 >
                   <span className="dropdown-item-icon">👤</span>
-                  <span className="dropdown-item-text">Profile</span>
+                  <span className="dropdown-item-text">{t.navProfile || "Profile"}</span>
                   <span className="dropdown-item-badge">Active</span>
                 </button>
 
@@ -353,11 +449,13 @@ function Navbar() {
                   role="menuitem"
                   onClick={() => {
                     setDropdownOpen(false);
-                    toggleLanguage();
+                    setLangDropdownOpen(true);
                   }}
                 >
                   <span className="dropdown-item-icon">🌐</span>
-                  <span className="dropdown-item-text">Language ({isTamil ? "தமிழ்" : "English"})</span>
+                  <span className="dropdown-item-text">
+                    {t.navUiLang || "Language"}: {nativeName}
+                  </span>
                 </button>
 
                 <button
@@ -370,7 +468,7 @@ function Navbar() {
                   }}
                 >
                   <span className="dropdown-item-icon">⚙️</span>
-                  <span className="dropdown-item-text">Settings</span>
+                  <span className="dropdown-item-text">{t.navSettings || "Settings"}</span>
                   <span className="dropdown-item-badge">Soon</span>
                 </button>
 
