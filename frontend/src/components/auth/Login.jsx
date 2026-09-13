@@ -45,12 +45,25 @@ function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (loading) return;
+
+    const trimmedUsername = (username || "").trim();
+    if (!trimmedUsername) {
+      setError("Please enter your username or email.");
+      return;
+    }
+
+    if (!password) {
+      setError("Please enter your password.");
+      return;
+    }
+
     setError("");
     setLoading(true);
 
     try {
       const response = await api.post("/auth/login", {
-        username,
+        username: trimmedUsername,
         password,
       });
 
@@ -59,7 +72,7 @@ function Login() {
       // Handle Remember Me persistence
       if (rememberMe) {
         localStorage.setItem("langloop_remember_me", "true");
-        localStorage.setItem("langloop_saved_username", username);
+        localStorage.setItem("langloop_saved_username", trimmedUsername);
       } else {
         localStorage.removeItem("langloop_remember_me");
         localStorage.removeItem("langloop_saved_username");
@@ -77,11 +90,12 @@ function Login() {
       }
 
       // Save username so Navbar / App can display it
-      localStorage.setItem("username", username);
+      const resolvedUsername = data.username || trimmedUsername;
+      localStorage.setItem("username", resolvedUsername);
 
       // Save user object
       const userObj = data.user || {
-        username: username,
+        username: resolvedUsername,
         role: data.role || "",
       };
       if (data.role && !userObj.role) {
@@ -112,11 +126,29 @@ function Login() {
     } catch (err) {
       console.error("Login error:", err);
 
-      setError(
-        err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Invalid username or password."
-      );
+      if (!err.response) {
+        setError(
+          "Server unavailable. Please check your connection or try again later."
+        );
+      } else if (err.response.status === 403) {
+        setError(
+          err.response.data?.message ||
+            err.response.data?.error ||
+            "Access denied. You do not have permission to log in."
+        );
+      } else if (err.response.status >= 500) {
+        setError(
+          err.response.data?.message ||
+            err.response.data?.error ||
+            "Server error. Please try again later."
+        );
+      } else {
+        setError(
+          err.response.data?.message ||
+            err.response.data?.error ||
+            "Invalid username or password."
+        );
+      }
     } finally {
       setLoading(false);
     }

@@ -35,8 +35,18 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // 1. Seed initial users if table is empty
-        if (systemUserRepository.count() == 0) {
+        // 1. Ensure any seed users with plaintext passwords are properly BCrypt encoded
+        List<SystemUser> allUsers = systemUserRepository.findAll();
+        for (SystemUser u : allUsers) {
+            String pwd = u.getPassword();
+            if (pwd != null && !pwd.startsWith("$2a$") && !pwd.startsWith("$2b$") && !pwd.startsWith("$2y$")) {
+                u.setPassword(passwordEncoder.encode(pwd));
+                systemUserRepository.save(u);
+            }
+        }
+
+        // Seed initial users if they do not exist
+        if (!systemUserRepository.existsByUsername("admin") && !systemUserRepository.existsByEmail("admin@langloop.com")) {
             SystemUser admin = new SystemUser();
             admin.setUsername("admin");
             admin.setFullName("System Admin");
@@ -45,7 +55,9 @@ public class DataSeeder implements CommandLineRunner {
             admin.setRole("ADMIN");
             admin.setNativeLanguage("Tamil");
             systemUserRepository.save(admin);
+        }
 
+        if (!systemUserRepository.existsByUsername("linguist") && !systemUserRepository.existsByEmail("linguist@langloop.com")) {
             SystemUser linguist = new SystemUser();
             linguist.setUsername("linguist");
             linguist.setFullName("Linguist User");
@@ -54,7 +66,9 @@ public class DataSeeder implements CommandLineRunner {
             linguist.setRole("LINGUIST");
             linguist.setNativeLanguage("Tamil");
             systemUserRepository.save(linguist);
+        }
 
+        if (!systemUserRepository.existsByUsername("learner") && !systemUserRepository.existsByEmail("learner@langloop.com")) {
             SystemUser learner = new SystemUser();
             learner.setUsername("learner");
             learner.setFullName("Learner User");
