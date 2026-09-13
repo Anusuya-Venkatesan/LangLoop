@@ -1,66 +1,203 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
 
-export const isTamilLanguage = (lang) => {
-  if (!lang) return false;
-  const s = String(lang).trim().toLowerCase();
-  return s === "tamil" || s === "ta" || s === "tam";
+/**
+ * Supported UI Languages (Exactly 4)
+ * 1. Tamil — தமிழ் (ta)
+ * 2. English — English (en)
+ * 3. Malayalam — മലയാളം (ml)
+ * 4. Hindi — हिन्दी (hi)
+ */
+export const SUPPORTED_LANGUAGES = [
+  { code: "en", name: "English", nativeName: "English", flag: "🇬🇧" },
+  { code: "ta", name: "Tamil", nativeName: "தமிழ்", flag: "🇮🇳" },
+  { code: "ml", name: "Malayalam", nativeName: "മലയാളം", flag: "🇮🇳" },
+  { code: "hi", name: "Hindi", nativeName: "हिन्दी", flag: "🇮🇳" },
+];
+
+/**
+ * Normalizes any language string (code, English name, or native name) to a supported code.
+ */
+export const normalizeLangCode = (raw) => {
+  if (!raw) return "en";
+  const s = String(raw).trim().toLowerCase();
+  if (s === "ta" || s === "tam" || s === "tamil" || s === "தமிழ்") return "ta";
+  if (s === "ml" || s === "mal" || s === "malayalam" || s === "മലയാളം") return "ml";
+  if (s === "hi" || s === "hin" || s === "hindi" || s === "हिन्दी" || s === "हिंदी") return "hi";
+  if (s === "en" || s === "eng" || s === "english") return "en";
+  return "en";
 };
 
-export const getStoredNativeLanguage = () => {
+export const getLanguageObject = (codeOrName) => {
+  const code = normalizeLangCode(codeOrName);
+  return SUPPORTED_LANGUAGES.find((l) => l.code === code) || SUPPORTED_LANGUAGES[0];
+};
+
+export const isTamilLanguage = (lang) => normalizeLangCode(lang) === "ta";
+export const isEnglishLanguage = (lang) => normalizeLangCode(lang) === "en";
+export const isMalayalamLanguage = (lang) => normalizeLangCode(lang) === "ml";
+export const isHindiLanguage = (lang) => normalizeLangCode(lang) === "hi";
+
+/**
+ * Reads stored UI language.
+ * Follows priority:
+ * 1. localStorage 'langloop_ui_language'
+ * 2. localStorage 'langloop_native_language'
+ * 3. localStorage user object nativeLanguage
+ * 4. Fallback to English
+ */
+export const getStoredUiLanguage = () => {
   try {
-    const explicit = localStorage.getItem("langloop_native_language");
+    const explicitUi = localStorage.getItem("langloop_ui_language");
+    if (explicitUi) return normalizeLangCode(explicitUi);
+
+    const explicitNative = localStorage.getItem("langloop_native_language");
+    if (explicitNative) return normalizeLangCode(explicitNative);
+
+    const userRaw = localStorage.getItem("user");
+    if (userRaw) {
+      const parsed = JSON.parse(userRaw);
+      if (parsed?.uiLanguage) return normalizeLangCode(parsed.uiLanguage);
+      if (parsed?.nativeLanguage) return normalizeLangCode(parsed.nativeLanguage);
+    }
+  } catch (e) {}
+  return "en";
+};
+
+export const setStoredUiLanguage = (langCodeOrName) => {
+  const code = normalizeLangCode(langCodeOrName);
+  const langObj = getLanguageObject(code);
+  try {
+    localStorage.setItem("langloop_ui_language", code);
+    localStorage.setItem("langloop_native_language", langObj.name);
+
+    const userRaw = localStorage.getItem("user");
+    if (userRaw) {
+      const parsed = JSON.parse(userRaw);
+      parsed.uiLanguage = code;
+      parsed.nativeLanguage = langObj.name;
+      localStorage.setItem("user", JSON.stringify(parsed));
+    }
+  } catch (e) {}
+
+  window.dispatchEvent(
+    new CustomEvent("langloop_ui_lang_change", {
+      detail: { code, name: langObj.name, lang: langObj },
+    })
+  );
+  window.dispatchEvent(
+    new CustomEvent("langloop_language_change", { detail: langObj.name })
+  );
+};
+
+// Backward-compatibility aliases
+export const getStoredNativeLanguage = () => {
+  const code = getStoredUiLanguage();
+  return getLanguageObject(code).name;
+};
+
+export const setStoredNativeLanguage = (lang) => {
+  setStoredUiLanguage(lang);
+};
+
+export const getStoredLearningLanguage = () => {
+  try {
+    const explicit =
+      localStorage.getItem("langloop_learning_language") ||
+      localStorage.getItem("langloop_current_learning_language");
     if (explicit) return explicit;
 
     const userRaw = localStorage.getItem("user");
     if (userRaw) {
       const parsed = JSON.parse(userRaw);
-      if (parsed?.nativeLanguage) return parsed.nativeLanguage;
+      if (parsed?.learningLanguage) return parsed.learningLanguage;
     }
   } catch (e) {}
-  return "English";
+  return "Spanish";
 };
 
-export const setStoredNativeLanguage = (lang) => {
-  try {
-    localStorage.setItem("langloop_native_language", lang);
-    const userRaw = localStorage.getItem("user");
-    if (userRaw) {
-      const parsed = JSON.parse(userRaw);
-      parsed.nativeLanguage = lang;
-      localStorage.setItem("user", JSON.stringify(parsed));
-    }
-  } catch (e) {}
-  window.dispatchEvent(new CustomEvent("langloop_language_change", { detail: lang }));
-};
-
-export const formatDifficulty = (rawLevel, isTamil) => {
+/**
+ * Formats difficulty badge level into localized text.
+ */
+export const formatDifficulty = (rawLevel, langOrIsTamil) => {
   if (!rawLevel) return "";
   const level = String(rawLevel).toLowerCase();
-  if (isTamil) {
-    if (level === "beginner") return "தொடக்கநிலை";
-    if (level === "intermediate") return "இடைநிலை";
-    if (level === "advanced") return "மேம்பட்ட நிலை";
-    return rawLevel;
+  let code = "en";
+  if (typeof langOrIsTamil === "boolean") {
+    code = langOrIsTamil ? "ta" : "en";
+  } else if (typeof langOrIsTamil === "string") {
+    code = normalizeLangCode(langOrIsTamil);
+  } else {
+    code = getStoredUiLanguage();
+  }
+
+  const difficultyMap = {
+    ta: {
+      beginner: "தொடக்கநிலை",
+      intermediate: "இடைநிலை",
+      advanced: "மேம்பட்ட நிலை",
+    },
+    ml: {
+      beginner: "തുടക്കക്കാരൻ",
+      intermediate: "ഇന്റർമീഡിയറ്റ്",
+      advanced: "അഡ്വാൻസ്ഡ്",
+    },
+    hi: {
+      beginner: "शुरुआती",
+      intermediate: "मध्यम",
+      advanced: "उन्नत",
+    },
+    en: {
+      beginner: "Beginner",
+      intermediate: "Intermediate",
+      advanced: "Advanced",
+    },
+  };
+
+  const map = difficultyMap[code] || difficultyMap.en;
+  if (level.includes("begin") || level.includes("basic") || level.includes("element")) {
+    return map.beginner;
+  }
+  if (level.includes("intermed")) {
+    return map.intermediate;
+  }
+  if (level.includes("advance")) {
+    return map.advanced;
   }
   return level.charAt(0).toUpperCase() + level.slice(1);
 };
 
 export const translations = {
   en: {
-    // Navbar
+    // Navbar & Header
     navDashboard: "Dashboard",
-    navDecks: "Decks",
-    navLanguages: "Languages",
+    navDecks: "My Decks",
     navStudy: "Study",
+    navStudyActive: "Active",
+    navProgress: "Progress",
+    navAnalytics: "Analytics",
+    navLanguages: "Languages",
+    navSettings: "Settings",
     navLogout: "Logout",
     navGreeting: (name) => `Hi, ${name}`,
     navLogin: "Log In",
     navRegister: "Register",
+    navSearchPlaceholder: "Search decks, languages, or anything...",
+    navKeepGoing: "Keep going,",
+    navProfile: "Profile",
+    navThemeDark: "Dark Theme",
+    navThemeLight: "Light Theme",
+    navLearnerSpace: "LEARNER SPACE",
+    navLearningBadge: "Learning:",
+    navUiLang: "UI Language",
+    navQuote: "“A new language is a new world.”",
 
     // Dashboard
     dashWelcome: (name) => `Hello, ${name}!`,
     dashSubtitle: "Welcome back to your language journey.",
+    dashGreetingMorning: (name) => `Good morning, ${name} ✨`,
+    dashGreetingAfternoon: (name) => `Good afternoon, ${name} ✨`,
+    dashGreetingEvening: (name) => `Good evening, ${name} ✨`,
     dashTotalDecks: "Total Decks",
     dashTotalFlashcards: "Total Flashcards",
     dashMasteredCards: "Mastered Cards",
@@ -69,14 +206,21 @@ export const translations = {
     dashDueCount: "Due for Review",
     dashStartLearning: "Start Learning",
     dashViewMyDecks: "View My Decks",
+    dashCreateDeck: "+ Create Deck",
     dashLessonsInProgress: "Lessons in progress",
     dashLessonsComplete: "Lessons complete",
     dashLessonsUpcoming: "Lessons upcoming",
     dashStudyProgress: "Your Study Progress",
     dashContinueWhere: "Continue where you left off",
+    dashRecentDecks: "Recent Decks",
     dashViewAllDecks: "View All Decks →",
     dashTracksManaged: "Tracks Managed",
     dashAvgAccuracy: "Avg Accuracy",
+    dashCardsStudied: "Cards Studied",
+    dashAccuracy: "Accuracy",
+    dashMastered: "Mastered",
+    dashDueForReview: "Due for Review",
+    dashStreakDays: (n) => `${n} Day${n === 1 ? "" : "s"}`,
 
     // Decks
     decksTitle: "My Study Decks",
@@ -99,99 +243,127 @@ export const translations = {
     decksCardCount: (n) => `${n} ${n === 1 ? "card" : "cards"}`,
     decksLanguageTrackLabel: "Language Track",
     decksLevelLabel: "Level",
+    decksSearchPlaceholder: "Search decks...",
+    decksFilterAll: "All Levels",
+    decksFilterBeginner: "Beginner",
+    decksFilterIntermediate: "Intermediate",
+    decksFilterAdvanced: "Advanced",
 
-    // Language Tracks
-    tracksTitle: "Language Tracks",
-    tracksSubtitle: "Curated learning pathways created by linguists.",
-    tracksBackToDecks: "Back to Decks",
-    tracksCreateBtn: "+ Create Language Track",
-    tracksCreateFormTitle: "New Language Track",
-    tracksViewTrack: "View Track",
-    tracksBeginner: "Beginner",
-    tracksIntermediate: "Intermediate",
-    tracksAdvanced: "Advanced",
-    tracksDifficultyLevel: "Difficulty Level",
-    tracksIsoCode: "ISO Code",
-    tracksIsoLabel: "ISO Code",
-    tracksTrackName: "Track Name",
-    tracksIsoLanguageCode: "ISO Language Code",
-    tracksDescription: "Description",
-    tracksCreateTrack: "Create Track",
-    tracksCreating: "Creating...",
-    tracksCancel: "Cancel",
-    tracksEmptyTitle: "No Language Tracks Yet",
-    tracksEmptyDesc: "Language tracks will appear here once created by linguists.",
-    tracksAssignLinguist: "Assign Linguist",
-    tracksAssign: "Assign",
-    tracksLinguist: "Linguist:",
-    tracksDecksCount: (n) => `${n} ${n === 1 ? "Study Deck" : "Study Decks"}`,
-
-    // Create Deck
-    createDeckTitle: "Create New Study Deck",
-    editDeckTitle: "Edit Study Deck",
-    createDeckSubtitle: "Create a personalized collection of flashcards for your language learning journey.",
-    createDeckSec1Title: "Deck Information",
-    createDeckSec1Desc: "Basic details about your study collection.",
-    createDeckTitleLabel: "Deck Title",
-    createDeckTitlePlaceholder: "e.g., Spanish Vocabulary Master",
-    createDeckDescLabel: "Description",
-    createDeckDescPlaceholder: "Describe what this deck covers, target topics, or learning goals...",
-    createDeckSec2Title: "Language & Language Track",
-    createDeckSec2Desc: "Select the language and learning track you want to practice.",
-    createDeckLangLabel: "Language",
-    createDeckLangSelectPrompt: "Select Language",
-    createDeckTrackLabel: "Language Track",
-    createDeckTrackSelectPrompt: "Select Language Track",
-    createDeckChooseLangHint: "Choose a language",
-    createDeckChooseTrackHint: "Choose a learning track",
-    createDeckSelectedTrack: "Selected Track",
-    createDeckSec3Title: "Visibility",
-    createDeckSec3Desc: "Choose whether other learners can discover this deck.",
-    createDeckMakePublic: "Make this deck public",
-    createDeckPublicHint: "Allow other learners to discover and study this deck.",
-    createDeckSec4Title: "Flashcards",
-    createDeckSec4Desc: "Add vocabulary cards with prompt and answer.",
-    createDeckAddCardHeader: "Add a Flashcard",
-    createDeckFrontLabel: "Front",
-    createDeckFrontPlaceholder: "e.g., Hello / Concept / Word",
-    createDeckBackLabel: "Back",
-    createDeckBackPlaceholder: "e.g., Translation / Meaning / Answer",
-    createDeckAddCardBtn: "+ Add Flashcard",
-    createDeckCardsListTitle: "Cards in this Deck",
-    createDeckRemoveCard: "Remove",
-    createDeckCancelBtn: "Cancel",
-    createDeckSubmitBtn: "Create Deck",
-    createDeckUpdateBtn: "Update Deck",
-    createDeckSubmitting: "Creating...",
-    createDeckUpdating: "Saving...",
-
-    // Study
+    // Study Session / Flashcard Player
     studySessionTitle: "Study Session",
     studyBackToDecks: "Back to Decks",
+    studyExitReview: "Exit Review",
     studyFlipCard: "Flip Card",
     studyShowAnswer: "Show Answer",
     studyNext: "Next",
     studyPrevious: "Previous",
+    studyCardProgress: (current, total) => `Card ${current} of ${total}`,
+    studyWhatDoesThisMean: "What does this mean?",
+    studyHowWellDidYouKnow: "How well did you know this?",
+    studyAnswer: "Answer",
+    studyPronunciation: "Pronunciation:",
+    studyExample: "Example:",
+    studyRatePrompt: "How well did you know this?",
+    studyAgain: "Again",
+    studyAgainDesc: "I didn't remember.",
+    studyHard: "Hard",
+    studyHardDesc: "I remembered, but it was difficult.",
+    studyGood: "Good",
+    studyGoodDesc: "I remembered normally.",
+    studyEasy: "Easy",
+    studyEasyDesc: "I remembered very easily.",
+    studyWellDone: "Well Done!",
+    studyGreatWork: "Great Work!",
+    studySessionComplete: "Session Complete",
+    studyCardsReviewed: "Cards Reviewed",
+    studyAccuracy: "Accuracy",
+    studyStudyAgain: "Study Again",
+    studyFinish: "Finish",
+    studyBackToDashboard: "Back to Dashboard",
+    studyPromptLabel: "Question",
+    studyAnswerLabel: "Answer",
+    studyMastered: "Mastered",
+    studyLearning: "Learning",
+    studyNew: "New",
 
-    // Deck Details
-    detailsManageCards: "Manage Cards",
-    detailsAddCardHeader: "Add Flashcard to Deck",
-    detailsAddCardBtn: "+ Add to Deck",
+    // Progress & Analytics
+    progressTitle: "Progress",
+    progressSubtitle: "Track what you learned, how much you completed, and your current learning activity.",
+    progressOverallTitle: (pct) => `Overall Learning Progress — ${pct}%`,
+    progressOverallDesc: "Your overall completion across the selected learning content.",
+    progressLearned: "Learned:",
+    progressMastered: "Mastered:",
+    progressNeedPractice: "Need Practice:",
+    progressDeckProgress: "Deck Progress",
+    progressRecentActivity: "Recent Activity",
+    progressDayStreak: "Day Streak",
+    analyticsTitle: "Analytics",
+    analyticsSubtitle: "Your learning activity and performance at a glance",
+    analyticsCardsStudied: "Cards Studied",
+    analyticsStudyTime: "Study Time",
+    analyticsAccuracy: "Accuracy",
+    analyticsStudyActivity: "Study Activity",
+    analyticsLast7Days: "Last 7 Days (Mon - Sun)",
+    analyticsRetention: "Retention Score",
+    analyticsDaily: "Daily",
+    analyticsWeekly: "Weekly",
+    analyticsMonthly: "Monthly",
+    analyticsStreak: "Streak",
+    analyticsMilestones: "Achievements & Milestones",
+    analyticsCompletion: "Completion",
+
+    // Languages
+    languagesTitle: "My Languages",
+    languagesSubtitle: "Manage the languages you're learning and continue your learning journey.",
+    languagesCurrentLearning: "Current Learning Language",
+    languagesCurrentlyLearning: (lang) => `You're currently learning ${lang}`,
+    languagesAddLanguage: "Add Language",
+    languagesContinue: "Continue",
+    languagesAllLanguages: "Other Learning Languages",
+    languagesNativeNotice: "Native language (controls UI)",
+
+    // Common
+    commonCancel: "Cancel",
+    commonSave: "Save",
+    commonDelete: "Delete",
+    commonEdit: "Edit",
+    commonClose: "Close",
+    commonBack: "Back",
+    commonLoading: "Loading...",
+    commonRetry: "Retry",
+    commonViewAll: "View All",
   },
+
   ta: {
-    // Navbar
+    // Navbar & Header
     navDashboard: "டேஷ்போர்டு",
-    navDecks: "படிப்புக் தொகுப்புகள்",
-    navLanguages: "மொழிகள்",
+    navDecks: "எனது தொகுப்புகள்",
     navStudy: "படிப்பு",
+    navStudyActive: "செயலில்",
+    navProgress: "முன்னேற்றம்",
+    navAnalytics: "பகுப்பாய்வு",
+    navLanguages: "மொழிகள்",
+    navSettings: "அமைப்புகள்",
     navLogout: "வெளியேறு",
-    navGreeting: (name) => `வணக்கம், ${name}`,
+    navGreeting: (name) => `வணக்கம், ${name}!`,
     navLogin: "உள்நுழைய",
     navRegister: "பதிவு செய்ய",
+    navSearchPlaceholder: "தொகுப்புகள், மொழிகளைத் தேட...",
+    navKeepGoing: "தொடர்ந்து முன்னேறுங்கள்,",
+    navProfile: "சுயவிவரம்",
+    navThemeDark: "இருண்ட பயன்முறை",
+    navThemeLight: "வெளிச்ச பயன்முறை",
+    navLearnerSpace: "கற்பவர் பகுதி",
+    navLearningBadge: "கற்கிறீர்கள்:",
+    navUiLang: "மொழி இடைமுகம்",
+    navQuote: "“ஒரு புதிய மொழி ஒரு புதிய உலகம்.”",
 
     // Dashboard
     dashWelcome: (name) => `வணக்கம், ${name}!`,
     dashSubtitle: "உங்கள் மொழிக் கற்றல் பயணத்திற்கு மீண்டும் வரவேற்கிறோம்.",
+    dashGreetingMorning: (name) => `இனிய காலை வணக்கம், ${name} ✨`,
+    dashGreetingAfternoon: (name) => `இனிய மதிய வணக்கம், ${name} ✨`,
+    dashGreetingEvening: (name) => `இனிய மாலை வணக்கம், ${name} ✨`,
     dashTotalDecks: "மொத்த தொகுப்புகள்",
     dashTotalFlashcards: "மொத்த ஃபிளாஷ்கார்டுகள்",
     dashMasteredCards: "தேர்ச்சி பெற்ற அட்டைகள்",
@@ -200,14 +372,21 @@ export const translations = {
     dashDueCount: "மீளாய்வு செய்ய வேண்டியவை",
     dashStartLearning: "கற்றலைத் தொடங்குங்கள்",
     dashViewMyDecks: "எனது தொகுப்புகளைப் பார்க்கவும்",
+    dashCreateDeck: "+ புதிய தொகுப்பு",
     dashLessonsInProgress: "பாடங்கள் செயல்பாட்டில் உள்ளன",
     dashLessonsComplete: "பாடங்கள் நிறைவடைந்தன",
     dashLessonsUpcoming: "வரவிருக்கும் பாடங்கள்",
     dashStudyProgress: "உங்கள் படிப்பு முன்னேற்றம்",
     dashContinueWhere: "நீங்கள் விட்ட இடத்திலிருந்து தொடருங்கள்",
+    dashRecentDecks: "சமீபத்திய தொகுப்புகள்",
     dashViewAllDecks: "அனைத்து தொகுப்புகளையும் பார்க்கவும் →",
     dashTracksManaged: "நிர்வகிக்கப்படும் பாதைகள்",
     dashAvgAccuracy: "சராசரி துல்லியம்",
+    dashCardsStudied: "படித்த அட்டைகள்",
+    dashAccuracy: "துல்லியம்",
+    dashMastered: "தேர்ச்சி பெற்றது",
+    dashDueForReview: "மீளாய்வு செய்ய வேண்டியவை",
+    dashStreakDays: (n) => `${n} நாட்கள்`,
 
     // Decks
     decksTitle: "எனது படிப்புக் தொகுப்புகள்",
@@ -230,141 +409,527 @@ export const translations = {
     decksCardCount: (n) => `${n} ${n === 1 ? "அட்டை" : "அட்டைகள்"}`,
     decksLanguageTrackLabel: "மொழிக் கற்றல் பாதை",
     decksLevelLabel: "நிலை",
+    decksSearchPlaceholder: "தொகுப்புகளைத் தேடுங்கள்...",
+    decksFilterAll: "அனைத்து நிலைகளும்",
+    decksFilterBeginner: "தொடக்கநிலை",
+    decksFilterIntermediate: "இடைநிலை",
+    decksFilterAdvanced: "மேம்பட்ட நிலை",
 
-    // Language Tracks
-    tracksTitle: "மொழிக் கற்றல் பாதைகள்",
-    tracksSubtitle: "மொழியியல் நிபுணர்களால் உருவாக்கப்பட்ட தேர்ந்தெடுக்கப்பட்ட கற்றல் பாதைகள்.",
-    tracksBackToDecks: "படிப்புக் தொகுப்புகளுக்குத் திரும்பு",
-    tracksCreateBtn: "+ மொழிக் கற்றல் பாதையை உருவாக்கவும்",
-    tracksCreateFormTitle: "புதிய மொழிக் கற்றல் பாதை",
-    tracksViewTrack: "பாதையைப் பார்க்கவும்",
-    tracksBeginner: "தொடக்கநிலை",
-    tracksIntermediate: "இடைநிலை",
-    tracksAdvanced: "மேம்பட்ட நிலை",
-    tracksDifficultyLevel: "சிரம நிலை",
-    tracksIsoCode: "ஐஎஸ்ஓ குறியீடு",
-    tracksIsoLabel: "ஐஎஸ்ஓ குறியீடு",
-    tracksTrackName: "பாதையின் பெயர்",
-    tracksIsoLanguageCode: "ஐஎஸ்ஓ மொழிக் குறியீடு",
-    tracksDescription: "விளக்கம்",
-    tracksCreateTrack: "பாதையை உருவாக்கவும்",
-    tracksCreating: "உருவாக்கப்படுகிறது...",
-    tracksCancel: "ரத்து செய்",
-    tracksEmptyTitle: "மொழிக் கற்றல் பாதைகள் எதுவும் இல்லை",
-    tracksEmptyDesc: "மொழியியல் நிபுணர்களால் உருவாக்கப்பட்ட கற்றல் பாதைகள் இங்கு தோன்றும்.",
-    tracksAssignLinguist: "மொழியியல் நிபுணரை நியமிக்கவும்",
-    tracksAssign: "நியமிக்கவும்",
-    tracksLinguist: "மொழியியல் நிபுணர்:",
-    tracksDecksCount: (n) => `${n} படிப்புத் தொகுப்புகள்`,
-
-    // Create Deck
-    createDeckTitle: "புதிய படிப்புத் தொகுப்பு உருவாக்கவும்",
-    editDeckTitle: "படிப்புத் தொகுப்பைத் திருத்தவும்",
-    createDeckSubtitle: "உங்கள் மொழிக் கற்றல் பயணத்திற்கான தனிப்பயனாக்கப்பட்ட ஃபிளாஷ்கார்டு தொகுப்பை உருவாக்கவும்.",
-    createDeckSec1Title: "தொகுப்பு தகவல்",
-    createDeckSec1Desc: "உங்கள் படிப்புத் தொகுப்பு பற்றிய அடிப்படை விவரங்கள்.",
-    createDeckTitleLabel: "தொகுப்பின் தலைப்பு",
-    createDeckTitlePlaceholder: "எ.கா., Basic English Vocabulary",
-    createDeckDescLabel: "விளக்கம்",
-    createDeckDescPlaceholder: "இந்தத் தொகுப்பு எதைப் பற்றியது, கற்றல் இலக்குகள்...",
-    createDeckSec2Title: "மொழி மற்றும் மொழிக் கற்றல் பாதை",
-    createDeckSec2Desc: "நீங்கள் பயிற்சி செய்ய விரும்பும் மொழி மற்றும் கற்றல் பாதையைத் தேர்ந்தெடுக்கவும்.",
-    createDeckLangLabel: "மொழி",
-    createDeckLangSelectPrompt: "மொழியைத் தேர்ந்தெடுக்கவும்",
-    createDeckTrackLabel: "மொழிக் கற்றல் பாதை",
-    createDeckTrackSelectPrompt: "மொழிக் கற்றல் பாதையைத் தேர்ந்தெடுக்கவும்",
-    createDeckChooseLangHint: "மொழியைத் தேர்ந்தெடுக்கவும்",
-    createDeckChooseTrackHint: "கற்றல் பாதையைத் தேர்ந்தெடுக்கவும்",
-    createDeckSelectedTrack: "தேர்ந்தெடுக்கப்பட்ட பாதை",
-    createDeckSec3Title: "தெரிவுநிலை",
-    createDeckSec3Desc: "மற்ற கற்பவர்கள் இந்தத் தொகுப்பைக் கண்டறியலாமா என்பதைத் தேர்வுசெய்க.",
-    createDeckMakePublic: "இந்தத் தொகுப்பைப் பொதுவில் காண்பிக்கவும்",
-    createDeckPublicHint: "மற்ற கற்றவர்களுக்கு இந்தத் தொகுப்பைக் கண்டறிந்து பயிற்சி செய்ய அனுமதிக்கவும்.",
-    createDeckSec4Title: "ஃபிளாஷ்கார்டுகள்",
-    createDeckSec4Desc: "சொற்களஞ்சிய அட்டைகளை சேர்க்கவும்.",
-    createDeckAddCardHeader: "ஃபிளாஷ்கார்டைச் சேர்க்கவும்",
-    createDeckFrontLabel: "முன்பக்கம்",
-    createDeckFrontPlaceholder: "எ.கா., Word / Concept",
-    createDeckBackLabel: "பின்பக்கம்",
-    createDeckBackPlaceholder: "எ.கா., Translation / Meaning",
-    createDeckAddCardBtn: "+ ஃபிளாஷ்கார்டைச் சேர்க்கவும்",
-    createDeckCardsListTitle: "இந்தத் தொகுப்பில் உள்ள அட்டைகள்",
-    createDeckRemoveCard: "நீக்கு",
-    createDeckCancelBtn: "ரத்து செய்",
-    createDeckSubmitBtn: "தொகுப்பை உருவாக்கவும்",
-    createDeckUpdateBtn: "தொகுப்பைப் புதுப்பிக்கவும்",
-    createDeckSubmitting: "உருவாக்கப்படுகிறது...",
-    createDeckUpdating: "சேமிக்கப்படுகிறது...",
-
-    // Study
+    // Study Session / Flashcard Player
     studySessionTitle: "படிப்பு அமர்வு",
     studyBackToDecks: "படிப்புக் தொகுப்புகளுக்குத் திரும்பு",
+    studyExitReview: "மீளாய்விலிருந்து வெளியேறு",
     studyFlipCard: "அட்டையைத் திருப்பு",
     studyShowAnswer: "விடையைக் காட்டு",
     studyNext: "அடுத்தது",
     studyPrevious: "முந்தையது",
+    studyCardProgress: (current, total) => `அட்டை ${current} / ${total}`,
+    studyWhatDoesThisMean: "இதன் பொருள் என்ன?",
+    studyHowWellDidYouKnow: "இதை நீங்கள் எவ்வளவு நன்றாக நினைவில் வைத்திருக்கிறீர்கள்?",
+    studyAnswer: "பதில்",
+    studyPronunciation: "உச்சரிப்பு:",
+    studyExample: "உதாரணம்:",
+    studyRatePrompt: "இதை நீங்கள் எவ்வளவு நன்றாக நினைவில் வைத்திருக்கிறீர்கள்?",
+    studyAgain: "மீண்டும்",
+    studyAgainDesc: "எனக்கு நினைவில் இல்லை.",
+    studyHard: "கடினம்",
+    studyHardDesc: "நினைவில் இருந்தது, ஆனால் கடினமாக இருந்தது.",
+    studyGood: "நன்று",
+    studyGoodDesc: "சரியாக நினைவில் இருந்தது.",
+    studyEasy: "எளிது",
+    studyEasyDesc: "மிக எளிதாக நினைவில் இருந்தது.",
+    studyWellDone: "அருமை!",
+    studyGreatWork: "சிறந்த வேலை!",
+    studySessionComplete: "அமர்வு முடிந்தது",
+    studyCardsReviewed: "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்",
+    studyAccuracy: "துல்லியம்",
+    studyStudyAgain: "மீண்டும் படிக்கவும்",
+    studyFinish: "முடிக்கவும்",
+    studyBackToDashboard: "டேஷ்போர்டுக்குத் திரும்பு",
+    studyPromptLabel: "வினா",
+    studyAnswerLabel: "விடை",
+    studyMastered: "தேர்ச்சி பெற்றது",
+    studyLearning: "கற்றல்",
+    studyNew: "புதியது",
 
-    // Deck Details
-    detailsManageCards: "அட்டைகளை நிர்வகிக்கவும்",
-    detailsAddCardHeader: "தொகுப்பில் ஃபிளாஷ்கார்டைச் சேர்க்கவும்",
-    detailsAddCardBtn: "+ தொகுப்பில் சேர்க்கவும்",
+    // Progress & Analytics
+    progressTitle: "முன்னேற்றம்",
+    progressSubtitle: "நீங்கள் என்ன கற்றுக்கொண்டீர்கள், எவ்வளவு முடித்துள்ளீர்கள், மற்றும் உங்கள் தற்போதைய கற்றல் செயல்பாடு ஆகியவற்றைக் கண்காணிக்கவும்.",
+    progressOverallTitle: (pct) => `ஒட்டுமொத்த கற்றல் முன்னேற்றம் — ${pct}%`,
+    progressOverallDesc: "தேர்ந்தெடுக்கப்பட்ட கற்றல் உள்ளடக்கத்தில் உங்கள் ஒட்டுமொத்த நிறைவு.",
+    progressLearned: "கற்றவை:",
+    progressMastered: "தேர்ச்சி பெற்றவை:",
+    progressNeedPractice: "பயிற்சி தேவை:",
+    progressDeckProgress: "தொகுப்பு முன்னேற்றம்",
+    progressRecentActivity: "சமீபத்திய செயல்பாடு",
+    progressDayStreak: "தொடர் நாட்கள்",
+    analyticsTitle: "பகுப்பாய்வு",
+    analyticsSubtitle: "உங்கள் கற்றல் செயல்பாடு மற்றும் செயல்திறன் ஒரே பார்வையில்",
+    analyticsCardsStudied: "படித்த அட்டைகள்",
+    analyticsStudyTime: "படிப்பு நேரம்",
+    analyticsAccuracy: "துல்லியம்",
+    analyticsStudyActivity: "படிப்புச் செயல்பாடு",
+    analyticsLast7Days: "கடந்த 7 நாட்கள் (திங்கள் - ஞாயிறு)",
+    analyticsRetention: "நினைவாற்றல் மதிப்பீடு",
+    analyticsDaily: "தினசரி",
+    analyticsWeekly: "வாராந்திர",
+    analyticsMonthly: "மாதாந்திர",
+    analyticsStreak: "படிப்புத் தொடர்ச்சி",
+    analyticsMilestones: "சாதனைகள் மற்றும் மைல்கற்கள்",
+    analyticsCompletion: "நிறைவு விகிதம்",
+
+    // Languages
+    languagesTitle: "எனது மொழிகள்",
+    languagesSubtitle: "உங்கள் மொழிக் கற்றல் பயணத்தை நிர்வகியுங்கள்.",
+    languagesCurrentLearning: "தற்போதைய கற்றல் மொழி",
+    languagesCurrentlyLearning: (lang) => `நீங்கள் தற்போது ${lang} கற்கிறீர்கள்`,
+    languagesAddLanguage: "மொழியைச் சேர்க்கவும்",
+    languagesContinue: "தொடரவும்",
+    languagesAllLanguages: "பிற கற்றல் மொழிகள்",
+    languagesNativeNotice: "தாய்மொழி (UI இடைமுகத்திற்கு)",
+
+    // Common
+    commonCancel: "ரத்து செய்",
+    commonSave: "சேமி",
+    commonDelete: "நீக்கு",
+    commonEdit: "திருத்து",
+    commonClose: "மூடு",
+    commonBack: "பின்செல்",
+    commonLoading: "ஏற்றுகிறது...",
+    commonRetry: "மீண்டும் முயற்சி செய்",
+    commonViewAll: "அனைத்தையும் காண்க",
+  },
+
+  ml: {
+    // Navbar & Header
+    navDashboard: "ഡാഷ്‌ബോർഡ്",
+    navDecks: "എന്റെ ഡെക്കുകൾ",
+    navStudy: "പഠിക്കുക",
+    navStudyActive: "സജീവം",
+    navProgress: "പുരോഗതി",
+    navAnalytics: "അനലിറ്റിക്സ്",
+    navLanguages: "ഭാഷകൾ",
+    navSettings: "ക്രമീകരണങ്ങൾ",
+    navLogout: "ലോഗ് ഔട്ട്",
+    navGreeting: (name) => `നമസ്കാരം, ${name}!`,
+    navLogin: "ലോഗിൻ",
+    navRegister: "രജിസ്റ്റർ ചെയ്യുക",
+    navSearchPlaceholder: "ഡെക്കുകൾ, ഭാഷകൾ തിരയുക...",
+    navKeepGoing: "തുടരുക,",
+    navProfile: "പ്രൊഫൈൽ",
+    navThemeDark: "ഡാർക്ക് തീം",
+    navThemeLight: "ലൈറ്റ് തീം",
+    navLearnerSpace: "പഠിതാവിന്റെ ഇടം",
+    navLearningBadge: "പഠിക്കുന്നത്:",
+    navUiLang: "യുഐ ഭാഷ",
+    navQuote: "“ഒരു പുതിയ ഭാഷ ഒരു പുതിയ ലോകമാണ്.”",
+
+    // Dashboard
+    dashWelcome: (name) => `നമസ്കാരം, ${name}!`,
+    dashSubtitle: "നിങ്ങളുടെ ഭാഷാ പഠന യാത്രയിലേക്ക് വീണ്ടും സ്വാഗതം.",
+    dashGreetingMorning: (name) => `ശുഭോദയം, ${name} ✨`,
+    dashGreetingAfternoon: (name) => `ശുഭദിനം, ${name} ✨`,
+    dashGreetingEvening: (name) => `ശുഭസായാഹ്നം, ${name} ✨`,
+    dashTotalDecks: "ആകെ ഡെക്കുകൾ",
+    dashTotalFlashcards: "ആകെ ഫ്ലാഷ് കാർഡുകൾ",
+    dashMasteredCards: "മാസ്റ്റർ ചെയ്ത കാർഡുകൾ",
+    dashDailyStreak: "പ്രതിദിന സ്ട്രീക്ക്",
+    dashRetentionScore: "റീട്ടെൻഷൻ സ്കോർ",
+    dashDueCount: "പുനരവലോകനത്തിന് ഉള്ളവ",
+    dashStartLearning: "പഠനം ആരംഭിക്കുക",
+    dashViewMyDecks: "എന്റെ ഡെക്കുകൾ കാണുക",
+    dashCreateDeck: "+ പുതിയ ഡെക്ക്",
+    dashLessonsInProgress: "പുരോഗതിയിലുള്ള പാഠങ്ങൾ",
+    dashLessonsComplete: "പൂർത്തിയായ പാഠങ്ങൾ",
+    dashLessonsUpcoming: "വരാനിരിക്കുന്ന പാഠങ്ങൾ",
+    dashStudyProgress: "നിങ്ങളുടെ പഠന പുരോഗതി",
+    dashContinueWhere: "നിർത്തിയിടത്തുനിന്ന് തുടരുക",
+    dashRecentDecks: "സമീപകാല ഡെക്കുകൾ",
+    dashViewAllDecks: "എല്ലാ ഡെക്കുകളും കാണുക →",
+    dashTracksManaged: "മാനേജ് ചെയ്യുന്ന ട്രാക്കുകൾ",
+    dashAvgAccuracy: "ശരാശരി കൃത്യത",
+    dashCardsStudied: "പഠിച്ച കാർഡുകൾ",
+    dashAccuracy: "കൃത്യത",
+    dashMastered: "മാസ്റ്റർ ചെയ്തവ",
+    dashDueForReview: "റിവ്യൂ ചെയ്യേണ്ടവ",
+    dashStreakDays: (n) => `${n} ദിവസങ്ങൾ`,
+
+    // Decks
+    decksTitle: "എന്റെ പഠന ഡെക്കുകൾ",
+    decksSubtitle: "നിങ്ങളുടെ ഭാഷാ പഠന ഡെക്കുകൾ നിർമ്മിക്കുക, കൈകാര്യം ചെയ്യുക, പഠിക്കുക.",
+    decksCreateBtn: "+ പുതിയ ഡെക്ക് നിർമ്മിക്കുക",
+    decksStudyNow: "ഇപ്പോൾ പഠിക്കുക",
+    decksManageCards: "കാർഡുകൾ കൈകാര്യം ചെയ്യുക",
+    decksEdit: "എഡിറ്റ്",
+    decksDelete: "ഇല്ലാതാക്കുക",
+    decksClone: "ക്ലോൺ ചെയ്യുക",
+    decksEmptyTitle: "ഇതുവരെ പഠന ഡെക്കുകൾ ഒന്നുമില്ല",
+    decksEmptyLead: "ഡെക്കുകൾ കണ്ടെത്താനായില്ല",
+    decksEmptyDesc: "പഠിക്കാൻ ഒരു ഡെക്ക് ഉണ്ടാക്കുക.",
+    decksCreateFirst: "നിങ്ങളുടെ ആദ്യ ഡെക്ക് ഉണ്ടാക്കുക",
+    decksLoading: "ഡെക്കുകൾ ലോഡ് ചെയ്യുന്നു...",
+    decksErrorTitle: "ഡെക്കുകൾ ലോഡുചെയ്യാനായില്ല",
+    decksRetry: "വീണ്ടും ശ്രമിക്കുക",
+    decksPublicBadge: "പബ്ലിക്",
+    decksPrivateBadge: "പ്രൈവറ്റ്",
+    decksCardCount: (n) => `${n} ${n === 1 ? "കാർഡ്" : "കാർഡുകൾ"}`,
+    decksLanguageTrackLabel: "ഭാഷാ ട്രാക്ക്",
+    decksLevelLabel: "ലെവൽ",
+    decksSearchPlaceholder: "ഡെക്കുകൾ തിരയുക...",
+    decksFilterAll: "എല്ലാ ലെവലുകളും",
+    decksFilterBeginner: "തുടക്കക്കാരൻ",
+    decksFilterIntermediate: "ഇന്റർമീഡിയറ്റ്",
+    decksFilterAdvanced: "അഡ്വാൻസ്ഡ്",
+
+    // Study Session / Flashcard Player
+    studySessionTitle: "പഠന സെഷൻ",
+    studyBackToDecks: "ഡെക്കുകളിലേക്ക് മടങ്ങുക",
+    studyExitReview: "പുറത്തുകടക്കുക",
+    studyFlipCard: "കാർഡ് മറിക്കുക",
+    studyShowAnswer: "ഉത്തരം കാണിക്കുക",
+    studyNext: "അടുത്തത്",
+    studyPrevious: "മുൻപത്തേത്",
+    studyCardProgress: (current, total) => `കാർഡ് ${current} / ${total}`,
+    studyWhatDoesThisMean: "ഇതിന്റെ അർത്ഥം എന്താണ്?",
+    studyHowWellDidYouKnow: "ഇത് നിങ്ങൾക്ക് എത്രത്തോളം ഓർമ്മയുണ്ടായിരുന്നു?",
+    studyAnswer: "ഉത്തരം",
+    studyPronunciation: "ഉച്ചാരണം:",
+    studyExample: "ഉദാഹരണം:",
+    studyRatePrompt: "ഇത് എത്ര നന്നായി ഓർക്കുന്നു?",
+    studyAgain: "വീണ്ടും",
+    studyAgainDesc: "ഓർമ്മയില്ലായിരുന്നു.",
+    studyHard: "പ്രയാസം",
+    studyHardDesc: "ഓർമ്മവന്നു, പക്ഷേ ബുദ്ധിമുട്ടായിരുന്നു.",
+    studyGood: "നല്ലത്",
+    studyGoodDesc: "ശരിയായി ഓർമ്മവന്നു.",
+    studyEasy: "എളുപ്പം",
+    studyEasyDesc: "വളരെ എളുപ്പത്തിൽ ഓർത്തു.",
+    studyWellDone: "അഭിനന്ദനങ്ങൾ!",
+    studyGreatWork: "മികച്ച പ്രവർത്തനം!",
+    studySessionComplete: "സെഷൻ പൂർത്തിയായി",
+    studyCardsReviewed: "പരിശോധിച്ച കാർഡുകൾ",
+    studyAccuracy: "കൃത്യത",
+    studyStudyAgain: "വീണ്ടും പഠിക്കുക",
+    studyFinish: "പൂർത്തിയാക്കുക",
+    studyBackToDashboard: "ഡാഷ്‌ബോർഡിലേക്ക് മടങ്ങുക",
+    studyPromptLabel: "ചോദ്യം",
+    studyAnswerLabel: "ഉത്തരം",
+    studyMastered: "മാസ്റ്റർ ചെയ്തവ",
+    studyLearning: "പഠിക്കുന്നത്",
+    studyNew: "പുതിയത്",
+
+    // Progress & Analytics
+    progressTitle: "പുരോഗതി",
+    progressSubtitle: "നിങ്ങൾ എന്താണ് പഠിച്ചത്, എത്രത്തോളം പൂർത്തിയാക്കി എന്ന് പരിശോധിക്കുക.",
+    progressOverallTitle: (pct) => `മൊത്തത്തിലുള്ള പഠന പുരോഗതി — ${pct}%`,
+    progressOverallDesc: "തിരഞ്ഞെടുത്ത പഠന ഉള്ളടക്കത്തിലെ നിങ്ങളുടെ മൊത്തത്തിലുള്ള പൂർത്തീകരണം.",
+    progressLearned: "പഠിച്ചവ:",
+    progressMastered: "മാസ്റ്റർ ചെയ്തവ:",
+    progressNeedPractice: "പരിശീലനം വേണം:",
+    progressDeckProgress: "ഡെക്ക് പുരോഗതി",
+    progressRecentActivity: "സമീപകാല പ്രവർത്തനം",
+    progressDayStreak: "തുടർച്ചയായ ദിവസങ്ങൾ",
+    analyticsTitle: "അനലിറ്റിക്സ്",
+    analyticsSubtitle: "നിങ്ങളുടെ പഠന പ്രവർത്തനവും പ്രകടനവും ഒറ്റനോട്ടത്തിൽ",
+    analyticsCardsStudied: "പഠിച്ച കാർഡുകൾ",
+    analyticsStudyTime: "പഠന സമയം",
+    analyticsAccuracy: "കൃത്യത",
+    analyticsStudyActivity: "പഠന പ്രവർത്തനം",
+    analyticsLast7Days: "കഴിഞ്ഞ 7 ദിവസങ്ങൾ (തിങ്കൾ - ഞായർ)",
+    analyticsRetention: "റീട്ടെൻഷൻ സ്കോർ",
+    analyticsDaily: "പ്രതിദിനം",
+    analyticsWeekly: "പ്രതിവാരം",
+    analyticsMonthly: "പ്രതിമാസം",
+    analyticsStreak: "സ്ട്രേക്ക്",
+    analyticsMilestones: "നേട്ടങ്ങളും നാഴികക്കല്ലുകളും",
+    analyticsCompletion: "പൂർത്തീകരണം",
+
+    // Languages
+    languagesTitle: "എന്റെ ഭാഷകൾ",
+    languagesSubtitle: "നിങ്ങൾ പഠിക്കുന്ന ഭാഷകൾ കൈകാര്യം ചെയ്യുക.",
+    languagesCurrentLearning: "നിലവിലെ പഠന ഭാഷ",
+    languagesCurrentlyLearning: (lang) => `നിങ്ങൾ ഇപ്പോൾ ${lang} പഠിക്കുന്നു`,
+    languagesAddLanguage: "ഭാഷ ചേർക്കുക",
+    languagesContinue: "തുടരുക",
+    languagesAllLanguages: "മറ്റ് പഠന ഭാഷകൾ",
+    languagesNativeNotice: "മാതൃഭാഷ (UI നിയന്ത്രിക്കുന്നു)",
+
+    // Common
+    commonCancel: "റദ്ദാക്കുക",
+    commonSave: "സംരക്ഷിക്കുക",
+    commonDelete: "ഇല്ലാതാക്കുക",
+    commonEdit: "എഡിറ്റ്",
+    commonClose: "അടയ്ക്കുക",
+    commonBack: "പിന്നിലേക്ക്",
+    commonLoading: "ലോഡുചെയ്യുന്നു...",
+    commonRetry: "വീണ്ടും ശ്രമിക്കുക",
+    commonViewAll: "എല്ലാം കാണുക",
+  },
+
+  hi: {
+    // Navbar & Header
+    navDashboard: "डैशबोर्ड",
+    navDecks: "मेरे डेक",
+    navStudy: "अध्ययन",
+    navStudyActive: "सक्रिय",
+    navProgress: "प्रगति",
+    navAnalytics: "विश्लेषण",
+    navLanguages: "भाषाएं",
+    navSettings: "सेटिंग्स",
+    navLogout: "लॉग आउट",
+    navGreeting: (name) => `नमस्ते, ${name}!`,
+    navLogin: "लॉग इन करें",
+    navRegister: "पंजीकरण करें",
+    navSearchPlaceholder: "डेक, भाषाएं या कुछ भी खोजें...",
+    navKeepGoing: "जारी रखें,",
+    navProfile: "प्रोफ़ाइल",
+    navThemeDark: "डार्क थीम",
+    navThemeLight: "लाइट थीम",
+    navLearnerSpace: "लर्नर स्पेस",
+    navLearningBadge: "सीख रहे हैं:",
+    navUiLang: "UI भाषा",
+    navQuote: "“एक नई भाषा एक नई दुनिया है।”",
+
+    // Dashboard
+    dashWelcome: (name) => `नमस्ते, ${name}!`,
+    dashSubtitle: "अपनी भाषा सीखने की यात्रा में आपका पुनः स्वागत है।",
+    dashGreetingMorning: (name) => `शुभ प्रभात, ${name} ✨`,
+    dashGreetingAfternoon: (name) => `शुभ दोपहर, ${name} ✨`,
+    dashGreetingEvening: (name) => `शुभ संध्या, ${name} ✨`,
+    dashTotalDecks: "कुल डेक",
+    dashTotalFlashcards: "कुल फ्लैशकार्ड",
+    dashMasteredCards: "महारत हासिल कार्ड",
+    dashDailyStreak: "दैनिक स्ट्रीक",
+    dashRetentionScore: "स्मरण स्कोर",
+    dashDueCount: "समीक्षा के लिए शेष",
+    dashStartLearning: "सीखना शुरू करें",
+    dashViewMyDecks: "मेरे डेक देखें",
+    dashCreateDeck: "+ नया डेक बनाएं",
+    dashLessonsInProgress: "प्रगति पर पाठ",
+    dashLessonsComplete: "पूर्ण पाठ",
+    dashLessonsUpcoming: "आगामी पाठ",
+    dashStudyProgress: "आपकी अध्ययन प्रगति",
+    dashContinueWhere: "जहां छोड़ा था वहीं से जारी रखें",
+    dashRecentDecks: "हाल के डेक",
+    dashViewAllDecks: "सभी डेक देखें →",
+    dashTracksManaged: "प्रबंधित ट्रैक",
+    dashAvgAccuracy: "औसत सटीकता",
+    dashCardsStudied: "अध्ययन किए गए कार्ड",
+    dashAccuracy: "सटीकता",
+    dashMastered: "महारत हासिल",
+    dashDueForReview: "समीक्षा हेतु",
+    dashStreakDays: (n) => `${n} दिन`,
+
+    // Decks
+    decksTitle: "मेरे अध्ययन डेक",
+    decksSubtitle: "अपने भाषा सीखने के डेक बनाएं, प्रबंधित करें और अध्ययन करें।",
+    decksCreateBtn: "+ नया डेक बनाएं",
+    decksStudyNow: "अभी अध्ययन करें",
+    decksManageCards: "कार्ड प्रबंधित करें",
+    decksEdit: "संपादित करें",
+    decksDelete: "हटाएं",
+    decksClone: "क्लोन",
+    decksEmptyTitle: "अभी कोई अध्ययन डेक नहीं है",
+    decksEmptyLead: "कोई डेक नहीं मिला",
+    decksEmptyDesc: "सीखना शुरू करने के लिए एक डेक बनाएं।",
+    decksCreateFirst: "अपना पहला डेक बनाएं",
+    decksLoading: "डेक लोड हो रहे हैं...",
+    decksErrorTitle: "डेक लोड करने में असमर्थ",
+    decksRetry: "पुनः प्रयास करें",
+    decksPublicBadge: "सार्वजनिक",
+    decksPrivateBadge: "निजी",
+    decksCardCount: (n) => `${n} कार्ड`,
+    decksLanguageTrackLabel: "भाषा ट्रैक",
+    decksLevelLabel: "स्तर",
+    decksSearchPlaceholder: "डेक खोजें...",
+    decksFilterAll: "सभी स्तर",
+    decksFilterBeginner: "शुरुआती",
+    decksFilterIntermediate: "मध्यम",
+    decksFilterAdvanced: "उन्नत",
+
+    // Study Session / Flashcard Player
+    studySessionTitle: "अध्ययन सत्र",
+    studyBackToDecks: "डेक पर वापस जाएं",
+    studyExitReview: "समीक्षा से बाहर निकलें",
+    studyFlipCard: "कार्ड पलटें",
+    studyShowAnswer: "उत्तर दिखाएं",
+    studyNext: "अगला",
+    studyPrevious: "पिछला",
+    studyCardProgress: (current, total) => `कार्ड ${current} / ${total}`,
+    studyWhatDoesThisMean: "इसका क्या अर्थ है?",
+    studyHowWellDidYouKnow: "आप इसे कितना अच्छी तरह जानते थे?",
+    studyAnswer: "उत्तर",
+    studyPronunciation: "उच्चारण:",
+    studyExample: "उदाहरण:",
+    studyRatePrompt: "आप इसे कितना अच्छी तरह जानते थे?",
+    studyAgain: "फिर से",
+    studyAgainDesc: "मुझे याद नहीं रहा।",
+    studyHard: "कठिन",
+    studyHardDesc: "याद था, लेकिन मुश्किल था।",
+    studyGood: "अच्छा",
+    studyGoodDesc: "सामान्य रूप से याद था।",
+    studyEasy: "आसान",
+    studyEasyDesc: "बहुत आसानी से याद आ गया।",
+    studyWellDone: "शाबाश!",
+    studyGreatWork: "शानदार काम!",
+    studySessionComplete: "सत्र पूर्ण",
+    studyCardsReviewed: "समीक्षा किए गए कार्ड",
+    studyAccuracy: "सटीकता",
+    studyStudyAgain: "फिर से अध्ययन करें",
+    studyFinish: "समाप्त करें",
+    studyBackToDashboard: "डैशबोर्ड पर वापस जाएं",
+    studyPromptLabel: "प्रश्न",
+    studyAnswerLabel: "उत्तर",
+    studyMastered: "महारत हासिल",
+    studyLearning: "सीख रहे हैं",
+    studyNew: "नया",
+
+    // Progress & Analytics
+    progressTitle: "प्रगति",
+    progressSubtitle: "आपने क्या सीखा, कितना पूरा किया और अपनी सीखने की गतिविधि को ट्रैक करें।",
+    progressOverallTitle: (pct) => `समग्र शिक्षण प्रगति — ${pct}%`,
+    progressOverallDesc: "चयनित शिक्षण सामग्री में आपका समग्र समापन।",
+    progressLearned: "सीखा:",
+    progressMastered: "महारत हासिल:",
+    progressNeedPractice: "अभ्यास की आवश्यकता:",
+    progressDeckProgress: "डेक प्रगति",
+    progressRecentActivity: "हाल की गतिविधि",
+    progressDayStreak: "दिनों की स्ट्रीक",
+    analyticsTitle: "विश्लेषण",
+    analyticsSubtitle: "आपकी सीखने की गतिविधि और प्रदर्शन एक नज़र में",
+    analyticsCardsStudied: "अध्ययन किए गए कार्ड",
+    analyticsStudyTime: "अध्ययन समय",
+    analyticsAccuracy: "सटीकता",
+    analyticsStudyActivity: "अध्ययन गतिविधि",
+    analyticsLast7Days: "पिछले 7 दिन (सोम - रवि)",
+    analyticsRetention: "स्मरण स्कोर",
+    analyticsDaily: "दैनिक",
+    analyticsWeekly: "साप्ताहिक",
+    analyticsMonthly: "मासिक",
+    analyticsStreak: "स्ट्रीक",
+    analyticsMilestones: "उपलब्धियां और मील के पत्थर",
+    analyticsCompletion: "पूर्णता",
+
+    // Languages
+    languagesTitle: "मेरी भाषाएं",
+    languagesSubtitle: "जिन भाषाओं को आप सीख रहे हैं उन्हें प्रबंधित करें और अपनी सीखने की यात्रा जारी रखें।",
+    languagesCurrentLearning: "वर्तमान सीखने की भाषा",
+    languagesCurrentlyLearning: (lang) => `आप वर्तमान में ${lang} सीख रहे हैं`,
+    languagesAddLanguage: "भाषा जोड़ें",
+    languagesContinue: "जारी रखें",
+    languagesAllLanguages: "अन्य सीखने की भाषाएं",
+    languagesNativeNotice: "मातृभाषा (UI नियंत्रण)",
+
+    // Common
+    commonCancel: "रद्द करें",
+    commonSave: "सहेजें",
+    commonDelete: "हटाएं",
+    commonEdit: "संपादित करें",
+    commonClose: "बंद करें",
+    commonBack: "वापस",
+    commonLoading: "लोड हो रहा है...",
+    commonRetry: "पुनः प्रयास करें",
+    commonViewAll: "सभी देखें",
   },
 };
 
+/**
+ * Creates a translator function that supports both:
+ * - t.key
+ * - t("key", fallback)
+ * - automatic English fallback if key missing in target language
+ */
+export function createTranslator(langCode) {
+  const code = normalizeLangCode(langCode);
+  const dict = translations[code] || translations.en;
+  const fallbackDict = translations.en;
+
+  const fn = (key, fallback) => {
+    if (!key) return "";
+    const val = dict[key] !== undefined ? dict[key] : fallbackDict[key];
+    if (val !== undefined) return val;
+    return fallback !== undefined ? fallback : key;
+  };
+
+  return new Proxy(fn, {
+    get(target, prop) {
+      if (typeof prop !== "string") return undefined;
+      if (prop in target) return target[prop];
+      const val = dict[prop] !== undefined ? dict[prop] : fallbackDict[prop];
+      return val !== undefined ? val : "";
+    },
+  });
+}
+
+/**
+ * React hook for localization across all Learner components.
+ */
 export function useLanguage() {
   const reduxUser = useSelector((state) => state.auth?.user);
 
-  const detectLanguage = () => {
-    if (reduxUser?.nativeLanguage) {
-      return reduxUser.nativeLanguage;
+  const [currentCode, setCurrentCode] = useState(() => {
+    return getStoredUiLanguage();
+  });
+
+  useEffect(() => {
+    if (!localStorage.getItem("langloop_ui_language")) {
+      const detected = getStoredUiLanguage();
+      setCurrentCode(detected);
     }
-    const explicit = localStorage.getItem("langloop_native_language");
-    if (explicit) return explicit;
-
-    try {
-      const stored = localStorage.getItem("user");
-      if (stored) {
-        const u = JSON.parse(stored);
-        if (u?.nativeLanguage) return u.nativeLanguage;
-      }
-    } catch (e) {}
-
-    return "English";
-  };
-
-  const [currentLang, setCurrentLang] = useState(detectLanguage);
-
-  useEffect(() => {
-    setCurrentLang(detectLanguage());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduxUser]);
 
   useEffect(() => {
-    const handleLangChange = () => {
-      setCurrentLang(detectLanguage());
+    const handleUiChange = (event) => {
+      const detail = event?.detail;
+      const code = typeof detail === "object" ? detail?.code : detail;
+      setCurrentCode(normalizeLangCode(code || getStoredUiLanguage()));
     };
-    window.addEventListener("langloop_language_change", handleLangChange);
-    window.addEventListener("storage", handleLangChange);
+
+    window.addEventListener("langloop_ui_lang_change", handleUiChange);
+    window.addEventListener("langloop_language_change", handleUiChange);
+    window.addEventListener("storage", handleUiChange);
+
     return () => {
-      window.removeEventListener("langloop_language_change", handleLangChange);
-      window.removeEventListener("storage", handleLangChange);
+      window.removeEventListener("langloop_ui_lang_change", handleUiChange);
+      window.removeEventListener("langloop_language_change", handleUiChange);
+      window.removeEventListener("storage", handleUiChange);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduxUser]);
+  }, []);
 
-  const isTamil = isTamilLanguage(currentLang);
-  const langKey = isTamil ? "ta" : "en";
-  const t = translations[langKey] || translations.en;
+  const langObj = getLanguageObject(currentCode);
+  const t = createTranslator(currentCode);
 
-  const setNativeLanguage = (newLang) => {
-    setStoredNativeLanguage(newLang);
-    setCurrentLang(newLang);
-  };
+  const setUiLanguage = useCallback((codeOrName) => {
+    const code = normalizeLangCode(codeOrName);
+    setStoredUiLanguage(code);
+    setCurrentCode(code);
+  }, []);
+
+  const setNativeLanguage = useCallback(
+    (lang) => {
+      setUiLanguage(lang);
+    },
+    [setUiLanguage]
+  );
 
   return {
-    language: currentLang,
-    isTamil,
+    language: langObj.name,
+    languageCode: currentCode,
+    uiLanguage: currentCode,
+    languageName: langObj.name,
+    nativeName: langObj.nativeName,
+    flag: langObj.flag,
+    isTamil: currentCode === "ta",
+    isEnglish: currentCode === "en",
+    isMalayalam: currentCode === "ml",
+    isHindi: currentCode === "hi",
     t,
+    setUiLanguage,
     setNativeLanguage,
+    setLanguage: setUiLanguage,
+    supportedLanguages: SUPPORTED_LANGUAGES,
+    learningLanguage: getStoredLearningLanguage(),
   };
 }
+
+export default useLanguage;
