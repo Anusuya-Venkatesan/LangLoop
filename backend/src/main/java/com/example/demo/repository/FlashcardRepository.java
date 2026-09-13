@@ -26,7 +26,9 @@ public interface FlashcardRepository extends JpaRepository<Flashcard, Long> {
 
     List<Flashcard> findByStatus(String status);
 
-    List<Flashcard> findByDeckId(Long deckId);
+    @Query("SELECT f FROM Flashcard f WHERE f.deck.id = :deckId")
+    List<Flashcard> findByDeckId(@Param("deckId") Long deckId);
 
-    List<Flashcard> findByDeckIdAndStatus(Long deckId, String status);
+    @Query("SELECT f FROM Flashcard f WHERE f.deck.id = :deckId AND f.status = :status")
+    List<Flashcard> findByDeckIdAndStatus(@Param("deckId") Long deckId, @Param("status") String status);
 }
