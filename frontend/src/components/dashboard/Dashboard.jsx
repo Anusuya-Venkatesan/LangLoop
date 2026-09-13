@@ -590,7 +590,7 @@ function LearnerDashboard() {
               <span className="stat-trend-pill trend-positive">↑ 12%</span>
             </div>
             <div className="stat-card-details">
-              <span className="stat-card-label">Cards Studied</span>
+              <span className="stat-card-label">{t.dashCardsStudied || "Cards Studied"}</span>
               <strong className="stat-card-number">{animatedStats.cardsStudied || stats.cardsStudied || 250}</strong>
               <p className="stat-card-subtext">Keep the momentum!</p>
             </div>
@@ -612,7 +612,7 @@ function LearnerDashboard() {
               <span className="stat-trend-pill trend-positive">↑ 6%</span>
             </div>
             <div className="stat-card-details">
-              <span className="stat-card-label">Accuracy</span>
+              <span className="stat-card-label">{t.dashAccuracy || "Accuracy"}</span>
               <strong className="stat-card-number">{animatedStats.accuracyRate || stats.accuracyRate || 84}%</strong>
               <p className="stat-card-subtext">You're improving!</p>
             </div>
@@ -804,11 +804,9 @@ function LearnerDashboard() {
         <section className="glass-panel my-decks-glass-panel" id="my-decks-section">
           <div className="glass-panel-header my-decks-header-top">
             <div>
-              <h2 className="panel-title my-decks-title">{t.dashMyDecks || "My Decks"}</h2>
+              <h2 className="panel-title my-decks-title">{t.decksTitle || "My Decks"}</h2>
               <p className="panel-subtitle my-decks-subtitle">
-                {isTamil
-                  ? "உங்கள் மொழி கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் திறன்களை மேம்படுத்துங்கள்."
-                  : "Continue your language learning journey and improve your skills every day."}
+                {t.decksSubtitle || "Continue your language learning journey and improve your skills every day."}
               </p>
               <div className="my-decks-accent-bar" />
             </div>
@@ -818,7 +816,7 @@ function LearnerDashboard() {
               className="view-all-decks-link"
               onClick={handleViewDecks}
             >
-              {t.dashViewAll || "View All →"}
+              {t.dashViewAllDecks || "View All →"}
             </button>
           </div>
 
@@ -863,12 +861,10 @@ function LearnerDashboard() {
                 </svg>
               </div>
               <h3 className="empty-state-title">
-                {isTamil ? "டெக்குகள் எதுவும் கிடைக்கவில்லை" : "No decks available yet"}
+                {t.decksEmptyLead || "No decks available yet"}
               </h3>
               <p className="empty-state-text">
-                {isTamil
-                  ? "உங்கள் கற்றல் டெக்குகள் கிடைக்கும்போது இங்கே தோன்றும்."
-                  : "Your learning decks will appear here when they are available."}
+                {t.decksEmptyDesc || "Your learning decks will appear here when they are available."}
               </p>
             </div>
           ) : (
@@ -879,7 +875,7 @@ function LearnerDashboard() {
                   deck.language?.languageName ||
                   deck.language?.name ||
                   deck.languageName ||
-                  (isTamil ? "English" : "English");
+                  "English";
                 const level =
                   deck.language?.proficiencyLevel ||
                   deck.difficultyLevel ||
@@ -899,29 +895,29 @@ function LearnerDashboard() {
                         </svg>
                       </div>
                       <span className="deck-public-pill">
-                        {deck.isPublic !== false ? (isTamil ? "பொது" : "Public") : (isTamil ? "தனிப்பட்டது" : "Private")}
+                        {deck.isPublic !== false ? (t.decksPublicBadge || "Public") : (t.decksPrivateBadge || "Private")}
                       </span>
                     </div>
 
                     {/* Deck Title */}
-                    <h3 className="deck-card-title">{deck.title || (isTamil ? "பெயரிடப்படாத டெக்" : "Untitled Deck")}</h3>
+                    <h3 className="deck-card-title">{deck.title || "Untitled Deck"}</h3>
 
                     {/* Description */}
                     <p className="deck-card-description" title={deck.description}>
-                      {deck.description || (isTamil ? "அன்றாட சொற்களஞ்சியத்தைக் கற்கவும்." : "Learn everyday English vocabulary and phrases.")}
+                      {deck.description || "Learn everyday vocabulary and phrases."}
                     </p>
 
                     {/* Badges: Language + Level */}
                     <div className="deck-badges-row">
                       <span className="deck-premium-badge">{langName}</span>
-                      <span className="deck-premium-badge">{formatDifficulty(level, isTamil)}</span>
+                      <span className="deck-premium-badge">{formatDifficulty(level, languageCode)}</span>
                     </div>
 
                     {/* Progress: Only if real progress exists */}
                     {deckStats.hasProgress && deckStats.progressPct > 0 ? (
                       <div className="deck-premium-progress-block">
                         <div className="deck-progress-header-row">
-                          <span className="deck-progress-label-text">Progress</span>
+                          <span className="deck-progress-label-text">{t.progressTitle || "Progress"}</span>
                           <span className="deck-progress-pct-text">{deckStats.progressPct}%</span>
                         </div>
                         <div className="deck-premium-progress-track">
@@ -941,7 +937,7 @@ function LearnerDashboard() {
                           <line x1="3" y1="9" x2="21" y2="9" />
                           <line x1="9" y1="21" x2="9" y2="9" />
                         </svg>
-                        {deckStats.totalCards} Cards
+                        {deckStats.totalCards} {t.decksCardCount ? t.decksCardCount(deckStats.totalCards) : "Cards"}
                       </span>
 
                       <button
@@ -951,7 +947,7 @@ function LearnerDashboard() {
                         aria-label="Continue Learning"
                       >
                         <span>
-                          {isTamil ? "கற்றலைத் தொடர்க" : "Continue Learning"}
+                          {t.dashStartLearning || "Continue Learning"}
                         </span>
                         <span className="deck-btn-arrow" aria-hidden="true">→</span>
                       </button>
@@ -962,6 +958,7 @@ function LearnerDashboard() {
             </div>
           )}
         </section>
+
 
 
 
