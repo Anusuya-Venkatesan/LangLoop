@@ -13,7 +13,7 @@ import "./MyDecks.css";
 function LearnerDashboard() {
   const navigate = useNavigate();
   const reduxUser = useSelector((state) => state.auth?.user);
-  const { isTamil, t } = useLanguage();
+  const { isTamil, t, languageCode } = useLanguage();
 
   let storedUserRole = "";
   let storedUsername = "";
@@ -281,12 +281,15 @@ function LearnerDashboard() {
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) {
-      return isTamil ? `இனிய காலை வணக்கம், ${username} ✨` : `Good morning, ${username} ✨`;
+      if (typeof t.dashGreetingMorning === "function") return t.dashGreetingMorning(username);
+      return `Good morning, ${username} ✨`;
     }
     if (hour < 17) {
-      return isTamil ? `இனிய மதிய வணக்கம், ${username} ✨` : `Good afternoon, ${username} ✨`;
+      if (typeof t.dashGreetingAfternoon === "function") return t.dashGreetingAfternoon(username);
+      return `Good afternoon, ${username} ✨`;
     }
-    return isTamil ? `இனிய மாலை வணக்கம், ${username} ✨` : `Good evening, ${username} ✨`;
+    if (typeof t.dashGreetingEvening === "function") return t.dashGreetingEvening(username);
+    return `Good evening, ${username} ✨`;
   };
 
   // 7-day study chart data from real user sessions with dates

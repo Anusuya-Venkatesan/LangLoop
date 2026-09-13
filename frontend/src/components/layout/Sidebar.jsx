@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useLanguage } from "../../utils/translations";
 import "./Sidebar.css";
 
 // Navigation configurations strictly adhering to prompt specifications
@@ -248,8 +249,30 @@ export default function Sidebar({
     navigate("/login");
   };
 
-  // Nav Items based on role
-  const navItems = NAV_CONFIGS[normalizedRole] || NAV_CONFIGS.LEARNER;
+  // UI Localization
+  const { t } = useLanguage();
+
+  // Nav Items based on role (dynamically localized for LEARNER)
+  const navItems = useMemo(() => {
+    const baseItems = NAV_CONFIGS[normalizedRole] || NAV_CONFIGS.LEARNER;
+    if (normalizedRole !== "LEARNER") return baseItems;
+
+    return baseItems.map((item) => {
+      let label = item.label;
+      let badge = item.badge;
+      if (item.id === "dashboard") label = t.navDashboard || item.label;
+      if (item.id === "decks") label = t.navDecks || item.label;
+      if (item.id === "study") {
+        label = t.navStudy || item.label;
+        badge = t.navStudyActive || item.badge;
+      }
+      if (item.id === "progress") label = t.navProgress || item.label;
+      if (item.id === "analytics") label = t.navAnalytics || item.label;
+      if (item.id === "languages") label = t.navLanguages || item.label;
+      if (item.id === "settings") label = t.navSettings || item.label;
+      return { ...item, label, badge };
+    });
+  }, [normalizedRole, t]);
 
   // Active status check
   const checkIsActive = (item) => {
@@ -528,7 +551,7 @@ export default function Sidebar({
                 ? "ADMIN CONSOLE"
                 : normalizedRole === "LINGUIST"
                 ? "LINGUIST PORTAL"
-                : "LEARNER SPACE"}
+                : (t.navLearnerSpace || "LEARNER SPACE")}
             </span>
           </div>
           <span className="sidebar-role-tag">PRO</span>
@@ -598,7 +621,7 @@ export default function Sidebar({
               ? "“A more connected world through language.”"
               : normalizedRole === "LINGUIST"
               ? "“Languages build bridges, not borders.”"
-              : "“A new language is a new world.”"}
+              : (t.navQuote || "“A new language is a new world.”")}
           </p>
         </div>
 
@@ -611,7 +634,7 @@ export default function Sidebar({
             <div className="sidebar-theme-card">
               <span className="sidebar-theme-label theme-switch-indicator">
                 <span className="sidebar-theme-icon">{theme === "dark" ? "🌙" : "☀️"}</span>
-                <span>{theme === "dark" ? "Dark Theme" : "Light Theme"}</span>
+                <span>{theme === "dark" ? (t.navThemeDark || "Dark Theme") : (t.navThemeLight || "Light Theme")}</span>
               </span>
               <button
                 type="button"
@@ -645,8 +668,8 @@ export default function Sidebar({
               type="button"
               className="sidebar-logout-btn admin-logout-mini-btn"
               onClick={handleLogout}
-              title="Logout"
-              aria-label="Logout"
+              title={t.navLogout || "Logout"}
+              aria-label={t.navLogout || "Logout"}
             >
               <svg
                 width="16"
