@@ -658,7 +658,7 @@ export default function ProgressPage() {
                           <div className="deck-completion-text-row">
                             <span className="deck-completion-text">
                               {deck.completedCards} / {deck.totalCards}{" "}
-                              {isTamil ? "பாடங்கள் முடிந்தது" : "lessons completed"}
+                              {t.dashLessonsComplete || "lessons completed"}
                             </span>
                           </div>
                         </div>
@@ -678,12 +678,10 @@ export default function ProgressPage() {
               <div className="progress-glass-panel learning-stats-subpanel">
                 <div className="progress-section-subhead">
                   <h3 className="section-subhead-title">
-                    {isTamil ? "கற்றல் புள்ளிவிவரங்கள்" : "Learning Stats"}
+                    {t.analyticsTitle || "Learning Stats"}
                   </h3>
                   <p className="section-subhead-desc">
-                    {isTamil
-                      ? "உங்கள் சொல்லகராதி தேர்ச்சியின் உண்மையான புள்ளிவிவரங்கள்."
-                      : "Key mastery metrics from your active spaced repetition study data."}
+                    {t.analyticsSubtitle || "Key mastery metrics from your active spaced repetition study data."}
                   </p>
                 </div>
 
@@ -691,52 +689,44 @@ export default function ProgressPage() {
                   {/* Total Cards */}
                   <div className="progress-stat-card stat-total">
                     <span className="stat-card-label">
-                      {isTamil ? "மொத்த அட்டைகள்" : "Total Cards"}
+                      {t.dashTotalFlashcards || "Total Cards"}
                     </span>
                     <h4 className="stat-card-number">{totalCards}</h4>
                     <p className="stat-card-description">
-                      {isTamil
-                        ? "உங்கள் கற்றல் உள்ளடக்கத்தில் உள்ள மொத்த அட்டைகள்"
-                        : "Total cards available in your learning content"}
+                      {t.dashTotalFlashcards || "Total cards available in your learning content"}
                     </p>
                   </div>
 
                   {/* Learned */}
                   <div className="progress-stat-card stat-learned">
                     <span className="stat-card-label">
-                      {isTamil ? "கற்றவை" : "Learned"}
+                      {t.progressLearned || "Learned"}
                     </span>
                     <h4 className="stat-card-number">{learnedCards}</h4>
                     <p className="stat-card-description">
-                      {isTamil
-                        ? "நீங்கள் தீவிரமாகப் பயிற்சி செய்த அட்டைகள்"
-                        : "Cards you have actively practiced"}
+                      {t.progressLearned || "Cards you have actively practiced"}
                     </p>
                   </div>
 
                   {/* Mastered */}
                   <div className="progress-stat-card stat-mastered">
                     <span className="stat-card-label">
-                      {isTamil ? "தேர்ச்சி பெற்றவை" : "Mastered"}
+                      {t.dashMastered || "Mastered"}
                     </span>
                     <h4 className="stat-card-number">{masteredCards}</h4>
                     <p className="stat-card-description">
-                      {isTamil
-                        ? "எஸ்ஆர்எஸ் படி தேர்ச்சி பெற்ற அட்டைகள்"
-                        : "Cards that reached mastery according to SRS"}
+                      {t.dashMasteredCards || "Cards that reached mastery according to SRS"}
                     </p>
                   </div>
 
                   {/* Need Practice */}
                   <div className="progress-stat-card stat-practice">
                     <span className="stat-card-label">
-                      {isTamil ? "பயிற்சி தேவை" : "Need Practice"}
+                      {t.progressNeedPractice || "Need Practice"}
                     </span>
                     <h4 className="stat-card-number">{needPracticeCards}</h4>
                     <p className="stat-card-description">
-                      {isTamil
-                        ? "கூடுதல் பயிற்சி/மதிப்பாய்வு தேவைப்படும் அட்டைகள்"
-                        : "Cards that need more practice/review"}
+                      {t.dashDueForReview || "Cards that need more practice/review"}
                     </p>
                   </div>
                 </div>
@@ -753,12 +743,10 @@ export default function ProgressPage() {
                 <div className="weekly-activity-header">
                   <div className="weekly-title-wrap">
                     <h3 className="activity-panel-title">
-                      {isTamil ? "படிப்பு செயல்பாடு — கடந்த 7 நாட்கள்" : "Study Activity — Last 7 Days"}
+                      {t.analyticsStudyActivity || "Study Activity"} — {t.analyticsLast7Days || "Last 7 Days (Mon - Sun)"}
                     </h3>
                     <p className="activity-panel-subtitle">
-                      {isTamil
-                        ? "தினசரி ஆய்வு அமர்வுகளின் அடிப்படையில் அட்டைகள் மதிப்பாய்வு."
-                        : "Daily flashcard reviews based on your real study session data."}
+                      {t.analyticsSubtitle || "Daily flashcard reviews based on your real study session data."}
                     </p>
                   </div>
                 </div>
@@ -800,14 +788,14 @@ export default function ProgressPage() {
                   {/* Activity Summary Row */}
                   <div className="weekly-footer-summary">
                     <span>
-                      {isTamil ? "இந்த வாரம் பயிற்சி:" : "Reviewed this week:"}{" "}
-                      <strong>{weekTotalCards} {isTamil ? "அட்டைகள்" : "cards"}</strong>
+                      {t.analyticsCardsStudied || "Reviewed this week:"}{" "}
+                      <strong>{weekTotalCards} {t.decksCardCount ? t.decksCardCount(weekTotalCards) : "cards"}</strong>
                     </span>
                     <span>
-                      {isTamil ? "இன்று:" : "Today:"}{" "}
+                      {t.dashDueCount || "Today:"}{" "}
                       <strong>
                         {todayCards}{" "}
-                        {isTamil ? "அட்டைகள்" : "cards"}
+                        {t.decksCardCount ? t.decksCardCount(todayCards) : "cards"}
                       </strong>
                     </span>
                   </div>
@@ -819,21 +807,17 @@ export default function ProgressPage() {
                     </div>
                     <div className="streak-content-col">
                       <h4 className="streak-number-heading">
-                        {currentStreak} {isTamil ? "நாள் தொடர்ச்சி" : "Day Streak"}
+                        {currentStreak} {t.dashDailyStreak || "Day Streak"}
                       </h4>
                       <p className="streak-sub-text">
                         {currentStreak > 0
-                          ? isTamil
-                            ? "தொடர்ந்து செல்லுங்கள் — நீங்கள் ஒரு சிறந்த பழக்கத்தை உருவாக்குகிறீர்கள்."
-                            : "Keep going — you're building a great habit."
-                          : isTamil
-                          ? "உங்கள் தினசரி பழக்கத் தொடர்ச்சியைத் தொடங்க இன்று படிக்கவும்."
+                          ? "Keep going — you're building a great habit."
                           : "Start studying today to begin your streak."}
                       </p>
                     </div>
                     {currentStreak > 0 && (
                       <span className="streak-verified-pill">
-                        ✓ {isTamil ? "செயலில் உள்ளது" : "Active Streak"}
+                        ✓ {t.navStudyActive || "Active Streak"}
                       </span>
                     )}
                   </div>
@@ -851,12 +835,10 @@ export default function ProgressPage() {
                 <div className="achievements-header">
                   <div>
                     <h3 className="achievements-title">
-                      {isTamil ? "சாதனைகள்" : "Achievements"}
+                      {t.analyticsMilestones || "Achievements"}
                     </h3>
                     <p className="achievements-subtitle">
-                      {isTamil
-                        ? "உங்கள் கற்றல் மைல்கற்கள் மற்றும் சாதனைகள்."
-                        : "Milestones unlocked through consistent study and high performance."}
+                      {t.progressSubtitle || "Milestones unlocked through consistent study and high performance."}
                     </p>
                   </div>
                 </div>
