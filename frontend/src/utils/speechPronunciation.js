@@ -249,6 +249,244 @@ export const resolveLearningLanguage = ({
 };
 
 /**
+ * Detects the dominant writing script of a given text.
+ * Prioritizes Indic and other non-Latin scripts so that strings with
+ * transliterations or annotations (e.g. "नमस्ते (Namaste)") are correctly
+ * recognized as the primary script (Devanagari).
+ */
+export const detectScript = (text) => {
+  if (!text || typeof text !== "string") return null;
+
+  let devanagariCount = 0;
+  let tamilCount = 0;
+  let malayalamCount = 0;
+  let teluguCount = 0;
+  let kannadaCount = 0;
+  let bengaliCount = 0;
+  let gujaratiCount = 0;
+  let arabicCount = 0;
+  let cyrillicCount = 0;
+  let japaneseCount = 0;
+  let koreanCount = 0;
+  let chineseCount = 0;
+  let latinCount = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    const cp = text.codePointAt(i);
+    if (cp > 0xffff) {
+      i++;
+    }
+
+    // Devanagari (Hindi, Marathi, Sanskrit, Nepali)
+    if ((cp >= 0x0900 && cp <= 0x097f) || (cp >= 0xa8e0 && cp <= 0xa8ff)) {
+      devanagariCount++;
+    }
+    // Tamil
+    else if (cp >= 0x0b80 && cp <= 0x0bff) {
+      tamilCount++;
+    }
+    // Malayalam
+    else if (cp >= 0x0d00 && cp <= 0x0d7f) {
+      malayalamCount++;
+    }
+    // Telugu
+    else if (cp >= 0x0c00 && cp <= 0x0c7f) {
+      teluguCount++;
+    }
+    // Kannada
+    else if (cp >= 0x0c80 && cp <= 0x0cff) {
+      kannadaCount++;
+    }
+    // Bengali / Assamese
+    else if (cp >= 0x0980 && cp <= 0x09ff) {
+      bengaliCount++;
+    }
+    // Gujarati
+    else if (cp >= 0x0a80 && cp <= 0x0aff) {
+      gujaratiCount++;
+    }
+    // Arabic
+    else if (
+      (cp >= 0x0600 && cp <= 0x06ff) ||
+      (cp >= 0x0750 && cp <= 0x077f) ||
+      (cp >= 0x08a0 && cp <= 0x08ff)
+    ) {
+      arabicCount++;
+    }
+    // Cyrillic (Russian, etc.)
+    else if ((cp >= 0x0400 && cp <= 0x04ff) || (cp >= 0x0500 && cp <= 0x052f)) {
+      cyrillicCount++;
+    }
+    // Japanese Kana (Hiragana & Katakana)
+    else if ((cp >= 0x3040 && cp <= 0x309f) || (cp >= 0x30a0 && cp <= 0x30ff)) {
+      japaneseCount++;
+    }
+    // Korean Hangul
+    else if (
+      (cp >= 0xac00 && cp <= 0xd7af) ||
+      (cp >= 0x1100 && cp <= 0x11ff) ||
+      (cp >= 0x3130 && cp <= 0x318f)
+    ) {
+      koreanCount++;
+    }
+    // Chinese Han / CJK Ideographs
+    else if (cp >= 0x4e00 && cp <= 0x9fff) {
+      chineseCount++;
+    }
+    // Latin letters
+    else if (
+      (cp >= 0x0041 && cp <= 0x005a) ||
+      (cp >= 0x0061 && cp <= 0x007a) ||
+      (cp >= 0x00c0 && cp <= 0x024f)
+    ) {
+      latinCount++;
+    }
+  }
+
+  const nonLatin = [
+    { script: "devanagari", count: devanagariCount },
+    { script: "tamil", count: tamilCount },
+    { script: "malayalam", count: malayalamCount },
+    { script: "telugu", count: teluguCount },
+    { script: "kannada", count: kannadaCount },
+    { script: "bengali", count: bengaliCount },
+    { script: "gujarati", count: gujaratiCount },
+    { script: "arabic", count: arabicCount },
+    { script: "cyrillic", count: cyrillicCount },
+    { script: "japanese", count: japaneseCount },
+    { script: "korean", count: koreanCount },
+    { script: "chinese", count: chineseCount },
+  ].filter((item) => item.count > 0);
+
+  if (nonLatin.length > 0) {
+    nonLatin.sort((a, b) => b.count - a.count);
+    return nonLatin[0].script;
+  }
+
+  if (latinCount > 0) {
+    return "latin";
+  }
+
+  return null;
+};
+
+/**
+ * Resolves language details for speech synthesis based on:
+ * 1. Content writing script (Devanagari -> Hindi/Marathi, Tamil -> Tamil, Malayalam -> Malayalam, etc.)
+ * 2. Deck / Card LanguageTrack metadata
+ * 3. Content role (front/question vs back/answer vs example)
+ * 4. Learner's active learning language
+ *
+ * Ensures learning language is spoken with learning voice, and translations are spoken with translation voice.
+ * Completely immune to UI language tampering.
+ */
+export const resolveContentLanguage = ({
+  text = "",
+  role = "front",
+  card = null,
+  deck = null,
+  trackInfo = null,
+  currentLearningLanguage = "",
+  userNativeLanguage = "",
+} = {}) => {
+  const script = detectScript(text);
+
+  if (script === "devanagari") {
+    // Check if deck is explicitly Marathi
+    const deckTrack = deck?.language || deck?.languageTrack;
+    const deckIso = (deckTrack?.isoCode || "").toLowerCase();
+    const deckName = (deckTrack?.languageName || deckTrack?.name || "").toLowerCase();
+    if (deckIso === "mr" || deckName.includes("marathi")) {
+      return getLanguageDetails("mr", "Marathi");
+    }
+    return getLanguageDetails("hi", "Hindi");
+  }
+
+  if (script === "tamil") {
+    return getLanguageDetails("ta", "Tamil");
+  }
+
+  if (script === "malayalam") {
+    return getLanguageDetails("ml", "Malayalam");
+  }
+
+  if (script === "telugu") {
+    return getLanguageDetails("te", "Telugu");
+  }
+
+  if (script === "kannada") {
+    return getLanguageDetails("kn", "Kannada");
+  }
+
+  if (script === "bengali") {
+    return getLanguageDetails("bn", "Bengali");
+  }
+
+  if (script === "gujarati") {
+    return getLanguageDetails("gu", "Gujarati");
+  }
+
+  if (script === "arabic") {
+    return getLanguageDetails("ar", "Arabic");
+  }
+
+  if (script === "cyrillic") {
+    return getLanguageDetails("ru", "Russian");
+  }
+
+  if (script === "japanese") {
+    return getLanguageDetails("ja", "Japanese");
+  }
+
+  if (script === "korean") {
+    return getLanguageDetails("ko", "Korean");
+  }
+
+  if (script === "chinese") {
+    return getLanguageDetails("zh", "Chinese");
+  }
+
+  if (script === "latin") {
+    const targetLang = resolveLearningLanguage({
+      card,
+      deck,
+      trackInfo,
+      currentLearningLanguage,
+    });
+    const targetIso = (targetLang?.isoCode || "en").toLowerCase();
+
+    // If deck target is an Indic/non-Latin language, Latin text is in English (e.g. "Hello")
+    const nonLatinIsos = ["hi", "ta", "ml", "te", "kn", "bn", "mr", "gu", "ar", "ru", "ja", "ko", "zh"];
+    if (nonLatinIsos.includes(targetIso)) {
+      return getLanguageDetails("en", "English");
+    }
+
+    // If deck target is English
+    if (targetIso === "en") {
+      return getLanguageDetails("en", "English");
+    }
+
+    // If deck target is another Latin-script language (French, Spanish, German, etc.)
+    if (role === "back" || role === "answer") {
+      if (userNativeLanguage && userNativeLanguage !== targetIso) {
+        return getLanguageDetails(userNativeLanguage);
+      }
+      return getLanguageDetails("en", "English");
+    }
+
+    return targetLang;
+  }
+
+  // Fallback if no script is detected
+  return resolveLearningLanguage({
+    card,
+    deck,
+    trackInfo,
+    currentLearningLanguage,
+  });
+};
+
+/**
  * Finds a matching voice from available browser voices for the target language.
  * Follows matching priority:
  * 1. Exact locale match (e.g. 'hi-IN' or 'en-IN')
@@ -355,6 +593,7 @@ export const useSpeechPronunciation = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speakingText, setSpeakingText] = useState("");
   const [voiceError, setVoiceError] = useState("");
+  const [errorText, setErrorText] = useState("");
   const activeUtteranceRef = useRef(null);
 
   // Stop any active speech immediately
@@ -371,6 +610,7 @@ export const useSpeechPronunciation = () => {
 
   const clearError = useCallback(() => {
     setVoiceError("");
+    setErrorText("");
   }, []);
 
   // Primary speak action
@@ -391,6 +631,7 @@ export const useSpeechPronunciation = () => {
       clearError();
 
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        setErrorText(trimmed);
         setVoiceError("Speech synthesis is not supported on this browser/device.");
         return;
       }
@@ -421,6 +662,7 @@ export const useSpeechPronunciation = () => {
 
         if (!matchingVoice) {
           // No voice matching this learning language exists on this device
+          setErrorText(trimmed);
           setVoiceError(
             `Pronunciation voice is not available on this device. Please install a ${languageName} language voice to hear pronunciation.`
           );
@@ -459,6 +701,7 @@ export const useSpeechPronunciation = () => {
           if (event?.error === "canceled" || event?.error === "interrupted") {
             return;
           }
+          setErrorText(trimmed);
           setVoiceError("Unable to play pronunciation. Please try again.");
         };
 
@@ -471,6 +714,7 @@ export const useSpeechPronunciation = () => {
         setIsSpeaking(false);
         setSpeakingText("");
         activeUtteranceRef.current = null;
+        setErrorText(trimmed);
         setVoiceError("Unable to play pronunciation. Please try again.");
       }
     },
@@ -488,6 +732,7 @@ export const useSpeechPronunciation = () => {
     isSpeaking,
     speakingText,
     voiceError,
+    errorText,
     speak,
     stop,
     clearError,
