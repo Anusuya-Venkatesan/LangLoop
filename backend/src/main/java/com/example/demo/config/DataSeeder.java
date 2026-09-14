@@ -296,7 +296,6 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         // 5. Seed Hindi Basics Deck if missing
-        LanguageTrack hiTrack = languageTrackRepository.findByLanguageName("Hindi").stream().findFirst().orElse(null);
         if (hiTrack != null && studyDeckRepository.findByTitleContaining("Hindi Basics").isEmpty()) {
             SystemUser adminUser = systemUserRepository.findByUsername("admin")
                     .orElseGet(() -> systemUserRepository.findByUsername("admin1").orElse(null));
