@@ -46,7 +46,8 @@
   min-height: calc(100vh - 68px);
   margin-left: 260px;
   padding: 32px 36px 80px;
-  background: radial-gradient(circle at 50% 0%, #0d1527 0%, #080b18 55%, #050816 100%) !important;
+  background: var(--admin-bg-gradient) !important;
+  background-attachment: fixed !important;
   color: var(--la-text-primary);
   box-sizing: border-box;
   overflow-x: hidden;

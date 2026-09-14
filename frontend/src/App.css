@@ -3904,29 +3904,14 @@ button, input, select, textarea {
   position: relative;
   min-height: 100vh;
   margin-left: 260px;
-  background-size: cover !important;
-  background-position: center !important;
+  background: var(--admin-bg-gradient) !important;
   background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-  color: #FFFFFF !important;
+  color: var(--admin-text-primary) !important;
   transition: margin-left var(--transition-smooth);
 }
 
 .dashboard-cinematic-overlay {
-  position: fixed;
-  top: 0;
-  left: 260px;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(6, 15, 30, 0.82) 0%,
-    rgba(9, 20, 38, 0.86) 50%,
-    rgba(4, 10, 22, 0.92) 100%
-  );
-  pointer-events: none;
-  z-index: 0;
-  backdrop-filter: blur(1px);
+  display: none;
 }
 
 @media (max-width: 960px) {

@@ -503,11 +503,11 @@ function LearnerDashboard() {
 
   if (selectedDeckForWorkspace) {
     return (
-      <div
-        className="dashboard-layout cinematic-glass-dashboard"
-        style={{ backgroundImage: `url(${mountainLakeBg})` }}
-      >
-        <div className="dashboard-cinematic-overlay" aria-hidden="true" />
+      <div className="dashboard-layout cinematic-glass-dashboard admin-dashboard-container">
+        {/* Background Ambient Glow Lights */}
+        <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
         <main className="dashboard-main-content">
           <div
             style={{
@@ -543,12 +543,11 @@ function LearnerDashboard() {
   }
 
   return (
-    <div
-      className="dashboard-layout cinematic-glass-dashboard"
-      style={{ backgroundImage: `url(${mountainLakeBg})` }}
-    >
-      {/* Dark Translucent Ambient Overlay for Glassmorphism readability */}
-      <div className="dashboard-cinematic-overlay" aria-hidden="true" />
+    <div className="dashboard-layout cinematic-glass-dashboard admin-dashboard-container">
+      {/* Background Ambient Glow Lights */}
+      <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
 
       <main className="dashboard-main-content">
         {loading && (
