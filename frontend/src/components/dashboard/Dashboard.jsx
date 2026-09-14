@@ -169,6 +169,26 @@ function LearnerDashboard() {
       setDecksError(err?.response?.data?.message || "Unable to load your decks");
     }
 
+    // Load enrolled languages
+    try {
+      const elRes = await api.get("/languages/enrolled").catch(() => api.get("/languages/my"));
+      const elList = Array.isArray(elRes?.data) ? elRes.data : [];
+      if (elList.length > 0) {
+        setEnrolledLanguages(elList);
+      } else {
+        let savedLangs = [];
+        try {
+          const raw = localStorage.getItem("langloop_enrolled_languages");
+          if (raw) savedLangs = JSON.parse(raw);
+        } catch (e) {}
+        if (savedLangs.length > 0) {
+          setEnrolledLanguages(savedLangs);
+        } else {
+          setEnrolledLanguages([{ languageName: currentLearningLanguage }]);
+        }
+      }
+    } catch (e) {}
+
     // Load due cards count
     let dueCardsCount = 0;
     try {
@@ -269,6 +289,23 @@ function LearnerDashboard() {
   const handleViewDecks = () => {
     navigate("/decks");
   };
+
+  const handleSwitchLanguage = async (langName) => {
+    setCurrentLearningLanguage(langName);
+    localStorage.setItem("langloop_current_learning_language", langName);
+    setDeckFilterLang(langName);
+    try {
+      await api.post("/languages/current", { currentLearningLanguage: langName });
+    } catch (e) {}
+  };
+
+  const displayedRecentDecks = React.useMemo(() => {
+    if (deckFilterLang === "ALL") return recentDecks;
+    return recentDecks.filter((deck) => {
+      const dLang = deck.language?.languageName || deck.language?.name || deck.languageName || "";
+      return dLang.toLowerCase() === deckFilterLang.toLowerCase();
+    });
+  }, [recentDecks, deckFilterLang]);
 
   const handlePronounce = () => {
     setPronouncing(true);
@@ -532,6 +569,37 @@ function LearnerDashboard() {
               <p className="cinematic-hero-subtitle">
                 {t.dashSubtitle || "A few minutes of practice today makes a big difference tomorrow."}
               </p>
+
+              {/* Multi-Learning Language Switcher */}
+              <div className="hero-language-context-row">
+                <span className="hero-lang-label">Learning:</span>
+                <div className="hero-lang-switcher">
+                  {enrolledLanguages.map((lang, idx) => {
+                    const lName = lang.languageName || lang.name || lang;
+                    const isCurrent = lName.toLowerCase() === currentLearningLanguage.toLowerCase();
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={`hero-lang-pill ${isCurrent ? "active-lang-pill" : ""}`}
+                        onClick={() => handleSwitchLanguage(lName)}
+                        title={`Switch active learning language to ${lName}`}
+                      >
+                        <span>{lName}</span>
+                        {isCurrent && <span className="active-badge-dot">✓</span>}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className="hero-lang-pill add-lang-pill"
+                    onClick={() => navigate("/languages")}
+                    title="Add another learning language"
+                  >
+                    <span>＋ Add</span>
+                  </button>
+                </div>
+              </div>
 
               <div className="cinematic-hero-actions">
                 <button
@@ -830,6 +898,36 @@ function LearnerDashboard() {
             </button>
           </div>
 
+          {/* Language Filter Tabs */}
+          {enrolledLanguages.length > 1 && (
+            <div className="my-decks-filter-bar">
+              <button
+                type="button"
+                className={`my-decks-filter-btn ${deckFilterLang === "ALL" ? "active" : ""}`}
+                onClick={() => setDeckFilterLang("ALL")}
+              >
+                All Languages ({recentDecks.length})
+              </button>
+              {enrolledLanguages.map((lang, idx) => {
+                const lName = lang.languageName || lang.name || lang;
+                const count = recentDecks.filter((d) => {
+                  const dl = d.language?.languageName || d.language?.name || d.languageName || "";
+                  return dl.toLowerCase() === lName.toLowerCase();
+                }).length;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`my-decks-filter-btn ${deckFilterLang.toLowerCase() === lName.toLowerCase() ? "active" : ""}`}
+                    onClick={() => setDeckFilterLang(lName)}
+                  >
+                    {lName} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {loading && recentDecks.length === 0 ? (
             <div className="my-decks-cards-grid">
               {[1, 2, 3].map((n) => (
@@ -877,9 +975,24 @@ function LearnerDashboard() {
                 {t.decksEmptyDesc || "Your learning decks will appear here when they are available."}
               </p>
             </div>
+          ) : displayedRecentDecks.length === 0 ? (
+            <div className="dark-decks-empty-state">
+              <div className="empty-state-icon-box" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <h3 className="empty-state-title">
+                No decks found for {deckFilterLang}
+              </h3>
+              <p className="empty-state-text">
+                Try switching to another language or view all decks.
+              </p>
+            </div>
           ) : (
             <div className="my-decks-cards-grid">
-              {recentDecks.map((deck, idx) => {
+              {displayedRecentDecks.map((deck, idx) => {
                 const deckStats = getDeckStats(deck);
                 const langName =
                   deck.language?.languageName ||

@@ -42,6 +42,8 @@ function DeckList() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [retentionMetrics, setRetentionMetrics] = useState([]);
+  const [selectedLanguageFilter, setSelectedLanguageFilter] = useState("ALL");
+  const [enrolledLanguages, setEnrolledLanguages] = useState([]);
 
   let storedUserRole = "";
   try {
@@ -145,6 +147,22 @@ function DeckList() {
         const retRes = await api.get("/retention");
         if (Array.isArray(retRes?.data)) {
           setRetentionMetrics(retRes.data);
+        }
+      } catch (e) {}
+
+      try {
+        const elRes = await api.get("/languages/enrolled").catch(() => api.get("/languages/my"));
+        if (Array.isArray(elRes?.data) && elRes.data.length > 0) {
+          setEnrolledLanguages(elRes.data);
+        } else {
+          let savedLangs = [];
+          try {
+            const raw = localStorage.getItem("langloop_enrolled_languages");
+            if (raw) savedLangs = JSON.parse(raw);
+          } catch (e) {}
+          if (savedLangs.length > 0) {
+            setEnrolledLanguages(savedLangs);
+          }
         }
       } catch (e) {}
 
