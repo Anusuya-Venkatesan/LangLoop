@@ -1177,6 +1177,99 @@
   font-size: 12px;
 }
 
+/* Modal Search Bar */
+.user-lang-search-wrap {
+  position: relative;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.user-lang-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.user-lang-search-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 11px 14px 11px 38px;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.user-lang-search-input:focus {
+  border-color: #4f7cff;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 16px rgba(79, 124, 255, 0.25);
+}
+
+.user-lang-search-input::placeholder {
+  color: #64748b;
+}
+
+/* Choice card enrolled state & action buttons */
+.user-lang-choice-card.is-enrolled {
+  opacity: 0.85;
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.06);
+  cursor: default;
+}
+
+.user-lang-choice-card.is-enrolled:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.user-lang-choice-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.user-lang-choice-action-btn {
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  border: 1px solid transparent;
+}
+
+.user-lang-choice-action-btn.btn-add {
+  background: rgba(79, 124, 255, 0.2);
+  color: #93c5fd;
+  border-color: rgba(79, 124, 255, 0.4);
+}
+
+.user-lang-choice-action-btn.btn-add:hover {
+  background: #4f7cff;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 124, 255, 0.4);
+}
+
+.user-lang-choice-action-btn.btn-added {
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.2);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
 /* Level Selection Cards */
 .user-lang-levels-stack {
   display: flex;

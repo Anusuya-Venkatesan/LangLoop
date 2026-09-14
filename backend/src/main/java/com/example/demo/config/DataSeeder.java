@@ -281,6 +281,69 @@ public class DataSeeder implements CommandLineRunner {
                 }
             }
         }
+
+        // 5. Seed Hindi Basics Deck if missing
+        LanguageTrack hiTrack = languageTrackRepository.findByLanguageName("Hindi").stream().findFirst().orElse(null);
+        if (hiTrack != null && studyDeckRepository.findByTitleContaining("Hindi Basics").isEmpty()) {
+            SystemUser adminUser = systemUserRepository.findByUsername("admin")
+                    .orElseGet(() -> systemUserRepository.findByUsername("admin1").orElse(null));
+            if (adminUser != null) {
+                StudyDeck hiDeck = new StudyDeck();
+                hiDeck.setTitle("Hindi Basics");
+                hiDeck.setDescription("Core Hindi vocabulary and phrases for beginners.");
+                hiDeck.setUser(adminUser);
+                hiDeck.setLanguage(hiTrack);
+                hiDeck.setVisibility("PUBLIC");
+                hiDeck = studyDeckRepository.save(hiDeck);
+
+                String[][] hiCards = {
+                    {"नमस्ते (Namaste)", "Hello / Greetings"},
+                    {"आप कैसे हैं? (Aap kaise hain?)", "How are you?"},
+                    {"मेरा नाम क्या है? (Mera naam kya hai?)", "What is my name?"},
+                    {"धन्यवाद (Dhanyavaad)", "Thank you"},
+                    {"सुप्रभात (Suprabhaat)", "Good morning"}
+                };
+                for (int i = 0; i < hiCards.length; i++) {
+                    Flashcard fc = new Flashcard();
+                    fc.setDeck(hiDeck);
+                    fc.setQuestion(hiCards[i][0]);
+                    fc.setAnswer(hiCards[i][1]);
+                    fc.setOrderIndex(i + 1);
+                    flashcardRepository.save(fc);
+                }
+            }
+        }
+
+        // 6. Seed Tamil Basics Deck if missing
+        if (taTrack != null && studyDeckRepository.findByTitleContaining("Tamil Basics").isEmpty()) {
+            SystemUser adminUser = systemUserRepository.findByUsername("admin")
+                    .orElseGet(() -> systemUserRepository.findByUsername("admin1").orElse(null));
+            if (adminUser != null) {
+                StudyDeck taDeck = new StudyDeck();
+                taDeck.setTitle("Tamil Basics");
+                taDeck.setDescription("Core Tamil vocabulary and everyday conversational phrases.");
+                taDeck.setUser(adminUser);
+                taDeck.setLanguage(taTrack);
+                taDeck.setVisibility("PUBLIC");
+                taDeck = studyDeckRepository.save(taDeck);
+
+                String[][] taCards = {
+                    {"வணக்கம் (Vanakkam)", "Hello / Greetings"},
+                    {"எப்படி இருக்கிறீர்கள்? (Eppadi irukkireergal?)", "How are you?"},
+                    {"உங்கள் பெயர் என்ன? (Ungal peyar enna?)", "What is your name?"},
+                    {"நன்றி (Nandri)", "Thank you"},
+                    {"காலை வணக்கம் (Kaalai Vanakkam)", "Good morning"}
+                };
+                for (int i = 0; i < taCards.length; i++) {
+                    Flashcard fc = new Flashcard();
+                    fc.setDeck(taDeck);
+                    fc.setQuestion(taCards[i][0]);
+                    fc.setAnswer(taCards[i][1]);
+                    fc.setOrderIndex(i + 1);
+                    flashcardRepository.save(fc);
+                }
+            }
+        }
     }
 
 }

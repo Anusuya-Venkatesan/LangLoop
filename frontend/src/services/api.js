@@ -103,6 +103,15 @@ export const addLanguage = (data) =>
 export const assignLinguist = (trackId, linguistId) =>
   api.post(`/languages/${trackId}/assign/${linguistId}`);
 
+export const enrollLanguage = (trackId, data) =>
+  api.post(`/languages/${trackId}/enroll`, data);
+
+export const enrollLanguageCustom = (data) =>
+  api.post("/languages/enroll", data);
+
+export const getEnrolledLanguages = () =>
+  api.get("/languages/enrolled");
+
 // Study
 export const startStudy = (userId) =>
   api.post(`/study/start/${userId}`);
