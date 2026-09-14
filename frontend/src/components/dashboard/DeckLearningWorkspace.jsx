@@ -4,6 +4,10 @@ import api, {
   reviewFlashcard,
   completeStudy,
 } from "../../services/api";
+import {
+  useSpeechPronunciation,
+  resolveLearningLanguage,
+} from "../../utils/speechPronunciation";
 import "./DeckLearningWorkspace.css";
 
 function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
@@ -29,7 +33,23 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
   // 1. Learn Phase State
   const [learnIndex, setLearnIndex] = useState(0);
-  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  // Learning-language speech synthesis hook
+  const {
+    isSpeaking,
+    speakingText,
+    voiceError,
+    speak: speakPronunciation,
+    stop: stopPronunciation,
+    clearError: clearVoiceError,
+  } = useSpeechPronunciation();
+
+  const deckLangDetails = useMemo(() => {
+    return resolveLearningLanguage({
+      deck,
+      currentLearningLanguage: user?.learningLanguage,
+    });
+  }, [deck, user?.learningLanguage]);
 
   // 2. Practice Phase State (MCQ)
   const [practiceIndex, setPracticeIndex] = useState(0);
@@ -106,22 +126,20 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
     return card.exampleSentence || card.example || null;
   };
 
-  // English Speech Synthesis Pronunciation
-  const handleSpeak = (text) => {
-    if (!text || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "en-US";
-      utterance.rate = 0.88;
-      setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      setIsSpeaking(false);
-    }
-  };
+  // Learning-language Speech Synthesis Pronunciation
+  const handleSpeak = useCallback(
+    (text) => {
+      if (!text) return;
+      speakPronunciation(text, deckLangDetails);
+    },
+    [deckLangDetails, speakPronunciation]
+  );
+
+  // Stop previous speech on card transition or phase change
+  useEffect(() => {
+    stopPronunciation();
+    clearVoiceError();
+  }, [learnIndex, practiceIndex, testIndex, currentStep, stopPronunciation, clearVoiceError]);
 
   // Generate Questions for Practice & Test using real deck cards
   const generateQuestions = useCallback((cardList) => {
@@ -579,28 +597,38 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
               {/* Main Word Showcase */}
               <div className="learn-word-stage">
-                <span className="learn-kicker">ENGLISH WORD</span>
+                <span className="learn-kicker">{(deckLangDetails.languageName || "Learning").toUpperCase()} WORD / PHRASE</span>
                 <h2 className="learn-main-word">{currentLearnWord || "No Content"}</h2>
 
-                <div className="learn-pronunciation-row">
-                  {currentLearnPronun && (
-                    <span className="learn-phonetic-text">[{currentLearnPronun}]</span>
-                  )}
+                <div className="learn-pronunciation-row" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
+                    {currentLearnPronun && (
+                      <span className="learn-phonetic-text">[{currentLearnPronun}]</span>
+                    )}
 
-                  <button
-                    type="button"
-                    className="learn-audio-btn"
-                    onClick={() => handleSpeak(currentLearnWord)}
-                    title="Listen to pronunciation"
-                    aria-label="Listen to pronunciation"
-                  >
-                    <span>{isSpeaking ? "🔊 Speaking..." : "🔊 Listen"}</span>
-                  </button>
+                    <button
+                      type="button"
+                      className={`learn-audio-btn ${isSpeaking && speakingText === currentLearnWord ? "speaking" : ""}`}
+                      onClick={() => handleSpeak(currentLearnWord)}
+                      title={isSpeaking && speakingText === currentLearnWord ? "Stop pronunciation" : "Listen to pronunciation"}
+                      aria-label={isSpeaking && speakingText === currentLearnWord ? "Stop pronunciation" : "Listen to pronunciation"}
+                    >
+                      <span aria-hidden="true">{isSpeaking && speakingText === currentLearnWord ? "⏹" : "🔊"}</span>
+                      <span>{isSpeaking && speakingText === currentLearnWord ? "Playing..." : "Listen"}</span>
+                    </button>
+                  </div>
+
+                  {voiceError && (
+                    <div className="pronunciation-device-warning" role="alert" style={{ marginTop: "6px" }}>
+                      <span aria-hidden="true">⚠️</span>
+                      <span>{voiceError}</span>
+                    </div>
+                  )}
                 </div>
 
-                {/* Tamil Meaning Box (Section 11) */}
+                {/* Meaning Box */}
                 <div className="learn-meaning-card">
-                  <div className="learn-meaning-label">MEANING (தமிழ் விளக்கம்)</div>
+                  <div className="learn-meaning-label">MEANING</div>
                   <div className="learn-meaning-tamil">{currentLearnMeaning || "—"}</div>
                 </div>
 
@@ -614,14 +642,19 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                         style={{
                           background: "none",
                           border: "none",
-                          color: "#38BDF8",
+                          color: isSpeaking && speakingText === currentLearnExample ? "#F87171" : "#38BDF8",
                           cursor: "pointer",
                           fontSize: "12px",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
                         }}
                         onClick={() => handleSpeak(currentLearnExample)}
-                        title="Listen to example sentence"
+                        title={isSpeaking && speakingText === currentLearnExample ? "Stop" : "Listen to example sentence"}
+                        aria-label={isSpeaking && speakingText === currentLearnExample ? "Stop example pronunciation" : "Listen to example sentence"}
                       >
-                        🔊 Listen
+                        <span aria-hidden="true">{isSpeaking && speakingText === currentLearnExample ? "⏹" : "🔊"}</span>
+                        <span>{isSpeaking && speakingText === currentLearnExample ? "Playing..." : "Listen"}</span>
                       </button>
                     </div>
                     <blockquote className="learn-example-quote">

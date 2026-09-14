@@ -763,33 +763,119 @@
   }
 }
 
-.flashcard-audio-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #38BDF8;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.flashcard-audio-container {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 18px;
-  transition: all 0.2s ease;
+  gap: 10px;
+  width: 100%;
 }
 
-.flashcard-audio-btn:hover {
-  background: rgba(56, 189, 248, 0.2);
-  transform: scale(1.08);
+.flashcard-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px;
+  min-height: 42px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 9999px;
+  color: #38BDF8;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.16);
+  outline: none;
+}
+
+.flashcard-audio-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.5);
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+}
+
+.flashcard-audio-btn:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 3px;
 }
 
 .flashcard-audio-btn.speaking {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #F87171;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
   animation: pulseAudio 0.8s infinite alternate;
+}
+
+.flashcard-audio-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.flashcard-audio-label {
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}
+
+.pronunciation-device-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  border-radius: 12px;
+  color: #FDE68A;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: center;
+  max-width: 480px;
+  animation: fadeInWarning 0.2s ease-out;
+}
+
+@keyframes fadeInWarning {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.flashcard-example-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 9999px;
+  color: #38BDF8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.flashcard-example-audio-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.22);
+  transform: scale(1.04);
+}
+
+.flashcard-example-audio-btn:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 2px;
+}
+
+.flashcard-example-audio-btn.speaking {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #F87171;
 }
 
 @keyframes pulseAudio {
   from { transform: scale(1); box-shadow: 0 0 0 rgba(56, 189, 248, 0); }
-  to { transform: scale(1.1); box-shadow: 0 0 16px rgba(56, 189, 248, 0.6); }
+  to { transform: scale(1.06); box-shadow: 0 0 16px rgba(56, 189, 248, 0.6); }
 }
 
 .flashcard-recall-prompt {
