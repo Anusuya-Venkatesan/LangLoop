@@ -179,11 +179,13 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
     private List<Map<String, Object>> buildDailyActivity(List<StudySession> sessions) {
         List<Map<String, Object>> days = new ArrayList<>();
         LocalDate today = LocalDate.now();
-        DateTimeFormatter labelFmt = DateTimeFormatter.ofPattern("EEE");
+        DateTimeFormatter labelFmt = DateTimeFormatter.ofPattern("EEE, MMM d");
+        DateTimeFormatter shortFmt = DateTimeFormatter.ofPattern("EEE");
 
         for (int i = 6; i >= 0; i--) {
             LocalDate targetDate = today.minusDays(i);
             String label = targetDate.format(labelFmt);
+            String shortLabel = targetDate.format(shortFmt);
             String fullDate = targetDate.toString();
 
             Set<Long> userIds = new HashSet<>();
@@ -194,7 +196,13 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
                 LocalDateTime sDate = s.getSessionDate() != null ? s.getSessionDate() : s.getStartTime();
                 if (sDate != null && sDate.toLocalDate().isEqual(targetDate)) {
                     sessionCount++;
-                    cardsCount += s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
+                    int reviewed = s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
+                    if (reviewed == 0) {
+                        int c = s.getCorrectAnswers() != null ? s.getCorrectAnswers() : 0;
+                        int inc = s.getIncorrectAnswers() != null ? s.getIncorrectAnswers() : 0;
+                        reviewed = c + inc;
+                    }
+                    cardsCount += reviewed;
                     if (s.getUser() != null) {
                         userIds.add(s.getUser().getId());
                     }
@@ -204,8 +212,10 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
             Map<String, Object> dayMap = new LinkedHashMap<>();
             dayMap.put("date", fullDate);
             dayMap.put("label", label);
-            dayMap.put("activeLearners", userIds.size());
+            dayMap.put("shortLabel", shortLabel);
+            dayMap.put("sessions", sessionCount);
             dayMap.put("studySessions", sessionCount);
+            dayMap.put("activeLearners", userIds.size());
             dayMap.put("cardsPracticed", cardsCount);
             days.add(dayMap);
         }
@@ -219,11 +229,13 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
     private List<Map<String, Object>> buildWeeklyActivity(List<StudySession> sessions) {
         List<Map<String, Object>> weeks = new ArrayList<>();
         LocalDate today = LocalDate.now();
+        DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("MMM d");
 
         for (int i = 6; i >= 0; i--) {
             LocalDate weekEnd = today.minusDays(i * 7L);
             LocalDate weekStart = weekEnd.minusDays(6);
-            String label = "W" + (7 - i);
+            String label = "W" + (7 - i) + " (" + weekStart.format(dateFmt) + " - " + weekEnd.format(dateFmt) + ")";
+            String shortLabel = "W" + (7 - i);
 
             Set<Long> userIds = new HashSet<>();
             int sessionCount = 0;
@@ -235,7 +247,13 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
                     LocalDate d = sDate.toLocalDate();
                     if (!d.isBefore(weekStart) && !d.isAfter(weekEnd)) {
                         sessionCount++;
-                        cardsCount += s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
+                        int reviewed = s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
+                        if (reviewed == 0) {
+                            int c = s.getCorrectAnswers() != null ? s.getCorrectAnswers() : 0;
+                            int inc = s.getIncorrectAnswers() != null ? s.getIncorrectAnswers() : 0;
+                            reviewed = c + inc;
+                        }
+                        cardsCount += reviewed;
                         if (s.getUser() != null) {
                             userIds.add(s.getUser().getId());
                         }
@@ -246,8 +264,11 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
             Map<String, Object> wMap = new LinkedHashMap<>();
             wMap.put("date", weekStart + " to " + weekEnd);
             wMap.put("label", label);
-            wMap.put("activeLearners", userIds.size());
+            wMap.put("shortLabel", shortLabel);
+            wMap.put("dateRange", weekStart.format(dateFmt) + " - " + weekEnd.format(dateFmt));
+            wMap.put("sessions", sessionCount);
             wMap.put("studySessions", sessionCount);
+            wMap.put("activeLearners", userIds.size());
             wMap.put("cardsPracticed", cardsCount);
             weeks.add(wMap);
         }
@@ -261,13 +282,15 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
     private List<Map<String, Object>> buildMonthlyActivity(List<StudySession> sessions) {
         List<Map<String, Object>> months = new ArrayList<>();
         LocalDate today = LocalDate.now();
-        DateTimeFormatter labelFmt = DateTimeFormatter.ofPattern("MMM");
+        DateTimeFormatter labelFmt = DateTimeFormatter.ofPattern("MMM yyyy");
+        DateTimeFormatter shortFmt = DateTimeFormatter.ofPattern("MMM");
 
         for (int i = 5; i >= 0; i--) {
             LocalDate monthDate = today.minusMonths(i);
             int year = monthDate.getYear();
             int month = monthDate.getMonthValue();
             String label = monthDate.format(labelFmt);
+            String shortLabel = monthDate.format(shortFmt);
 
             Set<Long> userIds = new HashSet<>();
             int sessionCount = 0;
@@ -277,7 +300,13 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
                 LocalDateTime sDate = s.getSessionDate() != null ? s.getSessionDate() : s.getStartTime();
                 if (sDate != null && sDate.getYear() == year && sDate.getMonthValue() == month) {
                     sessionCount++;
-                    cardsCount += s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
+                    int reviewed = s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
+                    if (reviewed == 0) {
+                        int c = s.getCorrectAnswers() != null ? s.getCorrectAnswers() : 0;
+                        int inc = s.getIncorrectAnswers() != null ? s.getIncorrectAnswers() : 0;
+                        reviewed = c + inc;
+                    }
+                    cardsCount += reviewed;
                     if (s.getUser() != null) {
                         userIds.add(s.getUser().getId());
                     }
@@ -287,8 +316,10 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
             Map<String, Object> mMap = new LinkedHashMap<>();
             mMap.put("date", year + "-" + String.format("%02d", month));
             mMap.put("label", label);
-            mMap.put("activeLearners", userIds.size());
+            mMap.put("shortLabel", shortLabel);
+            mMap.put("sessions", sessionCount);
             mMap.put("studySessions", sessionCount);
+            mMap.put("activeLearners", userIds.size());
             mMap.put("cardsPracticed", cardsCount);
             months.add(mMap);
         }
@@ -506,19 +537,6 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
                 cMap.put("answer", card.getAnswer());
                 cMap.put("accuracy", Math.round(avgAcc * 10.0) / 10.0);
                 cMap.put("reviewsCount", reviewsCount);
-                cMap.put("languageName", card.getLanguageName());
-                candidateCards.add(cMap);
-            } else if (reviewsCount > 0) {
-                // Card has review count recorded
-                Map<String, Object> cMap = new LinkedHashMap<>();
-                cMap.put("id", card.getId());
-                cMap.put("deckId", card.getDeck() != null ? card.getDeck().getId() : null);
-                cMap.put("deckTitle", card.getDeck() != null ? card.getDeck().getTitle() : "General");
-                cMap.put("question", card.getQuestion());
-                cMap.put("answer", card.getAnswer());
-                cMap.put("accuracy", 75.0); // Baseline placeholder if only count exists
-                cMap.put("reviewsCount", reviewsCount);
-                cMap.put("languageName", card.getLanguageName());
                 candidateCards.add(cMap);
             }
         }
@@ -638,19 +656,14 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
         long studyMinutes = 0;
         for (StudySession s : uSessions) {
             if (s.getStartTime() != null && s.getEndTime() != null) {
-                long m = Duration.between(s.getStartTime(), s.getEndTime()).toMinutes();
-                if (m > 0 && m < 480) {
-                    studyMinutes += m;
-                    continue;
+                long secs = Duration.between(s.getStartTime(), s.getEndTime()).getSeconds();
+                if (secs > 5 && secs < 28800) {
+                    studyMinutes += Math.max(1, (long) Math.ceil(secs / 60.0));
                 }
-            }
-            int r = s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
-            if (r > 0) {
-                studyMinutes += Math.max(2, (long) Math.ceil(r * 0.8));
             }
         }
         profile.put("studyTimeMinutes", studyMinutes);
-        profile.put("studyTimeFormatted", formatStudyTime(studyMinutes));
+        profile.put("studyTimeFormatted", studyMinutes > 0 ? formatStudyTime(studyMinutes) : "Not enough data");
 
         // Streak
         int streak = 0;
