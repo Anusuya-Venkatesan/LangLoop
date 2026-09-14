@@ -6,7 +6,6 @@ import { setSelectedDeck, updateDeck, removeDeck } from "../../store/slices/deck
 import { useLanguage, formatDifficulty } from "../../utils/translations";
 import {
   useSpeechPronunciation,
-  resolveLearningLanguage,
   resolveContentLanguage,
 } from "../../utils/speechPronunciation";
 
@@ -73,13 +72,6 @@ function DeckDetails() {
     speakingText,
     speak: speakPronunciation,
   } = useSpeechPronunciation();
-
-  const deckLangDetails = React.useMemo(() => {
-    return resolveLearningLanguage({
-      deck,
-      currentLearningLanguage: authUser?.learningLanguage,
-    });
-  }, [deck, authUser?.learningLanguage]);
 
   const handlePronounceCard = (text, role = "front") => {
     if (!text) return;

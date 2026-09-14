@@ -16,7 +16,6 @@ import {
 import { useLanguage } from "../../utils/translations";
 import {
   useSpeechPronunciation,
-  resolveLearningLanguage,
   resolveContentLanguage,
 } from "../../utils/speechPronunciation";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
