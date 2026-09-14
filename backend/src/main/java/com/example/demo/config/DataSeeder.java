@@ -173,6 +173,10 @@ public class DataSeeder implements CommandLineRunner {
                 .findFirst()
                 .orElse(null);
 
+        LanguageTrack taTrack = languageTrackRepository.findByLanguageName("Tamil").stream()
+                .findFirst()
+                .orElse(null);
+
         // Seed enrollments for learner1 and learner
         for (String learnerUsername : List.of("learner1", "learner")) {
             systemUserRepository.findByUsername(learnerUsername).ifPresent(u -> {
@@ -188,11 +192,6 @@ public class DataSeeder implements CommandLineRunner {
                 }
             });
         }
-
-        LanguageTrack enTrack = languageTrackRepository.findByIsoCode("en").stream()
-                .filter(t -> "BEGINNER".equalsIgnoreCase(t.getProficiencyLevel()))
-                .findFirst()
-                .orElse(null);
 
         // 3. Seed / Update sample English Beginner cards for Admin Test Deck
         String[][] sampleCards = {
