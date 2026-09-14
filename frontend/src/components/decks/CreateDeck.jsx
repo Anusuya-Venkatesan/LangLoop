@@ -3,7 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import api from "../../services/api";
 import { addDeck, updateDeck, setSelectedDeck } from "../../store/slices/deckSlice";
-import { useLanguage, formatDifficulty } from "../../utils/translations";
+import { useLanguage } from "../../utils/translations";
+import "./CreateDeck.css";
 
 const ISO_TO_LANGUAGE = {
   ta: "Tamil",
@@ -101,7 +102,6 @@ const DEFAULT_TAMIL_TRACKS = [
 
 const INITIAL_DEFAULT_TRACKS = [...DEFAULT_ENGLISH_TRACKS, ...DEFAULT_TAMIL_TRACKS];
 
-
 const getLanguageForTrack = (track) => {
   if (!track) return "";
   if (track.languageName && typeof track.languageName === "string") {
@@ -124,6 +124,16 @@ const getLanguageForTrack = (track) => {
     }
   }
   return rawName || "Language";
+};
+
+export const formatLevelDisplay = (rawLevel) => {
+  if (!rawLevel) return "Beginner";
+  const s = String(rawLevel).toUpperCase();
+  if (s.includes("ADVANCE")) return "Advanced";
+  if (s.includes("INTERMED")) return "Intermediate";
+  if (s.includes("ELEMENT")) return "Elementary";
+  if (s.includes("BEGIN") || s.includes("BASIC")) return "Beginner";
+  return rawLevel.charAt(0).toUpperCase() + rawLevel.slice(1).toLowerCase();
 };
 
 const getTrackDisplayName = (track) => {
@@ -160,20 +170,12 @@ function CreateDeck() {
   const [description, setDescription] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [languageTrack, setLanguageTrack] = useState("");
-  const [isPublic, setIsPublic] = useState(false);
+  const [capacity, setCapacity] = useState(50);
+  const [isPublic, setIsPublic] = useState(true);
 
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
-  const [flashcards, setFlashcards] = useState([
-    {
-      front: "What does How are you doing? mean?",
-      back: "A friendly way to ask someone how they are.",
-      question: "What does How are you doing? mean?",
-      answer: "A friendly way to ask someone how they are.",
-      frontText: "What does How are you doing? mean?",
-      backText: "A friendly way to ask someone how they are.",
-    },
-  ]);
+  const [flashcards, setFlashcards] = useState([]);
 
   const [tracks, setTracks] = useState(INITIAL_DEFAULT_TRACKS);
   const [loadingLanguages, setLoadingLanguages] = useState(false);
@@ -205,11 +207,9 @@ function CreateDeck() {
 
       if (list && list.length > 0) {
         setTracks(list);
-        const langs = Array.from(new Set(list.map((t) => getLanguageForTrack(t)).filter(Boolean)));
+        const langs = Array.from(new Set(list.map((trk) => getLanguageForTrack(trk)).filter(Boolean)));
         if (langs.length === 1) {
           setSelectedLanguage(langs[0]);
-        } else {
-          setSelectedLanguage("");
         }
       } else {
         setTracks(INITIAL_DEFAULT_TRACKS);
@@ -234,8 +234,8 @@ function CreateDeck() {
   // UNIQUE LANGUAGES EXTRACTED FROM REAL TRACKS
   const uniqueLanguages = useMemo(() => {
     const set = new Set();
-    tracks.forEach((t) => {
-      const l = getLanguageForTrack(t);
+    tracks.forEach((trk) => {
+      const l = getLanguageForTrack(trk);
       if (l) set.add(l);
     });
     return Array.from(set);
@@ -253,13 +253,13 @@ function CreateDeck() {
     if (!selectedLanguage) {
       return tracks;
     }
-    return tracks.filter((t) => getLanguageForTrack(t) === selectedLanguage);
+    return tracks.filter((trk) => getLanguageForTrack(trk) === selectedLanguage);
   }, [tracks, selectedLanguage]);
 
-  // SELECTED TRACK OBJECT FOR INFO CARD
+  // SELECTED TRACK OBJECT FOR INFO BADGE
   const selectedTrackObj = useMemo(() => {
     if (!languageTrack) return null;
-    return tracks.find((t) => String(t.id) === String(languageTrack)) || null;
+    return tracks.find((trk) => String(trk.id) === String(languageTrack)) || null;
   }, [tracks, languageTrack]);
 
   // LOAD DECK FOR EDIT MODE
@@ -279,6 +279,16 @@ function CreateDeck() {
         setTitle(deck.title || "");
         setDescription(deck.description || "");
 
+        if (deck.capacity) {
+          setCapacity(deck.capacity);
+        }
+
+        if (deck.visibility) {
+          setIsPublic(String(deck.visibility).toUpperCase() === "PUBLIC");
+        } else if (deck.isPublic !== undefined) {
+          setIsPublic(Boolean(deck.isPublic));
+        }
+
         const trackObj = deck.languageTrack || deck.language;
         const trackId =
           trackObj?.id ??
@@ -293,14 +303,12 @@ function CreateDeck() {
             setSelectedLanguage(lang);
           }
           setTracks((curr) => {
-            if (curr.some((t) => String(t.id) === String(trackObj.id || trackId))) {
+            if (curr.some((trk) => String(trk.id) === String(trackObj.id || trackId))) {
               return curr;
             }
             return [trackObj, ...curr];
           });
         }
-
-        setIsPublic(Boolean(deck.isPublic));
 
         if (Array.isArray(deck.flashcards)) {
           setFlashcards(
@@ -326,8 +334,7 @@ function CreateDeck() {
         }
 
         setError(
-          err.response?.data?.message ||
-            "Failed to load deck details."
+          err.response?.data?.message || "Failed to load deck details."
         );
       } finally {
         setLoadingDeck(false);
@@ -340,7 +347,7 @@ function CreateDeck() {
   // SYNCHRONIZE SELECTED LANGUAGE IF TRACK IS ALREADY SELECTED (EDIT MODE)
   useEffect(() => {
     if (languageTrack && tracks.length > 0 && !selectedLanguage) {
-      const matched = tracks.find((t) => String(t.id) === String(languageTrack));
+      const matched = tracks.find((trk) => String(trk.id) === String(languageTrack));
       if (matched) {
         setSelectedLanguage(getLanguageForTrack(matched));
       }
@@ -351,7 +358,7 @@ function CreateDeck() {
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
     setSelectedLanguage(newLang);
-    setLanguageTrack(""); // Reset selected language track
+    setLanguageTrack("");
   };
 
   // HANDLE TRACK CHANGE
@@ -359,7 +366,7 @@ function CreateDeck() {
     const trackId = e.target.value;
     setLanguageTrack(trackId);
     if (trackId) {
-      const matched = tracks.find((t) => String(t.id) === String(trackId));
+      const matched = tracks.find((trk) => String(trk.id) === String(trackId));
       if (matched) {
         setSelectedLanguage(getLanguageForTrack(matched));
       }
@@ -401,6 +408,8 @@ function CreateDeck() {
   // SUBMIT
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (loading) return;
+
     setError("");
     setSuccess("");
 
@@ -409,18 +418,27 @@ function CreateDeck() {
       return;
     }
 
-    if (!selectedLanguage || !languageTrack) {
-      setError("Please select a language and language track.");
+    const capNum = Number(capacity) || 50;
+    if (capNum < 1 || capNum > 1000) {
+      setError("Capacity must be a valid number between 1 and 1000.");
       return;
     }
 
     const payload = {
       title: title.trim(),
       description: description.trim(),
-      languageTrack: languageTrack,
-      isPublic: isPublic,
-      flashcards: flashcards,
+      capacity: capNum,
+      visibility: isPublic ? "PUBLIC" : "PRIVATE",
+      isPublic: Boolean(isPublic),
     };
+
+    if (languageTrack) {
+      payload.languageTrack = String(languageTrack);
+      const numId = Number(languageTrack);
+      if (!isNaN(numId) && numId > 0) {
+        payload.languageTrackId = numId;
+      }
+    }
 
     try {
       setLoading(true);
@@ -470,6 +488,8 @@ function CreateDeck() {
           ...updatedDeck,
           title: updatedDeck.title || payload.title,
           description: updatedDeck.description || payload.description,
+          capacity: updatedDeck.capacity || payload.capacity,
+          visibility: updatedDeck.visibility || payload.visibility,
           isPublic: updatedDeck.isPublic !== undefined ? updatedDeck.isPublic : payload.isPublic,
           language: updatedDeck.language || selectedTrackObj,
           languageTrack: updatedDeck.languageTrack || languageTrack,
@@ -493,11 +513,14 @@ function CreateDeck() {
           }
         } catch (e) {}
 
-        setSuccess("StudyDeck updated successfully.");
-        window.alert("StudyDeck updated successfully.");
+        setSuccess("Deck updated successfully.");
+        setTimeout(() => {
+          navigate("/decks");
+        }, 500);
       } else {
         const response = await api.post("/decks", payload);
         const createdDeck = response?.data || { ...payload };
+
         if (createdDeck?.id && Array.isArray(flashcards) && flashcards.length > 0) {
           for (const card of flashcards) {
             try {
@@ -517,10 +540,11 @@ function CreateDeck() {
           dispatch(addDeck(createdDeck));
         } catch (e) {}
 
-        window.alert("StudyDeck created successfully.");
+        setSuccess("Deck created successfully.");
+        setTimeout(() => {
+          navigate("/decks");
+        }, 600);
       }
-
-      navigate("/decks");
     } catch (err) {
       if (err.response?.status === 401) {
         localStorage.removeItem("token");
@@ -531,9 +555,8 @@ function CreateDeck() {
 
       setError(
         err.response?.data?.message ||
-          (isEditMode
-            ? "Failed to update deck."
-            : "Failed to create deck.")
+          err.message ||
+          (isEditMode ? "Failed to update deck." : "Failed to create deck.")
       );
     } finally {
       setLoading(false);
@@ -578,14 +601,20 @@ function CreateDeck() {
             </button>
 
             <h1 className="create-deck-title">
-              {isEditMode ? (isTamil ? t.editDeckTitle : "Edit Deck") : t.createDeckTitle}
+              {isEditMode
+                ? (isTamil ? (t.editDeckTitle || "தொகுப்பைத் திருத்து") : "Edit Deck")
+                : (t.createDeckTitle || "Create New Deck")}
             </h1>
 
             <p className="create-deck-subtitle">
               {isEditMode
-                ? (isTamil ? "உங்கள் தொகுப்பு விவரங்களைப் புதுப்பித்து, அதன் ஃபிளாஷ்கார்டுகளை நிர்வகிக்கவும்." : "Update your deck details and manage its flashcards.")
-                : t.createDeckSubtitle}
+                ? (isTamil
+                    ? (t.editDeckSubtitle || "உங்கள் தொகுப்பு விவரங்களைப் புதுப்பித்து, அதன் ஃபிளாஷ்கார்டுகளை நிர்வகிக்கவும்.")
+                    : "Update your deck details and manage its flashcards.")
+                : (t.createDeckSubtitle || "Create a language learning deck and add content for learners.")}
             </p>
+
+            <div className="create-deck-accent-bar" aria-hidden="true" />
           </div>
         </section>
 
@@ -595,19 +624,6 @@ function CreateDeck() {
             className="create-deck-success"
             role="status"
             aria-live="polite"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              padding: "14px 18px",
-              background: "rgba(16, 185, 129, 0.12)",
-              border: "1px solid rgba(16, 185, 129, 0.3)",
-              borderRadius: "8px",
-              color: "#10b981",
-              fontWeight: 600,
-              fontSize: "0.95rem",
-              marginBottom: "20px",
-            }}
           >
             <span>✓</span>
             <span>{success}</span>
@@ -627,6 +643,7 @@ function CreateDeck() {
             {isEditMode && (
               <button
                 type="button"
+                className="create-deck-lang-retry"
                 onClick={handleRetry}
               >
                 {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
@@ -640,7 +657,7 @@ function CreateDeck() {
           onSubmit={handleSubmit}
         >
 
-          {/* SECTION 01: BASIC INFORMATION */}
+          {/* SECTION 01: DECK INFORMATION */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -648,7 +665,7 @@ function CreateDeck() {
               </div>
 
               <div>
-                <h2>{t.createDeckSec1Title}</h2>
+                <h2>{t.createDeckSec1Title || "Deck Information"}</h2>
                 <p>
                   {isTamil ? "உங்கள் படிப்புத் தொகுப்பிற்கு ஒரு தெளிவான தலைப்பையும் விளக்கத்தையும் கொடுங்கள்." : "Give your study deck a clear name and description."}
                 </p>
@@ -658,14 +675,16 @@ function CreateDeck() {
             <div className="create-deck-fields">
               <div className="create-deck-field create-deck-field-full">
                 <label htmlFor="deck-title">
-                  {t.createDeckTitleLabel}
+                  {t.createDeckTitleLabel || "Deck Title"}
+                  <span className="required-star" aria-hidden="true">*</span>
                 </label>
 
                 <input
                   ref={titleRef}
                   id="deck-title"
+                  name="title"
                   type="text"
-                  placeholder={t.createDeckTitlePlaceholder}
+                  placeholder={t.createDeckTitlePlaceholder || "e.g. Essential Travel Phrases"}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   required
@@ -675,12 +694,13 @@ function CreateDeck() {
 
               <div className="create-deck-field create-deck-field-full">
                 <label htmlFor="deck-description">
-                  {t.createDeckDescLabel}
+                  {t.createDeckDescLabel || "Description"}
                 </label>
 
                 <textarea
                   id="deck-description"
-                  placeholder={t.createDeckDescPlaceholder}
+                  name="description"
+                  placeholder={t.createDeckDescPlaceholder || "Brief description of what learners will study in this deck..."}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                   rows="4"
@@ -690,7 +710,7 @@ function CreateDeck() {
             </div>
           </section>
 
-          {/* SECTION 02: LANGUAGE & LANGUAGE TRACK */}
+          {/* SECTION 02: LANGUAGE & LEVEL */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -698,9 +718,9 @@ function CreateDeck() {
               </div>
 
               <div>
-                <h2>{t.createDeckSec2Title}</h2>
+                <h2>{t.createDeckSec2Title || "Language & Level"}</h2>
                 <p>
-                  {t.createDeckSec2Desc}
+                  {t.createDeckSec2Desc || "Select the target language and proficiency level for this deck."}
                 </p>
               </div>
             </div>
@@ -718,24 +738,23 @@ function CreateDeck() {
                   {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
                 </button>
               </div>
-            ) : tracks.length === 0 ? (
-              <p className="create-deck-lang-status">{isTamil ? "மொழிக் கற்றல் பாதைகள் எதுவும் இல்லை." : "No language tracks available."}</p>
             ) : (
               <>
                 <div className="create-deck-language-row">
                   {/* FIELD 1: LANGUAGE */}
                   <div className="create-deck-field">
                     <label htmlFor="language-select">
-                      {t.createDeckLangLabel}
+                      {t.createDeckLangLabel || "Language"}
                     </label>
 
                     <select
                       id="language-select"
+                      name="language"
                       value={selectedLanguage}
                       onChange={handleLanguageChange}
                       aria-label="Language"
                     >
-                      <option value="">{t.createDeckLangSelectPrompt}</option>
+                      <option value="">{t.createDeckLangSelectPrompt || "Select language"}</option>
                       {uniqueLanguages.map((lang) => (
                         <option key={lang} value={lang}>
                           {lang}
@@ -743,22 +762,23 @@ function CreateDeck() {
                       ))}
                     </select>
 
-                    <span className="create-deck-field-hint">{t.createDeckChooseLangHint}</span>
+                    <span className="create-deck-field-hint">{t.createDeckChooseLangHint || "The target language this deck teaches."}</span>
                   </div>
 
-                  {/* FIELD 2: LANGUAGE TRACK */}
+                  {/* FIELD 2: LEVEL / TRACK */}
                   <div className="create-deck-field">
-                    <label htmlFor="language-track">
-                      {t.createDeckTrackLabel}
+                    <label htmlFor="level-select">
+                      {t.createDeckTrackLabel || "Level"}
                     </label>
 
                     <select
-                      id="language-track"
+                      id="level-select"
+                      name="level"
                       value={languageTrack}
                       onChange={handleTrackChange}
-                      aria-label="Language Track"
+                      aria-label="Level"
                     >
-                      <option value="">{t.createDeckTrackSelectPrompt}</option>
+                      <option value="">{t.createDeckTrackSelectPrompt || "Select proficiency level"}</option>
                       {filteredTracks.map((track) => (
                         <option key={track.id} value={String(track.id)}>
                           {getTrackDisplayName(track)}
@@ -766,64 +786,30 @@ function CreateDeck() {
                       ))}
                     </select>
 
-                    <span className="create-deck-field-hint">{t.createDeckChooseTrackHint}</span>
+                    <span className="create-deck-field-hint">{t.createDeckChooseTrackHint || "Target proficiency level for learners."}</span>
                   </div>
                 </div>
 
-                {/* TRACK INFORMATION CARD */}
+                {/* TRACK INFORMATION BADGE */}
                 {selectedTrackObj && (
-                  <div className="create-deck-track-card">
-                    <div className="create-deck-track-card-header">
-                      {getLanguageForTrack(selectedTrackObj) && (
-                        <span className="create-deck-track-card-lang">
-                          🌐 {getLanguageForTrack(selectedTrackObj)}
-                        </span>
-                      )}
-                      {(selectedTrackObj.difficultyLevel ||
-                        selectedTrackObj.proficiencyLevel ||
-                        selectedTrackObj.level) && (
-                        <span
-                          className={`deck-level-badge ${(
-                            selectedTrackObj.difficultyLevel ||
-                            selectedTrackObj.proficiencyLevel ||
-                            selectedTrackObj.level
-                          ).toLowerCase()}`}
-                        >
-                          <span className="level-dot" />
-                          {formatDifficulty(
-                            selectedTrackObj.difficultyLevel ||
-                              selectedTrackObj.proficiencyLevel ||
-                              selectedTrackObj.level,
-                            isTamil
-                          )}
+                  <div className="create-deck-card-builder" style={{ marginTop: "16px", padding: "16px 20px" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+                      <span style={{ fontSize: "14px", fontWeight: 600, color: "#f1f5f9" }}>
+                        🌐 {getLanguageForTrack(selectedTrackObj)} • {formatLevelDisplay(selectedTrackObj.difficultyLevel || selectedTrackObj.level || "Beginner")}
+                      </span>
+                      {selectedTrackObj.description && (
+                        <span style={{ fontSize: "13px", color: "#94a3b8" }}>
+                          {selectedTrackObj.description}
                         </span>
                       )}
                     </div>
-
-                    <h4 className="create-deck-track-card-title">
-                      {getTrackDisplayName(selectedTrackObj)}
-                    </h4>
-
-                    {selectedTrackObj.description && (
-                      <p className="create-deck-track-card-desc">
-                        {selectedTrackObj.description}
-                      </p>
-                    )}
-
-                    {(selectedTrackObj.isoCode || selectedTrackObj.code) && (
-                      <div className="create-deck-track-card-footer">
-                        <span className="create-deck-track-card-iso">
-                          ISO Code: {(selectedTrackObj.isoCode || selectedTrackObj.code).toLowerCase()}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 )}
               </>
             )}
           </section>
 
-          {/* SECTION 03: VISIBILITY */}
+          {/* SECTION 03: DECK SETTINGS (VISIBILITY & CAPACITY) */}
           <section className="create-deck-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -831,42 +817,61 @@ function CreateDeck() {
               </div>
 
               <div>
-                <h2>{t.createDeckSec3Title}</h2>
+                <h2>{t.createDeckSec3Title || "Deck Settings"}</h2>
                 <p>
-                  {t.createDeckSec3Desc}
+                  {t.createDeckSec3Desc || "Configure visibility and capacity for this deck."}
                 </p>
               </div>
             </div>
 
-            <label
-              className={`create-deck-public-card ${isPublic ? "active" : ""}`}
-              htmlFor="public-deck"
-            >
-              <div className="create-deck-checkbox-wrap">
-                <input
-                  id="public-deck"
-                  type="checkbox"
-                  checked={isPublic}
-                  onChange={(event) => setIsPublic(event.target.checked)}
-                  aria-label="Make this deck public"
-                />
-                <span className="create-deck-custom-checkbox">✓</span>
-              </div>
+            <div className="create-deck-grid-row">
+              {/* VISIBILITY */}
+              <div className="create-deck-field">
+                <label htmlFor="deck-visibility">
+                  {t.createDeckVisibilityLabel || "Visibility"}
+                </label>
 
-              <div className="create-deck-public-content">
-                <strong>{t.createDeckMakePublic}</strong>
-                <span>
-                  {t.createDeckPublicHint}
+                <select
+                  id="deck-visibility"
+                  name="visibility"
+                  value={isPublic ? "PUBLIC" : "PRIVATE"}
+                  onChange={(e) => setIsPublic(e.target.value === "PUBLIC")}
+                  aria-label="Visibility"
+                >
+                  <option value="PUBLIC">Public — Visible to all learners</option>
+                  <option value="PRIVATE">Private — Only visible to you</option>
+                </select>
+
+                <span className="create-deck-field-hint">
+                  {t.createDeckPublicHint || "Public decks can be discovered and studied by all enrolled learners."}
                 </span>
               </div>
 
-              <span className="create-deck-public-badge">
-                {isPublic ? (isTamil ? "பொது" : "PUBLIC") : (isTamil ? "தனிப்பட்டது" : "PRIVATE")}
-              </span>
-            </label>
+              {/* CAPACITY */}
+              <div className="create-deck-field">
+                <label htmlFor="deck-capacity">
+                  {t.createDeckCapacityLabel || "Capacity"}
+                </label>
+
+                <input
+                  id="deck-capacity"
+                  name="capacity"
+                  type="number"
+                  min="1"
+                  max="1000"
+                  value={capacity}
+                  onChange={(e) => setCapacity(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  aria-label="Capacity"
+                />
+
+                <span className="create-deck-field-hint">
+                  {t.createDeckCapacityHint || "Maximum number of flashcards this deck can hold."}
+                </span>
+              </div>
+            </div>
           </section>
 
-          {/* SECTION 04: FLASHCARDS */}
+          {/* SECTION 04: FLASHCARDS (OPTIONAL) */}
           <section className="create-deck-section create-deck-flashcards-section">
             <div className="create-deck-section-heading">
               <div className="create-deck-section-number">
@@ -874,9 +879,9 @@ function CreateDeck() {
               </div>
 
               <div>
-                <h2>{t.createDeckSec4Title}</h2>
+                <h2>{t.createDeckSec4Title || "Flashcards (Optional)"}</h2>
                 <p>
-                  {t.createDeckSec4Desc}
+                  {t.createDeckSec4Desc || "Add starter flashcards to this deck now, or add them later."}
                 </p>
               </div>
             </div>
@@ -885,7 +890,7 @@ function CreateDeck() {
             <div className="create-deck-card-builder">
               <div className="create-deck-builder-header">
                 <div>
-                  <h3>{t.createDeckAddCardHeader}</h3>
+                  <h3>{t.createDeckAddCardHeader || "Add Flashcard"}</h3>
                   <p>{isTamil ? "ஒரு கேள்வியையும் அதற்கான பதிலையும் உருவாக்கவும்." : "Create a question and its corresponding answer."}</p>
                 </div>
 
@@ -898,13 +903,13 @@ function CreateDeck() {
               <div className="create-deck-card-inputs">
                 <div className="create-deck-field">
                   <label htmlFor="flashcard-front">
-                    {t.createDeckFrontLabel}
+                    {t.createDeckFrontLabel || "Front (Question)"}
                   </label>
 
                   <input
                     id="flashcard-front"
                     type="text"
-                    placeholder={t.createDeckFrontPlaceholder}
+                    placeholder={t.createDeckFrontPlaceholder || "e.g. How are you doing?"}
                     value={front}
                     onChange={(event) => setFront(event.target.value)}
                   />
@@ -912,13 +917,13 @@ function CreateDeck() {
 
                 <div className="create-deck-field">
                   <label htmlFor="flashcard-back">
-                    {t.createDeckBackLabel}
+                    {t.createDeckBackLabel || "Back (Answer)"}
                   </label>
 
                   <input
                     id="flashcard-back"
                     type="text"
-                    placeholder={t.createDeckBackPlaceholder}
+                    placeholder={t.createDeckBackPlaceholder || "e.g. A friendly way to ask how someone is."}
                     value={back}
                     onChange={(event) => setBack(event.target.value)}
                   />
@@ -931,7 +936,7 @@ function CreateDeck() {
                 onClick={handleAddFlashcard}
                 aria-label="+ Add Flashcard"
               >
-                {t.createDeckAddCardBtn}
+                {t.createDeckAddCardBtn || "+ Add Flashcard"}
               </button>
             </div>
 
@@ -940,7 +945,7 @@ function CreateDeck() {
               <div className="create-deck-added-cards">
                 <div className="create-deck-added-header">
                   <div>
-                    <h3>{t.createDeckCardsListTitle}</h3>
+                    <h3>{t.createDeckCardsListTitle || "Deck Flashcards"}</h3>
                     <p>{isTamil ? "உங்கள் தொகுப்பைச் சேமிக்கும் முன் அட்டைகளை மதிப்பாய்வு செய்யவும்." : "Review the cards before saving your deck."}</p>
                   </div>
 
@@ -961,7 +966,7 @@ function CreateDeck() {
 
                       <div className="create-deck-flashcard-content">
                         <div className="create-deck-flashcard-column">
-                          <span className="flashcard-col-label">{t.createDeckFrontLabel}</span>
+                          <span className="flashcard-col-label">{t.createDeckFrontLabel || "Front"}</span>
                           <strong className="flashcard-col-text">
                             {card.front ?? card.question ?? ""}
                           </strong>
@@ -970,7 +975,7 @@ function CreateDeck() {
                         <div className="create-deck-flashcard-divider" />
 
                         <div className="create-deck-flashcard-column">
-                          <span className="flashcard-col-label">{t.createDeckBackLabel}</span>
+                          <span className="flashcard-col-label">{t.createDeckBackLabel || "Back"}</span>
                           <strong className="flashcard-col-text">
                             {card.back ?? card.answer ?? ""}
                           </strong>
@@ -983,7 +988,7 @@ function CreateDeck() {
                         onClick={() => handleRemoveFlashcard(index)}
                         aria-label={`Remove flashcard ${index + 1}`}
                       >
-                        {t.createDeckRemoveCard}
+                        {t.createDeckRemoveCard || "Remove"}
                       </button>
                     </article>
                   ))}
@@ -1010,7 +1015,7 @@ function CreateDeck() {
                 onClick={() => navigate("/decks")}
                 aria-label="Cancel"
               >
-                {t.createDeckCancelBtn}
+                {t.createDeckCancelBtn || "Cancel"}
               </button>
 
               <button
@@ -1020,10 +1025,10 @@ function CreateDeck() {
                 aria-label={isEditMode ? "Update Deck" : "Create Deck"}
               >
                 {loading
-                  ? (isEditMode ? t.createDeckUpdating : t.createDeckSubmitting)
+                  ? (isEditMode ? (t.createDeckUpdating || "Updating...") : (t.createDeckSubmitting || "Creating..."))
                   : isEditMode
-                  ? t.createDeckUpdateBtn
-                  : t.createDeckSubmitBtn}
+                  ? (t.createDeckUpdateBtn || "Update Deck")
+                  : (t.createDeckSubmitBtn || "Create Deck")}
               </button>
             </div>
           </section>
