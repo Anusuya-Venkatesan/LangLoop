@@ -274,7 +274,13 @@ function DeckList() {
     navigate(`/study/${deck.id}`);
   };
 
-  const visibleDecks = decks;
+  const visibleDecks = React.useMemo(() => {
+    if (selectedLanguageFilter === "ALL") return decks;
+    return decks.filter((d) => {
+      const dLang = d.language?.languageName || d.language?.name || d.languageName || "";
+      return dLang.toLowerCase() === selectedLanguageFilter.toLowerCase();
+    });
+  }, [decks, selectedLanguageFilter]);
 
   if ((loading || reduxLoading) && visibleDecks.length === 0) {
     return (
@@ -376,6 +382,36 @@ function DeckList() {
             )}
           </div>
         </section>
+
+        {/* Language Filter Tabs */}
+        {enrolledLanguages.length > 1 && (
+          <div className="my-decks-filter-bar" style={{ marginBottom: "24px" }}>
+            <button
+              type="button"
+              className={`my-decks-filter-btn ${selectedLanguageFilter === "ALL" ? "active" : ""}`}
+              onClick={() => setSelectedLanguageFilter("ALL")}
+            >
+              All Decks ({decks.length})
+            </button>
+            {enrolledLanguages.map((lang, idx) => {
+              const lName = lang.languageName || lang.name || lang;
+              const count = decks.filter((d) => {
+                const dl = d.language?.languageName || d.language?.name || d.languageName || "";
+                return dl.toLowerCase() === lName.toLowerCase();
+              }).length;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`my-decks-filter-btn ${selectedLanguageFilter.toLowerCase() === lName.toLowerCase() ? "active" : ""}`}
+                  onClick={() => setSelectedLanguageFilter(lName)}
+                >
+                  {lName} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* EMPTY STATE */}
         {visibleDecks.length === 0 ? (
