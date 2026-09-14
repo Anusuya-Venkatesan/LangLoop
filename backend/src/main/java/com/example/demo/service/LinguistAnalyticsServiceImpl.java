@@ -47,21 +47,8 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
 
         // 2. Identify real Learners
         List<SystemUser> learners = allUsers.stream()
-                .filter(u -> u.getRole() != null && (
-                        u.getRole().toUpperCase().contains("LEARNER") ||
-                        u.getRole().equalsIgnoreCase("USER")
-                ))
+                .filter(u -> u.getRole() != null && u.getRole().toUpperCase().contains("LEARNER"))
                 .collect(Collectors.toList());
-
-        // If no explicit role="LEARNER" users found, check users with study sessions who are not ADMIN or LINGUIST
-        if (learners.isEmpty()) {
-            learners = allUsers.stream()
-                    .filter(u -> u.getRole() != null &&
-                            !u.getRole().toUpperCase().contains("ADMIN") &&
-                            !u.getRole().toUpperCase().contains("LINGUIST")
-                    )
-                    .collect(Collectors.toList());
-        }
 
         long totalLearnersCount = learners.size();
 
@@ -114,23 +101,23 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
 
         // Study Time calculations
         long totalStudyMinutes = 0;
+        int sessionsWithRecordedTime = 0;
         for (StudySession s : allSessions) {
             if (s.getStartTime() != null && s.getEndTime() != null) {
-                long mins = Duration.between(s.getStartTime(), s.getEndTime()).toMinutes();
-                if (mins > 0 && mins < 480) { // realistic session duration
-                    totalStudyMinutes += mins;
-                    continue;
+                long secs = Duration.between(s.getStartTime(), s.getEndTime()).getSeconds();
+                if (secs > 5 && secs < 28800) { // realistic session duration in seconds
+                    totalStudyMinutes += Math.max(1, (long) Math.ceil(secs / 60.0));
+                    sessionsWithRecordedTime++;
                 }
-            }
-            int reviewed = s.getCardsReviewed() != null ? s.getCardsReviewed() : 0;
-            if (reviewed > 0) {
-                totalStudyMinutes += Math.max(2, (long) Math.ceil(reviewed * 0.8));
             }
         }
 
-        double avgStudyTimeMinutes = allSessions.isEmpty() ? 0.0 :
-                Math.round(((double) totalStudyMinutes / allSessions.size()) * 10.0) / 10.0;
-        double avgStudyTimeHours = Math.round((avgStudyTimeMinutes / 60.0) * 10.0) / 10.0;
+        Double avgStudyTimeMinutes = null;
+        Double avgStudyTimeHours = null;
+        if (sessionsWithRecordedTime > 0) {
+            avgStudyTimeMinutes = Math.round(((double) totalStudyMinutes / sessionsWithRecordedTime) * 10.0) / 10.0;
+            avgStudyTimeHours = Math.round((avgStudyTimeMinutes / 60.0) * 10.0) / 10.0;
+        }
 
         Map<String, Object> overview = new LinkedHashMap<>();
         overview.put("totalLearners", totalLearnersCount);
