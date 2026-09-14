@@ -7,6 +7,7 @@ import api, {
 import {
   useSpeechPronunciation,
   resolveLearningLanguage,
+  resolveContentLanguage,
 } from "../../utils/speechPronunciation";
 import "./DeckLearningWorkspace.css";
 
@@ -128,11 +129,17 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
   // Learning-language Speech Synthesis Pronunciation
   const handleSpeak = useCallback(
-    (text) => {
+    (text, role = "front") => {
       if (!text) return;
-      speakPronunciation(text, deckLangDetails);
+      const langDetails = resolveContentLanguage({
+        text,
+        role,
+        deck,
+        currentLearningLanguage: user?.learningLanguage,
+      });
+      speakPronunciation(text, langDetails);
     },
-    [deckLangDetails, speakPronunciation]
+    [deck, user?.learningLanguage, speakPronunciation]
   );
 
   // Stop previous speech on card transition or phase change

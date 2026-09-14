@@ -7,6 +7,7 @@ import { useLanguage, formatDifficulty } from "../../utils/translations";
 import {
   useSpeechPronunciation,
   resolveLearningLanguage,
+  resolveContentLanguage,
 } from "../../utils/speechPronunciation";
 
 function DeckDetails() {
@@ -80,9 +81,15 @@ function DeckDetails() {
     });
   }, [deck, authUser?.learningLanguage]);
 
-  const handlePronounceCard = (text) => {
+  const handlePronounceCard = (text, role = "front") => {
     if (!text) return;
-    speakPronunciation(text, deckLangDetails);
+    const cardLangDetails = resolveContentLanguage({
+      text,
+      role,
+      deck,
+      currentLearningLanguage: authUser?.learningLanguage,
+    });
+    speakPronunciation(text, cardLangDetails);
   };
 
   useEffect(() => {
@@ -870,8 +877,31 @@ function DeckDetails() {
                             {isTamil ? "பின்பக்கம்" : "BACK"}
                           </span>
 
-                          <strong className="flashcard-text">
-                            {normalizedCard.back}
+                          <strong className="flashcard-text" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                            <span>{normalizedCard.back}</span>
+                            {normalizedCard.back && (
+                              <button
+                                type="button"
+                                onClick={() => handlePronounceCard(normalizedCard.back, "back")}
+                                title={isSpeaking && speakingText === normalizedCard.back ? "Stop pronunciation" : "Listen to pronunciation"}
+                                aria-label={isSpeaking && speakingText === normalizedCard.back ? "Stop pronunciation" : "Listen to pronunciation"}
+                                style={{
+                                  background: isSpeaking && speakingText === normalizedCard.back ? "rgba(239, 68, 68, 0.16)" : "rgba(56, 189, 248, 0.12)",
+                                  border: isSpeaking && speakingText === normalizedCard.back ? "1px solid rgba(239, 68, 68, 0.4)" : "1px solid rgba(56, 189, 248, 0.3)",
+                                  borderRadius: "9999px",
+                                  padding: "2px 8px",
+                                  color: isSpeaking && speakingText === normalizedCard.back ? "#F87171" : "#38BDF8",
+                                  cursor: "pointer",
+                                  fontSize: "12px",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <span aria-hidden="true">{isSpeaking && speakingText === normalizedCard.back ? "⏹" : "🔊"}</span>
+                                <span>{isSpeaking && speakingText === normalizedCard.back ? (isTamil ? "நிறுத்து" : "Stop") : (isTamil ? "கேள்" : "Listen")}</span>
+                              </button>
+                            )}
                           </strong>
                         </div>
 
