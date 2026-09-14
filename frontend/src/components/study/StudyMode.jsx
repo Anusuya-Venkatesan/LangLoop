@@ -738,11 +738,11 @@ function StudyMode() {
   // =========================================================
   if (loading) {
     return (
-      <div
-        className="cinematic-study-layout study-now-page"
-        style={{ backgroundImage: `url(${mountainLakeBg})` }}
-      >
-        <div className="study-cinematic-overlay" aria-hidden="true" />
+      <div className="cinematic-study-layout study-now-page admin-dashboard-container">
+        {/* Background Ambient Glow Lights */}
+        <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
         <main className="study-main-content study-now-container">
           <div className="study-page-header">
             <div>
@@ -765,11 +765,11 @@ function StudyMode() {
   // =========================================================
   if (pageError && dueCards.length === 0) {
     return (
-      <div
-        className="cinematic-study-layout study-now-page"
-        style={{ backgroundImage: `url(${mountainLakeBg})` }}
-      >
-        <div className="study-cinematic-overlay" aria-hidden="true" />
+      <div className="cinematic-study-layout study-now-page admin-dashboard-container">
+        {/* Background Ambient Glow Lights */}
+        <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
         <main className="study-main-content study-now-container">
           <div className="study-empty-card study-now-error-card">
             <div className="empty-state-icon-circle study-now-error-icon" style={{ borderColor: "#EF4444" }}>
@@ -818,11 +818,11 @@ function StudyMode() {
     const masteryLabel = rawMastery.toUpperCase();
 
     return (
-      <div
-        className="cinematic-study-layout study-now-page"
-        style={{ backgroundImage: `url(${mountainLakeBg})` }}
-      >
-        <div className="study-cinematic-overlay" aria-hidden="true" />
+      <div className="cinematic-study-layout study-now-page admin-dashboard-container">
+        {/* Background Ambient Glow Lights */}
+        <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
 
         <main className="study-main-content study-now-container">
           <div className="study-workspace-container">
@@ -1135,11 +1135,11 @@ function StudyMode() {
       : (totalReviewed > 0 ? Math.round((correctCount / totalReviewed) * 100) : 0);
 
     return (
-      <div
-        className="cinematic-study-layout study-now-page"
-        style={{ backgroundImage: `url(${mountainLakeBg})` }}
-      >
-        <div className="study-cinematic-overlay" aria-hidden="true" />
+      <div className="cinematic-study-layout study-now-page admin-dashboard-container">
+        {/* Background Ambient Glow Lights */}
+        <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
 
         <main className="study-main-content study-now-container">
           <div className="study-complete-container">
@@ -1236,11 +1236,11 @@ function StudyMode() {
   // 5. DEFAULT OVERVIEW STATE (SECTIONS 4, 5, 19, 20, 21)
   // =========================================================
   return (
-    <div
-      className="cinematic-study-layout study-now-page"
-      style={{ backgroundImage: `url(${mountainLakeBg})` }}
-    >
-      <div className="study-cinematic-overlay" aria-hidden="true" />
+    <div className="cinematic-study-layout study-now-page admin-dashboard-container">
+      {/* Background Ambient Glow Lights */}
+      <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
 
       <main className="study-main-content study-now-container">
 
