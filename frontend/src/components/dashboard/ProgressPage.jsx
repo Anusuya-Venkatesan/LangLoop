@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useLanguage } from "../../utils/translations";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
@@ -16,6 +17,7 @@ import "./ProgressDashboard.css";
  * 5. Achievements
  */
 export default function ProgressPage() {
+  const navigate = useNavigate();
   const { isTamil, t } = useLanguage();
 
   const [loading, setLoading] = useState(true);
@@ -685,6 +687,38 @@ export default function ProgressPage() {
                               {deck.completedCards} / {deck.totalCards}{" "}
                               {t.dashLessonsComplete || "lessons completed"}
                             </span>
+                          </div>
+
+                          {/* Re-Study / Review Action */}
+                          <div className="deck-completion-action-row" style={{ marginTop: "14px", display: "flex", justifyContent: "flex-end" }}>
+                            <button
+                              type="button"
+                              className="deck-restudy-btn"
+                              onClick={() => {
+                                if (deck.id) {
+                                  localStorage.setItem("selectedDeckId", String(deck.id));
+                                  navigate(`/study/${deck.id}?mode=restudy`);
+                                }
+                              }}
+                              aria-label={`Review ${deck.title}`}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                padding: "6px 14px",
+                                borderRadius: "8px",
+                                background: "rgba(99, 102, 241, 0.18)",
+                                border: "1px solid rgba(129, 140, 248, 0.4)",
+                                color: "#818cf8",
+                                fontSize: "12.5px",
+                                fontWeight: "600",
+                                cursor: "pointer",
+                                transition: "all 0.2s ease",
+                              }}
+                            >
+                              <span>🔄</span>
+                              <span>{isTamil ? "மீண்டும் படிக்கவும்" : "Review Again"}</span>
+                            </button>
                           </div>
                         </div>
                       </div>

@@ -555,6 +555,9 @@ function StudyMode() {
       };
 
       setSessionResult(officialResult);
+      if (savedSession && savedSession.id) {
+        setPastSessions((prev) => [savedSession, ...prev]);
+      }
       try {
         dispatch(setStudyResultAction(officialResult));
       } catch (e) {}
@@ -676,10 +679,58 @@ function StudyMode() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode, showAnswer, submittingRating, currentIndex, dueCards.length]);
 
-  // Restart Study Session
-  const handleRestart = () => {
-    loadStudyPageData();
-    setViewMode("overview");
+  // Restart Study Session / Re-Study
+  const handleRestart = async () => {
+    stopPronunciation();
+    clearVoiceError();
+    setCompletionError("");
+    setRatingError("");
+    setSessionResult(null);
+    setCurrentIndex(0);
+    setShowAnswer(false);
+    setScore(0);
+    setAnswered(0);
+    setCardReviews([]);
+
+    const storedDeckId = localStorage.getItem("selectedDeckId");
+    const currentSelectedDeckId = selectedDeckIdRef.current;
+    const activeDeckId =
+      deckId ||
+      (currentSelectedDeckId ? String(currentSelectedDeckId) : null) ||
+      (storedDeckId && storedDeckId !== "due" ? storedDeckId : null);
+
+    if (activeDeckId && activeDeckId !== "due") {
+      try {
+        setLoading(true);
+        let cards = [];
+        try {
+          const res = await api.get(`/decks/${activeDeckId}/cards`);
+          cards = Array.isArray(res?.data) ? res.data : [];
+        } catch (e) {
+          try {
+            const res = await api.get(`/study/due?deckId=${activeDeckId}&mode=restudy`);
+            cards = Array.isArray(res?.data) ? res.data : [];
+          } catch (err) {}
+        }
+        if (cards.length > 0) {
+          setDueCards(cards);
+          setViewMode("studying");
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to re-fetch cards for restart:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (dueCards.length > 0) {
+      setViewMode("studying");
+    } else {
+      await loadStudyPageData();
+      setViewMode("studying");
+    }
   };
 
   // =========================================================
@@ -795,6 +846,11 @@ function StudyMode() {
                 <span className="study-difficulty-pill study-now-badge">
                   {trackInfo.difficulty}
                 </span>
+                {(isRestudyParam || (deckId && deckId !== "due")) && (
+                  <span className="study-restudy-pill" style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", borderRadius: "9999px", background: "rgba(99, 102, 241, 0.2)", color: "#818cf8", fontSize: "11px", fontWeight: "600", border: "1px solid rgba(129, 140, 248, 0.4)" }}>
+                    🔄 {isTamil ? "மீள்பார்வை" : "Review"}
+                  </span>
+                )}
               </div>
 
               <div className="workspace-counter-pill study-now-progress-count" aria-live="polite">
@@ -1306,9 +1362,11 @@ function StudyMode() {
               </svg>
             </div>
 
-            <h2>You're all caught up!</h2>
+            <h2>{deckId && deckId !== "due" ? "No cards in this deck yet" : "You're all caught up!"}</h2>
             <p>
-              No reviews are due right now. Come back later for more practice or explore decks to add more cards.
+              {deckId && deckId !== "due"
+                ? "This deck does not contain any flashcards yet. Add flashcards or choose another deck to study."
+                : "No reviews are due right now. Come back later for more practice or explore decks to re-study any deck."}
             </p>
 
             <div className="empty-state-actions">

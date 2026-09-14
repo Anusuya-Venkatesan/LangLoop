@@ -1089,7 +1089,9 @@ function LearnerDashboard() {
                         aria-label="Continue Learning"
                       >
                         <span>
-                          {t.dashStartLearning || "Continue Learning"}
+                          {deckStats.hasProgress && deckStats.progressPct >= 100
+                            ? (isTamil ? "மீண்டும் படிக்கவும்" : "Review Again")
+                            : (t.dashStartLearning || "Continue Learning")}
                         </span>
                         <span className="deck-btn-arrow" aria-hidden="true">→</span>
                       </button>
