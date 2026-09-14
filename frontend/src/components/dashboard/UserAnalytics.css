@@ -11,9 +11,8 @@
 .user-analytics-layout {
   min-height: 100vh;
   position: relative;
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
+  background: var(--admin-bg-gradient) !important;
+  background-attachment: fixed !important;
 }
 
 .user-analytics-main {
@@ -37,12 +36,12 @@
    GLASS PANEL BASE
    ========================================================================== */
 .user-analytics-glass-panel {
-  background: rgba(10, 22, 44, 0.68);
+  background: rgba(13, 20, 38, 0.72);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--admin-border, rgba(255, 255, 255, 0.08));
   border-radius: 20px;
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--admin-shadow, 0 16px 40px -10px rgba(0, 0, 0, 0.55));
   position: relative;
   overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;

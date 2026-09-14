@@ -15,10 +15,8 @@
 .user-languages-page {
   min-height: 100vh;
   position: relative;
-  background-size: cover !important;
-  background-position: center !important;
+  background: var(--admin-bg-gradient) !important;
   background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
   color: #ffffff !important;
   font-family: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
   box-sizing: border-box;
@@ -26,21 +24,7 @@
 
 /* Dark Translucent Ambient Overlay */
 .user-languages-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 8, 22, 0.88) 0%,
-    rgba(8, 11, 24, 0.92) 50%,
-    rgba(4, 7, 18, 0.97) 100%
-  );
-  pointer-events: none;
-  z-index: 0;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  display: none !important;
 }
 
 /* Main Container */

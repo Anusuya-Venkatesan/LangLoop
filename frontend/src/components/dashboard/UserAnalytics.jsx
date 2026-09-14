@@ -885,8 +885,14 @@ export default function UserAnalytics() {
   return (
     <div
       className="dashboard-layout cinematic-glass-dashboard user-analytics-layout"
-      style={{ backgroundImage: `url(${mountainLakeBg})` }}
     >
+      {/* Admin ambient background glow orbs */}
+      <div className="admin-ambient-glow" aria-hidden="true">
+        <div className="admin-glow-orb admin-glow-1" />
+        <div className="admin-glow-orb admin-glow-2" />
+        <div className="admin-glow-orb admin-glow-3" />
+      </div>
+
       <div className="dashboard-cinematic-overlay" aria-hidden="true" />
 
       <main className="dashboard-main-content user-analytics-main" id="user-analytics-page">
