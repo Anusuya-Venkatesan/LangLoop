@@ -461,10 +461,12 @@ export default function Languages({ onSwitchToTracks }) {
   // Available Languages from Backend for the Add Language Modal
   const availableLanguagesFromBackend = useMemo(() => {
     const map = new Map();
+    const nativeNorm = (nativeLanguage || "tamil").toLowerCase().trim();
 
     tracks.forEach((t) => {
       const name = (t.languageName || t.name || "").trim();
       if (!name) return;
+      if (name.toLowerCase() === nativeNorm) return;
       const key = name.toLowerCase();
       if (!map.has(key)) {
         map.set(key, {
@@ -483,8 +485,8 @@ export default function Languages({ onSwitchToTracks }) {
       }
     });
 
-    // If backend tracks list is empty or minimal, provide English if not present
-    if (!map.has("english")) {
+    // If backend tracks list is empty or minimal, provide English if not present and not native
+    if (!map.has("english") && nativeNorm !== "english") {
       map.set("english", {
         languageName: "English",
         isoCode: "en",
@@ -494,7 +496,7 @@ export default function Languages({ onSwitchToTracks }) {
     }
 
     return Array.from(map.values());
-  }, [tracks]);
+  }, [tracks, nativeLanguage]);
 
   // Filtered Available Languages by Search Query
   const filteredAvailableLanguages = useMemo(() => {
@@ -546,7 +548,7 @@ export default function Languages({ onSwitchToTracks }) {
       (l) => l.languageName.toLowerCase() === item.languageName.toLowerCase()
     );
     if (isEnrolled) {
-      setModalError("You're already learning this language.");
+      setModalError(`You're already learning ${item.languageName}`);
       return;
     }
     setSelectedLangForAdd(item);
@@ -569,7 +571,7 @@ export default function Languages({ onSwitchToTracks }) {
       (l) => l.languageName.toLowerCase() === newLangName.toLowerCase()
     );
     if (isAlready) {
-      setModalError("You're already learning this language.");
+      setModalError(`You're already learning ${newLangName}`);
       return;
     }
 
@@ -581,25 +583,30 @@ export default function Languages({ onSwitchToTracks }) {
 
       if (matchingTrack?.id) {
         if (typeof api.post === "function") {
-          await Promise.resolve(api.post(`/languages/${matchingTrack.id}/enroll`)).catch(() =>
-            api.post("/languages/enroll", {
+          await api.post(`/languages/${matchingTrack.id}/enroll`).catch((err) => {
+            if (err?.response?.status === 409) {
+              throw err;
+            }
+            return api.post("/languages/enroll", {
               trackId: matchingTrack.id,
               languageName: newLangName,
               level: newLevel,
-            })
-          );
+            });
+          });
         }
       } else {
         if (typeof api.post === "function") {
-          await Promise.resolve(
-            api.post("/languages/enroll", {
-              languageName: newLangName,
-              level: newLevel,
-            })
-          );
+          await api.post("/languages/enroll", {
+            languageName: newLangName,
+            level: newLevel,
+          });
         }
       }
     } catch (err) {
+      if (err?.response?.status === 409 || err?.response?.data?.message?.includes("already learning")) {
+        setModalError(`You're already learning ${newLangName}`);
+        return;
+      }
       console.warn("Backend language enrollment call handled:", err);
     }
 

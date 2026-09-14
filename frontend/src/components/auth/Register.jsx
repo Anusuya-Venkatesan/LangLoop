@@ -105,6 +105,7 @@ function Register() {
         password: formData.password,
         role: formData.role,
         nativeLanguage: formData.nativeLanguage,
+        learningLanguage: formData.learningLanguage,
       };
 
       await api.post("/auth/register", registerData);
@@ -114,6 +115,7 @@ function Register() {
       }
       if (formData.learningLanguage) {
         localStorage.setItem("langloop_learning_language", formData.learningLanguage);
+        localStorage.setItem("langloop_current_learning_language", formData.learningLanguage);
       }
 
       navigate("/login");

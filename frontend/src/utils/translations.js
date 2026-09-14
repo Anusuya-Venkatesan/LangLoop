@@ -103,8 +103,8 @@ export const setStoredNativeLanguage = (lang) => {
 export const getStoredLearningLanguage = () => {
   try {
     const explicit =
-      localStorage.getItem("langloop_learning_language") ||
-      localStorage.getItem("langloop_current_learning_language");
+      localStorage.getItem("langloop_current_learning_language") ||
+      localStorage.getItem("langloop_learning_language");
     if (explicit) return explicit;
 
     const userRaw = localStorage.getItem("user");
