@@ -14,6 +14,10 @@ import {
   setError as setStudyErrorAction,
 } from "../../store/slices/studySlice";
 import { useLanguage } from "../../utils/translations";
+import {
+  useSpeechPronunciation,
+  resolveLearningLanguage,
+} from "../../utils/speechPronunciation";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./StudyMode.css";
 
@@ -79,8 +83,17 @@ function StudyMode() {
   const [pageError, setPageError] = useState("");
   const [ratingError, setRatingError] = useState("");
   const [completionError, setCompletionError] = useState("");
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [pendingRating, setPendingRating] = useState(null);
+
+  // Learning-language speech synthesis hook
+  const {
+    isSpeaking,
+    speakingText,
+    voiceError,
+    speak: speakPronunciation,
+    stop: stopPronunciation,
+    clearError: clearVoiceError,
+  } = useSpeechPronunciation();
 
   // Helper to extract front & back text safely
   const getFrontText = (card) => {
@@ -237,24 +250,56 @@ function StudyMode() {
         }
       }
 
-      // Determine Language & Difficulty from real data
+      // Determine Language, ISO code & Difficulty from real data
       let resolvedLang = "";
+      let resolvedIso = "";
       let resolvedDiff = "";
 
       if (resolvedDeck?.language) {
-        resolvedLang = resolvedDeck.language.name || resolvedDeck.language.targetLanguage || "";
-        resolvedDiff = resolvedDeck.language.difficultyLevel || resolvedDeck.difficultyLevel || "";
+        resolvedLang =
+          resolvedDeck.language.languageName ||
+          resolvedDeck.language.name ||
+          resolvedDeck.language.targetLanguage ||
+          "";
+        resolvedIso = resolvedDeck.language.isoCode || "";
+        resolvedDiff =
+          resolvedDeck.language.proficiencyLevel ||
+          resolvedDeck.language.difficultyLevel ||
+          resolvedDeck.difficultyLevel ||
+          "";
+      } else if (resolvedDeck?.languageTrack) {
+        resolvedLang =
+          resolvedDeck.languageTrack.languageName ||
+          resolvedDeck.languageTrack.name ||
+          "";
+        resolvedIso = resolvedDeck.languageTrack.isoCode || "";
+        resolvedDiff =
+          resolvedDeck.languageTrack.proficiencyLevel ||
+          resolvedDeck.languageTrack.difficultyLevel ||
+          "";
       } else if (resolvedDeck?.languageName) {
         resolvedLang = resolvedDeck.languageName;
         resolvedDiff = resolvedDeck.difficultyLevel || "";
       }
 
-      if (!resolvedLang && rawCards.length > 0) {
+      if ((!resolvedLang || !resolvedIso) && rawCards.length > 0) {
         const firstCard = rawCards[0];
         const cardDeck = firstCard.deck || firstCard.card?.deck;
         if (cardDeck?.language) {
-          resolvedLang = cardDeck.language.name || "";
-          resolvedDiff = cardDeck.language.difficultyLevel || "";
+          resolvedLang =
+            resolvedLang ||
+            cardDeck.language.languageName ||
+            cardDeck.language.name ||
+            "";
+          resolvedIso = resolvedIso || cardDeck.language.isoCode || "";
+          resolvedDiff =
+            resolvedDiff ||
+            cardDeck.language.proficiencyLevel ||
+            cardDeck.language.difficultyLevel ||
+            "";
+        }
+        if (!resolvedLang && firstCard.languageName) {
+          resolvedLang = firstCard.languageName;
         }
         if (!resolvedDiff && firstCard.difficultyRating) {
           resolvedDiff = firstCard.difficultyRating;
@@ -262,7 +307,11 @@ function StudyMode() {
       }
 
       if (!resolvedLang) {
-        const userLang = currentAuthUser?.learningLanguage || localStoredUser?.learningLanguage;
+        const userLang =
+          localStorage.getItem("langloop_current_learning_language") ||
+          localStorage.getItem("langloop_learning_language") ||
+          currentAuthUser?.learningLanguage ||
+          localStoredUser?.learningLanguage;
         if (userLang) {
           resolvedLang = userLang;
         }
@@ -273,15 +322,23 @@ function StudyMode() {
           const langRes = await api.get("/languages");
           const languagesList = Array.isArray(langRes?.data) ? langRes.data : [];
           if (languagesList.length > 0) {
-            resolvedLang = languagesList[0].name || "French";
-            resolvedDiff = languagesList[0].difficultyLevel || "Beginner";
+            resolvedLang =
+              languagesList[0].languageName ||
+              languagesList[0].name ||
+              "English";
+            resolvedIso = languagesList[0].isoCode || "";
+            resolvedDiff =
+              languagesList[0].proficiencyLevel ||
+              languagesList[0].difficultyLevel ||
+              "Beginner";
           }
         } catch (langErr) {}
       }
 
       if (currentRequestId === requestIdRef.current) {
         setTrackInfo({
-          language: resolvedLang || "French",
+          language: resolvedLang || "English",
+          isoCode: resolvedIso || "",
           difficulty: resolvedDiff || "Beginner",
         });
       }
@@ -374,6 +431,8 @@ function StudyMode() {
   // Start Study Session Handler
   const handleStartStudy = () => {
     if (dueCards.length === 0) return;
+    stopPronunciation();
+    clearVoiceError();
     setCurrentIndex(0);
     setShowAnswer(false);
     setScore(0);
@@ -395,29 +454,27 @@ function StudyMode() {
     } catch (e) {}
   };
 
-  // Pronunciation with browser SpeechSynthesis
-  const handlePronounce = (text) => {
-    if (!text || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const langLower = (trackInfo.language || "").toLowerCase();
-      if (langLower.includes("fr")) utterance.lang = "fr-FR";
-      else if (langLower.includes("es")) utterance.lang = "es-ES";
-      else if (langLower.includes("de")) utterance.lang = "de-DE";
-      else if (langLower.includes("it")) utterance.lang = "it-IT";
-      else if (langLower.includes("ta")) utterance.lang = "ta-IN";
-      else utterance.lang = "en-US";
+  // Helper to pronounce learning-language text with browser SpeechSynthesis
+  const handlePronounce = useCallback(
+    (text, customCard = null) => {
+      if (!text) return;
+      const targetCard = customCard || dueCards[currentIndex] || {};
+      const cardLangDetails = resolveLearningLanguage({
+        card: targetCard,
+        deck,
+        trackInfo,
+        currentLearningLanguage: authUser?.learningLanguage,
+      });
+      speakPronunciation(text, cardLangDetails);
+    },
+    [dueCards, currentIndex, deck, trackInfo, authUser?.learningLanguage, speakPronunciation]
+  );
 
-      utterance.rate = 0.9;
-      setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      setIsSpeaking(false);
-    }
-  };
+  // Stop previous speech on card transition or view mode change
+  useEffect(() => {
+    stopPronunciation();
+    clearVoiceError();
+  }, [currentIndex, viewMode, stopPronunciation, clearVoiceError]);
 
   // Submit Final Session Result (Primary completion API: POST /api/study/complete)
   const submitFinalSession = async (finalCorrect, finalTotal, allReviews) => {
@@ -752,15 +809,39 @@ function StudyMode() {
                   {frontText || "No content"}
                 </h2>
 
-                <button
-                  type="button"
-                  className={`flashcard-audio-btn ${isSpeaking ? "speaking" : ""}`}
-                  onClick={() => handlePronounce(frontText)}
-                  title="Listen to pronunciation"
-                  aria-label="Listen to pronunciation"
-                >
-                  🔊
-                </button>
+                <div className="flashcard-audio-container">
+                  <button
+                    type="button"
+                    className={`flashcard-audio-btn ${isSpeaking && speakingText === frontText ? "speaking" : ""}`}
+                    onClick={() => handlePronounce(frontText)}
+                    title={
+                      isSpeaking && speakingText === frontText
+                        ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop pronunciation")
+                        : (isTamil ? "உச்சரிப்பைக் கேள்" : "Listen to pronunciation")
+                    }
+                    aria-label={
+                      isSpeaking && speakingText === frontText
+                        ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop pronunciation")
+                        : (isTamil ? "உச்சரிப்பைக் கேள்" : "Listen to pronunciation")
+                    }
+                  >
+                    <span aria-hidden="true" className="flashcard-audio-icon">
+                      {isSpeaking && speakingText === frontText ? "⏹" : "🔊"}
+                    </span>
+                    <span className="flashcard-audio-label">
+                      {isSpeaking && speakingText === frontText
+                        ? (isTamil ? "ஒலிக்கிறது..." : "Playing...")
+                        : (isTamil ? "கேள்" : "Listen")}
+                    </span>
+                  </button>
+
+                  {voiceError && (
+                    <div className="pronunciation-device-warning" role="alert">
+                      <span aria-hidden="true">⚠️</span>
+                      <span>{voiceError}</span>
+                    </div>
+                  )}
+                </div>
 
                 <p className="flashcard-recall-prompt study-now-hint">
                   {!showAnswer
@@ -802,7 +883,31 @@ function StudyMode() {
 
                   {example && (
                     <div className="flashcard-meta-block study-now-example">
-                      <span className="flashcard-meta-title">{t.studyExample || "Example:"}</span>
+                      <div className="flashcard-example-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
+                        <span className="flashcard-meta-title">{t.studyExample || "Example:"}</span>
+                        <button
+                          type="button"
+                          className={`flashcard-example-audio-btn ${isSpeaking && speakingText === example ? "speaking" : ""}`}
+                          onClick={() => handlePronounce(example)}
+                          title={
+                            isSpeaking && speakingText === example
+                              ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop")
+                              : (isTamil ? "உச்சரிப்பைக் கேள்" : "Listen")
+                          }
+                          aria-label={
+                            isSpeaking && speakingText === example
+                              ? (isTamil ? "உதாரண உச்சரிப்பை நிறுத்து" : "Stop example pronunciation")
+                              : (isTamil ? "உதாரண உச்சரிப்பைக் கேள்" : "Listen to example pronunciation")
+                          }
+                        >
+                          <span aria-hidden="true">{isSpeaking && speakingText === example ? "⏹" : "🔊"}</span>
+                          <span>
+                            {isSpeaking && speakingText === example
+                              ? (isTamil ? "ஒலிக்கிறது..." : "Playing...")
+                              : (isTamil ? "கேள்" : "Listen")}
+                          </span>
+                        </button>
+                      </div>
                       <blockquote className="flashcard-meta-content example-quote">"{example}"</blockquote>
                     </div>
                   )}
