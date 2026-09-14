@@ -8,6 +8,8 @@ public class AuthResponseDto {
     private String username;
     private String email;
     private String nativeLanguage;
+    private String learningLanguage;
+    private java.util.List<String> enrolledLanguages;
 
     public AuthResponseDto() {
     }
@@ -73,5 +75,21 @@ public class AuthResponseDto {
 
     public void setNativeLanguage(String nativeLanguage) {
         this.nativeLanguage = nativeLanguage;
+    }
+
+    public String getLearningLanguage() {
+        return learningLanguage;
+    }
+
+    public void setLearningLanguage(String learningLanguage) {
+        this.learningLanguage = learningLanguage;
+    }
+
+    public java.util.List<String> getEnrolledLanguages() {
+        return enrolledLanguages;
+    }
+
+    public void setEnrolledLanguages(java.util.List<String> enrolledLanguages) {
+        this.enrolledLanguages = enrolledLanguages;
     }
 }

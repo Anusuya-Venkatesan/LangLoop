@@ -91,4 +91,71 @@ public class LanguageController {
                 : "learner";
         return ResponseEntity.ok(languageService.getEnrolledLanguages(username));
     }
+
+    @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN', 'LINGUIST')")
+    @GetMapping("/my")
+    public ResponseEntity<List<LanguageTrack>> getMyLanguages(
+            org.springframework.security.core.Authentication authentication) {
+        String username = (authentication != null && authentication.isAuthenticated() && !authentication.getName().equals("anonymousUser"))
+                ? authentication.getName()
+                : "learner";
+        return ResponseEntity.ok(languageService.getEnrolledLanguages(username));
+    }
+
+    @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN', 'LINGUIST')")
+    @GetMapping("/current")
+    public ResponseEntity<java.util.Map<String, String>> getCurrentLearningLanguage(
+            org.springframework.security.core.Authentication authentication) {
+        String username = (authentication != null && authentication.isAuthenticated() && !authentication.getName().equals("anonymousUser"))
+                ? authentication.getName()
+                : "learner";
+        String lang = languageService.getCurrentLearningLanguage(username);
+        java.util.Map<String, String> response = new java.util.HashMap<>();
+        response.put("currentLearningLanguage", lang != null ? lang : "");
+        response.put("learningLanguage", lang != null ? lang : "");
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN', 'LINGUIST')")
+    @PostMapping("/current")
+    public ResponseEntity<java.util.Map<String, String>> setCurrentLearningLanguage(
+            @RequestBody java.util.Map<String, String> body,
+            org.springframework.security.core.Authentication authentication) {
+        String username = (authentication != null && authentication.isAuthenticated() && !authentication.getName().equals("anonymousUser"))
+                ? authentication.getName()
+                : "learner";
+        String langName = body != null
+                ? (body.get("currentLearningLanguage") != null ? body.get("currentLearningLanguage") : body.get("languageName") != null ? body.get("languageName") : body.get("language"))
+                : null;
+        if (langName != null && !langName.trim().isEmpty()) {
+            languageService.setCurrentLearningLanguage(username, langName.trim());
+        }
+        java.util.Map<String, String> response = new java.util.HashMap<>();
+        response.put("currentLearningLanguage", languageService.getCurrentLearningLanguage(username));
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN', 'LINGUIST')")
+    @DeleteMapping("/{trackId}/enroll")
+    public ResponseEntity<Void> unenrollTrack(
+            @PathVariable Long trackId,
+            org.springframework.security.core.Authentication authentication) {
+        String username = (authentication != null && authentication.isAuthenticated() && !authentication.getName().equals("anonymousUser"))
+                ? authentication.getName()
+                : "learner";
+        languageService.unenrollLearner(trackId, username);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN', 'LINGUIST')")
+    @PostMapping("/{trackId}/unenroll")
+    public ResponseEntity<Void> unenrollTrackPost(
+            @PathVariable Long trackId,
+            org.springframework.security.core.Authentication authentication) {
+        String username = (authentication != null && authentication.isAuthenticated() && !authentication.getName().equals("anonymousUser"))
+                ? authentication.getName()
+                : "learner";
+        languageService.unenrollLearner(trackId, username);
+        return ResponseEntity.noContent().build();
+    }
 }

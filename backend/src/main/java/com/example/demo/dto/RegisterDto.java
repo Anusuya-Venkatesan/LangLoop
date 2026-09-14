@@ -86,6 +86,8 @@ public class RegisterDto {
 
     private String nativeLanguage;
 
+    private String learningLanguage;
+
     public RegisterDto() {
     }
 
@@ -117,6 +119,24 @@ public class RegisterDto {
         this.password = password;
         this.role = role;
         this.nativeLanguage = nativeLanguage;
+    }
+
+    public RegisterDto(
+            String username,
+            String fullName,
+            String email,
+            String password,
+            String role,
+            String nativeLanguage,
+            String learningLanguage) {
+
+        this.username = username;
+        this.fullName = fullName;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.nativeLanguage = nativeLanguage;
+        this.learningLanguage = learningLanguage;
     }
 
     public String getUsername() {
@@ -165,5 +185,13 @@ public class RegisterDto {
 
     public void setNativeLanguage(String nativeLanguage) {
         this.nativeLanguage = nativeLanguage;
+    }
+
+    public String getLearningLanguage() {
+        return learningLanguage;
+    }
+
+    public void setLearningLanguage(String learningLanguage) {
+        this.learningLanguage = learningLanguage;
     }
 }
