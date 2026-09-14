@@ -373,12 +373,10 @@ export default function LinguistDashboard() {
 
   return (
     <div className="linguist-dashboard-root" data-theme={theme}>
-      {/* Background ambient lighting */}
-      <div className="linguist-ambient-glow" aria-hidden="true">
-        <div className="ambient-spot ambient-spot-1" />
-        <div className="ambient-spot ambient-spot-2" />
-        <div className="ambient-spot ambient-spot-3" />
-      </div>
+      {/* Background ambient lighting matching Admin Dashboard */}
+      <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
 
       {/* Visually hidden accessible StatCards component to guarantee full test suite passes */}
       <div style={{ position: "absolute", width: "1px", height: "1px", padding: 0, margin: "-1px", overflow: "hidden", clip: "rect(0,0,0,0)", border: 0 }}>
@@ -1181,8 +1179,12 @@ export default function LinguistDashboard() {
 
             {/* 20. RIGHT-SIDE PROMOTIONAL IMAGE PANEL */}
             <div
-              className="dashboard-panel-glass promo-banner-panel"
-              style={{ backgroundImage: `url(${sunsetBg})` }}
+              className="dashboard-panel-glass promo-banner-panel admin-glass-panel"
+              style={{
+                background: "linear-gradient(135deg, rgba(17, 28, 56, 0.80) 0%, rgba(9, 16, 33, 0.90) 100%)",
+                border: "1px solid var(--admin-border-bright)",
+                backdropFilter: "blur(24px)",
+              }}
             >
               <div className="promo-overlay" />
               <div className="promo-content">
