@@ -135,6 +135,7 @@ export default function Languages({ onSwitchToTracks }) {
   const [selectedLevelForAdd, setSelectedLevelForAdd] = useState("Beginner");
   const [modalError, setModalError] = useState("");
   const [modalSuccess, setModalSuccess] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const hasLoadedRef = React.useRef(false);
   const userInfoRef = React.useRef({
@@ -173,11 +174,12 @@ export default function Languages({ onSwitchToTracks }) {
         storedUser: currentStoredUser,
       } = userInfoRef.current;
 
-      const [langRes, deckRes, sessionRes, retRes] = await Promise.all([
+      const [langRes, deckRes, sessionRes, retRes, enrolledRes] = await Promise.all([
         api.get("/languages"),
         api.get("/decks").catch(() => ({ data: [] })),
         api.get("/study/sessions").catch(() => api.get("/study").catch(() => ({ data: [] }))),
         api.get("/retention").catch(() => ({ data: [] })),
+        api.get("/languages/enrolled").catch(() => ({ data: [] })),
       ]);
 
       if (getIsCancelled()) return;
@@ -194,6 +196,9 @@ export default function Languages({ onSwitchToTracks }) {
       const backendRetention = Array.isArray(retRes.data)
         ? retRes.data
         : [];
+      const backendEnrolled = Array.isArray(enrolledRes.data)
+        ? enrolledRes.data
+        : enrolledRes.data?.languages || [];
 
       setTracks(backendTracks);
       setDecks(backendDecks);
@@ -215,12 +220,11 @@ export default function Languages({ onSwitchToTracks }) {
 
       const enrolledMap = new Map();
 
-      // Helper to add learning language candidate (excludes native language!)
+      // Helper to add learning language candidate
       const addCandidate = (candidate) => {
         if (!candidate) return;
         const name = (candidate.languageName || candidate.name || "").trim();
         if (!name) return;
-        if (name.toLowerCase() === nativeNorm) return; // STRICT EXCLUSION OF NATIVE LANGUAGE
 
         const key = name.toLowerCase();
         if (!enrolledMap.has(key)) {
@@ -244,10 +248,13 @@ export default function Languages({ onSwitchToTracks }) {
         }
       };
 
-      // 1. Add saved languages from localStorage
+      // 1. Add from backend enrolled languages
+      backendEnrolled.forEach(addCandidate);
+
+      // 2. Add saved languages from localStorage
       saved.forEach(addCandidate);
 
-      // 2. Add profile learningLanguage from user data
+      // 3. Add profile learningLanguage from user data
       let profileLearning = "";
       if (currentReduxUser && currentReduxUser.learningLanguage !== undefined) {
         profileLearning = currentReduxUser.learningLanguage || "";
@@ -260,7 +267,7 @@ export default function Languages({ onSwitchToTracks }) {
           "";
       }
 
-      if (profileLearning && profileLearning.trim() && profileLearning.trim().toLowerCase() !== nativeNorm) {
+      if (profileLearning && profileLearning.trim()) {
         const trimmedProfileLearning = profileLearning.trim();
         const matchingTrack = backendTracks.find(
           (t) => (t.languageName || t.name || "").toLowerCase() === trimmedProfileLearning.toLowerCase()
@@ -273,16 +280,25 @@ export default function Languages({ onSwitchToTracks }) {
         });
       }
 
-      // 3. Add learning languages from decks the user has or studied
+      // 4. Add learning languages from decks the user has or studied
+      // (Excludes native language ONLY from automated deck inference if not already explicitly enrolled)
       backendDecks.forEach((d) => {
         const dLangName = d.language?.languageName || d.language?.name || d.languageName;
-        if (dLangName && dLangName.toLowerCase() !== nativeNorm) {
-          addCandidate({
-            id: d.language?.id || `lang-${dLangName.toLowerCase()}`,
-            languageName: dLangName,
-            isoCode: d.language?.isoCode || "",
-            level: d.language?.proficiencyLevel || d.difficultyLevel || "Beginner",
-          });
+        if (dLangName) {
+          const dlLower = dLangName.toLowerCase();
+          const isExplicitlyStudying =
+            (profileLearning && profileLearning.toLowerCase() === dlLower) ||
+            saved.some((s) => (s.languageName || s.name || "").toLowerCase() === dlLower) ||
+            backendEnrolled.some((b) => (b.languageName || b.name || "").toLowerCase() === dlLower);
+
+          if (dlLower !== nativeNorm || isExplicitlyStudying) {
+            addCandidate({
+              id: d.language?.id || `lang-${dlLower}`,
+              languageName: dLangName,
+              isoCode: d.language?.isoCode || "",
+              level: d.language?.proficiencyLevel || d.difficultyLevel || "Beginner",
+            });
+          }
         }
       });
 
@@ -444,18 +460,19 @@ export default function Languages({ onSwitchToTracks }) {
 
   // Available Languages from Backend for the Add Language Modal
   const availableLanguagesFromBackend = useMemo(() => {
-    const nativeNorm = nativeLanguage.toLowerCase();
     const map = new Map();
 
     tracks.forEach((t) => {
       const name = (t.languageName || t.name || "").trim();
-      if (!name || name.toLowerCase() === nativeNorm) return; // Exclude Native Language
+      if (!name) return;
       const key = name.toLowerCase();
       if (!map.has(key)) {
         map.set(key, {
+          id: t.id,
           languageName: name,
           isoCode: t.isoCode || "",
           levels: [t.proficiencyLevel || t.difficultyLevel || "BEGINNER"],
+          description: t.description || "",
         });
       } else {
         const item = map.get(key);
@@ -466,17 +483,29 @@ export default function Languages({ onSwitchToTracks }) {
       }
     });
 
-    // If backend tracks list is empty or minimal, provide English if not native
-    if (!map.has("english") && "english" !== nativeNorm) {
+    // If backend tracks list is empty or minimal, provide English if not present
+    if (!map.has("english")) {
       map.set("english", {
         languageName: "English",
         isoCode: "en",
         levels: ["BEGINNER", "INTERMEDIATE", "ADVANCED"],
+        description: "Learn foundational English vocabulary, grammar, and conversation.",
       });
     }
 
     return Array.from(map.values());
-  }, [tracks, nativeLanguage]);
+  }, [tracks]);
+
+  // Filtered Available Languages by Search Query
+  const filteredAvailableLanguages = useMemo(() => {
+    if (!searchQuery.trim()) return availableLanguagesFromBackend;
+    const q = searchQuery.trim().toLowerCase();
+    return availableLanguagesFromBackend.filter(
+      (item) =>
+        item.languageName.toLowerCase().includes(q) ||
+        (item.isoCode || "").toLowerCase().includes(q)
+    );
+  }, [availableLanguagesFromBackend, searchQuery]);
 
   // Handle "Continue Learning" Navigation
   const handleContinueLearning = (langItem) => {
@@ -507,11 +536,25 @@ export default function Languages({ onSwitchToTracks }) {
     setSelectedLevelForAdd("Beginner");
     setModalError("");
     setModalSuccess("");
+    setSearchQuery("");
     setShowAddModal(true);
   };
 
+  // Select Language in Modal
+  const handleSelectLanguage = (item) => {
+    const isEnrolled = enrolledList.some(
+      (l) => l.languageName.toLowerCase() === item.languageName.toLowerCase()
+    );
+    if (isEnrolled) {
+      setModalError("You're already learning this language.");
+      return;
+    }
+    setSelectedLangForAdd(item);
+    setModalError("");
+  };
+
   // Confirm Enrollment Flow
-  const handleConfirmAddLanguage = () => {
+  const handleConfirmAddLanguage = async () => {
     if (!selectedLangForAdd) {
       setModalError("Please select a language.");
       return;
@@ -521,46 +564,76 @@ export default function Languages({ onSwitchToTracks }) {
     const newIso = selectedLangForAdd.isoCode || "";
     const newLevel = formatLevelDisplay(selectedLevelForAdd);
 
+    // Duplicate prevention
+    const isAlready = enrolledList.some(
+      (l) => l.languageName.toLowerCase() === newLangName.toLowerCase()
+    );
+    if (isAlready) {
+      setModalError("You're already learning this language.");
+      return;
+    }
+
+    // Call Backend API to enroll
+    try {
+      const matchingTrack = tracks.find(
+        (t) => (t.languageName || t.name || "").toLowerCase() === newLangName.toLowerCase()
+      );
+
+      if (matchingTrack?.id) {
+        if (typeof api.post === "function") {
+          await Promise.resolve(api.post(`/languages/${matchingTrack.id}/enroll`)).catch(() =>
+            api.post("/languages/enroll", {
+              trackId: matchingTrack.id,
+              languageName: newLangName,
+              level: newLevel,
+            })
+          );
+        }
+      } else {
+        if (typeof api.post === "function") {
+          await Promise.resolve(
+            api.post("/languages/enroll", {
+              languageName: newLangName,
+              level: newLevel,
+            })
+          );
+        }
+      }
+    } catch (err) {
+      console.warn("Backend language enrollment call handled:", err);
+    }
+
     // Persist to user's enrolled languages list
     const userKey = rawUsername ? `langloop_enrolled_languages_${rawUsername}` : null;
     const existing = [...enrolledList];
-    const idx = existing.findIndex(
-      (l) => l.languageName.toLowerCase() === newLangName.toLowerCase()
-    );
-
-    let updatedList;
-    if (idx !== -1) {
-      existing[idx] = {
-        ...existing[idx],
+    const updatedList = [
+      ...existing,
+      {
+        id: selectedLangForAdd.id || `lang-${newLangName.toLowerCase()}`,
+        languageName: newLangName,
+        isoCode: newIso,
         level: newLevel,
-        isoCode: newIso || existing[idx].isoCode,
-      };
-      updatedList = existing;
-    } else {
-      updatedList = [
-        ...existing,
-        {
-          languageName: newLangName,
-          isoCode: newIso,
-          level: newLevel,
-          enrolledAt: new Date().toISOString(),
-        },
-      ];
-    }
+        enrolledAt: new Date().toISOString(),
+      },
+    ];
 
     setEnrolledList(updatedList);
     if (userKey) {
       localStorage.setItem(userKey, JSON.stringify(updatedList));
     }
     localStorage.setItem("langloop_enrolled_languages", JSON.stringify(updatedList));
-    localStorage.setItem("langloop_current_learning_language", newLangName);
-    localStorage.setItem("langloop_learning_language", newLangName);
-    setCurrentLangName(newLangName);
 
-    setModalSuccess(`Successfully added ${newLangName}!`);
+    if (!currentLangName) {
+      localStorage.setItem("langloop_current_learning_language", newLangName);
+      setCurrentLangName(newLangName);
+    }
+
+    setModalSuccess(`Language added successfully. Successfully added ${newLangName}!`);
     setTimeout(() => {
       setShowAddModal(false);
       setModalSuccess("");
+      setSearchQuery("");
+      setSelectedLangForAdd(null);
     }, 600);
   };
 
@@ -1006,39 +1079,83 @@ export default function Languages({ onSwitchToTracks }) {
 
                 {/* STEP 1: CHOOSE A LANGUAGE */}
                 {modalStep === 1 && (
-                  <div className="user-lang-choices-grid">
-                    {availableLanguagesFromBackend.map((item) => {
-                      const isSelected =
-                        selectedLangForAdd?.languageName.toLowerCase() === item.languageName.toLowerCase();
-                      const isEnrolled = enrolledList.some(
-                        (l) => l.languageName.toLowerCase() === item.languageName.toLowerCase()
-                      );
+                  <>
+                    <div className="user-lang-search-wrap">
+                      <span className="user-lang-search-icon" aria-hidden="true">🔍</span>
+                      <input
+                        type="text"
+                        className="user-lang-search-input"
+                        placeholder="Search languages..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        aria-label="Search languages"
+                      />
+                    </div>
 
-                      return (
-                        <div
-                          key={item.languageName}
-                          className={`user-lang-choice-card ${isSelected ? "selected" : ""}`}
-                          onClick={() => {
-                            setSelectedLangForAdd(item);
-                            setModalError("");
-                          }}
-                          role="button"
-                          tabIndex={0}
-                          aria-pressed={isSelected}
-                        >
-                          <span className="user-lang-choice-flag" aria-hidden="true">
-                            {getLanguageFlag(item.isoCode, item.languageName)}
-                          </span>
-                          <div className="user-lang-choice-info">
-                            <span className="user-lang-choice-name">{item.languageName}</span>
-                            <span className="user-lang-choice-meta">
-                              {isEnrolled ? "Enrolled" : "Available"}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                    {filteredAvailableLanguages.length === 0 ? (
+                      <div style={{ textAlign: "center", padding: "28px 16px", color: "#94a3b8", fontSize: "14px" }}>
+                        No additional languages are available right now.
+                      </div>
+                    ) : (
+                      <div className="user-lang-choices-grid">
+                        {filteredAvailableLanguages.map((item) => {
+                          const isSelected =
+                            selectedLangForAdd?.languageName.toLowerCase() === item.languageName.toLowerCase();
+                          const isEnrolled = enrolledList.some(
+                            (l) => l.languageName.toLowerCase() === item.languageName.toLowerCase()
+                          );
+
+                          return (
+                            <div
+                              key={item.languageName}
+                              className={`user-lang-choice-card ${isSelected ? "selected" : ""} ${isEnrolled ? "is-enrolled" : ""}`}
+                              onClick={() => handleSelectLanguage(item)}
+                              role="button"
+                              tabIndex={0}
+                              aria-pressed={isSelected}
+                              aria-disabled={isEnrolled}
+                            >
+                              <span className="user-lang-choice-flag" aria-hidden="true">
+                                {getLanguageFlag(item.isoCode, item.languageName)}
+                              </span>
+                              <div className="user-lang-choice-info">
+                                <span className="user-lang-choice-name">{item.languageName}</span>
+                                <span className="user-lang-choice-meta">
+                                  {formatLevelDisplay(item.levels[0])} • {isEnrolled ? "Already Learning" : "Available"}
+                                </span>
+                              </div>
+                              <div className="user-lang-choice-right">
+                                {isEnrolled ? (
+                                  <button
+                                    type="button"
+                                    className="user-lang-choice-action-btn btn-added"
+                                    disabled={true}
+                                    aria-label={`${item.languageName} already enrolled`}
+                                  >
+                                    Added
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="user-lang-choice-action-btn btn-add"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedLangForAdd(item);
+                                      setModalError("");
+                                      setModalStep(2);
+                                    }}
+                                    aria-label={`Add ${item.languageName}`}
+                                  >
+                                    Add
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
                 )}
 
                 {/* STEP 2: SELECT LEVEL */}
