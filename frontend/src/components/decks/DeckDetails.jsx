@@ -4,6 +4,10 @@ import { useDispatch, useSelector } from "react-redux";
 import api from "../../services/api";
 import { setSelectedDeck, updateDeck, removeDeck } from "../../store/slices/deckSlice";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
+import {
+  useSpeechPronunciation,
+  resolveLearningLanguage,
+} from "../../utils/speechPronunciation";
 
 function DeckDetails() {
   const { id } = useParams();
@@ -62,6 +66,25 @@ function DeckDetails() {
 
   const [cardToDelete, setCardToDelete] = useState(null);
   const [deletingCardId, setDeletingCardId] = useState(null);
+
+  const {
+    isSpeaking,
+    speakingText,
+    speak: speakPronunciation,
+    stop: stopPronunciation,
+  } = useSpeechPronunciation();
+
+  const deckLangDetails = React.useMemo(() => {
+    return resolveLearningLanguage({
+      deck,
+      currentLearningLanguage: authUser?.learningLanguage,
+    });
+  }, [deck, authUser?.learningLanguage]);
+
+  const handlePronounceCard = (text) => {
+    if (!text) return;
+    speakPronunciation(text, deckLangDetails);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -813,8 +836,29 @@ function DeckDetails() {
                             {isTamil ? "முன்பக்கம்" : "FRONT"}
                           </span>
 
-                          <strong className="flashcard-text">
-                            {normalizedCard.front}
+                          <strong className="flashcard-text" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                            <span>{normalizedCard.front}</span>
+                            <button
+                              type="button"
+                              onClick={() => handlePronounceCard(normalizedCard.front)}
+                              title={isSpeaking && speakingText === normalizedCard.front ? "Stop pronunciation" : "Listen to pronunciation"}
+                              aria-label={isSpeaking && speakingText === normalizedCard.front ? "Stop pronunciation" : "Listen to pronunciation"}
+                              style={{
+                                background: isSpeaking && speakingText === normalizedCard.front ? "rgba(239, 68, 68, 0.16)" : "rgba(56, 189, 248, 0.12)",
+                                border: isSpeaking && speakingText === normalizedCard.front ? "1px solid rgba(239, 68, 68, 0.4)" : "1px solid rgba(56, 189, 248, 0.3)",
+                                borderRadius: "9999px",
+                                padding: "2px 8px",
+                                color: isSpeaking && speakingText === normalizedCard.front ? "#F87171" : "#38BDF8",
+                                cursor: "pointer",
+                                fontSize: "12px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                              }}
+                            >
+                              <span aria-hidden="true">{isSpeaking && speakingText === normalizedCard.front ? "⏹" : "🔊"}</span>
+                              <span>{isSpeaking && speakingText === normalizedCard.front ? (isTamil ? "நிறுத்து" : "Stop") : (isTamil ? "கேள்" : "Listen")}</span>
+                            </button>
                           </strong>
                         </div>
 

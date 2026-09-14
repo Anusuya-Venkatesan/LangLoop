@@ -733,15 +733,24 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 <div className="practice-prompt-label">WHAT DOES THIS WORD MEAN?</div>
                 <h2 className="practice-target-word">{currentPracticeQ.word}</h2>
 
-                <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "4px" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", marginTop: "6px" }}>
                   <button
                     type="button"
-                    className="learn-audio-btn"
+                    className={`learn-audio-btn ${isSpeaking && speakingText === currentPracticeQ.word ? "speaking" : ""}`}
                     onClick={() => handleSpeak(currentPracticeQ.word)}
-                    aria-label="Listen to word"
+                    title={isSpeaking && speakingText === currentPracticeQ.word ? "Stop" : "Listen"}
+                    aria-label={isSpeaking && speakingText === currentPracticeQ.word ? "Stop pronunciation" : "Listen to word"}
                   >
-                    <span>🔊 Listen</span>
+                    <span aria-hidden="true">{isSpeaking && speakingText === currentPracticeQ.word ? "⏹" : "🔊"}</span>
+                    <span>{isSpeaking && speakingText === currentPracticeQ.word ? "Playing..." : "Listen"}</span>
                   </button>
+
+                  {voiceError && (
+                    <div className="pronunciation-device-warning" role="alert">
+                      <span aria-hidden="true">⚠️</span>
+                      <span>{voiceError}</span>
+                    </div>
+                  )}
                 </div>
 
                 <p className="practice-sub-hint" style={{ marginTop: "12px" }}>
@@ -872,15 +881,24 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                   What does "{currentTestQ.word}" mean?
                 </h2>
 
-                <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "4px" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", marginTop: "6px" }}>
                   <button
                     type="button"
-                    className="learn-audio-btn"
+                    className={`learn-audio-btn ${isSpeaking && speakingText === currentTestQ.word ? "speaking" : ""}`}
                     onClick={() => handleSpeak(currentTestQ.word)}
-                    aria-label="Listen to question word"
+                    title={isSpeaking && speakingText === currentTestQ.word ? "Stop" : "Listen"}
+                    aria-label={isSpeaking && speakingText === currentTestQ.word ? "Stop pronunciation" : "Listen to question word"}
                   >
-                    <span>🔊 Listen</span>
+                    <span aria-hidden="true">{isSpeaking && speakingText === currentTestQ.word ? "⏹" : "🔊"}</span>
+                    <span>{isSpeaking && speakingText === currentTestQ.word ? "Playing..." : "Listen"}</span>
                   </button>
+
+                  {voiceError && (
+                    <div className="pronunciation-device-warning" role="alert">
+                      <span aria-hidden="true">⚠️</span>
+                      <span>{voiceError}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
