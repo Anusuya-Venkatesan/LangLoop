@@ -166,7 +166,7 @@ public class StudySessionServiceImpl implements StudySessionService {
                             Flashcard card = cardOpt.get();
                             Optional<RetentionMetric> existing = retentionMetricRepository.findByUserAndFlashcard(user, card);
                             if (existing.isPresent() && existing.get().getLastReviewedAt() != null) {
-                                if (existing.get().getLastReviewedAt().isAfter(LocalDateTime.now().minusSeconds(30))) {
+                                if (existing.get().getLastReviewedAt().isAfter(LocalDateTime.now().minusSeconds(5))) {
                                     continue;
                                 }
                             }
@@ -180,7 +180,7 @@ public class StudySessionServiceImpl implements StudySessionService {
                 for (Flashcard card : deckCards) {
                     Optional<RetentionMetric> existing = retentionMetricRepository.findByUserAndFlashcard(user, card);
                     if (existing.isPresent() && existing.get().getLastReviewedAt() != null) {
-                        if (existing.get().getLastReviewedAt().isAfter(LocalDateTime.now().minusSeconds(30))) {
+                        if (existing.get().getLastReviewedAt().isAfter(LocalDateTime.now().minusSeconds(5))) {
                             count++;
                             if (count >= reviewed && reviewed > 0) break;
                             continue;

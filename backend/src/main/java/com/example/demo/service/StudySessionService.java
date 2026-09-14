@@ -37,6 +37,10 @@ public interface StudySessionService {
 
     List<Flashcard> getDueCards(Long deckId, String username);
 
+    default List<Flashcard> getDeckCards(Long deckId) {
+        return getDueCards(deckId, null);
+    }
+
     List<StudySession> getAllSessions();
 
     List<StudySession> getSessionsForUser(String username);
