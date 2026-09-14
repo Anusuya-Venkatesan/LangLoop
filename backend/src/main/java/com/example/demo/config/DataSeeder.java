@@ -392,16 +392,20 @@ public class DataSeeder implements CommandLineRunner {
         for (SystemUser u : systemUserRepository.findAll()) {
             if (u.getLearningLanguage() != null && !u.getLearningLanguage().trim().isEmpty()) {
                 String ll = u.getLearningLanguage().trim();
-                languageTrackRepository.findByLanguageName(ll).stream().findFirst().ifPresent(t -> {
-                    if (!learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, t)) {
-                        learnerLanguageRepository.save(new LearnerLanguage(u, t));
-                    }
-                });
+                if (u.getNativeLanguage() == null || !u.getNativeLanguage().equalsIgnoreCase(ll)) {
+                    languageTrackRepository.findByLanguageName(ll).stream().findFirst().ifPresent(t -> {
+                        if (!learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, t)) {
+                            learnerLanguageRepository.save(new LearnerLanguage(u, t));
+                        }
+                    });
+                }
             }
             if (u.getEnrolledLanguages() != null) {
                 for (LanguageTrack legacyTrack : u.getEnrolledLanguages()) {
-                    if (legacyTrack != null && !learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, legacyTrack)) {
-                        learnerLanguageRepository.save(new LearnerLanguage(u, legacyTrack));
+                    if (legacyTrack != null && (u.getNativeLanguage() == null || !u.getNativeLanguage().equalsIgnoreCase(legacyTrack.getLanguageName()))) {
+                        if (!learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, legacyTrack)) {
+                            learnerLanguageRepository.save(new LearnerLanguage(u, legacyTrack));
+                        }
                     }
                 }
             }
