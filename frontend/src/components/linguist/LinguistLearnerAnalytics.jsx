@@ -216,15 +216,6 @@ export default function LinguistLearnerAnalytics() {
     return analytics.activity[timeframe] || [];
   }, [analytics, timeframe]);
 
-  const hasActivityData = useMemo(() => {
-    if (!activityData || !activityData.length) return false;
-    return activityData.some((point) => {
-      const s = getMetricVal(point, "sessions");
-      const l = getMetricVal(point, "activeLearners");
-      const c = getMetricVal(point, "cardsPracticed");
-      return s > 0 || l > 0 || c > 0;
-    });
-  }, [activityData]);
 
   const maxActivityValue = useMemo(() => {
     if (!activityData || !activityData.length) return 10;
