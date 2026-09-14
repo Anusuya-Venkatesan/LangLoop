@@ -8,6 +8,7 @@ import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import LinguistDashboard from "./LinguistDashboard";
 import AdminDashboard from "./AdminDashboard";
 import DeckLearningWorkspace from "./DeckLearningWorkspace";
+import { getLanguageDetails, findMatchingVoice } from "../../utils/speechPronunciation";
 import "./MyDecks.css";
 
 function LearnerDashboard() {
@@ -307,21 +308,39 @@ function LearnerDashboard() {
     });
   }, [recentDecks, deckFilterLang]);
 
-  const handlePronounce = () => {
+  const handlePronounce = (textToSpeak) => {
     setPronouncing(true);
-    if ("speechSynthesis" in window) {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
-        const utterance = new SpeechSynthesisUtterance("Bonjour");
-        utterance.lang = "fr-FR";
+        window.speechSynthesis.cancel();
+        const details = getLanguageDetails(currentLearningLanguage || "English");
+        const voices = window.speechSynthesis.getVoices() || [];
+        const match = findMatchingVoice(voices, details.isoCode, details.preferredLocales, details.languageName);
+        const text =
+          textToSpeak ||
+          (details.isoCode === "hi"
+            ? "नमस्ते"
+            : details.isoCode === "ta"
+            ? "வணக்கம்"
+            : details.isoCode === "ml"
+            ? "നമസ്കാരം"
+            : "Hello");
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (match) {
+          utterance.voice = match;
+          utterance.lang = match.lang;
+        } else {
+          utterance.lang = details.defaultLocale;
+        }
         utterance.rate = 0.9;
         utterance.onend = () => setPronouncing(false);
         utterance.onerror = () => setPronouncing(false);
         window.speechSynthesis.speak(utterance);
       } catch (e) {
-        setTimeout(() => setPronouncing(false), 1000);
+        setPronouncing(false);
       }
     } else {
-      setTimeout(() => setPronouncing(false), 1000);
+      setPronouncing(false);
     }
   };
 

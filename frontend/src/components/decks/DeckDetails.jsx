@@ -71,7 +71,6 @@ function DeckDetails() {
     isSpeaking,
     speakingText,
     speak: speakPronunciation,
-    stop: stopPronunciation,
   } = useSpeechPronunciation();
 
   const deckLangDetails = React.useMemo(() => {
