@@ -33,6 +33,16 @@ public class SystemUser {
 
     private String learningLanguage;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_learning_languages",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "track_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "track_id"})
+    )
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"user", "linguist", "enrolledLanguages", "learningLanguagesList"})
+    private java.util.Set<LanguageTrack> enrolledLanguages = new java.util.HashSet<>();
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
@@ -129,6 +139,25 @@ public class SystemUser {
 
     public void setLearningLanguage(String learningLanguage) {
         this.learningLanguage = learningLanguage;
+    }
+
+    public java.util.Set<LanguageTrack> getEnrolledLanguages() {
+        if (this.enrolledLanguages == null) {
+            this.enrolledLanguages = new java.util.HashSet<>();
+        }
+        return this.enrolledLanguages;
+    }
+
+    public void setEnrolledLanguages(java.util.Set<LanguageTrack> enrolledLanguages) {
+        this.enrolledLanguages = enrolledLanguages;
+    }
+
+    public java.util.Set<LanguageTrack> getLearningLanguages() {
+        return getEnrolledLanguages();
+    }
+
+    public void setLearningLanguages(java.util.Set<LanguageTrack> learningLanguages) {
+        setEnrolledLanguages(learningLanguages);
     }
 
     public LocalDateTime getCreatedAt() {

@@ -132,6 +132,49 @@ public class DataSeeder implements CommandLineRunner {
             languageTrackRepository.save(taBeginner);
         }
 
+        // Seed Hindi track if missing
+        if (languageTrackRepository.findByLanguageName("Hindi").isEmpty()) {
+            LanguageTrack hiBeginner = new LanguageTrack();
+            hiBeginner.setLanguageName("Hindi");
+            hiBeginner.setIsoCode("hi");
+            hiBeginner.setProficiencyLevel("BEGINNER");
+            hiBeginner.setDescription("Learn basic Hindi vocabulary, devanagari script, and everyday conversation.");
+            languageTrackRepository.save(hiBeginner);
+        }
+
+        // Seed Malayalam track if missing
+        if (languageTrackRepository.findByLanguageName("Malayalam").isEmpty()) {
+            LanguageTrack mlBeginner = new LanguageTrack();
+            mlBeginner.setLanguageName("Malayalam");
+            mlBeginner.setIsoCode("ml");
+            mlBeginner.setProficiencyLevel("BEGINNER");
+            mlBeginner.setDescription("Learn essential Malayalam phrases, vocabulary, and daily communication.");
+            languageTrackRepository.save(mlBeginner);
+        }
+
+        // Ensure learner has Tamil enrolled by default
+        LanguageTrack taTrack = languageTrackRepository.findByLanguageName("Tamil").stream()
+                .findFirst()
+                .orElse(null);
+
+        if (taTrack != null) {
+            final LanguageTrack trackToEnroll = taTrack;
+            systemUserRepository.findByUsername("learner").ifPresent(l -> {
+                if (l.getEnrolledLanguages().stream().noneMatch(t -> "Tamil".equalsIgnoreCase(t.getLanguageName()))) {
+                    l.getEnrolledLanguages().add(trackToEnroll);
+                    l.setLearningLanguage("Tamil");
+                    systemUserRepository.save(l);
+                }
+            });
+            systemUserRepository.findByUsername("learner1").ifPresent(l -> {
+                if (l.getEnrolledLanguages().stream().noneMatch(t -> "Tamil".equalsIgnoreCase(t.getLanguageName()))) {
+                    l.getEnrolledLanguages().add(trackToEnroll);
+                    l.setLearningLanguage("Tamil");
+                    systemUserRepository.save(l);
+                }
+            });
+        }
+
         LanguageTrack enTrack = languageTrackRepository.findByIsoCode("en").stream()
                 .filter(t -> "BEGINNER".equalsIgnoreCase(t.getProficiencyLevel()))
                 .findFirst()

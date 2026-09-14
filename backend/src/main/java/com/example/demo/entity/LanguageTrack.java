@@ -24,6 +24,7 @@ public class LanguageTrack {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"enrolledLanguages", "learningLanguages", "learningLanguagesList", "password"})
     private SystemUser user;
 
     public LanguageTrack() {
