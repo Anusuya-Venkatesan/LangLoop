@@ -161,12 +161,18 @@ public class SystemUser {
         if (this.learnerLanguages != null && !this.learnerLanguages.isEmpty()) {
             for (LearnerLanguage ll : this.learnerLanguages) {
                 if (ll.getLanguageTrack() != null) {
-                    tracks.add(ll.getLanguageTrack());
+                    if (this.nativeLanguage == null || !this.nativeLanguage.equalsIgnoreCase(ll.getLanguageTrack().getLanguageName())) {
+                        tracks.add(ll.getLanguageTrack());
+                    }
                 }
             }
         }
         if (this.enrolledLanguages != null) {
-            tracks.addAll(this.enrolledLanguages);
+            for (LanguageTrack lt : this.enrolledLanguages) {
+                if (lt != null && (this.nativeLanguage == null || !this.nativeLanguage.equalsIgnoreCase(lt.getLanguageName()))) {
+                    tracks.add(lt);
+                }
+            }
         }
         return tracks;
     }
