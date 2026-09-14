@@ -566,7 +566,7 @@ export default function LinguistLearnerAnalytics() {
               </div>
 
               {/* Chart Visual Area */}
-              {!hasActivityData ? (
+              {!activityData || !activityData.length ? (
                 <div className="chart-empty-state">
                   <Icons.Activity />
                   <p className="chart-empty-text">No learner activity available for this period.</p>
@@ -598,6 +598,7 @@ export default function LinguistLearnerAnalytics() {
                           const cVal = getMetricVal(pt, "cardsPracticed");
 
                           const dateLabel = pt.label || pt.date;
+                          const displayLabel = pt.shortLabel || pt.label || pt.date;
                           const activeClass =
                             activityMetric === "activeLearners"
                               ? "fill-active-learners"
@@ -631,7 +632,7 @@ export default function LinguistLearnerAnalytics() {
                                   style={{ height: `${heightPct}%` }}
                                 />
                               </div>
-                              <span className="bar-label" title={dateLabel}>{dateLabel}</span>
+                              <span className="bar-label" title={dateLabel}>{displayLabel}</span>
                             </div>
                           );
                         })}
