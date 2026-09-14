@@ -102,14 +102,13 @@ function DeckForm() {
               id="isPublic"
               name="isPublic"
               type="checkbox"
-              role="switch"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
               data-testid="public-toggle"
-              aria-label="Public"
+              aria-label="Make this deck public"
             />
 
-            Public
+            Make this deck public
           </label>
         </div>
 

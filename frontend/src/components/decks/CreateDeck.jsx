@@ -253,7 +253,8 @@ function CreateDeck() {
     if (!selectedLanguage) {
       return tracks;
     }
-    return tracks.filter((trk) => getLanguageForTrack(trk) === selectedLanguage);
+    const filtered = tracks.filter((trk) => getLanguageForTrack(trk) === selectedLanguage);
+    return filtered.length > 0 ? filtered : tracks;
   }, [tracks, selectedLanguage]);
 
   // SELECTED TRACK OBJECT FOR INFO BADGE
@@ -778,7 +779,7 @@ function CreateDeck() {
                   {/* FIELD 2: LEVEL / TRACK */}
                   <div className="create-deck-field">
                     <label htmlFor="level-select">
-                      {t.createDeckTrackLabel || "Level"}
+                      {isTamil ? "மொழிக் கற்றல் பாதை / நிலை" : "Language Track"}
                     </label>
 
                     <select
@@ -786,7 +787,7 @@ function CreateDeck() {
                       name="level"
                       value={languageTrack}
                       onChange={handleTrackChange}
-                      aria-label="Level"
+                      aria-label="Language Track"
                     >
                       <option value="">{t.createDeckTrackSelectPrompt || "Select proficiency level"}</option>
                       {filteredTracks.map((track) => (
@@ -794,6 +795,9 @@ function CreateDeck() {
                           {getTrackDisplayName(track)}
                         </option>
                       ))}
+                      {languageTrack && !filteredTracks.some((t) => String(t.id) === String(languageTrack)) && (
+                        <option value={String(languageTrack)}>{languageTrack}</option>
+                      )}
                     </select>
 
                     <span className="create-deck-field-hint">{t.createDeckChooseTrackHint || "Target proficiency level for learners."}</span>
@@ -859,13 +863,12 @@ function CreateDeck() {
                       id="isPublic"
                       name="isPublic"
                       type="checkbox"
-                      role="switch"
                       checked={Boolean(isPublic)}
                       onChange={(e) => setIsPublic(e.target.checked)}
                       data-testid="public-toggle"
-                      aria-label="Public"
+                      aria-label="Make this deck public"
                     />
-                    <span>{t.createDeckPublicLabel || "Public"}</span>
+                    <span>{isTamil ? "இந்தத் தொகுப்பைப் பொதுவாக்கு" : "Make this deck public"}</span>
                   </label>
                 </div>
 
