@@ -17,6 +17,7 @@ import { useLanguage } from "../../utils/translations";
 import {
   useSpeechPronunciation,
   resolveLearningLanguage,
+  resolveContentLanguage,
 } from "../../utils/speechPronunciation";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./StudyMode.css";
@@ -90,6 +91,7 @@ function StudyMode() {
     isSpeaking,
     speakingText,
     voiceError,
+    errorText,
     speak: speakPronunciation,
     stop: stopPronunciation,
     clearError: clearVoiceError,
@@ -454,12 +456,14 @@ function StudyMode() {
     } catch (e) {}
   };
 
-  // Helper to pronounce learning-language text with browser SpeechSynthesis
+  // Helper to pronounce text with browser SpeechSynthesis using detected/track language
   const handlePronounce = useCallback(
-    (text, customCard = null) => {
+    (text, customCard = null, role = "front") => {
       if (!text) return;
       const targetCard = customCard || dueCards[currentIndex] || {};
-      const cardLangDetails = resolveLearningLanguage({
+      const cardLangDetails = resolveContentLanguage({
+        text,
+        role,
         card: targetCard,
         deck,
         trackInfo,
@@ -813,7 +817,7 @@ function StudyMode() {
                   <button
                     type="button"
                     className={`flashcard-audio-btn ${isSpeaking && speakingText === frontText ? "speaking" : ""}`}
-                    onClick={() => handlePronounce(frontText)}
+                    onClick={() => handlePronounce(frontText, null, "front")}
                     title={
                       isSpeaking && speakingText === frontText
                         ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop pronunciation")
@@ -835,7 +839,7 @@ function StudyMode() {
                     </span>
                   </button>
 
-                  {voiceError && (
+                  {voiceError && (!errorText || errorText === frontText) && (
                     <div className="pronunciation-device-warning" role="alert">
                       <span aria-hidden="true">⚠️</span>
                       <span>{voiceError}</span>
@@ -874,6 +878,44 @@ function StudyMode() {
                     {backText || "No translation"}
                   </h3>
 
+                  {backText && (
+                    <div className="flashcard-audio-container flashcard-answer-audio-container">
+                      <button
+                        type="button"
+                        className={`flashcard-audio-btn flashcard-answer-audio-btn ${
+                          isSpeaking && speakingText === backText ? "speaking" : ""
+                        }`}
+                        onClick={() => handlePronounce(backText, null, "back")}
+                        title={
+                          isSpeaking && speakingText === backText
+                            ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop pronunciation")
+                            : (isTamil ? "உச்சரிப்பைக் கேள்" : "Listen to pronunciation")
+                        }
+                        aria-label={
+                          isSpeaking && speakingText === backText
+                            ? (isTamil ? "பதில் உச்சரிப்பை நிறுத்து" : "Stop answer pronunciation")
+                            : (isTamil ? "பதில் உச்சரிப்பைக் கேள்" : "Listen to answer pronunciation")
+                        }
+                      >
+                        <span aria-hidden="true" className="flashcard-audio-icon">
+                          {isSpeaking && speakingText === backText ? "⏹" : "🔊"}
+                        </span>
+                        <span className="flashcard-audio-label">
+                          {isSpeaking && speakingText === backText
+                            ? (isTamil ? "ஒலிக்கிறது..." : "Playing...")
+                            : (isTamil ? "கேள்" : "Listen")}
+                        </span>
+                      </button>
+
+                      {voiceError && errorText === backText && (
+                        <div className="pronunciation-device-warning" role="alert">
+                          <span aria-hidden="true">⚠️</span>
+                          <span>{voiceError}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {pronunciation && (
                     <div className="flashcard-meta-block study-now-pronunciation">
                       <span className="flashcard-meta-title">{t.studyPronunciation || "Pronunciation:"}</span>
@@ -888,7 +930,7 @@ function StudyMode() {
                         <button
                           type="button"
                           className={`flashcard-example-audio-btn ${isSpeaking && speakingText === example ? "speaking" : ""}`}
-                          onClick={() => handlePronounce(example)}
+                          onClick={() => handlePronounce(example, null, "example")}
                           title={
                             isSpeaking && speakingText === example
                               ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop")
