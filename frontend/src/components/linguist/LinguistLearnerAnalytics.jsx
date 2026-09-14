@@ -131,10 +131,10 @@ export default function LinguistLearnerAnalytics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Activity timeframe toggle: "weekly" (default), "daily", "monthly"
-  const [timeframe, setTimeframe] = useState("weekly");
-  // Activity metric toggle: "studySessions" (default), "activeLearners", "cardsPracticed"
-  const [activityMetric, setActivityMetric] = useState("studySessions");
+  // Activity timeframe toggle: "daily" (default), "weekly", "monthly"
+  const [timeframe, setTimeframe] = useState("daily");
+  // Activity metric toggle: "sessions" (default), "activeLearners", "cardsPracticed"
+  const [activityMetric, setActivityMetric] = useState("sessions");
 
   // Deck sorting: "highestCompletion", "lowestCompletion", "highestAccuracy", "lowestAccuracy"
   const [deckSort, setDeckSort] = useState("highestCompletion");
@@ -197,20 +197,58 @@ export default function LinguistLearnerAnalytics() {
   // --------------------------------------------------------------------------
   // 2. LEARNER ACTIVITY (Daily, Weekly, Monthly)
   // --------------------------------------------------------------------------
+  const getMetricVal = (item, metric) => {
+    if (!item) return 0;
+    if (metric === "sessions" || metric === "studySessions") {
+      return Number(item.sessions ?? item.studySessions ?? 0);
+    }
+    if (metric === "activeLearners") {
+      return Number(item.activeLearners ?? 0);
+    }
+    if (metric === "cardsPracticed") {
+      return Number(item.cardsPracticed ?? 0);
+    }
+    return Number(item[metric] ?? 0);
+  };
+
   const activityData = useMemo(() => {
     if (!analytics?.activity) return [];
     return analytics.activity[timeframe] || [];
   }, [analytics, timeframe]);
 
   const hasActivityData = useMemo(() => {
-    return activityData.some((point) => (point[activityMetric] || 0) > 0);
-  }, [activityData, activityMetric]);
+    if (!activityData || !activityData.length) return false;
+    return activityData.some((point) => {
+      const s = getMetricVal(point, "sessions");
+      const l = getMetricVal(point, "activeLearners");
+      const c = getMetricVal(point, "cardsPracticed");
+      return s > 0 || l > 0 || c > 0;
+    });
+  }, [activityData]);
 
   const maxActivityValue = useMemo(() => {
-    if (!activityData.length) return 10;
-    const maxVal = Math.max(...activityData.map((d) => d[activityMetric] || 0));
-    return maxVal > 0 ? maxVal : 10;
+    if (!activityData || !activityData.length) return 10;
+    const vals = activityData.map((d) => getMetricVal(d, activityMetric));
+    const maxVal = Math.max(...vals, 0);
+    if (maxVal === 0) return 10;
+    if (maxVal <= 5) return 5;
+    if (maxVal <= 10) return 10;
+    if (maxVal <= 20) return 20;
+    if (maxVal <= 50) return 50;
+    return Math.ceil(maxVal / 10) * 10;
   }, [activityData, activityMetric]);
+
+  const totalSessionsInPeriod = useMemo(() => {
+    return activityData.reduce((acc, d) => acc + getMetricVal(d, "sessions"), 0);
+  }, [activityData]);
+
+  const maxActiveLearnersInPeriod = useMemo(() => {
+    return Math.max(0, ...activityData.map((d) => getMetricVal(d, "activeLearners")));
+  }, [activityData]);
+
+  const totalCardsPracticedInPeriod = useMemo(() => {
+    return activityData.reduce((acc, d) => acc + getMetricVal(d, "cardsPracticed"), 0);
+  }, [activityData]);
 
   // --------------------------------------------------------------------------
   // 3. LEARNING PERFORMANCE & DYNAMIC INSIGHT
@@ -479,21 +517,21 @@ export default function LinguistLearnerAnalytics() {
                   <div className="chart-metric-pills">
                     <button
                       type="button"
-                      className={`chart-metric-btn ${activityMetric === "studySessions" ? "active" : ""}`}
-                      onClick={() => setActivityMetric("studySessions")}
+                      className={`chart-metric-btn ${activityMetric === "sessions" || activityMetric === "studySessions" ? "active active-purple" : ""}`}
+                      onClick={() => setActivityMetric("sessions")}
                     >
                       Sessions
                     </button>
                     <button
                       type="button"
-                      className={`chart-metric-btn ${activityMetric === "activeLearners" ? "active" : ""}`}
+                      className={`chart-metric-btn ${activityMetric === "activeLearners" ? "active active-cyan" : ""}`}
                       onClick={() => setActivityMetric("activeLearners")}
                     >
                       Active Learners
                     </button>
                     <button
                       type="button"
-                      className={`chart-metric-btn ${activityMetric === "cardsPracticed" ? "active" : ""}`}
+                      className={`chart-metric-btn ${activityMetric === "cardsPracticed" ? "active active-emerald" : ""}`}
                       onClick={() => setActivityMetric("cardsPracticed")}
                     >
                       Cards Practiced
@@ -531,31 +569,105 @@ export default function LinguistLearnerAnalytics() {
               {!hasActivityData ? (
                 <div className="chart-empty-state">
                   <Icons.Activity />
-                  <p className="chart-empty-text">No learner activity recorded yet for this timeframe.</p>
+                  <p className="chart-empty-text">No learner activity available for this period.</p>
                 </div>
               ) : (
                 <div className="activity-chart-wrapper">
-                  <div className="chart-bars-container">
-                    {activityData.map((pt, idx) => {
-                      const val = pt[activityMetric] || 0;
-                      const heightPct = Math.max(8, Math.round((val / maxActivityValue) * 100));
+                  <div className="chart-main-body">
+                    {/* Y-Axis scale */}
+                    <div className="chart-y-axis" aria-hidden="true">
+                      <span>{maxActivityValue}</span>
+                      <span>{Math.round(maxActivityValue / 2)}</span>
+                      <span>0</span>
+                    </div>
 
-                      return (
-                        <div key={idx} className="chart-bar-column">
-                          <div className="bar-tooltip">
-                            <span className="tooltip-val">{val.toLocaleString()}</span>
-                            <span className="tooltip-lbl">{activityMetric}</span>
-                          </div>
-                          <div className="bar-track">
-                            <div
-                              className="bar-fill"
-                              style={{ height: `${heightPct}%` }}
-                            />
-                          </div>
-                          <span className="bar-label">{pt.label}</span>
-                        </div>
-                      );
-                    })}
+                    <div className="chart-bars-area">
+                      {/* Horizontal Grid lines */}
+                      <div className="chart-grid-lines" aria-hidden="true">
+                        <div className="grid-line line-top" />
+                        <div className="grid-line line-mid" />
+                        <div className="grid-line line-bottom" />
+                      </div>
+
+                      <div className="chart-bars-container">
+                        {activityData.map((pt, idx) => {
+                          const val = getMetricVal(pt, activityMetric);
+                          const heightPct = val > 0 ? Math.max(6, Math.round((val / maxActivityValue) * 100)) : 0;
+                          const sVal = getMetricVal(pt, "sessions");
+                          const lVal = getMetricVal(pt, "activeLearners");
+                          const cVal = getMetricVal(pt, "cardsPracticed");
+
+                          const dateLabel = pt.label || pt.date;
+                          const activeClass =
+                            activityMetric === "activeLearners"
+                              ? "fill-active-learners"
+                              : activityMetric === "cardsPracticed"
+                              ? "fill-cards-practiced"
+                              : "fill-sessions";
+
+                          return (
+                            <div key={pt.date || idx} className="chart-bar-column">
+                              <div className="bar-tooltip">
+                                <span className="tooltip-date">{dateLabel}</span>
+                                <div className="tooltip-row">
+                                  <span className="tooltip-dot dot-purple" />
+                                  <span className="tooltip-metric-name">Sessions:</span>
+                                  <span className="tooltip-metric-val">{sVal.toLocaleString()}</span>
+                                </div>
+                                <div className="tooltip-row">
+                                  <span className="tooltip-dot dot-cyan" />
+                                  <span className="tooltip-metric-name">Active Learners:</span>
+                                  <span className="tooltip-metric-val">{lVal.toLocaleString()}</span>
+                                </div>
+                                <div className="tooltip-row">
+                                  <span className="tooltip-dot dot-emerald" />
+                                  <span className="tooltip-metric-name">Cards Practiced:</span>
+                                  <span className="tooltip-metric-val">{cVal.toLocaleString()}</span>
+                                </div>
+                              </div>
+                              <div className="bar-track">
+                                <div
+                                  className={`bar-fill ${activeClass}`}
+                                  style={{ height: `${heightPct}%` }}
+                                />
+                              </div>
+                              <span className="bar-label" title={dateLabel}>{dateLabel}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chart Legend */}
+                  <div className="chart-legend-row" aria-label="Chart series legend">
+                    <button
+                      type="button"
+                      className={`chart-legend-pill ${activityMetric === "sessions" || activityMetric === "studySessions" ? "active pill-purple" : ""}`}
+                      onClick={() => setActivityMetric("sessions")}
+                    >
+                      <span className="legend-indicator dot-purple" />
+                      <span className="legend-name">Sessions</span>
+                      <span className="legend-badge">{totalSessionsInPeriod}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`chart-legend-pill ${activityMetric === "activeLearners" ? "active pill-cyan" : ""}`}
+                      onClick={() => setActivityMetric("activeLearners")}
+                    >
+                      <span className="legend-indicator dot-cyan" />
+                      <span className="legend-name">Active Learners</span>
+                      <span className="legend-badge">{maxActiveLearnersInPeriod}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`chart-legend-pill ${activityMetric === "cardsPracticed" ? "active pill-emerald" : ""}`}
+                      onClick={() => setActivityMetric("cardsPracticed")}
+                    >
+                      <span className="legend-indicator dot-emerald" />
+                      <span className="legend-name">Cards Practiced</span>
+                      <span className="legend-badge">{totalCardsPracticedInPeriod}</span>
+                    </button>
                   </div>
                 </div>
               )}
