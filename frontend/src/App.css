@@ -2360,11 +2360,13 @@ button, input, select, textarea {
 .deck-list-page,
 .create-deck-page,
 .language-tracks-page,
+.deck-details-page,
 .study-mode-container {
   margin-left: 260px;
   min-height: calc(100vh - 68px);
   padding: 28px 32px 64px;
-  background: var(--bg-page);
+  background: var(--admin-bg-gradient) !important;
+  background-attachment: fixed !important;
   transition: margin-left var(--transition-smooth);
 }
 
@@ -2617,6 +2619,7 @@ button, input, select, textarea {
   .dashboard-layout,
   .deck-list-page,
   .language-tracks-page,
+  .deck-details-page,
   .study-mode-container {
     margin-left: 0 !important;
   }

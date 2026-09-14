@@ -518,6 +518,13 @@ function DeckDetails() {
   ========================================================= */
   return (
     <main className="deck-details-page">
+      {/* Admin ambient background glow orbs */}
+      <div className="admin-ambient-glow" aria-hidden="true">
+        <div className="admin-glow-orb admin-glow-1" />
+        <div className="admin-glow-orb admin-glow-2" />
+        <div className="admin-glow-orb admin-glow-3" />
+      </div>
+
       <div className="deck-details-container">
 
         {/* TOP BAR */}
