@@ -646,3 +646,117 @@ button.deck-premium-action-btn.deck-continue-action-btn:focus-visible {
   outline: 2px solid #ef4444 !important;
   outline-offset: 2px !important;
 }
+
+/* Multi-Learning Language Switcher & Filter Bar */
+.hero-language-context-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0 20px 0;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.hero-lang-label {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.hero-lang-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.hero-lang-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.hero-lang-pill.active-lang-pill {
+  background: linear-gradient(135deg, rgba(79, 124, 255, 0.35) 0%, rgba(139, 92, 246, 0.35) 100%);
+  border-color: rgba(99, 102, 241, 0.6);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+}
+
+.hero-lang-pill .active-badge-dot {
+  font-size: 11px;
+  color: #38bdf8;
+  font-weight: bold;
+}
+
+.hero-lang-pill.add-lang-pill {
+  background: transparent;
+  border-style: dashed;
+  color: #94a3b8;
+}
+
+.hero-lang-pill.add-lang-pill:hover {
+  color: #38bdf8;
+  border-color: #38bdf8;
+}
+
+/* My Decks Language Filter Tabs */
+.my-decks-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 22px 0;
+}
+
+.my-decks-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.my-decks-filter-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.my-decks-filter-btn.active {
+  background: rgba(79, 124, 255, 0.22);
+  border-color: rgba(79, 124, 255, 0.55);
+  color: #60a5fa;
+  font-weight: 600;
+  box-shadow: 0 0 10px rgba(79, 124, 255, 0.2);
+}
+

@@ -63,6 +63,16 @@ function LearnerDashboard() {
   const [pronouncing, setPronouncing] = useState(false);
   const [selectedDeckForWorkspace, setSelectedDeckForWorkspace] = useState(null);
 
+  const [currentLearningLanguage, setCurrentLearningLanguage] = useState(() => {
+    return (
+      localStorage.getItem("langloop_current_learning_language") ||
+      localStorage.getItem("langloop_learning_language") ||
+      "English"
+    );
+  });
+  const [enrolledLanguages, setEnrolledLanguages] = useState([]);
+  const [deckFilterLang, setDeckFilterLang] = useState("ALL");
+
   useEffect(() => {
     let resolvedName =
       reduxUser?.fullName ||
