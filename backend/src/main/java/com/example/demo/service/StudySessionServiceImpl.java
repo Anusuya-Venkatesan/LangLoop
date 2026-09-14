@@ -245,6 +245,14 @@ public class StudySessionServiceImpl implements StudySessionService {
     }
 
     @Override
+    public List<Flashcard> getDeckCards(Long deckId) {
+        if (deckId != null) {
+            return flashcardRepository.findFlashcardsByDeckId(deckId);
+        }
+        return flashcardRepository.findAll();
+    }
+
+    @Override
     public List<StudySession> getAllSessions() {
         return studySessionRepository.findAll();
     }

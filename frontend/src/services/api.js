@@ -122,8 +122,16 @@ export const finishStudy = (sessionId) =>
 export const completeStudy = (data) =>
   api.post("/study/complete", data);
 
-export const getDueCards = (deckId) =>
-  api.get(`/study/due${deckId ? `?deckId=${deckId}` : ""}`);
+export const getDueCards = (deckId, mode) => {
+  const params = [];
+  if (deckId) params.push(`deckId=${encodeURIComponent(deckId)}`);
+  if (mode) params.push(`mode=${encodeURIComponent(mode)}`);
+  const query = params.length > 0 ? `?${params.join("&")}` : "";
+  return api.get(`/study/due${query}`);
+};
+
+export const getDeckStudyCards = (deckId) =>
+  api.get(`/decks/${deckId}/cards`).catch(() => api.get(`/study/due?deckId=${deckId}&mode=restudy`));
 
 export const getStudySessions = () =>
   api.get("/study");

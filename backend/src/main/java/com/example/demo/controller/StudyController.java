@@ -112,7 +112,8 @@ public class StudyController {
     @GetMapping("/due")
     public ResponseEntity<List<Flashcard>> getDueCards(
             @RequestParam(required = false) Long deckId,
-            @RequestParam(required = false) Long userId) {
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String mode) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser"))
@@ -125,7 +126,16 @@ public class StudyController {
                     .orElse(null);
         }
 
+        if (mode != null && (mode.equalsIgnoreCase("restudy") || mode.equalsIgnoreCase("all") || mode.equalsIgnoreCase("manual") || mode.equalsIgnoreCase("review"))) {
+            return ResponseEntity.ok(studySessionService.getDeckCards(deckId));
+        }
+
         return ResponseEntity.ok(studySessionService.getDueCards(deckId, username));
+    }
+
+    @GetMapping({"/deck/{deckId}/cards", "/decks/{deckId}/cards"})
+    public ResponseEntity<List<Flashcard>> getDeckStudyCards(@PathVariable Long deckId) {
+        return ResponseEntity.ok(studySessionService.getDeckCards(deckId));
     }
 
     @GetMapping("/sessions")
