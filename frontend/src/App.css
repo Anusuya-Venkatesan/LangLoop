@@ -240,6 +240,26 @@ button, input, select, textarea {
   opacity: 0.6;
 }
 
+.admin-ambient-glow:not(.admin-glow-1):not(.admin-glow-2):not(.admin-glow-3) {
+  border-radius: 0;
+  filter: none;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.admin-glow-orb {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: 0;
+  opacity: 0.6;
+}
+
 .admin-glow-1 {
   top: -100px;
   left: 20%;
