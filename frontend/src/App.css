@@ -2220,6 +2220,7 @@ button, input, select, textarea {
    16. DECKS PAGE & DETAILS
 ========================================================= */
 .deck-list-page,
+.create-deck-page,
 .language-tracks-page,
 .study-mode-container {
   margin-left: 260px;
