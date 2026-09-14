@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import api, {
   reviewFlashcard,
   completeStudy,
@@ -23,6 +23,11 @@ import "./StudyMode.css";
 
 function StudyMode() {
   const { deckId } = useParams();
+  const [searchParams] = useSearchParams();
+  const isRestudyParam =
+    searchParams.get("mode") === "restudy" ||
+    searchParams.get("restudy") === "true" ||
+    searchParams.get("review") === "again";
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { isTamil, t } = useLanguage();
@@ -164,17 +169,21 @@ function StudyMode() {
     const currentUserId = currentAuthUser?.id || localStoredUser?.id;
 
     try {
-      // 1. Fetch Due Cards (Primary API: GET /api/study/due)
+      // 1. Fetch Cards (SRS Due Cards or Deck Cards for Re-Study)
       let cardsResponse = null;
       try {
         if (activeDeckId && activeDeckId !== "due") {
-          cardsResponse = await api.get(`/study/due?deckId=${activeDeckId}`);
+          if (isRestudyParam) {
+            cardsResponse = await api.get(`/study/due?deckId=${activeDeckId}&mode=restudy`);
+          } else {
+            cardsResponse = await api.get(`/study/due?deckId=${activeDeckId}`);
+          }
         } else {
           cardsResponse = await api.get("/study/due");
         }
       } catch (dueErr) {
         console.warn("getDueCards call failed, attempting fallback:", dueErr);
-        // Fallback to deck cards if specific deck requested and due API threw 404
+        // Fallback to deck cards if specific deck requested
         if (activeDeckId && activeDeckId !== "due") {
           const fallbackRes = await api.get(`/decks/${activeDeckId}/cards`);
           cardsResponse = fallbackRes;
@@ -185,9 +194,29 @@ function StudyMode() {
 
       if (currentRequestId !== requestIdRef.current) return;
 
-      const rawCards = Array.isArray(cardsResponse?.data)
+      let rawCards = Array.isArray(cardsResponse?.data)
         ? cardsResponse.data
         : cardsResponse?.data?.cards || cardsResponse?.data?.flashcards || [];
+
+      // If a specific deck was requested and 0 due cards were returned, fall back to all deck cards!
+      // This allows the learner to re-study / review already completed or non-due decks without getting blocked.
+      if (activeDeckId && activeDeckId !== "due" && rawCards.length === 0) {
+        try {
+          const deckCardsRes = await api.get(`/decks/${activeDeckId}/cards`);
+          const deckCards = Array.isArray(deckCardsRes?.data) ? deckCardsRes.data : [];
+          if (deckCards.length > 0) {
+            rawCards = deckCards;
+          }
+        } catch (deckCardsErr) {
+          try {
+            const fallbackRestudyRes = await api.get(`/study/due?deckId=${activeDeckId}&mode=restudy`);
+            const fallbackCards = Array.isArray(fallbackRestudyRes?.data) ? fallbackRestudyRes.data : [];
+            if (fallbackCards.length > 0) {
+              rawCards = fallbackCards;
+            }
+          } catch (err) {}
+        }
+      }
 
       setDueCards(rawCards);
       if (activeDeckId && activeDeckId !== "due" && rawCards.length > 0) {
@@ -369,7 +398,7 @@ function StudyMode() {
         } catch (e) {}
       }
     }
-  }, [deckId, dispatch]);
+  }, [deckId, dispatch, isRestudyParam]);
 
   useEffect(() => {
     loadStudyPageData();
