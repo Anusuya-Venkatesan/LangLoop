@@ -284,7 +284,11 @@ function DeckList() {
 
   if ((loading || reduxLoading) && visibleDecks.length === 0) {
     return (
-      <main className="deck-list-page my-decks-page-bg">
+      <main className="deck-list-page my-decks-page-bg admin-dashboard-container">
+        {/* Background Ambient Glow Lights */}
+        <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+        <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
         <div className="deck-list-container">
           <section className="my-decks-header-wrap deck-list-header">
             <div className="my-decks-header-top deck-list-header-text">
@@ -356,7 +360,11 @@ function DeckList() {
   }
 
   return (
-    <main className="deck-list-page my-decks-page-bg">
+    <main className="deck-list-page my-decks-page-bg admin-dashboard-container">
+      {/* Background Ambient Glow Lights */}
+      <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
       <div className="deck-list-container">
 
         {/* HEADER */}

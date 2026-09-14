@@ -13,9 +13,8 @@
 .progress-page-layout {
   min-height: 100vh;
   position: relative;
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
+  background: var(--admin-bg-gradient) !important;
+  background-attachment: fixed !important;
 }
 
 .progress-page-main {

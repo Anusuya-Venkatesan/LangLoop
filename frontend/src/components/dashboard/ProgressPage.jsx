@@ -494,11 +494,11 @@ export default function ProgressPage() {
   }, [stats, learnedCards, masteredCards, totalCompletedCards, safeSessions, safeMetrics]);
 
   return (
-    <div
-      className="dashboard-layout cinematic-glass-dashboard progress-page-layout"
-      style={{ backgroundImage: `url(${mountainLakeBg})` }}
-    >
-      <div className="dashboard-cinematic-overlay" aria-hidden="true" />
+    <div className="dashboard-layout cinematic-glass-dashboard progress-page-layout admin-dashboard-container">
+      {/* Background Ambient Glow Lights */}
+      <div className="admin-ambient-glow admin-glow-1" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-2" aria-hidden="true" />
+      <div className="admin-ambient-glow admin-glow-3" aria-hidden="true" />
 
       <main className="dashboard-main-content progress-page-main">
         <section className="progress-dashboard-section" id="progress-section">
