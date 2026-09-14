@@ -223,6 +223,31 @@ export default function ProgressPage() {
       };
     }, [stats, totalDeckCards, totalCompletedCards, safeMetrics]);
 
+  // Group progress by language track
+  const progressByLanguage = useMemo(() => {
+    const langMap = new Map();
+    computedDecks.forEach((deck) => {
+      const lang = deck.rawLang || "English";
+      if (!langMap.has(lang)) {
+        langMap.set(lang, {
+          languageName: lang,
+          totalDecks: 0,
+          totalCards: 0,
+          completedCards: 0,
+        });
+      }
+      const entry = langMap.get(lang);
+      entry.totalDecks += 1;
+      entry.totalCards += deck.cardCount || 0;
+      entry.completedCards += deck.completedCards || 0;
+    });
+
+    return Array.from(langMap.values()).map((item) => ({
+      ...item,
+      progressPct: item.totalCards > 0 ? Math.min(100, Math.round((item.completedCards / item.totalCards) * 100)) : 0,
+    }));
+  }, [computedDecks]);
+
   // ---------------------------------------------------------------------------
   // 3. Weekly Study Activity — Last 7 Days (Mon - Sun, Real Data Only)
   // ---------------------------------------------------------------------------
@@ -667,6 +692,50 @@ export default function ProgressPage() {
                   </div>
                 )}
               </div>
+
+              {/* Progress by Language */}
+              {progressByLanguage.length > 0 && (
+                <div className="progress-glass-panel decks-progress-subpanel" style={{ marginTop: "24px" }}>
+                  <div className="decks-progress-header">
+                    <div>
+                      <h3 className="decks-progress-title">
+                        Progress by Language
+                      </h3>
+                      <p className="decks-progress-subtitle">
+                        Tracking mastery across each of your enrolled language tracks.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="decks-progress-grid">
+                    {progressByLanguage.map((langItem) => (
+                      <div key={langItem.languageName} className="deck-progress-item-card">
+                        <div className="deck-progress-card-content">
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <h4 className="deck-progress-card-title">
+                              {langItem.languageName}
+                            </h4>
+                            <span className="deck-completion-pct">{langItem.progressPct}%</span>
+                          </div>
+
+                          <div className="deck-progress-track" style={{ margin: "12px 0 8px" }}>
+                            <div
+                              className="deck-progress-fill"
+                              style={{ width: `${langItem.progressPct}%` }}
+                            />
+                          </div>
+
+                          <div className="deck-progress-card-footer">
+                            <span className="deck-footer-lessons">
+                              {langItem.completedCards} / {langItem.totalCards} cards • {langItem.totalDecks} deck{langItem.totalDecks === 1 ? "" : "s"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* ======================================================================
                   3. LEARNING STATS
