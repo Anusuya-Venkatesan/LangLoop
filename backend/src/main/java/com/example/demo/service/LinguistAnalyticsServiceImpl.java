@@ -156,6 +156,50 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
         Map<String, Object> attention = buildNeedsAttention(learnersList);
         result.put("attention", attention);
 
+        // 11. LANGUAGE BREAKDOWN
+        List<Map<String, Object>> languageBreakdown = new ArrayList<>();
+        for (LanguageTrack track : tracks) {
+            Map<String, Object> tb = new LinkedHashMap<>();
+            tb.put("id", track.getId());
+            tb.put("languageName", track.getLanguageName());
+            tb.put("isoCode", track.getIsoCode());
+            tb.put("proficiencyLevel", track.getProficiencyLevel());
+
+            long trackLearners = learners.stream()
+                    .filter(u -> u.getEnrolledLanguages().stream().anyMatch(et -> et.getId().equals(track.getId()))
+                            || (u.getLearningLanguage() != null && u.getLearningLanguage().equalsIgnoreCase(track.getLanguageName())))
+                    .count();
+            tb.put("learnersCount", trackLearners);
+
+            List<StudyDeck> trackDecks = decks.stream()
+                    .filter(d -> d.getLanguage() != null && d.getLanguage().getId().equals(track.getId()))
+                    .collect(Collectors.toList());
+            tb.put("decksCount", trackDecks.size());
+
+            long trackCards = trackDecks.stream()
+                    .mapToLong(d -> d.getFlashcards() != null ? d.getFlashcards().size() : 0)
+                    .sum();
+            tb.put("cardsCount", trackCards);
+
+            Set<Long> trackDeckIds = trackDecks.stream().map(StudyDeck::getId).collect(Collectors.toSet());
+            List<StudySession> trackSessions = allSessions.stream()
+                    .filter(s -> s.getDeck() != null && trackDeckIds.contains(s.getDeck().getId()))
+                    .collect(Collectors.toList());
+
+            double trackAvgAcc = 0.0;
+            if (!trackSessions.isEmpty()) {
+                trackAvgAcc = trackSessions.stream()
+                        .mapToDouble(s -> s.getAccuracyRate() != null ? s.getAccuracyRate() : 0.0)
+                        .average()
+                        .orElse(0.0);
+            }
+            tb.put("averageAccuracy", Math.round(trackAvgAcc * 10.0) / 10.0);
+            tb.put("sessionsCount", trackSessions.size());
+
+            languageBreakdown.add(tb);
+        }
+        result.put("languageBreakdown", languageBreakdown);
+
         return result;
     }
 
@@ -598,6 +642,11 @@ public class LinguistAnalyticsServiceImpl implements LinguistAnalyticsService {
         profile.put("email", learner.getEmail());
         profile.put("nativeLanguage", learner.getNativeLanguage() != null ? learner.getNativeLanguage() : "English");
         profile.put("learningLanguage", learner.getLearningLanguage() != null ? learner.getLearningLanguage() : "English");
+        List<String> enrolled = learner.getEnrolledLanguages().stream()
+                .map(LanguageTrack::getLanguageName)
+                .distinct()
+                .collect(Collectors.toList());
+        profile.put("enrolledLanguages", enrolled);
 
         // Determine level
         String level = "BEGINNER";
