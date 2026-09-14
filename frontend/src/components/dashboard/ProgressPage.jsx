@@ -16,7 +16,7 @@ import "./ProgressDashboard.css";
  * 5. Achievements
  */
 export default function ProgressPage() {
-  const { isTamil, t, languageCode } = useLanguage();
+  const { isTamil, t } = useLanguage();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
