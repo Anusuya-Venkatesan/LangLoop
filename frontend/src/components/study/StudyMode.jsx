@@ -18,7 +18,6 @@ import {
   useSpeechPronunciation,
   resolveContentLanguage,
 } from "../../utils/speechPronunciation";
-import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./StudyMode.css";
 
 function StudyMode() {

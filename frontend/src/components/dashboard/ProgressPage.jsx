@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useLanguage } from "../../utils/translations";
-import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./ProgressDashboard.css";
 
 /**

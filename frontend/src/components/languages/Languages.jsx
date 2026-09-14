@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
 import { useLanguage } from "../../utils/translations";
-import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import "./Languages.css";
 
 // Flag mapping for ISO codes and language names

@@ -4,7 +4,6 @@ import { useSelector } from "react-redux";
 import api from "../../services/api";
 import { useLanguage, formatDifficulty } from "../../utils/translations";
 import StatCards from "./StatCards";
-import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import LinguistDashboard from "./LinguistDashboard";
 import AdminDashboard from "./AdminDashboard";
 import DeckLearningWorkspace from "./DeckLearningWorkspace";
