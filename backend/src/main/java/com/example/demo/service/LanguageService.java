@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import com.example.demo.entity.LanguageTrack;
+import com.example.demo.entity.LearnerLanguage;
 import java.util.List;
 
 public interface LanguageService {
@@ -16,4 +17,12 @@ public interface LanguageService {
     LanguageTrack enrollLearnerByLanguageName(String languageName, String level, String username);
 
     List<LanguageTrack> getEnrolledLanguages(String username);
+
+    List<LearnerLanguage> getLearnerLanguages(String username);
+
+    void unenrollLearner(Long trackId, String username);
+
+    String getCurrentLearningLanguage(String username);
+
+    void setCurrentLearningLanguage(String username, String languageName);
 }

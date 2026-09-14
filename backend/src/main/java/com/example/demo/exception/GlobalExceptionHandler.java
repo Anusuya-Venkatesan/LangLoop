@@ -20,6 +20,13 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(DuplicateEnrollmentException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateEnrollment(DuplicateEnrollmentException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler({UnauthorizedAccessException.class, AccessDeniedException.class})
     public ResponseEntity<Map<String, String>> handleUnauthorized(Exception ex) {
         Map<String, String> error = new HashMap<>();

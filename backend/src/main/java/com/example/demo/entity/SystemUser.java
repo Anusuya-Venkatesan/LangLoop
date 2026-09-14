@@ -43,6 +43,10 @@ public class SystemUser {
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"user", "linguist", "enrolledLanguages", "learningLanguagesList"})
     private java.util.Set<LanguageTrack> enrolledLanguages = new java.util.HashSet<>();
 
+    @OneToMany(mappedBy = "learner", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"learner"})
+    private java.util.Set<LearnerLanguage> learnerLanguages = new java.util.HashSet<>();
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
@@ -141,11 +145,30 @@ public class SystemUser {
         this.learningLanguage = learningLanguage;
     }
 
-    public java.util.Set<LanguageTrack> getEnrolledLanguages() {
-        if (this.enrolledLanguages == null) {
-            this.enrolledLanguages = new java.util.HashSet<>();
+    public java.util.Set<LearnerLanguage> getLearnerLanguages() {
+        if (this.learnerLanguages == null) {
+            this.learnerLanguages = new java.util.HashSet<>();
         }
-        return this.enrolledLanguages;
+        return this.learnerLanguages;
+    }
+
+    public void setLearnerLanguages(java.util.Set<LearnerLanguage> learnerLanguages) {
+        this.learnerLanguages = learnerLanguages;
+    }
+
+    public java.util.Set<LanguageTrack> getEnrolledLanguages() {
+        java.util.Set<LanguageTrack> tracks = new java.util.HashSet<>();
+        if (this.learnerLanguages != null && !this.learnerLanguages.isEmpty()) {
+            for (LearnerLanguage ll : this.learnerLanguages) {
+                if (ll.getLanguageTrack() != null) {
+                    tracks.add(ll.getLanguageTrack());
+                }
+            }
+        }
+        if (this.enrolledLanguages != null) {
+            tracks.addAll(this.enrolledLanguages);
+        }
+        return tracks;
     }
 
     public void setEnrolledLanguages(java.util.Set<LanguageTrack> enrolledLanguages) {
