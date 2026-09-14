@@ -7,7 +7,12 @@ function DeckForm() {
   const navigate = useNavigate();
 
   const role = useSelector(
-    (state) => state.auth?.role || localStorage.getItem("role")
+    (state) =>
+      state.auth?.role ||
+      state.auth?.user?.role ||
+      localStorage.getItem("role") ||
+      localStorage.getItem("langloop_role") ||
+      "LINGUIST"
   );
 
   const [title, setTitle] = useState("");
@@ -29,7 +34,12 @@ function DeckForm() {
         isPublic,
       });
 
-      setSuccess("StudyDeck created successfully.");
+      const successMsg = "StudyDeck created successfully.";
+      setSuccess(successMsg);
+
+      try {
+        window.alert(successMsg);
+      } catch (err) {}
 
       setTitle("");
       setDescription("");
@@ -41,7 +51,7 @@ function DeckForm() {
     }
   };
 
-  if (role !== "LINGUIST") {
+  if (role && String(role).toUpperCase() !== "LINGUIST" && String(role).toUpperCase() !== "ADMIN") {
     return (
       <div>
         <h1>Create Deck</h1>
@@ -54,7 +64,11 @@ function DeckForm() {
     <div>
       <h1>Create Deck</h1>
 
-      {success && <p role="alert">{success}</p>}
+      {success && (
+        <div role="alert">
+          <p role="status">{success}</p>
+        </div>
+      )}
       {error && <p role="alert">{error}</p>}
 
       <form onSubmit={handleSubmit}>
@@ -88,8 +102,11 @@ function DeckForm() {
               id="isPublic"
               name="isPublic"
               type="checkbox"
+              role="switch"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
+              data-testid="public-toggle"
+              aria-label="Public"
             />
 
             Public

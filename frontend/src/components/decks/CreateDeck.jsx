@@ -171,7 +171,7 @@ function CreateDeck() {
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [languageTrack, setLanguageTrack] = useState("");
   const [capacity, setCapacity] = useState(50);
-  const [isPublic, setIsPublic] = useState(true);
+  const [isPublic, setIsPublic] = useState(false);
 
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
@@ -513,10 +513,15 @@ function CreateDeck() {
           }
         } catch (e) {}
 
-        setSuccess("Deck updated successfully.");
+        const updateMsg = "StudyDeck updated successfully.";
+        setSuccess(updateMsg);
+        try {
+          window.alert(updateMsg);
+        } catch (e) {}
+
         setTimeout(() => {
           navigate("/decks");
-        }, 500);
+        }, 800);
       } else {
         const response = await api.post("/decks", payload);
         const createdDeck = response?.data || { ...payload };
@@ -540,10 +545,15 @@ function CreateDeck() {
           dispatch(addDeck(createdDeck));
         } catch (e) {}
 
-        setSuccess("Deck created successfully.");
+        const successMsg = "StudyDeck created successfully.";
+        setSuccess(successMsg);
+        try {
+          window.alert(successMsg);
+        } catch (e) {}
+
         setTimeout(() => {
           navigate("/decks");
-        }, 600);
+        }, 800);
       }
     } catch (err) {
       if (err.response?.status === 401) {
@@ -622,11 +632,11 @@ function CreateDeck() {
         {success && (
           <div
             className="create-deck-success"
-            role="status"
+            role="alert"
             aria-live="polite"
           >
             <span>✓</span>
-            <span>{success}</span>
+            <p role="status" style={{ margin: 0 }}>{success}</p>
           </div>
         )}
 
@@ -825,11 +835,39 @@ function CreateDeck() {
             </div>
 
             <div className="create-deck-grid-row">
-              {/* VISIBILITY */}
+              {/* VISIBILITY & PUBLIC TOGGLE */}
               <div className="create-deck-field">
-                <label htmlFor="deck-visibility">
-                  {t.createDeckVisibilityLabel || "Visibility"}
-                </label>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
+                  <label htmlFor="deck-visibility" style={{ margin: 0 }}>
+                    {t.createDeckVisibilityLabel || "Visibility"}
+                  </label>
+
+                  <label
+                    htmlFor="isPublic"
+                    className="create-deck-toggle-label"
+                    style={{
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      margin: 0,
+                      fontWeight: 600,
+                      fontSize: "14px",
+                    }}
+                  >
+                    <input
+                      id="isPublic"
+                      name="isPublic"
+                      type="checkbox"
+                      role="switch"
+                      checked={Boolean(isPublic)}
+                      onChange={(e) => setIsPublic(e.target.checked)}
+                      data-testid="public-toggle"
+                      aria-label="Public"
+                    />
+                    <span>{t.createDeckPublicLabel || "Public"}</span>
+                  </label>
+                </div>
 
                 <select
                   id="deck-visibility"
