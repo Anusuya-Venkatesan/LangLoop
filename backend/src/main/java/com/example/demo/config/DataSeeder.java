@@ -13,6 +13,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.example.demo.entity.LearnerLanguage;
+import com.example.demo.repository.LearnerLanguageRepository;
+
 import java.util.List;
 
 @Component
@@ -23,6 +26,9 @@ public class DataSeeder implements CommandLineRunner {
 
     @Autowired
     private LanguageTrackRepository languageTrackRepository;
+
+    @Autowired
+    private LearnerLanguageRepository learnerLanguageRepository;
 
     @Autowired
     private StudyDeckRepository studyDeckRepository;
@@ -152,25 +158,33 @@ public class DataSeeder implements CommandLineRunner {
             languageTrackRepository.save(mlBeginner);
         }
 
-        // Ensure learner has Tamil enrolled by default
-        LanguageTrack taTrack = languageTrackRepository.findByLanguageName("Tamil").stream()
+        // Ensure learners have multiple learning languages enrolled in LearnerLanguage (English, Hindi, Malayalam)
+        // while preserving native language (Tamil) strictly separate.
+        LanguageTrack enTrack = languageTrackRepository.findByIsoCode("en").stream()
+                .filter(t -> "BEGINNER".equalsIgnoreCase(t.getProficiencyLevel()))
                 .findFirst()
                 .orElse(null);
 
-        if (taTrack != null) {
-            final LanguageTrack trackToEnroll = taTrack;
-            systemUserRepository.findByUsername("learner").ifPresent(l -> {
-                if (l.getEnrolledLanguages().stream().noneMatch(t -> "Tamil".equalsIgnoreCase(t.getLanguageName()))) {
-                    l.getEnrolledLanguages().add(trackToEnroll);
-                    l.setLearningLanguage("Tamil");
-                    systemUserRepository.save(l);
-                }
-            });
-            systemUserRepository.findByUsername("learner1").ifPresent(l -> {
-                if (l.getEnrolledLanguages().stream().noneMatch(t -> "Tamil".equalsIgnoreCase(t.getLanguageName()))) {
-                    l.getEnrolledLanguages().add(trackToEnroll);
-                    l.setLearningLanguage("Tamil");
-                    systemUserRepository.save(l);
+        LanguageTrack hiTrack = languageTrackRepository.findByLanguageName("Hindi").stream()
+                .findFirst()
+                .orElse(null);
+
+        LanguageTrack mlTrack = languageTrackRepository.findByLanguageName("Malayalam").stream()
+                .findFirst()
+                .orElse(null);
+
+        // Seed enrollments for learner1 and learner
+        for (String learnerUsername : List.of("learner1", "learner")) {
+            systemUserRepository.findByUsername(learnerUsername).ifPresent(u -> {
+                u.setNativeLanguage("Tamil");
+                u.setLearningLanguage("English");
+                systemUserRepository.save(u);
+
+                for (LanguageTrack trk : List.of(enTrack, hiTrack, mlTrack)) {
+                    if (trk != null && !learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, trk)) {
+                        LearnerLanguage ll = new LearnerLanguage(u, trk);
+                        learnerLanguageRepository.save(ll);
+                    }
                 }
             });
         }
@@ -341,6 +355,56 @@ public class DataSeeder implements CommandLineRunner {
                     fc.setAnswer(taCards[i][1]);
                     fc.setOrderIndex(i + 1);
                     flashcardRepository.save(fc);
+                }
+            }
+        }
+
+        // 7. Seed Malayalam Basics Deck if missing
+        if (mlTrack != null && studyDeckRepository.findByTitleContaining("Malayalam Basics").isEmpty()) {
+            SystemUser adminUser = systemUserRepository.findByUsername("admin")
+                    .orElseGet(() -> systemUserRepository.findByUsername("admin1").orElse(null));
+            if (adminUser != null) {
+                StudyDeck mlDeck = new StudyDeck();
+                mlDeck.setTitle("Malayalam Basics");
+                mlDeck.setDescription("Core Malayalam vocabulary and phrases for beginners.");
+                mlDeck.setUser(adminUser);
+                mlDeck.setLanguage(mlTrack);
+                mlDeck.setVisibility("PUBLIC");
+                mlDeck = studyDeckRepository.save(mlDeck);
+
+                String[][] mlCards = {
+                    {"നമസ്കാരം (Namaskaram)", "Hello / Greetings"},
+                    {"സുഖമാണോ? (Sukhamano?)", "How are you?"},
+                    {"പേരെന്താണ്? (Perenthanu?)", "What is your name?"},
+                    {"നന്ദി (Nandi)", "Thank you"},
+                    {"സുപ്രഭാതം (Suprabhatham)", "Good morning"}
+                };
+                for (int i = 0; i < mlCards.length; i++) {
+                    Flashcard fc = new Flashcard();
+                    fc.setDeck(mlDeck);
+                    fc.setQuestion(mlCards[i][0]);
+                    fc.setAnswer(mlCards[i][1]);
+                    fc.setOrderIndex(i + 1);
+                    flashcardRepository.save(fc);
+                }
+            }
+        }
+
+        // 8. Auto-migrate existing learners in database to LearnerLanguage table
+        for (SystemUser u : systemUserRepository.findAll()) {
+            if (u.getLearningLanguage() != null && !u.getLearningLanguage().trim().isEmpty()) {
+                String ll = u.getLearningLanguage().trim();
+                languageTrackRepository.findByLanguageName(ll).stream().findFirst().ifPresent(t -> {
+                    if (!learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, t)) {
+                        learnerLanguageRepository.save(new LearnerLanguage(u, t));
+                    }
+                });
+            }
+            if (u.getEnrolledLanguages() != null) {
+                for (LanguageTrack legacyTrack : u.getEnrolledLanguages()) {
+                    if (legacyTrack != null && !learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, legacyTrack)) {
+                        learnerLanguageRepository.save(new LearnerLanguage(u, legacyTrack));
+                    }
                 }
             }
         }

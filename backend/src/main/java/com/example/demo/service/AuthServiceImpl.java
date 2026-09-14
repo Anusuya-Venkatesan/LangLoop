@@ -98,8 +98,28 @@ public class AuthServiceImpl implements AuthService {
             user.setNativeLanguage("English");
         }
 
+        // Save learning language
+        String learningLang = "English";
+        if (registerDto.getLearningLanguage() != null && !registerDto.getLearningLanguage().trim().isEmpty()) {
+            learningLang = registerDto.getLearningLanguage().trim();
+        }
+        user.setLearningLanguage(learningLang);
+
         // Save user to database
         systemUserRepository.save(user);
+
+        // If LEARNER, auto-enroll in the initial learning language track
+        if (user.getRole() == null || user.getRole().toUpperCase().contains("LEARNER")) {
+            final String langToEnroll = learningLang;
+            List<LanguageTrack> matched = languageTrackRepository.findByLanguageName(langToEnroll);
+            if (!matched.isEmpty()) {
+                LanguageTrack track = matched.get(0);
+                if (!learnerLanguageRepository.existsByLearnerAndLanguageTrack(user, track)) {
+                    LearnerLanguage ll = new LearnerLanguage(user, track);
+                    learnerLanguageRepository.save(ll);
+                }
+            }
+        }
 
         /*
          * IMPORTANT:
@@ -168,6 +188,13 @@ public class AuthServiceImpl implements AuthService {
         response.setUsername(user.getUsername());
         response.setEmail(user.getEmail());
         response.setNativeLanguage(user.getNativeLanguage());
+        response.setLearningLanguage(user.getLearningLanguage());
+
+        List<String> enrolled = user.getEnrolledLanguages().stream()
+                .map(LanguageTrack::getLanguageName)
+                .distinct()
+                .collect(Collectors.toList());
+        response.setEnrolledLanguages(enrolled);
 
         return response;
     }
