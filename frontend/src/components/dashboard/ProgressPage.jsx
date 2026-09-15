@@ -5,15 +5,14 @@ import { useLanguage } from "../../utils/translations";
 import "./ProgressDashboard.css";
 
 /**
- * ProgressPage: Dedicated User Progress & Achievements Page
+ * ProgressPage: Dedicated User Progress Page
  * Route: /dashboard/progress
  *
- * Exclusively contains:
+ * Contains:
  * 1. Overall Learning Progress
  * 2. Deck Progress
  * 3. Learning Stats
- * 4. Study Activity — Last 7 Days (with Day Streak)
- * 5. Achievements
+ * 4. Study Activity — Last 7 Days using real study-session data
  */
 export default function ProgressPage() {
   const navigate = useNavigate();
@@ -25,6 +24,7 @@ export default function ProgressPage() {
   const [decks, setDecks] = useState([]);
   const [retentionMetrics, setRetentionMetrics] = useState([]);
   const [userSessions, setUserSessions] = useState([]);
+  const [dueCards, setDueCards] = useState([]);
 
   useEffect(() => {
     loadProgressData();
@@ -75,6 +75,19 @@ export default function ProgressPage() {
         setDecks(Array.isArray(dRes.data) ? dRes.data : dRes.data?.decks || []);
       } catch (e) {
         setDecks([]);
+      }
+
+      // 5. Fetch real cards currently due for review
+      try {
+        const dueRes = await api.get("/study/due");
+        const dueList = Array.isArray(dueRes.data)
+          ? dueRes.data
+          : Array.isArray(dueRes.data?.cards)
+            ? dueRes.data.cards
+            : [];
+        setDueCards(dueList);
+      } catch (e) {
+        setDueCards([]);
       }
     } catch (err) {
       setError(err?.message || "Unable to load progress data");
@@ -208,7 +221,7 @@ export default function ProgressPage() {
         masteredCount = Math.min(total, stats.masteredCards);
       }
 
-      const practiceCount = Math.max(0, total - masteredCount);
+      const practiceCount = dueCards.length;
 
       const pct =
         total > 0
@@ -222,32 +235,7 @@ export default function ProgressPage() {
         needPracticeCards: practiceCount,
         overallPct: pct,
       };
-    }, [stats, totalDeckCards, totalCompletedCards, safeMetrics]);
-
-  // Group progress by language track
-  const progressByLanguage = useMemo(() => {
-    const langMap = new Map();
-    computedDecks.forEach((deck) => {
-      const lang = deck.rawLang || "English";
-      if (!langMap.has(lang)) {
-        langMap.set(lang, {
-          languageName: lang,
-          totalDecks: 0,
-          totalCards: 0,
-          completedCards: 0,
-        });
-      }
-      const entry = langMap.get(lang);
-      entry.totalDecks += 1;
-      entry.totalCards += deck.cardCount || 0;
-      entry.completedCards += deck.completedCards || 0;
-    });
-
-    return Array.from(langMap.values()).map((item) => ({
-      ...item,
-      progressPct: item.totalCards > 0 ? Math.min(100, Math.round((item.completedCards / item.totalCards) * 100)) : 0,
-    }));
-  }, [computedDecks]);
+    }, [stats, totalDeckCards, totalCompletedCards, safeMetrics, dueCards]);
 
   // ---------------------------------------------------------------------------
   // 3. Weekly Study Activity — Last 7 Days (Mon - Sun, Real Data Only)
@@ -292,9 +280,12 @@ export default function ProgressPage() {
 
       if (isNaN(sessionDate.getTime())) return;
 
-      const reviewed =
-        Number(session.cardsReviewed || session.totalCardsReviewed) ||
-        (session.correctAnswers ? Number(session.correctAnswers) : 1);
+      const reviewed = Number(
+        session.cardsReviewed ?? session.totalCardsReviewed ?? 0
+      );
+
+      // Only real cards-reviewed values are plotted.
+      if (!Number.isFinite(reviewed) || reviewed <= 0) return;
 
       daysArr.forEach((dayItem) => {
         if (
@@ -308,11 +299,14 @@ export default function ProgressPage() {
       });
     });
 
-    const maxCount = Math.max(...daysArr.map((d) => d.count), 1);
+    const maxCount = Math.max(...daysArr.map((d) => d.count), 0);
 
     const calculatedDays = daysArr.map((d) => ({
       ...d,
-      height: d.count > 0 ? `${Math.max(16, Math.round((d.count / maxCount) * 100))}%` : "6%",
+      height:
+        maxCount > 0 && d.count > 0
+          ? `${Math.round((d.count / maxCount) * 100)}%`
+          : "0%",
     }));
 
     const todayCount = daysArr.find((d) => d.isToday)?.count || 0;
@@ -323,161 +317,6 @@ export default function ProgressPage() {
       todayCards: todayCount,
     };
   }, [safeSessions]);
-
-  // ---------------------------------------------------------------------------
-  // 4. Consecutive Study Streak & Highest Quiz Accuracy
-  // ---------------------------------------------------------------------------
-  const currentStreak = useMemo(() => {
-    if (safeSessions.length > 0) {
-      const dateSet = new Set();
-      safeSessions.forEach((session) => {
-        const rawDate = session.sessionDate || session.startTime || session.createdAt;
-        if (!rawDate) return;
-        const d = Array.isArray(rawDate)
-          ? new Date(rawDate[0], rawDate[1] - 1, rawDate[2])
-          : new Date(rawDate);
-        if (!isNaN(d.getTime())) {
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-            d.getDate()
-          ).padStart(2, "0")}`;
-          dateSet.add(key);
-        }
-      });
-
-      if (dateSet.size > 0) {
-        const now = new Date();
-        const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-          now.getDate()
-        ).padStart(2, "0")}`;
-
-        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-        const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(
-          yesterday.getDate()
-        ).padStart(2, "0")}`;
-
-        let streak = 0;
-        let checkDate = dateSet.has(todayKey) ? now : dateSet.has(yesterdayKey) ? yesterday : null;
-
-        if (checkDate) {
-          while (checkDate) {
-            const k = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, "0")}-${String(
-              checkDate.getDate()
-            ).padStart(2, "0")}`;
-            if (dateSet.has(k)) {
-              streak += 1;
-              checkDate = new Date(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate() - 1);
-            } else {
-              break;
-            }
-          }
-          return streak;
-        }
-      }
-    }
-
-    const backendStreak = Number(stats?.streak);
-    if (!isNaN(backendStreak) && backendStreak > 0) return backendStreak;
-
-    return 0;
-  }, [safeSessions, stats]);
-
-  const highestAccuracy = useMemo(() => {
-    let maxRate = 0;
-    if (safeSessions.length > 0) {
-      safeSessions.forEach((s) => {
-        if (s.accuracyRate !== null && s.accuracyRate !== undefined && !isNaN(Number(s.accuracyRate))) {
-          maxRate = Math.max(maxRate, Number(s.accuracyRate));
-        } else {
-          const reviewed = Number(s.cardsReviewed || s.totalCardsReviewed || 0);
-          const correct = Number(s.correctAnswers || s.score || 0);
-          if (reviewed > 0) {
-            maxRate = Math.max(maxRate, (correct / reviewed) * 100);
-          }
-        }
-      });
-    }
-    if (maxRate === 0 && Number(stats?.accuracyRate) > 0 && stats?.completedSessions > 0) {
-      maxRate = Number(stats.accuracyRate);
-    }
-    return maxRate;
-  }, [safeSessions, stats]);
-
-  // ---------------------------------------------------------------------------
-  // 5. Achievements (Based on Real Available Data Only)
-  // ---------------------------------------------------------------------------
-  const achievements = useMemo(() => {
-    const isFirstDeckCompleted = computedDecks.some(
-      (d) => d.totalCards > 0 && d.completedCards >= d.totalCards
-    );
-    const is7DayStreak = currentStreak >= 7;
-    const is100Cards = learnedCards >= 100 || (stats?.cardsStudied || 0) >= 100;
-    const is90Quiz = highestAccuracy >= 90;
-
-    return [
-      {
-        id: "first_deck",
-        title: isTamil ? "முதல் தொகுப்பு முடிந்தது" : "First Deck Completed",
-        icon: "🏆",
-        unlocked: isFirstDeckCompleted,
-        statusText: isFirstDeckCompleted
-          ? isTamil ? "திறக்கப்பட்டது" : "Unlocked"
-          : isTamil ? "பூட்டப்பட்டது" : "Locked",
-        desc: isFirstDeckCompleted
-          ? isTamil
-            ? "குறைந்தது ஒரு தொகுப்பை 100% முடித்துவிட்டீர்கள்."
-            : "Completed a deck to 100%."
-          : isTamil
-          ? "திறக்க ஏதேனும் ஒரு தொகுப்பை 100% முடிக்கவும்."
-          : "Complete any deck to 100% to unlock.",
-      },
-      {
-        id: "7_day_streak",
-        title: isTamil ? "7 நாள் படிப்புத் தொடர்ச்சி" : "7 Day Streak",
-        icon: "🔥",
-        unlocked: is7DayStreak,
-        statusText: is7DayStreak
-          ? isTamil ? "திறக்கப்பட்டது" : "Unlocked"
-          : isTamil ? "பூட்டப்பட்டது" : "Locked",
-        desc: is7DayStreak
-          ? isTamil
-            ? "7 நாட்கள் தொடர் கற்றல் நிறைவடைந்தது."
-            : "7 / 7 days streak achieved."
-          : `${Math.min(currentStreak, 7)} / 7 ${isTamil ? "நாட்கள்" : "days"}`,
-      },
-      {
-        id: "100_cards",
-        title: isTamil ? "100 அட்டைகள் கற்றவை" : "100 Cards Learned",
-        icon: "🧠",
-        unlocked: is100Cards,
-        statusText: is100Cards
-          ? isTamil ? "திறக்கப்பட்டது" : "Unlocked"
-          : isTamil ? "பூட்டப்பட்டது" : "Locked",
-        desc: is100Cards
-          ? isTamil
-            ? "100 அட்டைகள் வெற்றிகரமாகக் கற்கப்பட்டன."
-            : "100 / 100 cards learned."
-          : `${Math.min(learnedCards, 100)} / 100 ${isTamil ? "அட்டைகள்" : "cards"}`,
-      },
-      {
-        id: "90_quiz",
-        title: isTamil ? "90% வினாடி வினா மதிப்பெண்" : "90% Quiz Score",
-        icon: "🎯",
-        unlocked: is90Quiz,
-        statusText: is90Quiz
-          ? isTamil ? "திறக்கப்பட்டது" : "Unlocked"
-          : isTamil ? "பூட்டப்பட்டது" : "Locked",
-        desc: is90Quiz
-          ? isTamil
-            ? "90%+ வினாடி வினா துல்லியம் எட்டப்பட்டது."
-            : "90%+ quiz score achieved."
-          : highestAccuracy > 0
-          ? `${Math.round(highestAccuracy)}% / 90%`
-          : isTamil
-          ? "திறக்க வினாடி வினாவில் 90%+ பெறவும்."
-          : "Score 90% or higher to unlock.",
-      },
-    ];
-  }, [computedDecks, currentStreak, learnedCards, stats, highestAccuracy, isTamil]);
 
   // Check if learner has any real progress data yet
   const hasAnyProgress = useMemo(() => {
@@ -726,50 +565,6 @@ export default function ProgressPage() {
                 )}
               </div>
 
-              {/* Progress by Language */}
-              {progressByLanguage.length > 0 && (
-                <div className="progress-glass-panel decks-progress-subpanel" style={{ marginTop: "24px" }}>
-                  <div className="decks-progress-header">
-                    <div>
-                      <h3 className="decks-progress-title">
-                        Progress by Language
-                      </h3>
-                      <p className="decks-progress-subtitle">
-                        Tracking mastery across each of your enrolled language tracks.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="decks-progress-grid">
-                    {progressByLanguage.map((langItem) => (
-                      <div key={langItem.languageName} className="deck-progress-item-card">
-                        <div className="deck-progress-card-content">
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <h4 className="deck-progress-card-title">
-                              {langItem.languageName}
-                            </h4>
-                            <span className="deck-completion-pct">{langItem.progressPct}%</span>
-                          </div>
-
-                          <div className="deck-progress-track" style={{ margin: "12px 0 8px" }}>
-                            <div
-                              className="deck-progress-fill"
-                              style={{ width: `${langItem.progressPct}%` }}
-                            />
-                          </div>
-
-                          <div className="deck-progress-card-footer">
-                            <span className="deck-footer-lessons">
-                              {langItem.completedCards} / {langItem.totalCards} cards • {langItem.totalDecks} deck{langItem.totalDecks === 1 ? "" : "s"}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {/* ======================================================================
                   3. LEARNING STATS
                   Total Cards: XX
@@ -902,75 +697,9 @@ export default function ProgressPage() {
                     </span>
                   </div>
 
-                  {/* XX Day Streak Card */}
-                  <div className={`study-streak-row-card ${currentStreak > 0 ? "active-streak" : "neutral-streak"}`}>
-                    <div className="streak-icon-box" aria-hidden="true">
-                      {currentStreak > 0 ? "🔥" : "⚡"}
-                    </div>
-                    <div className="streak-content-col">
-                      <h4 className="streak-number-heading">
-                        {currentStreak} {t.dashDailyStreak || "Day Streak"}
-                      </h4>
-                      <p className="streak-sub-text">
-                        {currentStreak > 0
-                          ? "Keep going — you're building a great habit."
-                          : "Start studying today to begin your streak."}
-                      </p>
-                    </div>
-                    {currentStreak > 0 && (
-                      <span className="streak-verified-pill">
-                        ✓ {t.navStudyActive || "Active Streak"}
-                      </span>
-                    )}
-                  </div>
                 </div>
               </div>
 
-              {/* ======================================================================
-                  5. ACHIEVEMENTS
-                  First Deck Completed
-                  7 Day Streak
-                  100 Cards Learned
-                  90% Quiz Score
-              ====================================================================== */}
-              <div className="progress-glass-panel achievements-subpanel">
-                <div className="achievements-header">
-                  <div>
-                    <h3 className="achievements-title">
-                      {t.analyticsMilestones || "Achievements"}
-                    </h3>
-                    <p className="achievements-subtitle">
-                      {t.progressSubtitle || "Milestones unlocked through consistent study and high performance."}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="achievements-grid">
-                  {achievements.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`achievement-badge-card ${item.unlocked ? "unlocked" : "locked"}`}
-                    >
-                      <div className="achievement-icon-circle">
-                        <span>{item.icon}</span>
-                        {!item.unlocked && (
-                          <span className="achievement-lock-overlay" title="Locked" aria-label="Locked">
-                            🔒
-                          </span>
-                        )}
-                      </div>
-
-                      <h4 className="achievement-name">{item.title}</h4>
-
-                      <span className={`achievement-status-tag ${item.unlocked ? "unlocked" : "locked"}`}>
-                        {item.unlocked ? "✓ " : ""}{item.statusText}
-                      </span>
-
-                      <p className="achievement-description">{item.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </>
           )}
         </section>
