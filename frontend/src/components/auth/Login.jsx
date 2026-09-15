@@ -61,14 +61,6 @@ function Login() {
 
       const data = response.data || {};
 
-      // Handle Remember Me persistence
-      if (rememberMe) {
-        localStorage.setItem("langloop_remember_me", "true");
-        localStorage.setItem("langloop_saved_username", trimmedUsername);
-      } else {
-        localStorage.removeItem("langloop_remember_me");
-        localStorage.removeItem("langloop_saved_username");
-      }
 
       // Save JWT token
       if (data.token) {
@@ -249,23 +241,6 @@ function Login() {
             <cite className="quote-attribution">— Ludwig Wittgenstein</cite>
           </div>
 
-          {/* 7. Bottom Left Statistics */}
-          <div className="marketing-stats-row">
-            <div className="stat-item">
-              <span className="stat-big-num">50K+</span>
-              <span className="stat-sub-label">Active Learners</span>
-            </div>
-            <div className="stat-vertical-sep" aria-hidden="true" />
-            <div className="stat-item">
-              <span className="stat-big-num">100+</span>
-              <span className="stat-sub-label">Language Decks</span>
-            </div>
-            <div className="stat-vertical-sep" aria-hidden="true" />
-            <div className="stat-item">
-              <span className="stat-big-num">25+</span>
-              <span className="stat-sub-label">Countries</span>
-            </div>
-          </div>
         </section>
 
         {/* ======================================================
