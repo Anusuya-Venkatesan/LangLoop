@@ -2,88 +2,115 @@ import React, { useEffect, useMemo, useState } from "react";
 import api from "../../services/api";
 import "./ProgressDashboard.css";
 
-/**
- * Learner Progress Dashboard
- *
- * IMPORTANT:
- * - No demo/fake numbers are used.
- * - Overall Learning Progress is displayed only when the backend
- *   provides an explicit progress percentage.
- * - MASTERED comes from /retention -> masteryLevel === "MASTERED".
- * - NEED PRACTICE comes from /study/due.
- * - STUDY ACTIVITY comes from /study/sessions.
- *
- * Removed:
- * - Progress by Language
- * - Daily Streak
- * - Achievements
- * - Milestones
- */
 export default function ProgressDashboard({
   id = "progress-section",
   isTamil = false,
 }) {
   const [loading, setLoading] = useState(true);
+
   const [progressData, setProgressData] = useState(null);
   const [retentionMetrics, setRetentionMetrics] = useState([]);
   const [dueCards, setDueCards] = useState([]);
-  const [sessions, setSessions] = useState([]);
+  const [studySessions, setStudySessions] = useState([]);
+  const [decks, setDecks] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
 
-    const loadData = async () => {
+    const loadProgressData = async () => {
       setLoading(true);
 
       let progress = null;
       let retention = [];
       let due = [];
-      let studySessions = [];
+      let sessions = [];
+      let deckList = [];
 
-      // Overall progress: use the backend's explicit progress value only.
+      /* =========================================================
+         1. OVERALL PROGRESS
+         ========================================================= */
       try {
         const response = await api.get("/analytics/progress");
         progress = response?.data || null;
       } catch (error) {
-        console.warn("Could not load /analytics/progress:", error);
+        console.warn("Unable to load progress analytics:", error);
       }
 
-      // Mastered cards: real retention/mastery records.
+      /* =========================================================
+         2. RETENTION / MASTERY
+         ========================================================= */
       try {
         const response = await api.get("/retention");
-        retention = Array.isArray(response?.data) ? response.data : [];
-      } catch (error) {
-        console.warn("Could not load /retention:", error);
-      }
 
-      // Need Practice: real cards currently due.
-      try {
-        const response = await api.get("/study/due");
-        due = Array.isArray(response?.data)
+        retention = Array.isArray(response?.data)
           ? response.data
-          : Array.isArray(response?.data?.cards)
-          ? response.data.cards
           : [];
       } catch (error) {
-        console.warn("Could not load /study/due:", error);
+        console.warn("Unable to load retention data:", error);
       }
 
-      // Study Activity: real session history.
+      /* =========================================================
+         3. CARDS DUE FOR PRACTICE
+         ========================================================= */
+      try {
+        const response = await api.get("/study/due");
+
+        if (Array.isArray(response?.data)) {
+          due = response.data;
+        } else if (Array.isArray(response?.data?.cards)) {
+          due = response.data.cards;
+        } else {
+          due = [];
+        }
+      } catch (error) {
+        console.warn("Unable to load due cards:", error);
+      }
+
+      /* =========================================================
+         4. REAL STUDY SESSIONS
+         ========================================================= */
       try {
         const response = await api.get("/study/sessions");
-        studySessions = Array.isArray(response?.data)
-          ? response.data
-          : response?.data?.sessions || [];
+
+        if (Array.isArray(response?.data)) {
+          sessions = response.data;
+        } else if (Array.isArray(response?.data?.sessions)) {
+          sessions = response.data.sessions;
+        }
       } catch (error) {
-        // Existing learner implementation uses /study as the fallback.
+        /*
+         * Existing project also uses /study as a fallback
+         * for study-session retrieval.
+         */
         try {
           const fallback = await api.get("/study");
-          studySessions = Array.isArray(fallback?.data)
+
+          sessions = Array.isArray(fallback?.data)
             ? fallback.data
             : [];
         } catch (fallbackError) {
-          console.warn("Could not load study sessions:", fallbackError);
+          console.warn(
+            "Unable to load study sessions:",
+            fallbackError
+          );
         }
+      }
+
+      /* =========================================================
+         5. DECKS
+         ========================================================= */
+      try {
+        const response = await api.get("/decks");
+
+        if (Array.isArray(response?.data)) {
+          deckList = response.data;
+        } else if (Array.isArray(response?.data?.decks)) {
+          deckList = response.data.decks;
+        } else {
+          deckList = [];
+        }
+      } catch (error) {
+        console.warn("Unable to load decks:", error);
       }
 
       if (cancelled) return;
@@ -91,146 +118,289 @@ export default function ProgressDashboard({
       setProgressData(progress);
       setRetentionMetrics(retention);
       setDueCards(due);
-      setSessions(studySessions);
+      setStudySessions(sessions);
+      setDecks(deckList);
       setLoading(false);
     };
 
-    loadData();
+    loadProgressData();
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  /*
-   * OVERALL LEARNING PROGRESS
-   *
-   * Do NOT calculate this from:
-   *   mastered / total
-   * or:
-   *   reviewed cards / total
-   *
-   * Those are not necessarily the same as overall completion.
-   * The existing learner dashboard already gets /analytics/progress
-   * from the backend, so this component uses an explicit backend
-   * percentage when one exists.
-   */
-  const overallProgress = useMemo(() => {
-    if (!progressData) return null;
+  /* =========================================================
+     TOTAL FLASHCARDS
+     Real backend data from /analytics/progress or /decks
+     ========================================================= */
+  const totalFlashcards = useMemo(() => {
+    if (
+      progressData?.totalFlashcards !== undefined &&
+      progressData?.totalFlashcards !== null
+    ) {
+      return Number(progressData.totalFlashcards);
+    }
 
-    const possibleValues = [
-      progressData.overallProgress,
-      progressData.progressPercentage,
-      progressData.completionPercentage,
-      progressData.overallCompletion,
-    ];
+    return decks.reduce((total, deck) => {
+      const cards =
+        Array.isArray(deck?.flashcards)
+          ? deck.flashcards
+          : Array.isArray(deck?.cards)
+          ? deck.cards
+          : [];
 
-    const value = possibleValues.find(
-      (item) =>
-        item !== undefined &&
-        item !== null &&
-        item !== "" &&
-        Number.isFinite(Number(item))
-    );
+      if (cards.length > 0) {
+        return total + cards.length;
+      }
 
-    if (value === undefined) return null;
+      if (Number.isFinite(Number(deck?.flashcardCount))) {
+        return total + Number(deck.flashcardCount);
+      }
 
-    return Math.max(0, Math.min(100, Math.round(Number(value))));
-  }, [progressData]);
+      if (Number.isFinite(Number(deck?.cardCount))) {
+        return total + Number(deck.cardCount);
+      }
 
-  /*
-   * MASTERED
-   *
-   * The learner dashboard's existing logic treats mastery as real
-   * only when analytics explicitly supplies masteredCards OR retention
-   * records exist. Here we count actual retention records whose
-   * masteryLevel is MASTERED.
-   */
+      return total;
+    }, 0);
+  }, [progressData, decks]);
+
+  /* =========================================================
+     LEARNED
+     
+     Real cards that have a retention record.
+     If backend explicitly provides learnedCards, use it.
+     ========================================================= */
+  const learnedCards = useMemo(() => {
+    if (
+      progressData?.learnedCards !== undefined &&
+      progressData?.learnedCards !== null
+    ) {
+      return Number(progressData.learnedCards);
+    }
+
+    /*
+     * RetentionMetric represents actual learner/card
+     * learning progress in this project.
+     */
+    return retentionMetrics.length;
+  }, [progressData, retentionMetrics]);
+
+  /* =========================================================
+     MASTERED
+     
+     Source of truth:
+     retentionMetric.masteryLevel === "MASTERED"
+     
+     If analytics explicitly provides masteredCards,
+     use that backend value.
+     ========================================================= */
   const masteredCards = useMemo(() => {
-    if (progressData?.masteredCards !== undefined &&
-        progressData?.masteredCards !== null) {
-      return Number(progressData.masteredCards) || 0;
+    if (
+      progressData?.masteredCards !== undefined &&
+      progressData?.masteredCards !== null
+    ) {
+      return Number(progressData.masteredCards);
     }
 
     return retentionMetrics.filter(
       (metric) =>
-        String(metric?.masteryLevel || "").toUpperCase() === "MASTERED"
+        String(metric?.masteryLevel || "").toUpperCase() ===
+        "MASTERED"
     ).length;
   }, [progressData, retentionMetrics]);
 
-  /*
-   * NEED PRACTICE
-   *
-   * /study/due is the source of truth for cards currently due for
-   * spaced-repetition review.
-   */
+  /* =========================================================
+     NEED PRACTICE
+     
+     Source of truth:
+     /study/due
+     
+     These are cards currently due for review.
+     ========================================================= */
   const needPractice = dueCards.length;
 
-  /*
-   * STUDY ACTIVITY
-   *
-   * Only actual backend study sessions are rendered.
-   * Nothing is generated if the backend has no activity.
-   */
+  /* =========================================================
+     OVERALL LEARNING PROGRESS
+     
+     IMPORTANT:
+     Do not invent a percentage.
+     
+     Use an explicit percentage supplied by the backend.
+     ========================================================= */
+  const overallProgress = useMemo(() => {
+    if (!progressData) {
+      return null;
+    }
+
+    const backendValue =
+      progressData.overallProgress ??
+      progressData.progressPercentage ??
+      progressData.completionPercentage ??
+      progressData.overallCompletion;
+
+    if (
+      backendValue === undefined ||
+      backendValue === null ||
+      backendValue === ""
+    ) {
+      return null;
+    }
+
+    const numericValue = Number(backendValue);
+
+    if (!Number.isFinite(numericValue)) {
+      return null;
+    }
+
+    return Math.max(
+      0,
+      Math.min(100, Math.round(numericValue))
+    );
+  }, [progressData]);
+
+  /* =========================================================
+     REAL STUDY ACTIVITY
+     
+     ONLY sessions returned by the backend are displayed.
+     
+     NO:
+     - fake bars
+     - fake dates
+     - fake card counts
+     - fake activity
+     ========================================================= */
   const recentSessions = useMemo(() => {
-    return [...sessions]
+    return [...studySessions]
       .filter(Boolean)
       .sort((a, b) => {
-        const aTime = new Date(
+        const dateA = new Date(
           a?.endTime ||
-          a?.startTime ||
-          a?.sessionDate ||
-          a?.createdAt ||
-          0
+            a?.startTime ||
+            a?.sessionDate ||
+            a?.createdAt ||
+            0
         ).getTime();
 
-        const bTime = new Date(
+        const dateB = new Date(
           b?.endTime ||
-          b?.startTime ||
-          b?.sessionDate ||
-          b?.createdAt ||
-          0
+            b?.startTime ||
+            b?.sessionDate ||
+            b?.createdAt ||
+            0
         ).getTime();
 
-        return bTime - aTime;
+        return dateB - dateA;
       })
       .slice(0, 8);
-  }, [sessions]);
+  }, [studySessions]);
 
+  /* =========================================================
+     DATE
+     ========================================================= */
   const formatDate = (session) => {
-    const raw =
+    const rawDate =
       session?.endTime ||
       session?.startTime ||
       session?.sessionDate ||
       session?.createdAt;
 
-    if (!raw) return "—";
+    if (!rawDate) {
+      return "—";
+    }
 
-    const date = new Date(raw);
-    if (Number.isNaN(date.getTime())) return "—";
+    const date = new Date(rawDate);
 
-    return date.toLocaleDateString(isTamil ? "ta-IN" : "en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+    if (Number.isNaN(date.getTime())) {
+      return "—";
+    }
+
+    return date.toLocaleDateString(
+      isTamil ? "ta-IN" : "en-US",
+      {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }
+    );
   };
 
-  const getDeckName = (session) =>
-    session?.deck?.title ||
-    session?.deck?.name ||
-    session?.deckTitle ||
-    (isTamil ? "படிப்பு அமர்வு" : "Study Session");
+  /* =========================================================
+     DECK NAME
+     ========================================================= */
+  const getDeckName = (session) => {
+    if (session?.deck?.title) {
+      return session.deck.title;
+    }
 
+    if (session?.deck?.name) {
+      return session.deck.name;
+    }
+
+    if (session?.deckTitle) {
+      return session.deckTitle;
+    }
+
+    /*
+     * If the session only contains deckId,
+     * resolve the name from the real deck list.
+     */
+    if (session?.deckId !== undefined && session?.deckId !== null) {
+      const matchingDeck = decks.find(
+        (deck) =>
+          String(deck?.id) === String(session.deckId)
+      );
+
+      if (matchingDeck) {
+        return (
+          matchingDeck?.title ||
+          matchingDeck?.name ||
+          `Deck #${session.deckId}`
+        );
+      }
+
+      return `Deck #${session.deckId}`;
+    }
+
+    return "Study Session";
+  };
+
+  /* =========================================================
+     CARDS REVIEWED
+     
+     Only use fields actually returned by backend.
+     No fallback fake value.
+     ========================================================= */
   const getCardsReviewed = (session) => {
     const value =
       session?.cardsReviewed ??
       session?.totalCardsReviewed ??
       session?.reviewedCards;
 
-    return Number.isFinite(Number(value)) ? Number(value) : 0;
+    if (
+      value === undefined ||
+      value === null ||
+      value === ""
+    ) {
+      return null;
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number) ? number : null;
   };
 
+  /* =========================================================
+     ACCURACY
+     
+     Priority:
+     1. accuracyRate
+     2. correctAnswers / cardsReviewed
+     3. score
+     
+     If none exists, show —.
+     ========================================================= */
   const getAccuracy = (session) => {
     if (
       session?.accuracyRate !== undefined &&
@@ -241,17 +411,21 @@ export default function ProgressDashboard({
     }
 
     const reviewed = getCardsReviewed(session);
+
     const correct =
       session?.correctAnswers ??
       session?.correct ??
       null;
 
     if (
+      reviewed !== null &&
       reviewed > 0 &&
       correct !== null &&
       Number.isFinite(Number(correct))
     ) {
-      return Math.round((Number(correct) / reviewed) * 100);
+      return Math.round(
+        (Number(correct) / reviewed) * 100
+      );
     }
 
     if (
@@ -266,19 +440,32 @@ export default function ProgressDashboard({
   };
 
   return (
-    <section className="progress-dashboard-section" id={id}>
-      <div id="progress" className="progress-anchor" />
+    <section
+      className="progress-dashboard-section"
+      id={id}
+    >
+      <div
+        id="progress"
+        className="progress-anchor"
+      />
 
-      {/* HEADER */}
+      {/* =====================================================
+          PAGE HEADER
+          ===================================================== */}
       <div className="progress-main-header">
         <div className="progress-header-left">
           <span className="progress-badge-tag">
             <span className="progress-badge-dot" />
-            {isTamil ? "கற்றல் முன்னேற்றம்" : "PROGRESS"}
+
+            {isTamil
+              ? "கற்றல் முன்னேற்றம்"
+              : "PROGRESS"}
           </span>
 
           <h2 className="progress-section-title">
-            {isTamil ? "முன்னேற்றம்" : "Progress"}
+            {isTamil
+              ? "முன்னேற்றம்"
+              : "Progress"}
           </h2>
 
           <p className="progress-section-subtitle">
@@ -289,29 +476,32 @@ export default function ProgressDashboard({
         </div>
       </div>
 
-      {/* =========================================================
+      {/* =====================================================
           1. LEARNING PROGRESS
-          ========================================================= */}
+          ===================================================== */}
       <section className="progress-glass-panel learning-progress-card">
         <div className="progress-panel-header">
           <div>
             <h2>
-              {isTamil ? "கற்றல் முன்னேற்றம்" : "Learning Progress"}
+              {isTamil
+                ? "கற்றல் முன்னேற்றம்"
+                : "Learning Progress"}
             </h2>
+
             <p>
               {isTamil
-                ? "உங்கள் ஒட்டுமொத்த கற்றல் நிறைவு"
-                : "Your overall learning completion"}
+                ? "உங்கள் ஒட்டுமொத்த கற்றல் முன்னேற்றம்"
+                : "Your overall learning progress"}
             </p>
           </div>
 
-          <div className="learning-progress-percentage">
+          <strong className="learning-progress-percentage">
             {loading
               ? "—"
               : overallProgress === null
               ? "—"
               : `${overallProgress}%`}
-          </div>
+          </strong>
         </div>
 
         <div
@@ -324,139 +514,283 @@ export default function ProgressDashboard({
           <div
             className="learning-progress-fill"
             style={{
-              width: overallProgress === null
-                ? "0%"
-                : `${overallProgress}%`,
+              width:
+                overallProgress === null
+                  ? "0%"
+                  : `${overallProgress}%`,
             }}
           />
         </div>
 
-        {overallProgress === null && !loading && (
+        {!loading && overallProgress === null && (
           <p className="progress-data-note">
             {isTamil
-              ? "ஒட்டுமொத்த முன்னேற்ற சதவீதம் backend-ல் கிடைக்கவில்லை."
-              : "Overall progress percentage is not available from the backend yet."}
+              ? "Backend-ல் ஒட்டுமொத்த முன்னேற்ற சதவீதம் கிடைக்கவில்லை."
+              : "Overall progress percentage is not available from the backend."}
           </p>
         )}
       </section>
 
-      {/* =========================================================
+      {/* =====================================================
           2. ANALYTICS
-          ========================================================= */}
+          
+          ONLY REAL DATA
+          ===================================================== */}
       <section className="progress-glass-panel analytics-panel">
         <div className="progress-panel-header">
           <div>
-            <h2>{isTamil ? "பகுப்பாய்வு" : "Analytics"}</h2>
+            <h2>
+              {isTamil
+                ? "பகுப்பாய்வு"
+                : "Analytics"}
+            </h2>
+
             <p>
               {isTamil
-                ? "உண்மையான கற்றல் தரவின் சுருக்கம்"
-                : "A summary of your real learning data"}
+                ? "உங்கள் உண்மையான கற்றல் தரவு"
+                : "Your real learning data"}
             </p>
           </div>
         </div>
 
-        <div className="analytics-grid">
-          <article className="analytics-card">
-            <span>{isTamil ? "தேர்ச்சி பெற்றவை" : "MASTERED"}</span>
-            <strong>{loading ? "—" : masteredCards}</strong>
-            <p>
+        <div className="progress-analytics-grid">
+
+          {/* TOTAL FLASHCARDS */}
+          <article className="progress-analytics-card cyan">
+            <span>
               {isTamil
-                ? "MASTERED என பதிவுசெய்யப்பட்ட அட்டைகள்"
-                : "Cards recorded with MASTERED status"}
-            </p>
+                ? "மொத்த FLASHCARDS"
+                : "TOTAL FLASHCARDS"}
+            </span>
+
+            <strong>
+              {loading
+                ? "—"
+                : totalFlashcards}
+            </strong>
+
+            <small>
+              {isTamil
+                ? "உங்கள் decks-ல் உள்ள மொத்த cards"
+                : "Total cards available in your decks"}
+            </small>
           </article>
 
-          <article className="analytics-card">
-            <span>{isTamil ? "பயிற்சி தேவை" : "NEED PRACTICE"}</span>
-            <strong>{loading ? "—" : needPractice}</strong>
-            <p>
+          {/* LEARNED */}
+          <article className="progress-analytics-card violet">
+            <span>
               {isTamil
-                ? "தற்போது review-க்கு நிலுவையில் உள்ள அட்டைகள்"
-                : "Cards currently due for review"}
-            </p>
+                ? "LEARNED"
+                : "LEARNED"}
+            </span>
+
+            <strong>
+              {loading
+                ? "—"
+                : learnedCards}
+            </strong>
+
+            <small>
+              {isTamil
+                ? "Retention record உள்ள cards"
+                : "Cards with learning progress recorded"}
+            </small>
           </article>
+
+          {/* MASTERED */}
+          <article className="progress-analytics-card green">
+            <span>
+              {isTamil
+                ? "MASTERED"
+                : "MASTERED"}
+            </span>
+
+            <strong>
+              {loading
+                ? "—"
+                : masteredCards}
+            </strong>
+
+            <small>
+              {isTamil
+                ? "MASTERED status பெற்ற cards"
+                : "Cards with MASTERED status"}
+            </small>
+          </article>
+
+          {/* NEED PRACTICE */}
+          <article className="progress-analytics-card amber">
+            <span>
+              {isTamil
+                ? "NEED PRACTICE"
+                : "NEED PRACTICE"}
+            </span>
+
+            <strong>
+              {loading
+                ? "—"
+                : needPractice}
+            </strong>
+
+            <small>
+              {isTamil
+                ? "தற்போது review தேவைப்படும் cards"
+                : "Cards currently due for review"}
+            </small>
+          </article>
+
         </div>
       </section>
 
-      {/* =========================================================
+      {/* =====================================================
           3. STUDY ACTIVITY
-          ========================================================= */}
+          
+          REAL BACKEND DATA ONLY
+          ===================================================== */}
       <section className="progress-glass-panel study-activity-panel">
         <div className="progress-panel-header">
           <div>
-            <h2>{isTamil ? "படிப்பு செயல்பாடு" : "Study Activity"}</h2>
+            <h2>
+              {isTamil
+                ? "படிப்பு செயல்பாடு"
+                : "Study Activity"}
+            </h2>
+
             <p>
               {isTamil
-                ? "உண்மையான படிப்பு அமர்வு வரலாறு"
+                ? "உங்கள் உண்மையான study session history"
                 : "Your real study-session history"}
             </p>
           </div>
 
-          <span className="session-count">
-            {loading ? "—" : sessions.length}
-            <small>{isTamil ? " அமர்வுகள்" : " sessions"}</small>
+          <span className="study-activity-count">
+            {loading
+              ? "—"
+              : studySessions.length}
+
+            <small>
+              {isTamil
+                ? " sessions"
+                : " sessions"}
+            </small>
           </span>
         </div>
 
-        {loading ? (
+        {/* LOADING */}
+        {loading && (
           <div className="progress-empty-state">
-            {isTamil ? "தரவை ஏற்றுகிறது..." : "Loading study activity..."}
-          </div>
-        ) : recentSessions.length === 0 ? (
-          <div className="progress-empty-state">
-            <div className="progress-empty-icon">◷</div>
-            <strong>
-              {isTamil
-                ? "இன்னும் படிப்பு செயல்பாடு இல்லை"
-                : "No study activity yet"}
-            </strong>
-            <p>
-              {isTamil
-                ? "நீங்கள் study session முடித்த பிறகு உண்மையான தரவு இங்கே தோன்றும்."
-                : "Your real activity will appear here after you complete a study session."}
-            </p>
-          </div>
-        ) : (
-          <div className="study-activity-table-wrap">
-            <table className="study-activity-table">
-              <thead>
-                <tr>
-                  <th>{isTamil ? "தேதி" : "DATE"}</th>
-                  <th>{isTamil ? "தொகுப்பு" : "DECK"}</th>
-                  <th>{isTamil ? "மதிப்பாய்வு செய்தவை" : "CARDS REVIEWED"}</th>
-                  <th>{isTamil ? "துல்லியம்" : "ACCURACY"}</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {recentSessions.map((session, index) => {
-                  const accuracy = getAccuracy(session);
-
-                  return (
-                    <tr
-                      key={session?.id ?? `${formatDate(session)}-${index}`}
-                    >
-                      <td>{formatDate(session)}</td>
-                      <td className="study-deck-name">
-                        {getDeckName(session)}
-                      </td>
-                      <td>{getCardsReviewed(session)}</td>
-                      <td>
-                        {accuracy === null ? (
-                          <span className="activity-no-value">—</span>
-                        ) : (
-                          <span className="activity-accuracy">
-                            {accuracy}%
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            Loading study activity...
           </div>
         )}
+
+        {/* NO REAL DATA */}
+        {!loading &&
+          recentSessions.length === 0 && (
+            <div className="progress-empty-state">
+              <div className="progress-empty-icon">
+                ◷
+              </div>
+
+              <strong>
+                {isTamil
+                  ? "இன்னும் study activity இல்லை"
+                  : "No study activity yet"}
+              </strong>
+
+              <p>
+                {isTamil
+                  ? "நீங்கள் study session முடித்த பிறகு உண்மையான data இங்கே தோன்றும்."
+                  : "Your real study activity will appear here after you complete a study session."}
+              </p>
+            </div>
+          )}
+
+        {/* REAL DATA TABLE */}
+        {!loading &&
+          recentSessions.length > 0 && (
+            <div className="study-activity-table-wrap">
+              <table className="study-activity-table">
+                <thead>
+                  <tr>
+                    <th>
+                      {isTamil
+                        ? "DATE"
+                        : "DATE"}
+                    </th>
+
+                    <th>
+                      {isTamil
+                        ? "DECK"
+                        : "DECK"}
+                    </th>
+
+                    <th>
+                      {isTamil
+                        ? "CARDS REVIEWED"
+                        : "CARDS REVIEWED"}
+                    </th>
+
+                    <th>
+                      {isTamil
+                        ? "ACCURACY"
+                        : "ACCURACY"}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {recentSessions.map(
+                    (session, index) => {
+                      const cardsReviewed =
+                        getCardsReviewed(session);
+
+                      const accuracy =
+                        getAccuracy(session);
+
+                      return (
+                        <tr
+                          key={
+                            session?.id ??
+                            `${formatDate(
+                              session
+                            )}-${index}`
+                          }
+                        >
+                          <td>
+                            {formatDate(session)}
+                          </td>
+
+                          <td className="study-deck-name">
+                            {getDeckName(session)}
+                          </td>
+
+                          <td>
+                            {cardsReviewed ===
+                            null
+                              ? "—"
+                              : cardsReviewed}
+                          </td>
+
+                          <td>
+                            {accuracy ===
+                            null ? (
+                              <span className="activity-no-value">
+                                —
+                              </span>
+                            ) : (
+                              <span className="activity-accuracy">
+                                {accuracy}%
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    }
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
       </section>
     </section>
   );
