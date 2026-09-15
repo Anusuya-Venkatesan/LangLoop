@@ -13,6 +13,7 @@ import AdminReports from "../admin/AdminReports";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
 import UiLanguageSelector from "../layout/UiLanguageSelector";
+import { useLanguage } from "../../utils/translations";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({ initialNav = null }) {
@@ -20,6 +21,9 @@ export default function AdminDashboard({ initialNav = null }) {
   const location = useLocation();
   const dispatch = useDispatch();
   const reduxUser = useSelector((state) => state.auth?.user);
+
+  // Localization hook
+  const { t, isTamil } = useLanguage();
 
   // Retrieve authenticated admin info dynamically - NEVER hardcoded
   let storedUser = null;
@@ -671,7 +675,7 @@ export default function AdminDashboard({ initialNav = null }) {
                 ref={searchInputRef}
                 type="text"
                 className="admin-search-input"
-                placeholder="Search users, languages, decks, or content..."
+                placeholder={isTamil ? "பயனர்கள், மொழிகள், தொகுப்புகள் அல்லது உள்ளடக்கத்தைத் தேடுங்கள்..." : "Search users, languages, decks, or content..."}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -686,19 +690,19 @@ export default function AdminDashboard({ initialNav = null }) {
             {searchDropdownOpen && searchResults && (
               <div className="admin-search-dropdown-menu">
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "0 16px 8px" }}>
-                  <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Search Results</span>
+                  <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{isTamil ? "தேடல் முடிவுகள்" : "Search Results"}</span>
                   <button
                     type="button"
                     style={{ background: "none", border: "none", color: "#38bdf8", fontSize: "0.75rem", cursor: "pointer" }}
                     onClick={() => setSearchDropdownOpen(false)}
                   >
-                    Close
+                    {isTamil ? "மூடு" : "Close"}
                   </button>
                 </div>
 
                 {searchResults.languages.length > 0 && (
                   <div>
-                    <div className="admin-search-result-group-title">Languages</div>
+                    <div className="admin-search-result-group-title">{isTamil ? "மொழிகள்" : "Languages"}</div>
                     {searchResults.languages.map((l) => (
                       <div
                         key={l.id}
@@ -720,7 +724,7 @@ export default function AdminDashboard({ initialNav = null }) {
 
                 {searchResults.decks.length > 0 && (
                   <div>
-                    <div className="admin-search-result-group-title">Decks</div>
+                    <div className="admin-search-result-group-title">{isTamil ? "தொகுப்புகள்" : "Decks"}</div>
                     {searchResults.decks.map((d) => (
                       <div
                         key={d.id}
@@ -733,7 +737,7 @@ export default function AdminDashboard({ initialNav = null }) {
                       >
                         <span className="admin-search-result-title">📚 {d.title}</span>
                         <span className="admin-search-result-meta">
-                          {d.flashcards?.length || d.cardCount || 0} cards
+                          {isTamil ? `${d.flashcards?.length || d.cardCount || 0} அட்டைகள்` : `${d.flashcards?.length || d.cardCount || 0} cards`}
                         </span>
                       </div>
                     ))}
@@ -742,7 +746,7 @@ export default function AdminDashboard({ initialNav = null }) {
 
                 {searchResults.users.length > 0 && (
                   <div>
-                    <div className="admin-search-result-group-title">Users</div>
+                    <div className="admin-search-result-group-title">{isTamil ? "பயனர்கள்" : "Users"}</div>
                     {searchResults.users.map((u) => (
                       <div
                         key={u.id}
@@ -763,7 +767,7 @@ export default function AdminDashboard({ initialNav = null }) {
                   searchResults.decks.length === 0 &&
                   searchResults.users.length === 0 && (
                     <div style={{ padding: "16px", textAlign: "center", color: "#64748b", fontSize: "0.82rem" }}>
-                      No results found for "{searchQuery}"
+                      {isTamil ? `"${searchQuery}" க்கான முடிவுகள் எதுவும் கிடைக்கவில்லை` : `No results found for "${searchQuery}"`}
                     </div>
                   )}
               </div>
@@ -780,8 +784,8 @@ export default function AdminDashboard({ initialNav = null }) {
                 type="button"
                 className="admin-header-icon-btn"
                 onClick={() => setShowNotifications(!showNotifications)}
-                title="System Notifications"
-                aria-label="System Notifications"
+                title={isTamil ? "கணினி அறிவிப்புகள்" : "System Notifications"}
+                aria-label={isTamil ? "கணினி அறிவிப்புகள்" : "System Notifications"}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -793,8 +797,8 @@ export default function AdminDashboard({ initialNav = null }) {
               {showNotifications && (
                 <div className="admin-notifications-popover">
                   <div className="admin-notif-header">
-                    <span className="admin-notif-title">System Telemetry</span>
-                    <span style={{ fontSize: "0.7rem", color: "#34d399", fontWeight: 600 }}>All Systems Nominal</span>
+                    <span className="admin-notif-title">{isTamil ? "கணினி தொலை அளவீடு" : "System Telemetry"}</span>
+                    <span style={{ fontSize: "0.7rem", color: "#34d399", fontWeight: 600 }}>{isTamil ? "அனைத்து அமைப்புகளும் சீராக உள்ளன" : "All Systems Nominal"}</span>
                   </div>
                   <div className="admin-notif-item">
                     <span className="admin-notif-dot" />
@@ -829,7 +833,7 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-top-avatar">{adminInitial}</div>
                 <div className="admin-top-user-text">
                   <span className="admin-top-username">{adminName}</span>
-                  <span className="admin-top-user-role">Platform Administrator</span>
+                  <span className="admin-top-user-role">{isTamil ? "தள நிர்வாகி" : "Platform Administrator"}</span>
                 </div>
                 <span className="admin-top-chevron">▾</span>
               </div>
@@ -844,7 +848,7 @@ export default function AdminDashboard({ initialNav = null }) {
                       setShowUserDropdown(false);
                     }}
                   >
-                    ⚙️ Platform Settings
+                    {isTamil ? "⚙️ தள அமைப்புகள்" : "⚙️ Platform Settings"}
                   </button>
                   <button
                     type="button"
@@ -854,7 +858,7 @@ export default function AdminDashboard({ initialNav = null }) {
                       setShowUserDropdown(false);
                     }}
                   >
-                    🌗 Switch to {theme === "dark" ? "Light" : "Dark"}
+                    {isTamil ? `🌗 ${theme === "dark" ? "வெளிச்ச" : "இருண்ட"} தீமுக்கு மாறவும்` : `🌗 Switch to ${theme === "dark" ? "Light" : "Dark"}`}
                   </button>
                   <div style={{ height: "1px", background: "rgba(255,255,255,0.08)", margin: "4px 0" }} />
                   <button
@@ -862,7 +866,7 @@ export default function AdminDashboard({ initialNav = null }) {
                     className="admin-dropdown-menu-item logout-danger"
                     onClick={handleLogout}
                   >
-                    🚪 Sign Out
+                    {isTamil ? "🚪 வெளியேறு" : "🚪 Sign Out"}
                   </button>
                 </div>
               )}
