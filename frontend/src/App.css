@@ -2720,13 +2720,17 @@ button, input, select, textarea {
   background-attachment: fixed;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   box-sizing: border-box;
-  padding: 24px 44px 20px;
+  padding: 24px 44px 32px;
   overflow-x: hidden;
   color: #FFFFFF;
   font-family: var(--font-body);
   z-index: 10;
+}
+
+.cinematic-login-viewport .cinematic-stage-container {
+  margin: auto 0;
+  padding: 20px 0;
 }
 
 /* Dark Transparent Overlay over Background */
@@ -3157,7 +3161,7 @@ button, input, select, textarea {
 .login-meta-options {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   font-size: 13px;
   margin-top: 2px;
 }
@@ -3337,6 +3341,16 @@ button, input, select, textarea {
   flex-shrink: 0;
 }
 
+.decorative-right-column .footer-cinematic-motto {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #CBD5E1;
+  margin: 6px 0 0;
+  line-height: 1.4;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
 /* =========================================================
    18. BOTTOM RIGHT MOTIVATIONAL & FOOTER CONTENT
 ========================================================= */
@@ -3412,7 +3426,7 @@ button, input, select, textarea {
 
 @media (max-width: 960px) {
   .cinematic-login-viewport {
-    padding: 20px 24px;
+    padding: 20px 24px 32px;
   }
 
   .cinematic-stage-container {
@@ -3471,7 +3485,7 @@ button, input, select, textarea {
 
 @media (max-width: 600px) {
   .cinematic-login-viewport {
-    padding: 16px;
+    padding: 16px 16px 24px;
   }
 
   .brand-sub-tagline {
