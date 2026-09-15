@@ -1364,7 +1364,7 @@ export default function DeckManagement({
             {/* Header */}
             <div className="deck-drawer-header">
               <div className="deck-drawer-title-area">
-                <span className="deck-drawer-kicker">STUDY DECK SPECIFICATION</span>
+                <span className="deck-drawer-kicker">{isTamil ? "படிப்புத் தொகுப்பு விவரங்கள்" : "STUDY DECK SPECIFICATION"}</span>
                 <h2 className="deck-drawer-title">{selectedDeck.title}</h2>
                 <div className="deck-drawer-tags-row">
                   {(() => {
@@ -1385,7 +1385,7 @@ export default function DeckManagement({
                   })()}
                   <span className={`badge-visibility ${getVisibility(selectedDeck).toLowerCase()}`}>
                     <span className="badge-vis-dot" />
-                    {getVisibility(selectedDeck)}
+                    {isTamil ? (getVisibility(selectedDeck) === "PUBLIC" ? "பொதுவானது" : "தனிப்பட்டது") : getVisibility(selectedDeck)}
                   </span>
                 </div>
               </div>
@@ -1403,52 +1403,52 @@ export default function DeckManagement({
             {/* Body */}
             <div className="deck-drawer-body">
               <div>
-                <div className="deck-drawer-section-title">Description</div>
+                <div className="deck-drawer-section-title">{isTamil ? "விளக்கம்" : "Description"}</div>
                 <p className="deck-drawer-desc-text">
-                  {selectedDeck.description || "No description provided for this study deck."}
+                  {selectedDeck.description || (isTamil ? "இந்த படிப்புத் தொகுப்பிற்கு விளக்கம் எதுவும் வழங்கப்படவில்லை." : "No description provided for this study deck.")}
                 </p>
               </div>
 
               <div className="deck-drawer-divider" />
 
               <div>
-                <div className="deck-drawer-section-title">Deck Information</div>
+                <div className="deck-drawer-section-title">{isTamil ? "தொகுப்பு தகவல்கள்" : "Deck Information"}</div>
                 <div className="deck-drawer-meta-grid">
                   <div className="deck-drawer-meta-item">
-                    <span className="deck-drawer-meta-label">Flashcards</span>
+                    <span className="deck-drawer-meta-label">{isTamil ? "ஃபிளாஷ்கார்டுகள்" : "Flashcards"}</span>
                     <span className="deck-drawer-meta-val">
-                      📚 {getFlashcardCount(selectedDeck)} cards
+                      📚 {getFlashcardCount(selectedDeck)} {isTamil ? "அட்டைகள்" : "cards"}
                     </span>
                   </div>
 
                   <div className="deck-drawer-meta-item">
-                    <span className="deck-drawer-meta-label">Visibility</span>
+                    <span className="deck-drawer-meta-label">{isTamil ? "தெரிவுநிலை" : "Visibility"}</span>
                     <span className="deck-drawer-meta-val">
-                      {getVisibility(selectedDeck)}
+                      {isTamil ? (getVisibility(selectedDeck) === "PUBLIC" ? "பொதுவானது" : "தனிப்பட்டது") : getVisibility(selectedDeck)}
                     </span>
                   </div>
 
                   <div className="deck-drawer-meta-item">
-                    <span className="deck-drawer-meta-label">Creator</span>
+                    <span className="deck-drawer-meta-label">{isTamil ? "உருவாக்கியவர்" : "Creator"}</span>
                     <span className="deck-drawer-meta-val">
                       👤 {getCreatorName(selectedDeck)}
                     </span>
                   </div>
 
                   <div className="deck-drawer-meta-item">
-                    <span className="deck-drawer-meta-label">Deck ID</span>
+                    <span className="deck-drawer-meta-label">{isTamil ? "தொகுப்பு ஐடி" : "Deck ID"}</span>
                     <span className="deck-drawer-meta-val">#{selectedDeck.id}</span>
                   </div>
 
                   <div className="deck-drawer-meta-item">
-                    <span className="deck-drawer-meta-label">Created Date</span>
+                    <span className="deck-drawer-meta-label">{isTamil ? "உருவாக்கப்பட்ட தேதி" : "Created Date"}</span>
                     <span className="deck-drawer-meta-val">
                       {formatDisplayDate(selectedDeck.createdAt)}
                     </span>
                   </div>
 
                   <div className="deck-drawer-meta-item">
-                    <span className="deck-drawer-meta-label">Updated Date</span>
+                    <span className="deck-drawer-meta-label">{isTamil ? "புதுப்பிக்கப்பட்ட தேதி" : "Updated Date"}</span>
                     <span className="deck-drawer-meta-val">
                       {formatDisplayDate(selectedDeck.updatedAt || selectedDeck.createdAt)}
                     </span>
@@ -1464,7 +1464,7 @@ export default function DeckManagement({
                 className="deck-btn-primary"
                 onClick={() => handleOpenFlashcards(selectedDeck)}
               >
-                View Flashcards
+                {isTamil ? "ஃபிளாஷ்கார்டுகளைக் காண்க" : "View Flashcards"}
               </button>
 
               <button
@@ -1472,7 +1472,7 @@ export default function DeckManagement({
                 className="deck-btn-secondary"
                 onClick={() => handleOpenEdit(selectedDeck)}
               >
-                Edit Deck
+                {isTamil ? "தொகுப்பைத் திருத்து" : "Edit Deck"}
               </button>
 
               <button
@@ -1480,7 +1480,7 @@ export default function DeckManagement({
                 className="deck-btn-danger"
                 onClick={() => handleOpenDelete(selectedDeck)}
               >
-                Delete Deck
+                {isTamil ? "தொகுப்பை நீக்கு" : "Delete Deck"}
               </button>
             </div>
           </aside>
@@ -1502,10 +1502,10 @@ export default function DeckManagement({
             <div className="deck-modal-header">
               <div>
                 <h3 id="flashcards-modal-title" className="deck-modal-title">
-                  Flashcards in "{inspectingDeck.title}"
+                  {isTamil ? `"${inspectingDeck.title}" இல் உள்ள ஃபிளாஷ்கார்டுகள்` : `Flashcards in "${inspectingDeck.title}"`}
                 </h3>
                 <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>
-                  {inspectingCards.length} {inspectingCards.length === 1 ? "flashcard" : "flashcards"} inspected
+                  {inspectingCards.length} {isTamil ? "ஃபிளாஷ்கார்டுகள் ஆய்வு செய்யப்பட்டன" : (inspectingCards.length === 1 ? "flashcard inspected" : "flashcards inspected")}
                 </span>
               </div>
               <button
@@ -1530,9 +1530,9 @@ export default function DeckManagement({
                   <div className="deck-empty-icon-wrap" style={{ width: "56px", height: "56px", fontSize: "1.4rem" }}>
                     🃏
                   </div>
-                  <h4 style={{ margin: 0, color: "#ffffff", fontSize: "1.1rem" }}>No Flashcards Yet</h4>
+                  <h4 style={{ margin: 0, color: "#ffffff", fontSize: "1.1rem" }}>{isTamil ? "இன்னும் ஃபிளாஷ்கார்டுகள் இல்லை" : "No Flashcards Yet"}</h4>
                   <p style={{ margin: 0, color: "#94a3b8", fontSize: "0.85rem" }}>
-                    This study deck doesn't have any flashcards registered in the system.
+                    {isTamil ? "இந்த படிப்புத் தொகுப்பில் ஃபிளாஷ்கார்டுகள் எதுவும் பதிவு செய்யப்படவில்லை." : "This study deck doesn't have any flashcards registered in the system."}
                   </p>
                 </div>
               ) : (
@@ -1541,11 +1541,11 @@ export default function DeckManagement({
                     <thead>
                       <tr>
                         <th style={{ width: "40px" }}>#</th>
-                        <th>Front</th>
-                        <th>Back</th>
-                        <th>Pronunciation</th>
-                        <th>Example</th>
-                        <th>Difficulty</th>
+                        <th>{isTamil ? "முன்பக்கம்" : "Front"}</th>
+                        <th>{isTamil ? "பின்பக்கம்" : "Back"}</th>
+                        <th>{isTamil ? "உச்சரிப்பு" : "Pronunciation"}</th>
+                        <th>{isTamil ? "உதாரணம்" : "Example"}</th>
+                        <th>{isTamil ? "சிரம நிலை" : "Difficulty"}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1588,7 +1588,7 @@ export default function DeckManagement({
                 className="deck-btn-secondary"
                 onClick={() => setFlashcardsDrawerOpen(false)}
               >
-                Close
+                {isTamil ? "மூடு" : "Close"}
               </button>
             </div>
           </div>
@@ -1607,7 +1607,7 @@ export default function DeckManagement({
             aria-modal="true"
           >
             <div className="deck-modal-header">
-              <h3 className="deck-modal-title">Flashcard Detail</h3>
+              <h3 className="deck-modal-title">{isTamil ? "ஃபிளாஷ்கார்டு விவரம்" : "Flashcard Detail"}</h3>
               <button
                 type="button"
                 className="deck-modal-close-btn"
@@ -1620,14 +1620,14 @@ export default function DeckManagement({
 
             <div className="deck-modal-body">
               <div className="deck-drawer-meta-item">
-                <span className="deck-drawer-meta-label">Front</span>
+                <span className="deck-drawer-meta-label">{isTamil ? "முன்பக்கம்" : "Front"}</span>
                 <span className="deck-drawer-meta-val" style={{ fontSize: "1.1rem", color: "#ffffff" }}>
                   {selectedFlashcard.question || selectedFlashcard.frontText || selectedFlashcard.front || "—"}
                 </span>
               </div>
 
               <div className="deck-drawer-meta-item">
-                <span className="deck-drawer-meta-label">Back</span>
+                <span className="deck-drawer-meta-label">{isTamil ? "பின்பக்கம்" : "Back"}</span>
                 <span className="deck-drawer-meta-val" style={{ fontSize: "1.1rem", color: "#38bdf8" }}>
                   {selectedFlashcard.answer || selectedFlashcard.backText || selectedFlashcard.back || "—"}
                 </span>
@@ -1635,7 +1635,7 @@ export default function DeckManagement({
 
               {(selectedFlashcard.pronunciationGuide || selectedFlashcard.pronunciation) && (
                 <div className="deck-drawer-meta-item">
-                  <span className="deck-drawer-meta-label">Pronunciation</span>
+                  <span className="deck-drawer-meta-label">{isTamil ? "உச்சரிப்பு" : "Pronunciation"}</span>
                   <span className="deck-drawer-meta-val" style={{ color: "#c084fc", fontStyle: "italic" }}>
                     {selectedFlashcard.pronunciationGuide || selectedFlashcard.pronunciation}
                   </span>
@@ -1644,7 +1644,7 @@ export default function DeckManagement({
 
               {(selectedFlashcard.exampleSentence || selectedFlashcard.example) && (
                 <div className="deck-drawer-meta-item">
-                  <span className="deck-drawer-meta-label">Example Sentence</span>
+                  <span className="deck-drawer-meta-label">{isTamil ? "உதாரண வாக்கியம்" : "Example Sentence"}</span>
                   <span className="deck-drawer-meta-val" style={{ fontSize: "0.88rem", color: "#cbd5e1" }}>
                     {selectedFlashcard.exampleSentence || selectedFlashcard.example}
                   </span>
@@ -1653,7 +1653,7 @@ export default function DeckManagement({
 
               {selectedFlashcard.difficultyRating && (
                 <div className="deck-drawer-meta-item">
-                  <span className="deck-drawer-meta-label">Difficulty</span>
+                  <span className="deck-drawer-meta-label">{isTamil ? "சிரம நிலை" : "Difficulty"}</span>
                   <span className="deck-drawer-meta-val">
                     {selectedFlashcard.difficultyRating}
                   </span>
@@ -1662,7 +1662,7 @@ export default function DeckManagement({
 
               {selectedFlashcard.reviewCount !== undefined && (
                 <div className="deck-drawer-meta-item">
-                  <span className="deck-drawer-meta-label">Review Count</span>
+                  <span className="deck-drawer-meta-label">{isTamil ? "மதிப்பாய்வு எண்ணிக்கை" : "Review Count"}</span>
                   <span className="deck-drawer-meta-val">
                     {selectedFlashcard.reviewCount}
                   </span>
@@ -1676,7 +1676,7 @@ export default function DeckManagement({
                 className="deck-btn-secondary"
                 onClick={() => setSelectedFlashcard(null)}
               >
-                Close
+                {isTamil ? "மூடு" : "Close"}
               </button>
             </div>
           </div>
@@ -1696,7 +1696,7 @@ export default function DeckManagement({
             aria-labelledby="edit-deck-title"
           >
             <div className="deck-modal-header">
-              <h3 id="edit-deck-title" className="deck-modal-title">Edit Study Deck</h3>
+              <h3 id="edit-deck-title" className="deck-modal-title">{isTamil ? "படிப்புத் தொகுப்பைத் திருத்து" : "Edit Study Deck"}</h3>
               <button
                 type="button"
                 className="deck-modal-close-btn"
@@ -1711,7 +1711,7 @@ export default function DeckManagement({
               <div className="deck-modal-body">
                 <div className="deck-form-group">
                   <label htmlFor="edit-deck-title-input" className="deck-form-label">
-                    Deck Title *
+                    {isTamil ? "தொகுப்பின் தலைப்பு *" : "Deck Title *"}
                   </label>
                   <input
                     id="edit-deck-title-input"
@@ -1726,7 +1726,7 @@ export default function DeckManagement({
 
                 <div className="deck-form-group">
                   <label htmlFor="edit-deck-desc-input" className="deck-form-label">
-                    Description <span className="deck-form-label-optional">(Optional)</span>
+                    {isTamil ? "விளக்கம்" : "Description"} <span className="deck-form-label-optional">{isTamil ? "(விருப்பத்தேர்வு)" : "(Optional)"}</span>
                   </label>
                   <textarea
                     id="edit-deck-desc-input"
@@ -1738,28 +1738,28 @@ export default function DeckManagement({
 
                 <div className="deck-form-row-two">
                   <div className="deck-form-group">
-                    <label className="deck-form-label">Visibility</label>
+                    <label className="deck-form-label">{isTamil ? "தெரிவுநிலை" : "Visibility"}</label>
                     <div className="deck-visibility-toggle">
                       <button
                         type="button"
                         className={`deck-vis-option ${editVisibility === "PUBLIC" ? "selected public" : ""}`}
                         onClick={() => setEditVisibility("PUBLIC")}
                       >
-                        <span>🌐</span> Public
+                        <span>🌐</span> {isTamil ? "பொதுவானது" : "Public"}
                       </button>
                       <button
                         type="button"
                         className={`deck-vis-option ${editVisibility === "PRIVATE" ? "selected private" : ""}`}
                         onClick={() => setEditVisibility("PRIVATE")}
                       >
-                        <span>🔒</span> Private
+                        <span>🔒</span> {isTamil ? "தனிப்பட்டது" : "Private"}
                       </button>
                     </div>
                   </div>
 
                   <div className="deck-form-group">
                     <label htmlFor="edit-deck-track-select" className="deck-form-label">
-                      Language Track
+                      {isTamil ? "மொழிக் கற்றல் பாதை" : "Language Track"}
                     </label>
                     <select
                       id="edit-deck-track-select"
@@ -1767,7 +1767,7 @@ export default function DeckManagement({
                       value={editLanguageTrackId}
                       onChange={(e) => setEditLanguageTrackId(e.target.value)}
                     >
-                      <option value="">Select Language Track</option>
+                      <option value="">{isTamil ? "மொழிக் கற்றல் பாதையைத் தேர்ந்தெடுக்கவும்" : "Select Language Track"}</option>
                       {languages.map((l) => (
                         <option key={l.id} value={String(l.id)}>
                           {getFlag(l.isoCode, l.languageName || l.name)} {l.languageName || l.name} (
@@ -1786,14 +1786,14 @@ export default function DeckManagement({
                   onClick={() => setShowEditModal(false)}
                   disabled={editSubmitting}
                 >
-                  Cancel
+                  {isTamil ? "ரத்து செய்" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   className="deck-btn-primary"
                   disabled={editSubmitting}
                 >
-                  {editSubmitting ? "Saving..." : "Save Changes"}
+                  {editSubmitting ? (isTamil ? "சேமிக்கிறது..." : "Saving...") : (isTamil ? "மாற்றங்களைச் சேமி" : "Save Changes")}
                 </button>
               </div>
             </form>
@@ -1815,7 +1815,7 @@ export default function DeckManagement({
           >
             <div className="deck-modal-header">
               <h3 id="delete-deck-title" className="deck-modal-title" style={{ color: "#f87171" }}>
-                Delete Study Deck?
+                {isTamil ? "படிப்புத் தொகுப்பை நீக்கவா?" : "Delete Study Deck?"}
               </h3>
               <button
                 type="button"
@@ -1832,9 +1832,11 @@ export default function DeckManagement({
                 <div className="deck-delete-icon-orb" aria-hidden="true">
                   ⚠️
                 </div>
-                <h4 className="deck-delete-heading">Are you sure?</h4>
+                <h4 className="deck-delete-heading">{isTamil ? "நிச்சயமாக நீக்க விரும்புகிறீர்களா?" : "Are you sure?"}</h4>
                 <p className="deck-delete-msg">
-                  Are you sure you want to delete this study deck? This action cannot be undone.
+                  {isTamil
+                    ? "நிச்சயமாக இந்த படிப்புத் தொகுப்பை நீக்க விரும்புகிறீர்களா? இந்த செயலை மாற்ற முடியாது."
+                    : "Are you sure you want to delete this study deck? This action cannot be undone."}
                 </p>
                 <div className="deck-delete-target-pill">{deletingDeck.title}</div>
               </div>
@@ -1847,7 +1849,7 @@ export default function DeckManagement({
                 onClick={() => setShowDeleteModal(false)}
                 disabled={deleteSubmitting}
               >
-                Cancel
+                {isTamil ? "ரத்து செய்" : "Cancel"}
               </button>
               <button
                 type="button"
@@ -1855,7 +1857,7 @@ export default function DeckManagement({
                 onClick={handleDeleteConfirm}
                 disabled={deleteSubmitting}
               >
-                {deleteSubmitting ? "Deleting..." : "Delete Deck"}
+                {deleteSubmitting ? (isTamil ? "நீக்குகிறது..." : "Deleting...") : (isTamil ? "தொகுப்பை நீக்கு" : "Delete Deck")}
               </button>
             </div>
           </div>
@@ -1875,7 +1877,7 @@ export default function DeckManagement({
             aria-labelledby="create-deck-title"
           >
             <div className="deck-modal-header">
-              <h3 id="create-deck-title" className="deck-modal-title">Create New Study Deck</h3>
+              <h3 id="create-deck-title" className="deck-modal-title">{isTamil ? "புதிய படிப்புத் தொகுப்பை உருவாக்கவும்" : "Create New Study Deck"}</h3>
               <button
                 type="button"
                 className="deck-modal-close-btn"
@@ -1890,13 +1892,13 @@ export default function DeckManagement({
               <div className="deck-modal-body">
                 <div className="deck-form-group">
                   <label htmlFor="create-deck-title-input" className="deck-form-label">
-                    Deck Title *
+                    {isTamil ? "தொகுப்பின் தலைப்பு *" : "Deck Title *"}
                   </label>
                   <input
                     id="create-deck-title-input"
                     type="text"
                     className="deck-form-input"
-                    placeholder="e.g. French Travel Essentials"
+                    placeholder={isTamil ? "எ.கா. பிரெஞ்சு பயண அத்தியாவசியங்கள்" : "e.g. French Travel Essentials"}
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     required
@@ -1906,12 +1908,12 @@ export default function DeckManagement({
 
                 <div className="deck-form-group">
                   <label htmlFor="create-deck-desc-input" className="deck-form-label">
-                    Description <span className="deck-form-label-optional">(Optional)</span>
+                    {isTamil ? "விளக்கம்" : "Description"} <span className="deck-form-label-optional">{isTamil ? "(விருப்பத்தேர்வு)" : "(Optional)"}</span>
                   </label>
                   <textarea
                     id="create-deck-desc-input"
                     className="deck-form-textarea"
-                    placeholder="Brief description of the vocabulary or grammar concepts..."
+                    placeholder={isTamil ? "சொற்களஞ்சியம் அல்லது இலக்கணக் கருத்துகளின் சுருக்கமான விளக்கம்..." : "Brief description of the vocabulary or grammar concepts..."}
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
                   />
@@ -1919,28 +1921,28 @@ export default function DeckManagement({
 
                 <div className="deck-form-row-two">
                   <div className="deck-form-group">
-                    <label className="deck-form-label">Visibility</label>
+                    <label className="deck-form-label">{isTamil ? "தெரிவுநிலை" : "Visibility"}</label>
                     <div className="deck-visibility-toggle">
                       <button
                         type="button"
                         className={`deck-vis-option ${newVisibility === "PUBLIC" ? "selected public" : ""}`}
                         onClick={() => setNewVisibility("PUBLIC")}
                       >
-                        <span>🌐</span> Public
+                        <span>🌐</span> {isTamil ? "பொதுவானது" : "Public"}
                       </button>
                       <button
                         type="button"
                         className={`deck-vis-option ${newVisibility === "PRIVATE" ? "selected private" : ""}`}
                         onClick={() => setNewVisibility("PRIVATE")}
                       >
-                        <span>🔒</span> Private
+                        <span>🔒</span> {isTamil ? "தனிப்பட்டது" : "Private"}
                       </button>
                     </div>
                   </div>
 
                   <div className="deck-form-group">
                     <label htmlFor="create-deck-track-select" className="deck-form-label">
-                      Language Track
+                      {isTamil ? "மொழிக் கற்றல் பாதை" : "Language Track"}
                     </label>
                     <select
                       id="create-deck-track-select"
@@ -1948,7 +1950,7 @@ export default function DeckManagement({
                       value={newLanguageTrackId}
                       onChange={(e) => setNewLanguageTrackId(e.target.value)}
                     >
-                      <option value="">Select Language Track</option>
+                      <option value="">{isTamil ? "மொழிக் கற்றல் பாதையைத் தேர்ந்தெடுக்கவும்" : "Select Language Track"}</option>
                       {languages.map((l) => (
                         <option key={l.id} value={String(l.id)}>
                           {getFlag(l.isoCode, l.languageName || l.name)} {l.languageName || l.name} (
@@ -1963,20 +1965,20 @@ export default function DeckManagement({
 
                 <div className="deck-form-group">
                   <label className="deck-form-label">
-                    Initial Flashcard <span className="deck-form-label-optional">(Optional)</span>
+                    {isTamil ? "ஆரம்ப ஃபிளாஷ்கார்டு" : "Initial Flashcard"} <span className="deck-form-label-optional">{isTamil ? "(விருப்பத்தேர்வு)" : "(Optional)"}</span>
                   </label>
                   <div className="deck-form-row-two">
                     <input
                       type="text"
                       className="deck-form-input"
-                      placeholder="Front / Question (e.g. Bonjour)"
+                      placeholder={isTamil ? "முன்பக்கம் / கேள்வி (எ.கா. Bonjour)" : "Front / Question (e.g. Bonjour)"}
                       value={newCardFront}
                       onChange={(e) => setNewCardFront(e.target.value)}
                     />
                     <input
                       type="text"
                       className="deck-form-input"
-                      placeholder="Back / Answer (e.g. Hello)"
+                      placeholder={isTamil ? "பின்பக்கம் / பதில் (எ.கா. Hello)" : "Back / Answer (e.g. Hello)"}
                       value={newCardBack}
                       onChange={(e) => setNewCardBack(e.target.value)}
                     />
@@ -1991,14 +1993,14 @@ export default function DeckManagement({
                   onClick={() => setShowCreateModal(false)}
                   disabled={createSubmitting}
                 >
-                  Cancel
+                  {isTamil ? "ரத்து செய்" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   className="deck-btn-primary"
                   disabled={createSubmitting}
                 >
-                  {createSubmitting ? "Creating..." : "Create Deck"}
+                  {createSubmitting ? (isTamil ? "உருவாக்குகிறது..." : "Creating...") : (isTamil ? "தொகுப்பை உருவாக்கு" : "Create Deck")}
                 </button>
               </div>
             </form>
