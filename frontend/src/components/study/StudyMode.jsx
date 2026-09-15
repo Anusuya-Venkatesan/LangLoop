@@ -1069,8 +1069,9 @@ function StudyMode() {
                       aria-label="Hard: I remembered, but it was difficult."
                     >
                       <span className="srs-btn-name">{t.studyHard || "Hard"}</span>
-                      <span className="srs-btn-desc">{t.studyHardDesc || "I remembered, but it was difficult."}</span>
-                      <span className="srs-btn-key shortcut-kbd">2</span>
+                      <span className="srs-btn-desc" style={{ textAlign: "center", width: "100%" }}>
+                        {t.studyHardDesc || "I remembered, but it was difficult."}
+                      </span>
                     </button>
 
                     {/* Button 4: Easy */}
@@ -1082,8 +1083,9 @@ function StudyMode() {
                       aria-label="Easy: I remembered very easily."
                     >
                       <span className="srs-btn-name">{t.studyEasy || "Easy"}</span>
-                      <span className="srs-btn-desc">{t.studyEasyDesc || "I remembered very easily."}</span>
-                      <span className="srs-btn-key shortcut-kbd">4</span>
+                      <span className="srs-btn-desc" style={{ textAlign: "center", width: "100%" }}>
+                        {t.studyEasyDesc || "I remembered very easily."}
+                      </span>
                     </button>
                   </div>
                 </div>
