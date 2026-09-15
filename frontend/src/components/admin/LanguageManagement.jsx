@@ -195,7 +195,11 @@ export default function LanguageManagement({
       setRawSessions(sessList);
     } catch (err) {
       console.warn("Language management fetch error:", err);
-      setFetchError("Unable to load languages. Please check your network connection.");
+      setFetchError(
+        isTamil
+          ? "மொழிகளை ஏற்ற முடியவில்லை. பிணைய இணைப்பைச் சரிபார்க்கவும்."
+          : "Unable to load languages. Please check your network connection."
+      );
     } finally {
       setLoading(false);
     }
@@ -413,7 +417,11 @@ export default function LanguageManagement({
   const handleCreateTrack = async (e) => {
     e.preventDefault();
     if (!newLangName.trim() || !newLangIso.trim()) {
-      setAddModalError("Both Language Name and ISO Code are required.");
+      setAddModalError(
+        isTamil
+          ? "மொழியின் பெயர் மற்றும் ISO குறியீடு இரண்டும் தேவை."
+          : "Both Language Name and ISO Code are required."
+      );
       return;
     }
 
@@ -431,7 +439,11 @@ export default function LanguageManagement({
         description: newLangDesc.trim(),
       });
 
-      setAddModalSuccess("Language track created successfully.");
+      setAddModalSuccess(
+        isTamil
+          ? "மொழிப் பாடத்திட்டம் வெற்றிகரமாக உருவாக்கப்பட்டது."
+          : "Language track created successfully."
+      );
       setNewLangName("");
       setNewLangIso("");
       setNewLangDesc("");
@@ -446,7 +458,10 @@ export default function LanguageManagement({
       }, 1100);
     } catch (err) {
       setAddModalError(
-        err?.response?.data?.message || "Failed to create language track. Please verify your inputs."
+        err?.response?.data?.message ||
+          (isTamil
+            ? "மொழிப் பாடத்திட்டத்தை உருவாக்க முடியவில்லை. உங்கள் உள்ளீடுகளைச் சரிபார்க்கவும்."
+            : "Failed to create language track. Please verify your inputs.")
       );
     } finally {
       setAddModalSubmitting(false);
@@ -457,7 +472,11 @@ export default function LanguageManagement({
   const handleAssignLinguist = async (e) => {
     e.preventDefault();
     if (!assignTrack || !selectedLinguistId) {
-      setAssignModalError("Please select a linguist to assign.");
+      setAssignModalError(
+        isTamil
+          ? "ஒதுக்குவதற்கு ஒரு மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும்."
+          : "Please select a linguist to assign."
+      );
       return;
     }
 
@@ -469,7 +488,11 @@ export default function LanguageManagement({
       const trackId = assignTrack.id;
       await api.post(`/languages/${trackId}/assign/${selectedLinguistId}`);
 
-      setAssignModalSuccess("Linguist assigned successfully.");
+      setAssignModalSuccess(
+        isTamil
+          ? "மொழி ஆசிரியர் வெற்றிகரமாக ஒதுக்கப்பட்டார்."
+          : "Linguist assigned successfully."
+      );
 
       // Refetch languages immediately so table shows updated linguist
       await loadPlatformData();
@@ -496,7 +519,10 @@ export default function LanguageManagement({
       }, 1100);
     } catch (err) {
       setAssignModalError(
-        err?.response?.data?.message || "Failed to assign linguist. Please try again."
+        err?.response?.data?.message ||
+          (isTamil
+            ? "மொழி ஆசிரியரை ஒதுக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+            : "Failed to assign linguist. Please try again.")
       );
     } finally {
       setAssignModalSubmitting(false);
