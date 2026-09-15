@@ -46,6 +46,7 @@ export default function UserManagement({
   onRefreshParent = null,
 }) {
   const reduxUser = useSelector((state) => state.auth?.user);
+  const { t, isTamil } = useLanguage();
 
   // Authenticated user fallback
   let storedUser = null;
@@ -492,11 +493,13 @@ export default function UserManagement({
         <div className="user-mgmt-title-group">
           <div className="user-mgmt-eyebrow">
             <span className="user-mgmt-eyebrow-dot" />
-            ADMINISTRATION · ACCESS CONTROL
+            {isTamil ? "நிர்வாகம் · அணுகல் கட்டுப்பாடு" : "ADMINISTRATION · ACCESS CONTROL"}
           </div>
-          <h1 className="user-mgmt-title">User Management</h1>
+          <h1 className="user-mgmt-title">{isTamil ? "பயனர் மேலாண்மை" : "User Management"}</h1>
           <p className="user-mgmt-subtitle">
-            Manage learners, linguists, and administrators across the LangLoop platform.
+            {isTamil
+              ? "LangLoop தளத்தில் கற்பவர்கள், மொழி ஆசிரியர்கள் மற்றும் நிர்வாகிகளை நிர்வகிக்கவும்."
+              : "Manage learners, linguists, and administrators across the LangLoop platform."}
           </p>
         </div>
 
@@ -518,13 +521,13 @@ export default function UserManagement({
             <input
               type="text"
               className="user-mgmt-search-input"
-              placeholder="Search users..."
+              placeholder={isTamil ? "பயனர்களைத் தேட..." : "Search users..."}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              aria-label="Search users"
+              aria-label={isTamil ? "பயனர்களைத் தேட" : "Search users"}
             />
             {searchQuery && (
               <button
@@ -550,7 +553,7 @@ export default function UserManagement({
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
               </svg>
-              <span>Filter</span>
+              <span>{isTamil ? "வடிகட்டு" : "Filter"}</span>
               {roleFilter !== "ALL" && (
                 <span className="user-filter-badge">{roleFilter}</span>
               )}
@@ -558,12 +561,12 @@ export default function UserManagement({
 
             {showFilterDropdown && (
               <div className="user-filter-popover" role="menu">
-                <div className="user-filter-header">Role Filter</div>
+                <div className="user-filter-header">{isTamil ? "பங்கு வடிகட்டி" : "Role Filter"}</div>
                 {[
-                  { key: "ALL", label: "All Users" },
-                  { key: "LEARNER", label: "Learner" },
-                  { key: "LINGUIST", label: "Linguist" },
-                  { key: "ADMIN", label: "Admin" },
+                  { key: "ALL", label: isTamil ? "அனைத்து பயனர்கள்" : "All Users" },
+                  { key: "LEARNER", label: isTamil ? "கற்பவர்" : "Learner" },
+                  { key: "LINGUIST", label: isTamil ? "மொழி ஆசிரியர்" : "Linguist" },
+                  { key: "ADMIN", label: isTamil ? "நிர்வாகி" : "Admin" },
                 ].map((item) => (
                   <button
                     key={item.key}
@@ -590,14 +593,14 @@ export default function UserManagement({
             className="user-mgmt-glass-btn"
             onClick={handleExportCSV}
             title="Export currently filtered users to CSV"
-            aria-label="Export users as CSV"
+            aria-label={isTamil ? "ஏற்றுமதி" : "Export users as CSV"}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Export</span>
+            <span>{isTamil ? "ஏற்றுமதி" : "Export"}</span>
           </button>
         </div>
       </header>
