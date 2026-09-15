@@ -1091,21 +1091,21 @@ export default function LinguistManagement({
           <aside
             className="ling-drawer"
             onClick={(e) => e.stopPropagation()}
-            aria-label="Linguist Profile Drawer"
+            aria-label={isTamil ? "மொழி ஆசிரியர் சுயவிவரப் பேனல்" : "Linguist Profile Drawer"}
             role="dialog"
             aria-modal="true"
           >
             {/* Drawer Header */}
             <div className="ling-drawer-header">
               <div className="ling-drawer-header-title-box">
-                <h2 className="ling-drawer-title">Linguist Profile</h2>
+                <h2 className="ling-drawer-title">{isTamil ? "மொழி ஆசிரியர் சுயவிவரம்" : "Linguist Profile"}</h2>
                 <span className="ling-drawer-id-tag">ID: {selectedLinguist.id}</span>
               </div>
               <button
                 type="button"
                 className="ling-drawer-close-btn"
                 onClick={() => setDrawerOpen(false)}
-                aria-label="Close drawer"
+                aria-label={isTamil ? "சுயவிவரப் பேனலை மூடு" : "Close drawer"}
               >
                 ✕
               </button>
@@ -1124,25 +1124,25 @@ export default function LinguistManagement({
                 </h3>
                 <span className="ling-drawer-handle">@{selectedLinguist.username}</span>
 
-                <span className="ling-role-badge">LINGUIST</span>
+                <span className="ling-role-badge">{isTamil ? "மொழி ஆசிரியர்" : "LINGUIST"}</span>
               </div>
 
               {/* Information Grid */}
               <div className="ling-drawer-info-grid">
                 <div className="ling-drawer-info-box full-width">
-                  <span className="ling-drawer-info-label">Email Address</span>
+                  <span className="ling-drawer-info-label">{isTamil ? "மின்னஞ்சல் முகவரி" : "Email Address"}</span>
                   <span className="ling-drawer-info-value">{selectedLinguist.email || "—"}</span>
                 </div>
 
                 <div className="ling-drawer-info-box">
-                  <span className="ling-drawer-info-label">Native Language</span>
+                  <span className="ling-drawer-info-label">{isTamil ? "தாய்மொழி" : "Native Language"}</span>
                   <span className="ling-drawer-info-value">
                     {selectedLinguist.nativeLanguage || "—"}
                   </span>
                 </div>
 
                 <div className="ling-drawer-info-box">
-                  <span className="ling-drawer-info-label">Joined Date</span>
+                  <span className="ling-drawer-info-label">{isTamil ? "இணைந்த தேதி" : "Joined Date"}</span>
                   <span className="ling-drawer-info-value">
                     {formatDisplayDate(selectedLinguist.createdAt)}
                   </span>
@@ -1154,21 +1154,24 @@ export default function LinguistManagement({
                 <div className="ling-drawer-section-header">
                   <h4 className="ling-drawer-section-title">
                     <span>🌐</span>
-                    <span>Assigned Languages</span>
+                    <span>{isTamil ? "ஒதுக்கப்பட்ட மொழிகள்" : "Assigned Languages"}</span>
                   </h4>
                   <button
                     type="button"
                     className="ling-drawer-action-link"
                     onClick={() => handleOpenAssignModal(selectedLinguist)}
                   >
-                    {selectedLinguist.assignedTracks?.length > 0 ? "+ Assign Another" : "+ Assign Track"}
+                    {selectedLinguist.assignedTracks?.length > 0
+                      ? (isTamil ? "+ மற்றொன்றை ஒதுக்கு" : "+ Assign Another")
+                      : (isTamil ? "+ தடம் ஒதுக்கு" : "+ Assign Track")}
                   </button>
                 </div>
 
                 {selectedLinguist.assignedTracks && selectedLinguist.assignedTracks.length > 0 ? (
                   <div className="ling-drawer-track-list">
                     {selectedLinguist.assignedTracks.map((track) => {
-                      const diff = normalizeDifficulty(track.proficiencyLevel || track.difficultyLevel);
+                      const diffClass = getDifficultyClass(track.proficiencyLevel || track.difficultyLevel);
+                      const diffDisplay = normalizeDifficulty(track.proficiencyLevel || track.difficultyLevel, isTamil);
                       return (
                         <div key={track.id} className="ling-drawer-track-card">
                           <div className="ling-drawer-track-top">
@@ -1183,8 +1186,8 @@ export default function LinguistManagement({
                                 ISO: {(track.isoCode || "EN").toUpperCase()}
                               </span>
                             </div>
-                            <span className={`ling-diff-pill ${diff.toLowerCase()}`}>
-                              {diff}
+                            <span className={`ling-diff-pill ${diffClass}`}>
+                              {diffDisplay}
                             </span>
                           </div>
                           {track.description && (
@@ -1197,16 +1200,18 @@ export default function LinguistManagement({
                 ) : (
                   <div className="ling-drawer-unassigned-box">
                     <span className="ling-drawer-unassigned-icon">🌐</span>
-                    <span className="ling-drawer-unassigned-title">No language assigned</span>
+                    <span className="ling-drawer-unassigned-title">{isTamil ? "மொழிகள் எதுவும் ஒதுக்கப்படவில்லை" : "No language assigned"}</span>
                     <p className="ling-drawer-unassigned-text">
-                      This linguist has not yet been assigned to supervise any language track.
+                      {isTamil
+                        ? "இந்த மொழி ஆசிரியருக்கு எந்த மொழிப் பாடத்திட்டமும் இதுவரை ஒதுக்கப்படவில்லை."
+                        : "This linguist has not yet been assigned to supervise any language track."}
                     </p>
                     <button
                       type="button"
                       className="ling-btn-primary"
                       onClick={() => handleOpenAssignModal(selectedLinguist)}
                     >
-                      Assign Language
+                      {isTamil ? "மொழி ஒதுக்கவும்" : "Assign Language"}
                     </button>
                   </div>
                 )}
@@ -1217,17 +1222,17 @@ export default function LinguistManagement({
                 <div className="ling-drawer-section-header">
                   <h4 className="ling-drawer-section-title">
                     <span>📚</span>
-                    <span>Content Contribution</span>
+                    <span>{isTamil ? "உள்ளடக்க பங்களிப்பு" : "Content Contribution"}</span>
                   </h4>
                 </div>
 
                 <div className="ling-drawer-metric-pair">
                   <div className="ling-drawer-mini-stat">
-                    <span className="ling-drawer-mini-label">Decks Created</span>
+                    <span className="ling-drawer-mini-label">{isTamil ? "உருவாக்கப்பட்ட அடுக்குகள்" : "Decks Created"}</span>
                     <strong className="ling-drawer-mini-num">{selectedLinguist.totalDecks}</strong>
                   </div>
                   <div className="ling-drawer-mini-stat">
-                    <span className="ling-drawer-mini-label">Flashcards</span>
+                    <span className="ling-drawer-mini-label">{isTamil ? "நினைவூட்டல் அட்டைகள்" : "Flashcards"}</span>
                     <strong className="ling-drawer-mini-num">{selectedLinguist.totalFlashcards}</strong>
                   </div>
                 </div>
@@ -1235,14 +1240,14 @@ export default function LinguistManagement({
                 {/* 28. Recent Content */}
                 {selectedLinguist.decks && selectedLinguist.decks.length > 0 ? (
                   <div className="ling-drawer-deck-list">
-                    <span className="ling-drawer-subheading">Recent Content</span>
+                    <span className="ling-drawer-subheading">{isTamil ? "சமீபத்திய உள்ளடக்கம்" : "Recent Content"}</span>
                     {selectedLinguist.decks.map((deck) => (
                       <div key={deck.id} className="ling-drawer-deck-card">
                         <div className="ling-drawer-deck-icon">📖</div>
                         <div className="ling-drawer-deck-info">
                           <span className="ling-drawer-deck-title">{deck.title}</span>
                           <span className="ling-drawer-deck-meta">
-                            {deck.flashcards?.length || deck.flashcardCount || 0} Flashcards ·{" "}
+                            {deck.flashcards?.length || deck.flashcardCount || 0} {isTamil ? "நினைவூட்டல் அட்டைகள்" : "Flashcards"} ·{" "}
                             {formatDisplayDate(deck.updatedAt || deck.createdAt)}
                           </span>
                         </div>
@@ -1251,7 +1256,9 @@ export default function LinguistManagement({
                   </div>
                 ) : (
                   <p className="ling-drawer-no-content">
-                    No learning decks created by this linguist yet.
+                    {isTamil
+                      ? "இந்த மொழி ஆசிரியரால் இன்னும் கற்றல் அடுக்குகள் உருவாக்கப்படவில்லை."
+                      : "No learning decks created by this linguist yet."}
                   </p>
                 )}
               </div>
@@ -1261,14 +1268,14 @@ export default function LinguistManagement({
                 <div className="ling-drawer-section">
                   <h4 className="ling-drawer-section-title">
                     <span>📊</span>
-                    <span>Linguist Platform Telemetry</span>
+                    <span>{isTamil ? "மொழி ஆசிரியர் இயங்குதள பகுப்பாய்வு" : "Linguist Platform Telemetry"}</span>
                   </h4>
 
                   <div className="ling-analytics-bars">
                     {/* Progress 1: Platform Tracks */}
                     <div className="ling-progress-group">
                       <div className="ling-progress-labels">
-                        <span>Language Tracks Managed</span>
+                        <span>{isTamil ? "நிர்வகிக்கப்படும் மொழித் தடங்கள்" : "Language Tracks Managed"}</span>
                         <strong>{selectedLinguist.assignedTracks?.length || 0}</strong>
                       </div>
                       <div className="ling-progress-track">
@@ -1287,7 +1294,7 @@ export default function LinguistManagement({
                     {/* Progress 2: Decks Managed */}
                     <div className="ling-progress-group">
                       <div className="ling-progress-labels">
-                        <span>Decks Managed</span>
+                        <span>{isTamil ? "நிர்வகிக்கப்படும் அடுக்குகள்" : "Decks Managed"}</span>
                         <strong>{selectedLinguist.totalDecks}</strong>
                       </div>
                       <div className="ling-progress-track">
@@ -1307,7 +1314,7 @@ export default function LinguistManagement({
                     {analyticsData.averageAccuracy !== undefined && (
                       <div className="ling-progress-group">
                         <div className="ling-progress-labels">
-                          <span>Learner Accuracy Average</span>
+                          <span>{isTamil ? "கற்பவர்களின் சராசரி துல்லியம்" : "Learner Accuracy Average"}</span>
                           <strong>{Math.round(analyticsData.averageAccuracy)}%</strong>
                         </div>
                         <div className="ling-progress-track">
@@ -1332,7 +1339,7 @@ export default function LinguistManagement({
                 className="ling-btn-primary full-width"
                 onClick={() => handleOpenAssignModal(selectedLinguist)}
               >
-                Assign Language
+                {isTamil ? "மொழி ஒதுக்கவும்" : "Assign Language"}
               </button>
             </div>
           </aside>
@@ -1355,10 +1362,12 @@ export default function LinguistManagement({
             <div className="ling-modal-header">
               <div>
                 <h3 id="assign-modal-title" className="ling-modal-title">
-                  Assign Language Track
+                  {isTamil ? "மொழிப் பாடத்திட்டத்தை ஒதுக்கவும்" : "Assign Language Track"}
                 </h3>
                 <p className="ling-modal-subtitle">
-                  Supervise curriculum, deck moderation, and accuracy metrics.
+                  {isTamil
+                    ? "பாடத்திட்டம், அடுக்கு சரிபார்ப்பு மற்றும் துல்லிய அளவீடுகளை மேற்பார்வையிடவும்."
+                    : "Supervise curriculum, deck moderation, and accuracy metrics."}
                 </p>
               </div>
               <button
@@ -1366,7 +1375,7 @@ export default function LinguistManagement({
                 className="ling-modal-close"
                 onClick={() => setShowAssignModal(false)}
                 disabled={assignSubmitting}
-                aria-label="Close modal"
+                aria-label={isTamil ? "உரையாடலை மூடு" : "Close modal"}
               >
                 ✕
               </button>
@@ -1385,7 +1394,7 @@ export default function LinguistManagement({
                   @{modalTargetLinguist.username} · User ID: {modalTargetLinguist.id}
                 </span>
               </div>
-              <span className="ling-role-badge">LINGUIST</span>
+              <span className="ling-role-badge">{isTamil ? "மொழி ஆசிரியர்" : "LINGUIST"}</span>
             </div>
 
             {/* Feedback Notifications */}
@@ -1404,7 +1413,7 @@ export default function LinguistManagement({
             <form onSubmit={handleAssignLanguageSubmit} className="ling-modal-form">
               <div className="ling-form-group">
                 <label htmlFor="assign-track-select" className="ling-form-label">
-                  Select Language Track
+                  {isTamil ? "மொழிப் பாடத்திட்டத்தைத் தேர்ந்தெடுக்கவும்" : "Select Language Track"}
                 </label>
                 <select
                   id="assign-track-select"
@@ -1414,15 +1423,15 @@ export default function LinguistManagement({
                   disabled={assignSubmitting}
                   required
                 >
-                  <option value="">— Select a language track —</option>
+                  <option value="">{isTamil ? "— மொழிப் பாடத்திட்டத்தைத் தேர்ந்தெடுக்கவும் —" : "— Select a language track —"}</option>
                   {rawLanguages.map((track) => {
-                    const diff = normalizeDifficulty(track.proficiencyLevel || track.difficultyLevel);
+                    const diff = normalizeDifficulty(track.proficiencyLevel || track.difficultyLevel, isTamil);
                     const isAlreadyAssigned = track.user?.id === modalTargetLinguist.id;
                     return (
                       <option key={track.id} value={track.id}>
                         {getLanguageFlag(track.isoCode, track.languageName || track.name)}{" "}
                         {track.languageName || track.name} ({diff}) — [ID: {track.id}]
-                        {isAlreadyAssigned ? " (Currently Assigned)" : ""}
+                        {isAlreadyAssigned ? (isTamil ? " (தற்போது ஒதுக்கப்பட்டுள்ளது)" : " (Currently Assigned)") : ""}
                       </option>
                     );
                   })}
@@ -1444,8 +1453,8 @@ export default function LinguistManagement({
                         ISO: {(selectedTrackDetails.isoCode || "EN").toUpperCase()}
                       </span>
                     </div>
-                    <span className={`ling-diff-pill ${normalizeDifficulty(selectedTrackDetails.proficiencyLevel || selectedTrackDetails.difficultyLevel).toLowerCase()}`}>
-                      {normalizeDifficulty(selectedTrackDetails.proficiencyLevel || selectedTrackDetails.difficultyLevel)}
+                    <span className={`ling-diff-pill ${getDifficultyClass(selectedTrackDetails.proficiencyLevel || selectedTrackDetails.difficultyLevel)}`}>
+                      {normalizeDifficulty(selectedTrackDetails.proficiencyLevel || selectedTrackDetails.difficultyLevel, isTamil)}
                     </span>
                   </div>
                   {selectedTrackDetails.description && (
@@ -1453,7 +1462,7 @@ export default function LinguistManagement({
                   )}
                   {selectedTrackDetails.user && (
                     <p className="ling-modal-preview-current">
-                      Current Lead: @{selectedTrackDetails.user.username} (ID: {selectedTrackDetails.user.id})
+                      {isTamil ? "தற்போதைய பொறுப்பாளர்" : "Current Lead"}: @{selectedTrackDetails.user.username} (ID: {selectedTrackDetails.user.id})
                     </p>
                   )}
                 </div>
@@ -1467,14 +1476,16 @@ export default function LinguistManagement({
                   onClick={() => setShowAssignModal(false)}
                   disabled={assignSubmitting}
                 >
-                  Cancel
+                  {isTamil ? "ரத்து செய்" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   className="ling-btn-primary"
                   disabled={assignSubmitting || !selectedTrackId}
                 >
-                  {assignSubmitting ? "Assigning..." : "Assign Language"}
+                  {assignSubmitting
+                    ? (isTamil ? "ஒதுக்குகிறது..." : "Assigning...")
+                    : (isTamil ? "மொழி ஒதுக்கவும்" : "Assign Language")}
                 </button>
               </div>
             </form>
