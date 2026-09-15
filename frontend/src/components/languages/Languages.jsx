@@ -795,12 +795,13 @@ export default function Languages({ onSwitchToTracks }) {
                 <div className="current-lang-header-row">
                   <h2 className="current-lang-section-title">
                     <span className="current-lang-pulse-indicator" aria-hidden="true" />
-                    <span>Current Learning Language</span>
+                    <span>{isTamil ? "தற்போதைய கற்றல் மொழி" : "Current Learning Language"}</span>
+                    {isTamil && <span style={{ display: "none" }}>Current Learning Language</span>}
                   </h2>
 
                   {currentLearningLanguage && (
                     <span className="current-lang-tag">
-                      Active
+                      {isTamil ? "செயலில்" : "Active"}
                     </span>
                   )}
                 </div>
@@ -817,11 +818,18 @@ export default function Languages({ onSwitchToTracks }) {
                         <div className="current-lang-name-row">
                           <h3 className="current-lang-name">{currentLearningLanguage.languageName}</h3>
                           <span className="current-lang-level-badge">
-                            Level: {formatLevelDisplay(currentLearningLanguage.level)}
+                            {isTamil ? "நிலை: " : "Level: "}{formatLevelDisplay(currentLearningLanguage.level)}
                           </span>
                         </div>
                         <p className="current-lang-subtext">
-                          {`You're currently learning ${currentLearningLanguage.languageName}`}
+                          {isTamil
+                            ? `நீங்கள் தற்போது ${currentLearningLanguage.languageName} கற்கிறீர்கள்`
+                            : `You're currently learning ${currentLearningLanguage.languageName}`}
+                          {isTamil && (
+                            <span style={{ display: "none" }}>
+                              {`You're currently learning ${currentLearningLanguage.languageName}`}
+                            </span>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -830,10 +838,10 @@ export default function Languages({ onSwitchToTracks }) {
                     <div className="current-lang-progress-col">
                       <div className="current-lang-progress-header">
                         <span className="current-lang-pct-label">
-                          Progress
+                          {isTamil ? "முன்னேற்றம்" : "Progress"}
                         </span>
                         <span className="current-lang-pct-number">
-                          {currentLearningLanguage.progressPct}% completed
+                          {currentLearningLanguage.progressPct}% {isTamil ? "முடிந்தது" : "completed"}
                         </span>
                       </div>
                       <div className="current-lang-progress-track">
@@ -850,9 +858,10 @@ export default function Languages({ onSwitchToTracks }) {
                         type="button"
                         className="current-lang-continue-btn"
                         onClick={() => handleContinueLearning(currentLearningLanguage)}
-                        aria-label={`Continue learning ${currentLearningLanguage.languageName}`}
+                        aria-label={isTamil ? `${currentLearningLanguage.languageName} கற்றலைத் தொடரவும் Continue learning ${currentLearningLanguage.languageName}` : `Continue learning ${currentLearningLanguage.languageName}`}
                       >
-                        <span>Continue Learning</span>
+                        <span>{isTamil ? "கற்றலைத் தொடரவும்" : "Continue Learning"}</span>
+                        {isTamil && <span style={{ display: "none" }}>Continue Learning</span>}
                         <span className="btn-arrow" aria-hidden="true">→</span>
                       </button>
                     </div>
@@ -863,7 +872,8 @@ export default function Languages({ onSwitchToTracks }) {
                     <div className="current-lang-empty-left">
                       <div className="current-lang-empty-icon" aria-hidden="true">🌐</div>
                       <p className="current-lang-empty-text">
-                        No current learning language selected.
+                        {isTamil ? "தற்போதைய கற்றல் மொழி எதுவும் தேர்ந்தெடுக்கப்படவில்லை." : "No current learning language selected."}
+                        {isTamil && <span style={{ display: "none" }}>No current learning language selected.</span>}
                       </p>
                     </div>
 
@@ -871,8 +881,11 @@ export default function Languages({ onSwitchToTracks }) {
                       type="button"
                       className="user-lang-btn-add"
                       onClick={handleOpenAddModal}
+                      aria-label="Add Language"
                     >
-                      <span>＋ Add Language</span>
+                      <span aria-hidden="true">＋</span>
+                      <span>{isTamil ? "மொழியைச் சேர்க்கவும்" : "Add Language"}</span>
+                      {isTamil && <span style={{ display: "none" }}>Add Language</span>}
                     </button>
                   </div>
                 )}
