@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useLanguage } from "../../utils/translations";
+import UiLanguageSelector from "./UiLanguageSelector";
 import Sidebar from "./Sidebar";
 
 function Navbar() {
@@ -192,50 +193,8 @@ function Navbar() {
           </div>
 
           <div className="navbar-right">
-            {/* 4-Language Switcher Dropdown */}
-            <div className="topbar-lang-dropdown-wrapper" ref={authLangMenuRef}>
-              <button
-                type="button"
-                className="navbar-lang-toggle topbar-lang-toggle"
-                onClick={() => setAuthLangDropdownOpen((prev) => !prev)}
-                aria-label={`UI Language: ${nativeName}`}
-                title={`UI Language: ${nativeName}`}
-              >
-                <span className="lang-globe-icon">🌐</span>
-                <span className="lang-toggle-text">{nativeName}</span>
-                <span className="lang-toggle-arrow">▾</span>
-              </button>
-
-              {authLangDropdownOpen && (
-                <div className="topbar-lang-dropdown-menu" role="menu" aria-label="Select UI Language">
-                  <div className="lang-dropdown-header">
-                    <span>{t.navUiLang || "UI Language"}</span>
-                  </div>
-                  {supportedLanguages.map((lang) => {
-                    const isSelected = languageCode === lang.code;
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        className={`lang-dropdown-option ${isSelected ? "selected" : ""}`}
-                        role="menuitem"
-                        onClick={() => {
-                          setUiLanguage(lang.code);
-                          setAuthLangDropdownOpen(false);
-                        }}
-                      >
-                        <span className="lang-option-flag">{lang.flag}</span>
-                        <div className="lang-option-text">
-                          <strong className="lang-option-native">{lang.nativeName}</strong>
-                          <span className="lang-option-name">{lang.name}</span>
-                        </div>
-                        {isSelected && <span className="lang-option-check">✓</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            {/* UI Language Switcher Dropdown (Tamil & English only) */}
+            <UiLanguageSelector />
 
             <div className="navbar-auth-links">
               <Link
