@@ -1229,8 +1229,6 @@ export default function LinguistDashboard() {
                 </div>
               </div>
             </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
