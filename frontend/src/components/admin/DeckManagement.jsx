@@ -976,14 +976,19 @@ export default function DeckManagement({
           ==================================================================== */}
       <section className="deck-table-section">
         <div className="deck-table-header-row">
-          <h2 className="deck-table-title">Study Decks</h2>
+          <h2 className="deck-table-title">{isTamil ? "படிப்புக் தொகுப்புகள்" : "Study Decks"}</h2>
           <span className="deck-table-count-label">
             {filteredDecks.length > 0
-              ? `Showing ${(currentPage - 1) * pageSize + 1}–${Math.min(
-                  currentPage * pageSize,
-                  filteredDecks.length
-                )} of ${filteredDecks.length}`
-              : "0 decks found"}
+              ? (isTamil
+                  ? `${filteredDecks.length} தொகுப்புகளில் ${(currentPage - 1) * pageSize + 1}–${Math.min(
+                      currentPage * pageSize,
+                      filteredDecks.length
+                    )} காட்டுகிறது`
+                  : `Showing ${(currentPage - 1) * pageSize + 1}–${Math.min(
+                      currentPage * pageSize,
+                      filteredDecks.length
+                    )} of ${filteredDecks.length}`)
+              : (isTamil ? "தொகுப்புகள் எதுவும் இல்லை" : "0 decks found")}
           </span>
         </div>
 
@@ -998,10 +1003,10 @@ export default function DeckManagement({
           ) : fetchError ? (
             /* ERROR STATE */
             <div className="deck-error-state">
-              <h3 className="deck-error-title">Unable to load decks</h3>
+              <h3 className="deck-error-title">{isTamil ? "தொகுப்புகளை ஏற்ற முடியவில்லை" : "Unable to load decks"}</h3>
               <p className="deck-error-desc">{fetchError}</p>
               <button type="button" className="deck-retry-btn" onClick={loadDecksData}>
-                Retry
+                {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
               </button>
             </div>
           ) : filteredDecks.length === 0 ? (
@@ -1010,15 +1015,19 @@ export default function DeckManagement({
               <div className="deck-empty-icon-wrap" aria-hidden="true">
                 📚
               </div>
-              <h3 className="deck-empty-title">No Study Decks Yet</h3>
+              <h3 className="deck-empty-title">{isTamil ? "இன்னும் படிப்புக் தொகுப்புகள் இல்லை" : "No Study Decks Yet"}</h3>
               <p className="deck-empty-desc">
                 {hasActiveFilters
-                  ? "No decks match your current search and filter criteria. Try resetting your filters."
-                  : "Create your first learning deck to start building language-learning content."}
+                  ? (isTamil
+                      ? "உங்கள் தற்போதைய தேடல் மற்றும் வடிகட்டி அளவுகோல்களுடன் எந்த தொகுப்புகளும் பொருந்தவில்லை. வடிப்பான்களை மீட்டமைக்கவும்."
+                      : "No decks match your current search and filter criteria. Try resetting your filters.")
+                  : (isTamil
+                      ? "மொழி கற்றல் உள்ளடக்கத்தை உருவாக்க உங்கள் முதல் கற்றல் தொகுப்பை உருவாக்கவும்."
+                      : "Create your first learning deck to start building language-learning content.")}
               </p>
               {hasActiveFilters ? (
                 <button type="button" className="deck-clear-filters-btn" onClick={clearAllFilters}>
-                  Reset Filters
+                  {isTamil ? "வடிப்பான்களை மீட்டமைக்கவும்" : "Reset Filters"}
                 </button>
               ) : (
                 <button
@@ -1026,7 +1035,7 @@ export default function DeckManagement({
                   className="deck-create-btn"
                   onClick={() => setShowCreateModal(true)}
                 >
-                  + Create New Deck
+                  {isTamil ? "+ புதிய தொகுப்பை உருவாக்கு" : "+ Create New Deck"}
                 </button>
               )}
             </div>
@@ -1036,14 +1045,14 @@ export default function DeckManagement({
               <table className="deck-table">
                 <thead>
                   <tr>
-                    <th>Deck</th>
-                    <th>Language</th>
-                    <th>Creator</th>
-                    <th>Flashcards</th>
-                    <th>Visibility</th>
-                    <th>Created Date</th>
-                    <th>Updated Date</th>
-                    <th style={{ textAlign: "right" }}>Actions</th>
+                    <th>{isTamil ? "தொகுப்பு" : "Deck"}</th>
+                    <th>{isTamil ? "மொழி" : "Language"}</th>
+                    <th>{isTamil ? "உருவாக்கியவர்" : "Creator"}</th>
+                    <th>{isTamil ? "ஃபிளாஷ்கார்டுகள்" : "Flashcards"}</th>
+                    <th>{isTamil ? "தெரிவுநிலை" : "Visibility"}</th>
+                    <th>{isTamil ? "உருவாக்கப்பட்ட தேதி" : "Created Date"}</th>
+                    <th>{isTamil ? "புதுப்பிக்கப்பட்ட தேதி" : "Updated Date"}</th>
+                    <th style={{ textAlign: "right" }}>{isTamil ? "செயல்கள்" : "Actions"}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1063,7 +1072,7 @@ export default function DeckManagement({
                         {/* Deck Title & Description */}
                         <td>
                           <div className="deck-title-cell">
-                            <span className="deck-name-bold">{deck.title || "Untitled Deck"}</span>
+                            <span className="deck-name-bold">{deck.title || (isTamil ? "பெயரிடப்படாத தொகுப்பு" : "Untitled Deck")}</span>
                             {deck.description && (
                               <span className="deck-desc-preview" title={deck.description}>
                                 {deck.description}
@@ -1102,7 +1111,7 @@ export default function DeckManagement({
                         {/* Flashcards */}
                         <td>
                           <span className="deck-cards-badge">
-                            📚 {cardCount} {cardCount === 1 ? "card" : "cards"}
+                            📚 {cardCount} {isTamil ? (cardCount === 1 ? "அட்டை" : "அட்டைகள்") : (cardCount === 1 ? "card" : "cards")}
                           </span>
                         </td>
 
@@ -1110,7 +1119,7 @@ export default function DeckManagement({
                         <td>
                           <span className={`badge-visibility ${visibility.toLowerCase()}`}>
                             <span className="badge-vis-dot" />
-                            {visibility}
+                            {isTamil ? (visibility === "PUBLIC" ? "பொதுவானது" : "தனிப்பட்டது") : visibility}
                           </span>
                         </td>
 
@@ -1153,7 +1162,7 @@ export default function DeckManagement({
                                 onClick={() => handleOpenDetails(deck)}
                               >
                                 <span>👁</span>
-                                <span>View Details</span>
+                                <span>{isTamil ? "விவரங்களைக் காண்க" : "View Details"}</span>
                               </button>
 
                               <button
@@ -1162,7 +1171,7 @@ export default function DeckManagement({
                                 onClick={() => handleOpenFlashcards(deck)}
                               >
                                 <span>📚</span>
-                                <span>View Flashcards</span>
+                                <span>{isTamil ? "ஃபிளாஷ்கார்டுகளைக் காண்க" : "View Flashcards"}</span>
                               </button>
 
                               <button
@@ -1171,7 +1180,7 @@ export default function DeckManagement({
                                 onClick={() => handleOpenEdit(deck)}
                               >
                                 <span>✎</span>
-                                <span>Edit Deck</span>
+                                <span>{isTamil ? "தொகுப்பைத் திருத்து" : "Edit Deck"}</span>
                               </button>
 
                               <button
@@ -1180,7 +1189,7 @@ export default function DeckManagement({
                                 onClick={() => handleCloneDeck(deck)}
                               >
                                 <span>📋</span>
-                                <span>Clone Deck</span>
+                                <span>{isTamil ? "தொகுப்பை நகலெடு" : "Clone Deck"}</span>
                               </button>
 
                               <button
@@ -1189,7 +1198,7 @@ export default function DeckManagement({
                                 onClick={() => handleOpenDelete(deck)}
                               >
                                 <span>🗑</span>
-                                <span>Delete Deck</span>
+                                <span>{isTamil ? "தொகுப்பை நீக்கு" : "Delete Deck"}</span>
                               </button>
                             </div>
                           )}
@@ -1206,7 +1215,9 @@ export default function DeckManagement({
           {!loading && filteredDecks.length > pageSize && (
             <div className="deck-pagination-bar">
               <span className="deck-pagination-info">
-                Page {currentPage} of {totalPages} ({filteredDecks.length} total decks)
+                {isTamil
+                  ? `பக்கம் ${currentPage} / ${totalPages} (மொத்தம் ${filteredDecks.length} தொகுப்புகள்)`
+                  : `Page ${currentPage} of ${totalPages} (${filteredDecks.length} total decks)`}
               </span>
 
               <div className="deck-pagination-btns">
@@ -1217,7 +1228,7 @@ export default function DeckManagement({
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   aria-label="Previous Page"
                 >
-                  ← Previous
+                  {isTamil ? "← முந்தையது" : "← Previous"}
                 </button>
 
                 {Array.from({ length: totalPages }).map((_, i) => {
@@ -1255,7 +1266,7 @@ export default function DeckManagement({
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   aria-label="Next Page"
                 >
-                  Next →
+                  {isTamil ? "அடுத்து →" : "Next →"}
                 </button>
               </div>
             </div>
@@ -1270,9 +1281,11 @@ export default function DeckManagement({
         <section className="deck-quality-section" aria-label="Content Quality Metrics">
           <div className="deck-quality-header">
             <div className="deck-quality-title-group">
-              <h3 className="deck-quality-title">Content Quality & Completeness</h3>
+              <h3 className="deck-quality-title">{isTamil ? "உள்ளடக்க தரம் மற்றும் முழுமை" : "Content Quality & Completeness"}</h3>
               <p className="deck-quality-subtitle">
-                Real metrics calculated from available flashcard data across the curriculum
+                {isTamil
+                  ? "பாடத்திட்டத்தில் உள்ள ஃபிளாஷ்கார்டு தரவுகளிலிருந்து கணக்கிடப்பட்ட உண்மையான புள்ளிவிவரங்கள்"
+                  : "Real metrics calculated from available flashcard data across the curriculum"}
               </p>
             </div>
           </div>
@@ -1281,7 +1294,7 @@ export default function DeckManagement({
             {/* Metric 1: Decks with content */}
             <div className="deck-quality-card">
               <div className="deck-quality-metric-row">
-                <span className="deck-quality-metric-name">Complete Content</span>
+                <span className="deck-quality-metric-name">{isTamil ? "முழுமையான உள்ளடக்கம்" : "Complete Content"}</span>
                 <strong className="deck-quality-metric-pct">{qualityStats.completenessPct}%</strong>
               </div>
               <div className="deck-quality-bar-track">
@@ -1291,7 +1304,9 @@ export default function DeckManagement({
                 />
               </div>
               <span style={{ fontSize: "0.74rem", color: "#64748b" }}>
-                {qualityStats.decksWithCards} of {qualityStats.totalDecks} decks contain flashcards
+                {isTamil
+                  ? `${qualityStats.totalDecks} தொகுப்புகளில் ${qualityStats.decksWithCards} தொகுப்புகளில் ஃபிளாஷ்கார்டுகள் உள்ளன`
+                  : `${qualityStats.decksWithCards} of ${qualityStats.totalDecks} decks contain flashcards`}
               </span>
             </div>
 
@@ -1299,7 +1314,7 @@ export default function DeckManagement({
             {qualityStats.pronunciationPct !== null && (
               <div className="deck-quality-card">
                 <div className="deck-quality-metric-row">
-                  <span className="deck-quality-metric-name">Pronunciation Guides</span>
+                  <span className="deck-quality-metric-name">{isTamil ? "உச்சரிப்பு வழிகாட்டிகள்" : "Pronunciation Guides"}</span>
                   <strong className="deck-quality-metric-pct">{qualityStats.pronunciationPct}%</strong>
                 </div>
                 <div className="deck-quality-bar-track">
@@ -1309,7 +1324,7 @@ export default function DeckManagement({
                   />
                 </div>
                 <span style={{ fontSize: "0.74rem", color: "#64748b" }}>
-                  Phonetic guides for vocabulary retention
+                  {isTamil ? "சொற்களஞ்சிய நினைவாற்றலுக்கான ஒலிப்பு வழிகாட்டிகள்" : "Phonetic guides for vocabulary retention"}
                 </span>
               </div>
             )}
@@ -1318,7 +1333,7 @@ export default function DeckManagement({
             {qualityStats.exampleSentencePct !== null && (
               <div className="deck-quality-card">
                 <div className="deck-quality-metric-row">
-                  <span className="deck-quality-metric-name">Example Sentences</span>
+                  <span className="deck-quality-metric-name">{isTamil ? "உதாரண வாக்கியங்கள்" : "Example Sentences"}</span>
                   <strong className="deck-quality-metric-pct">{qualityStats.exampleSentencePct}%</strong>
                 </div>
                 <div className="deck-quality-bar-track">
@@ -1328,7 +1343,7 @@ export default function DeckManagement({
                   />
                 </div>
                 <span style={{ fontSize: "0.74rem", color: "#64748b" }}>
-                  Contextual usage sentences
+                  {isTamil ? "சூழல் சார்ந்த பயன்பாட்டு வாக்கியங்கள்" : "Contextual usage sentences"}
                 </span>
               </div>
             )}
