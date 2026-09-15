@@ -159,6 +159,9 @@ export default function Sidebar({
   mobileOpen = false,
   onCloseMobile,
   onSettingsClick,
+  onLogout,
+  onToggleTheme,
+  theme: propTheme,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
