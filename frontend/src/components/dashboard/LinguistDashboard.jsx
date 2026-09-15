@@ -46,7 +46,7 @@ export default function LinguistDashboard() {
   const userInitial = username.charAt(0).toUpperCase();
 
   const formattedRole =
-    role === "ADMIN" ? "Administrator" : "Linguist";
+    role === "ADMIN" ? (isTamil ? "நிர்வாகி" : "Administrator") : (isTamil ? "மொழி ஆசிரியர்" : "Linguist");
 
   // Navigation and active item
   const [activeNav, setActiveNav] = useState("dashboard");
@@ -455,7 +455,7 @@ export default function LinguistDashboard() {
               <input
                 ref={searchInputRef}
                 type="text"
-                placeholder="Search languages, decks, flashcards, or learners..."
+                placeholder={isTamil ? "மொழிகள், தொகுப்புகள், ஃப்ளாஷ்கார்டுகள் அல்லது கற்பவர்களைத் தேடுங்கள்..." : "Search languages, decks, flashcards, or learners..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="header-search-input"
@@ -471,7 +471,8 @@ export default function LinguistDashboard() {
             <button
               type="button"
               className="header-notification-btn"
-              aria-label="Notifications"
+              aria-label={isTamil ? "அறிவிப்புகள்" : "Notifications"}
+              title={isTamil ? "அறிவிப்புகள்" : "Notifications"}
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
