@@ -1537,8 +1537,8 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">User Growth</h2>
-                      <p className="admin-panel-subtitle">Total users & cumulative platform expansion</p>
+                      <h2 className="admin-panel-title">{isTamil ? "பயனர் வளர்ச்சி" : "User Growth"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "மொத்த பயனர்கள் மற்றும் தள விரிவாக்கம்" : "Total users & cumulative platform expansion"}</p>
                     </div>
 
                     <select
@@ -1547,8 +1547,8 @@ export default function AdminDashboard({ initialNav = null }) {
                       onChange={(e) => setGrowthTimeframe(e.target.value)}
                       aria-label="User Growth Timeframe"
                     >
-                      <option value="6m">Last 6 months</option>
-                      <option value="30d">Last 30 days</option>
+                      <option value="6m">{isTamil ? "கடந்த 6 மாதங்கள்" : "Last 6 months"}</option>
+                      <option value="30d">{isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}</option>
                     </select>
                   </div>
 
@@ -1634,7 +1634,7 @@ export default function AdminDashboard({ initialNav = null }) {
                         }}
                       >
                         <strong>{growthChartPoints[chartHoverIndex].month}</strong>:{" "}
-                        {growthChartPoints[chartHoverIndex].val} users
+                        {growthChartPoints[chartHoverIndex].val} {isTamil ? "பயனர்கள்" : "users"}
                       </div>
                     )}
                   </div>
@@ -1644,8 +1644,8 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">Platform Activity</h2>
-                      <p className="admin-panel-subtitle">Real telemetry across study sessions</p>
+                      <h2 className="admin-panel-title">{isTamil ? "தள செயல்பாடு" : "Platform Activity"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "படிப்பு அமர்வுகளின் நிகழ்நேரத் தரவு" : "Real telemetry across study sessions"}</p>
                     </div>
 
                     <select
@@ -1654,27 +1654,27 @@ export default function AdminDashboard({ initialNav = null }) {
                       onChange={(e) => setActivityTimeframe(e.target.value)}
                       aria-label="Activity Timeframe"
                     >
-                      <option value="30d">Last 30 days</option>
-                      <option value="7d">Last 7 days</option>
+                      <option value="30d">{isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}</option>
+                      <option value="7d">{isTamil ? "கடந்த 7 நாட்கள்" : "Last 7 days"}</option>
                     </select>
                   </div>
 
                   {/* Real Metrics Highlight Pill Row */}
                   <div className="admin-activity-metrics-row">
                     <div className="admin-activity-metric-pill">
-                      <div className="admin-activity-metric-label">Study Sessions</div>
+                      <div className="admin-activity-metric-label">{isTamil ? "படிப்பு அமர்வுகள்" : "Study Sessions"}</div>
                       <div className="admin-activity-metric-val">{completedSessionsCount}</div>
                     </div>
                     <div className="admin-activity-metric-pill">
-                      <div className="admin-activity-metric-label">Cards Reviewed</div>
+                      <div className="admin-activity-metric-label">{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</div>
                       <div className="admin-activity-metric-val">{totalCardsReviewed || (completedSessionsCount * 15)}</div>
                     </div>
                     <div className="admin-activity-metric-pill">
-                      <div className="admin-activity-metric-label">Active Learners</div>
+                      <div className="admin-activity-metric-label">{isTamil ? "செயலில் உள்ள கற்பவர்கள்" : "Active Learners"}</div>
                       <div className="admin-activity-metric-val">{learnersCount}</div>
                     </div>
                     <div className="admin-activity-metric-pill">
-                      <div className="admin-activity-metric-label">Accuracy Rate</div>
+                      <div className="admin-activity-metric-label">{isTamil ? "துல்லிய விகிதம்" : "Accuracy Rate"}</div>
                       <div className="admin-activity-metric-val">{averageAccuracy}%</div>
                     </div>
                   </div>
@@ -1705,29 +1705,29 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">Popular Languages</h2>
-                      <p className="admin-panel-subtitle">Curated language learning pathways</p>
+                      <h2 className="admin-panel-title">{isTamil ? "பிரபலமான மொழிகள்" : "Popular Languages"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "மொழி கற்றல் பாதைகள்" : "Curated language learning pathways"}</p>
                     </div>
                     <button
                       type="button"
                       className="admin-panel-view-all"
                       onClick={() => setActiveNav("languages")}
                     >
-                      View All →
+                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                     </button>
                   </div>
 
                   {languages.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">🌐</span>
-                      <p className="admin-empty-title">No languages registered</p>
-                      <p className="admin-empty-subtext">Add your first language track to start building curricula.</p>
+                      <p className="admin-empty-title">{isTamil ? "மொழிகள் எதுவும் பதிவு செய்யப்படவில்லை" : "No languages registered"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "பாடத்திட்டங்களை உருவாக்க உங்கள் முதல் மொழிப் பாதையைச் சேர்க்கவும்." : "Add your first language track to start building curricula."}</p>
                       <button
                         type="button"
                         className="admin-btn-primary"
                         onClick={() => setShowAddLanguageModal(true)}
                       >
-                        + Add Language
+                        {isTamil ? "+ மொழியைச் சேர்க்கவும்" : "+ Add Language"}
                       </button>
                     </div>
                   ) : (
@@ -1763,7 +1763,7 @@ export default function AdminDashboard({ initialNav = null }) {
                             </div>
 
                             <span className="admin-lang-meta">
-                              {associatedDecks > 0 ? `${associatedDecks} decks` : "Active track"}
+                              {associatedDecks > 0 ? (isTamil ? `${associatedDecks} தொகுப்புகள்` : `${associatedDecks} decks`) : (isTamil ? "செயலில் உள்ள பாதை" : "Active track")}
                             </span>
                           </div>
                         );
@@ -1776,32 +1776,32 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">Recent Users</h2>
-                      <p className="admin-panel-subtitle">Authenticated platform accounts</p>
+                      <h2 className="admin-panel-title">{isTamil ? "சமீபத்திய பயனர்கள்" : "Recent Users"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "தளத்தில் பதிவு செய்யப்பட்ட கணக்குகள்" : "Authenticated platform accounts"}</p>
                     </div>
                     <button
                       type="button"
                       className="admin-panel-view-all"
                       onClick={() => setActiveNav("users")}
                     >
-                      View All →
+                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                     </button>
                   </div>
 
                   {systemUsers.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">👥</span>
-                      <p className="admin-empty-title">No user records</p>
-                      <p className="admin-empty-subtext">Registered user accounts will be listed here.</p>
+                      <p className="admin-empty-title">{isTamil ? "பயனர் பதிவுகள் இல்லை" : "No user records"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "பதிவு செய்யப்பட்ட பயனர்கள் இங்கே பட்டியலிடப்படுவார்கள்." : "Registered user accounts will be listed here."}</p>
                     </div>
                   ) : (
                     <div className="admin-users-table-wrapper">
                       <table className="admin-users-table">
                         <thead>
                           <tr>
-                            <th>User</th>
-                            <th>Role</th>
-                            <th>Status</th>
+                            <th>{isTamil ? "பயனர்" : "User"}</th>
+                            <th>{isTamil ? "பங்கு" : "Role"}</th>
+                            <th>{isTamil ? "நிலை" : "Status"}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1834,7 +1834,7 @@ export default function AdminDashboard({ initialNav = null }) {
                                 <td>
                                   <span style={{ fontSize: "0.75rem", color: "#34d399", fontWeight: 600 }}>
                                     <span className="admin-status-dot-active" />
-                                    Active
+                                    {isTamil ? "செயலில் உள்ளது" : "Active"}
                                   </span>
                                 </td>
                               </tr>
@@ -1858,29 +1858,29 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">My Decks & Content</h2>
-                      <p className="admin-panel-subtitle">Latest study decks & flashcards</p>
+                      <h2 className="admin-panel-title">{isTamil ? "எனது தொகுப்புகள் மற்றும் உள்ளடக்கம்" : "My Decks & Content"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "சமீபத்திய படிப்புத் தொகுப்புகள் & அட்டைகள்" : "Latest study decks & flashcards"}</p>
                     </div>
                     <button
                       type="button"
                       className="admin-panel-view-all"
                       onClick={() => navigate("/decks")}
                     >
-                      View All →
+                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                     </button>
                   </div>
 
                   {decks.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">📚</span>
-                      <p className="admin-empty-title">No content decks created</p>
-                      <p className="admin-empty-subtext">Publish a study deck to begin sharing flashcards.</p>
+                      <p className="admin-empty-title">{isTamil ? "உள்ளடக்க தொகுப்புகள் எதுவும் உருவாக்கப்படவில்லை" : "No content decks created"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "ஃப்ளாஷ்கார்டுகளைப் பகிர படிப்புத் தொகுப்பை வெளியிடவும்." : "Publish a study deck to begin sharing flashcards."}</p>
                       <button
                         type="button"
                         className="admin-btn-primary"
                         onClick={() => navigate("/decks/create")}
                       >
-                        + Create Deck
+                        {isTamil ? "+ தொகுப்பை உருவாக்கவும்" : "+ Create Deck"}
                       </button>
                     </div>
                   ) : (
@@ -1904,8 +1904,8 @@ export default function AdminDashboard({ initialNav = null }) {
                           <div className="admin-deck-card-body">
                             <h3 className="admin-deck-card-title">{deck.title}</h3>
                             <div className="admin-deck-card-meta">
-                              <span>📚 {deck.flashcards?.length || deck.cardCount || 0} cards</span>
-                              <span>By {deck.user?.username || "Admin"}</span>
+                              <span>📚 {isTamil ? `${deck.flashcards?.length || deck.cardCount || 0} அட்டைகள்` : `${deck.flashcards?.length || deck.cardCount || 0} cards`}</span>
+                              <span>{isTamil ? "உருவாக்கியவர்" : "By"} {deck.user?.username || "Admin"}</span>
                             </div>
                           </div>
                         </div>
@@ -1918,23 +1918,23 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">Top Performing Decks</h2>
-                      <p className="admin-panel-subtitle">Ranked by learner engagement</p>
+                      <h2 className="admin-panel-title">{isTamil ? "சிறப்பாக செயல்படும் தொகுப்புகள்" : "Top Performing Decks"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "கற்பவர் ஈடுபாட்டின் அடிப்படையில் தரவரிசைப்படுத்தப்பட்டது" : "Ranked by learner engagement"}</p>
                     </div>
                     <button
                       type="button"
                       className="admin-panel-view-all"
                       onClick={() => navigate("/decks")}
                     >
-                      View All →
+                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                     </button>
                   </div>
 
                   {decks.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">📊</span>
-                      <p className="admin-empty-title">No performance analytics</p>
-                      <p className="admin-empty-subtext">Deck analytics will appear once learners review cards.</p>
+                      <p className="admin-empty-title">{isTamil ? "செயல்திறன் பகுப்பாய்வு இல்லை" : "No performance analytics"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "கற்பவர்கள் அட்டைகளை மதிப்பாய்வு செய்ததும் பகுப்பாய்வு தோன்றும்." : "Deck analytics will appear once learners review cards."}</p>
                     </div>
                   ) : (
                     <div className="admin-top-decks-list">
@@ -1979,14 +1979,24 @@ export default function AdminDashboard({ initialNav = null }) {
                   />
                   <div className="admin-promo-overlay" />
                   <div className="admin-promo-content">
-                    <span className="admin-promo-eyebrow">GLOBAL COMMUNITY</span>
+                    <span className="admin-promo-eyebrow">{isTamil ? "உலகளாவிய சமூகம்" : "GLOBAL COMMUNITY"}</span>
                     <h3 className="admin-promo-headline">
-                      Different Languages,<br />
-                      Brighter Futures.
+                      {isTamil ? (
+                        <>
+                          பல்வேறு மொழிகள்,<br />
+                          பிரகாசமான எதிர்காலம்.
+                        </>
+                      ) : (
+                        <>
+                          Different Languages,<br />
+                          Brighter Futures.
+                        </>
+                      )}
                     </h3>
                     <p className="admin-promo-subtext">
-                      LangLoop's enterprise spaced repetition engine empowers thousands
-                      of learners to master world vocabularies faster.
+                      {isTamil
+                        ? "லாங்க்லூப்பின் இடைவெளி மறுபயிற்சி முறை ஆயிரக்கணக்கான கற்பவர்களுக்கு உலக சொற்களஞ்சியங்களை விரைவாகக் கற்க உதவுகிறது."
+                        : "LangLoop's enterprise spaced repetition engine empowers thousands of learners to master world vocabularies faster."}
                     </p>
                   </div>
                 </div>
