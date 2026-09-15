@@ -905,17 +905,27 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-hero-content">
                   <div className="admin-hero-greeting-pill">
                     <span className="admin-greeting-dot" />
-                    <span>Welcome back, {adminName}!</span>
+                    <span>{isTamil ? `மீண்டும் வரவேற்கிறோம், ${adminName}!` : `Welcome back, ${adminName}!`}</span>
                   </div>
 
                   <h1 className="admin-hero-headline">
-                    Building a <br />
-                    <span className="admin-headline-gradient">More Connected World</span>
+                    {isTamil ? (
+                      <>
+                        மேலும் இணைந்த <br />
+                        <span className="admin-headline-gradient">ஓர் உலகை உருவாக்குதல்</span>
+                      </>
+                    ) : (
+                      <>
+                        Building a <br />
+                        <span className="admin-headline-gradient">More Connected World</span>
+                      </>
+                    )}
                   </h1>
 
                   <p className="admin-hero-subtext">
-                    Manage, monitor, and grow the LangLoop community. Empower learners,
-                    support linguists, and make languages accessible worldwide.
+                    {isTamil
+                      ? "லாங்க்லூப் சமூகத்தை நிர்வகித்து, கண்காணித்து வளருங்கள். கற்பவர்களுக்கு ஊக்கமளித்து, மொழி ஆசிரியர்களை ஆதரித்து, உலகளவில் மொழிகளை அணுகக்கூடியதாக ஆக்குங்கள்."
+                      : "Manage, monitor, and grow the LangLoop community. Empower learners, support linguists, and make languages accessible worldwide."}
                   </p>
 
                   <div className="admin-hero-action-buttons">
@@ -924,7 +934,7 @@ export default function AdminDashboard({ initialNav = null }) {
                       className="admin-btn-primary"
                       onClick={() => setShowAddLanguageModal(true)}
                     >
-                      <span>+ Add New Language</span>
+                      <span>{isTamil ? "+ புதிய மொழியைச் சேர்க்கவும்" : "+ Add New Language"}</span>
                       <span>→</span>
                     </button>
 
@@ -933,7 +943,7 @@ export default function AdminDashboard({ initialNav = null }) {
                       className="admin-btn-secondary"
                       onClick={() => setShowAssignLinguistModal(true)}
                     >
-                      <span>Assign Linguist</span>
+                      <span>{isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}</span>
                     </button>
 
                     <button
@@ -941,7 +951,7 @@ export default function AdminDashboard({ initialNav = null }) {
                       className="admin-btn-secondary"
                       onClick={() => navigate("/decks")}
                     >
-                      <span>Explore Decks</span>
+                      <span>{isTamil ? "தொகுப்புகளை ஆராய்க" : "Explore Decks"}</span>
                     </button>
                   </div>
                 </div>
@@ -1028,28 +1038,38 @@ export default function AdminDashboard({ initialNav = null }) {
 
                     {/* Floating Communication Pills Around the Globe */}
                     <div className="admin-floating-pill admin-pill-create">
-                      <span>✦</span> Create
+                      <span>✦</span> {isTamil ? "உருவாக்கு" : "Create"}
                     </div>
                     <div className="admin-floating-pill admin-pill-learn">
-                      <span>⚡</span> Learn
+                      <span>⚡</span> {isTamil ? "கற்க" : "Learn"}
                     </div>
                     <div className="admin-floating-pill admin-pill-share">
-                      <span>💬</span> Share
+                      <span>💬</span> {isTamil ? "பகிர்" : "Share"}
                     </div>
                     <div className="admin-floating-pill admin-pill-connect">
-                      <span>🔗</span> Connect
+                      <span>🔗</span> {isTamil ? "இணை" : "Connect"}
                     </div>
                     <div className="admin-floating-pill admin-pill-grow">
-                      <span>🚀</span> Grow
+                      <span>🚀</span> {isTamil ? "வளர்" : "Grow"}
                     </div>
                   </div>
 
                   {/* 8. Elegant Handwritten-Style Decoration on the Right */}
                   <div className="admin-hero-script-note">
                     <span className="admin-script-text">
-                      Languages<br />
-                      Connect<br />
-                      People
+                      {isTamil ? (
+                        <>
+                          மொழிகள்<br />
+                          மனிதர்களை<br />
+                          இணைக்கின்றன
+                        </>
+                      ) : (
+                        <>
+                          Languages<br />
+                          Connect<br />
+                          People
+                        </>
+                      )}
                     </span>
                     <svg className="admin-script-heart" width="28" height="28" viewBox="0 0 24 24" fill="none">
                       <path
