@@ -47,6 +47,9 @@ function StudyMode() {
   const isFetchingRef = useRef(false);
   const submittingRatingRef = useRef(false);
   const submittingCompletionRef = useRef(false);
+  // Real start timestamp for the active study session.
+  // This is sent to the backend on completion so Analytics can calculate actual duration.
+  const sessionStartTimeRef = useRef(null);
 
   // User details
   let storedUser = null;
@@ -472,12 +475,15 @@ function StudyMode() {
     setSessionResult(null);
     setViewMode("studying");
 
+    const sessionStartTime = new Date().toISOString();
+    sessionStartTimeRef.current = sessionStartTime;
+
     try {
       dispatch(
         setCurrentSession({
           deckId: deck?.id || null,
           totalCards: dueCards.length,
-          startTime: new Date().toISOString(),
+          startTime: sessionStartTime,
         })
       );
     } catch (e) {}
@@ -520,9 +526,12 @@ function StudyMode() {
     const correct = finalCorrect;
     const incorrect = Math.max(0, reviewed - correct);
     const accuracy = reviewed > 0 ? (correct / reviewed) * 100 : 0;
+    const sessionEndTime = new Date().toISOString();
 
     const payload = {
       deckId: isDueMode ? null : Number(targetDeckId),
+      startTime: sessionStartTimeRef.current,
+      endTime: sessionEndTime,
       totalCardsReviewed: reviewed,
       cardsReviewed: reviewed,
       totalQuestions: reviewed,

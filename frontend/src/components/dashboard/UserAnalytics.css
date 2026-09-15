@@ -1302,3 +1302,31 @@
     display: none;
   }
 }
+
+
+/* Final learner analytics layout: keep the two KPI cards centered. */
+.user-analytics-kpi-grid-centered {
+  grid-template-columns: repeat(2, minmax(280px, 360px));
+  justify-content: center;
+  width: 100%;
+}
+
+/* Learning Trend occupies the full available width after Skill Performance removal. */
+.user-analytics-trend-only {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-analytics-trend-only .learning-trend-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .user-analytics-kpi-grid-centered {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
