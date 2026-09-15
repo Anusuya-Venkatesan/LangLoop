@@ -1027,33 +1027,33 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
             </div>
 
             <span className="result-congrats-kicker">
-              {finalAccuracy >= 80 ? "Great Work!" : finalAccuracy >= 50 ? "Good Effort!" : "Keep Practicing!"}
+              {finalAccuracy >= 80 ? (isTamil ? "சிறந்த வேலை!" : "Great Work!") : finalAccuracy >= 50 ? (isTamil ? "நல்ல முயற்சி!" : "Good Effort!") : (isTamil ? "தொடர்ந்து பயிற்சி செய்யுங்கள்!" : "Keep Practicing!")}
             </span>
 
-            <h2 className="result-main-title">Quiz Complete</h2>
+            <h2 className="result-main-title">{isTamil ? "வினாடிவினா முடிந்தது" : "Quiz Complete"}</h2>
 
             <div className="result-score-highlight">
               {totalCorrect} / {totalTestCount}
             </div>
 
             <span className="result-accuracy-badge">
-              {finalAccuracy}% Accuracy
+              {finalAccuracy}% {isTamil ? "துல்லியம்" : "Accuracy"}
             </span>
 
             <div className="result-stats-row">
               <div className="result-stat-card correct">
                 <span className="result-stat-val">{totalCorrect}</span>
-                <span className="result-stat-lbl">Correct</span>
+                <span className="result-stat-lbl">{isTamil ? "சரி" : "Correct"}</span>
               </div>
 
               <div className="result-stat-card incorrect">
                 <span className="result-stat-val">{totalIncorrect}</span>
-                <span className="result-stat-lbl">Incorrect</span>
+                <span className="result-stat-lbl">{isTamil ? "தவறு" : "Incorrect"}</span>
               </div>
 
               <div className="result-stat-card">
                 <span className="result-stat-val">{totalTestCount}</span>
-                <span className="result-stat-lbl">Total Questions</span>
+                <span className="result-stat-lbl">{isTamil ? "மொத்த கேள்விகள்" : "Total Questions"}</span>
               </div>
             </div>
 
@@ -1066,7 +1066,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                   style={{ marginBottom: "12px" }}
                   onClick={() => setShowMistakes((prev) => !prev)}
                 >
-                  <span>{showMistakes ? "Hide Mistakes" : "🔍 Review Mistakes"}</span>
+                  <span>{showMistakes ? (isTamil ? "பிழைகளை மறை" : "Hide Mistakes") : (isTamil ? "🔍 பிழைகளை மதிப்பாய்வு செய்க" : "🔍 Review Mistakes")}</span>
                   <span>({missedQuestions.length})</span>
                 </button>
 
@@ -1074,7 +1074,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                   <div className="mistakes-review-panel" role="region" aria-label="Mistakes Review">
                     <h3 className="mistakes-panel-title">
                       <span>⚠️</span>
-                      <span>Review Your Mistakes</span>
+                      <span>{isTamil ? "உங்கள் பிழைகளை மதிப்பாய்வு செய்க" : "Review Your Mistakes"}</span>
                     </h3>
 
                     {missedQuestions.map((item, idx) => (
@@ -1092,12 +1092,12 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                             }}
                             onClick={() => handleSpeak(item.word)}
                           >
-                            🔊 Listen
+                            🔊 {isTamil ? "கேட்க" : "Listen"}
                           </button>
                         </div>
                         <div className="mistake-answers-row">
-                          <span className="mistake-user-choice">Your answer: {item.userAnswer}</span>
-                          <span className="mistake-correct-choice">Correct: {item.correctAnswer}</span>
+                          <span className="mistake-user-choice">{isTamil ? "உங்கள் பதில்:" : "Your answer:"} {item.userAnswer}</span>
+                          <span className="mistake-correct-choice">{isTamil ? "சரியான பதில்:" : "Correct:"} {item.correctAnswer}</span>
                         </div>
                       </div>
                     ))}
@@ -1114,7 +1114,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 onClick={handleRestartLearning}
               >
                 <span>🔄</span>
-                <span>Continue Learning</span>
+                <span>{isTamil ? "கற்றலைத் தொடரவும்" : "Continue Learning"}</span>
               </button>
 
               <button
@@ -1122,7 +1122,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 className="workspace-btn-primary"
                 onClick={onBack}
               >
-                <span>Back to My Decks</span>
+                <span>{isTamil ? "எனது தொகுப்புகளுக்குத் திரும்பு" : "Back to My Decks"}</span>
                 <span>→</span>
               </button>
             </div>

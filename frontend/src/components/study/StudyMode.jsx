@@ -1257,18 +1257,18 @@ function StudyMode() {
             </div>
 
             <h1 className="study-page-title">
-              Study
+              {isTamil ? "படிப்பு" : "Study"}
             </h1>
 
             <p className="study-page-subtitle">
-              Ready for your daily review?
+              {isTamil ? "உங்கள் தினசரி மறுபயிற்சிக்கு தயாரா?" : "Ready for your daily review?"}
             </p>
 
             <div className="study-header-due-badge">
-              <span>Today</span>
+              <span>{isTamil ? "இன்று" : "Today"}</span>
               <span>•</span>
               <span className="study-header-due-count">
-                {dueCards.length} {dueCards.length === 1 ? "card" : "cards"} due
+                {dueCards.length} {isTamil ? "அட்டைகள் உள்ளன" : (dueCards.length === 1 ? "card due" : "cards due")}
               </span>
             </div>
           </div>
@@ -1279,9 +1279,9 @@ function StudyMode() {
                 type="button"
                 className="study-btn-primary study-now-primary-button"
                 onClick={handleStartStudy}
-                aria-label="Start Study"
+                aria-label={isTamil ? "படிப்பைத் தொடங்குங்கள்" : "Start Study"}
               >
-                <span>Start Study</span>
+                <span>{isTamil ? "படிப்பைத் தொடங்குங்கள்" : "Start Study"}</span>
                 <span>→</span>
               </button>
             )}
@@ -1297,17 +1297,17 @@ function StudyMode() {
               <div>
                 <span className="overview-badge">
                   <span>⚡</span>
-                  <span>SPACED REPETITION WORKSPACE</span>
+                  <span>{isTamil ? "இடைவெளி மறுபயிற்சி தளம்" : "SPACED REPETITION WORKSPACE"}</span>
                 </span>
                 <h2 className="overview-title">
-                  Today's Study
+                  {isTamil ? "இன்றைய படிப்பு" : "Today's Study"}
                 </h2>
               </div>
             </div>
 
             <div className="overview-main-metric">
               <span className="overview-main-count">{dueCards.length}</span>
-              <span>cards ready for review</span>
+              <span>{isTamil ? "அட்டைகள் மதிப்பாய்வுக்கு தயாராக உள்ளன" : "cards ready for review"}</span>
             </div>
 
             {/* Classification & Estimated Time */}
@@ -1316,12 +1316,12 @@ function StudyMode() {
                 {userMetrics.length > 0 && (
                   <>
                     <div className="overview-stat-tile">
-                      <span className="overview-stat-label">New Cards</span>
+                      <span className="overview-stat-label">{isTamil ? "புதிய அட்டைகள்" : "New Cards"}</span>
                       <span className="overview-stat-value cyan">{newCardsCount}</span>
                     </div>
 
                     <div className="overview-stat-tile">
-                      <span className="overview-stat-label">Review Cards</span>
+                      <span className="overview-stat-label">{isTamil ? "மதிப்பாய்வு அட்டைகள்" : "Review Cards"}</span>
                       <span className="overview-stat-value purple">{reviewCardsCount}</span>
                     </div>
                   </>
@@ -1329,8 +1329,8 @@ function StudyMode() {
 
                 {estimatedTimeMinutes > 0 && (
                   <div className="overview-stat-tile">
-                    <span className="overview-stat-label">Estimated Time</span>
-                    <span className="overview-stat-value amber">~{estimatedTimeMinutes} min</span>
+                    <span className="overview-stat-label">{isTamil ? "மதிப்பிடப்பட்ட நேரம்" : "Estimated Time"}</span>
+                    <span className="overview-stat-value amber">~{estimatedTimeMinutes} {isTamil ? "நிமிடம்" : "min"}</span>
                   </div>
                 )}
               </div>
@@ -1338,16 +1338,18 @@ function StudyMode() {
 
             <div className="overview-footer">
               <p className="overview-tip-text">
-                Strengthen long-term memory through active recall. Rate honestly to allow the SRS engine to calibrate review intervals.
+                {isTamil
+                  ? "செயலில் நினைவு கூர்தல் மூலம் நீண்டகால நினைவாற்றலை வலுப்படுத்துங்கள். உங்கள் நிலையை சரியாக மதிப்பிடுங்கள்."
+                  : "Strengthen long-term memory through active recall. Rate honestly to allow the SRS engine to calibrate review intervals."}
               </p>
 
               <button
                 type="button"
                 className="study-btn-primary"
                 onClick={handleStartStudy}
-                aria-label="Start Review"
+                aria-label={isTamil ? "மறுபயிற்சியைத் தொடங்கவும்" : "Start Review"}
               >
-                <span>Start Review</span>
+                <span>{isTamil ? "மறுபயிற்சியைத் தொடங்கவும்" : "Start Review"}</span>
                 <span>→</span>
               </button>
             </div>
@@ -1361,11 +1363,15 @@ function StudyMode() {
               </svg>
             </div>
 
-            <h2>{deckId && deckId !== "due" ? "No cards in this deck yet" : "You're all caught up!"}</h2>
+            <h2>
+              {deckId && deckId !== "due"
+                ? (isTamil ? "இந்த தொகுப்பில் இன்னும் அட்டைகள் இல்லை" : "No cards in this deck yet")
+                : (isTamil ? "அனைத்து மறுபயிற்சிகளும் முடிந்துவிட்டன!" : "You're all caught up!")}
+            </h2>
             <p>
               {deckId && deckId !== "due"
-                ? "This deck does not contain any flashcards yet. Add flashcards or choose another deck to study."
-                : "No reviews are due right now. Come back later for more practice or explore decks to re-study any deck."}
+                ? (isTamil ? "இந்த தொகுப்பில் ஃபிளாஷ்கார்டுகள் எதுவும் இல்லை. அட்டைகளைச் சேர்க்கவும் அல்லது படிக்க வேறு தொகுப்பைத் தேர்ந்தெடுக்கவும்." : "This deck does not contain any flashcards yet. Add flashcards or choose another deck to study.")
+                : (isTamil ? "தற்போது எந்த மறுபயிற்சியும் இல்லை. பின்னர் மீண்டும் வரவும்." : "No reviews are due right now. Come back later for more practice or explore decks to re-study any deck.")}
             </p>
 
             <div className="empty-state-actions">
@@ -1374,7 +1380,7 @@ function StudyMode() {
                 className="study-btn-primary"
                 onClick={() => navigate("/dashboard")}
               >
-                Back to Dashboard
+                {isTamil ? "டேஷ்போர்டுக்குத் திரும்பு" : "Back to Dashboard"}
               </button>
 
               <button
@@ -1382,7 +1388,7 @@ function StudyMode() {
                 className="study-btn-secondary"
                 onClick={() => navigate("/decks")}
               >
-                View Decks
+                {isTamil ? "தொகுப்புகளைப் பார்க்கவும்" : "View Decks"}
               </button>
             </div>
           </section>
@@ -1394,12 +1400,12 @@ function StudyMode() {
           <div className="secondary-glass-panel">
             <h3 className="secondary-panel-title">
               <span>📅</span>
-              <span>Your Reviews</span>
+              <span>{isTamil ? "உங்கள் மதிப்பாய்வுகள்" : "Your Reviews"}</span>
             </h3>
 
             <div className="review-schedule-pills">
               <div className="schedule-pill-item">
-                <span className="schedule-pill-label">Due Now</span>
+                <span className="schedule-pill-label">{isTamil ? "இப்போது மதிப்பாய்வு செய்ய வேண்டியவை" : "Due Now"}</span>
                 <span className="schedule-pill-count" style={{ color: "#38BDF8" }}>
                   {upcomingReviews.dueNow}
                 </span>
@@ -1408,14 +1414,14 @@ function StudyMode() {
               {upcomingReviews.hasFutureData && (
                 <>
                   <div className="schedule-pill-item">
-                    <span className="schedule-pill-label">Due Tomorrow</span>
+                    <span className="schedule-pill-label">{isTamil ? "நாளை" : "Due Tomorrow"}</span>
                     <span className="schedule-pill-count" style={{ color: "#818CF8" }}>
                       {upcomingReviews.dueTomorrow}
                     </span>
                   </div>
 
                   <div className="schedule-pill-item">
-                    <span className="schedule-pill-label">Later</span>
+                    <span className="schedule-pill-label">{isTamil ? "பின்னர்" : "Later"}</span>
                     <span className="schedule-pill-count" style={{ color: "#18C98A" }}>
                       {upcomingReviews.later}
                     </span>
@@ -1429,7 +1435,7 @@ function StudyMode() {
           <div className="secondary-glass-panel">
             <h3 className="secondary-panel-title">
               <span>📊</span>
-              <span>Recent Study Sessions</span>
+              <span>{isTamil ? "சமீபத்திய படிப்பு அமர்வுகள்" : "Recent Study Sessions"}</span>
             </h3>
 
             {pastSessions.length > 0 ? (
@@ -1437,9 +1443,9 @@ function StudyMode() {
                 <table className="study-history-table">
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Cards</th>
-                      <th>Accuracy</th>
+                      <th>{isTamil ? "தேதி" : "Date"}</th>
+                      <th>{isTamil ? "அட்டைகள்" : "Cards"}</th>
+                      <th>{isTamil ? "துல்லியம்" : "Accuracy"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1450,7 +1456,7 @@ function StudyMode() {
                         const d = Array.isArray(rawDate)
                           ? new Date(rawDate[0], rawDate[1] - 1, rawDate[2])
                           : new Date(rawDate);
-                        dateStr = d.toLocaleDateString("en-US", {
+                        dateStr = d.toLocaleDateString(isTamil ? "ta-IN" : "en-US", {
                           month: "short",
                           day: "numeric",
                         });
@@ -1482,7 +1488,7 @@ function StudyMode() {
               </div>
             ) : (
               <p className="history-empty-note">
-                Study history is not available yet. Complete your first session above!
+                {isTamil ? "படிப்பு வரலாறு இன்னும் கிடைக்கவில்லை. மேலே உள்ள உங்கள் முதல் அமர்வை முடிக்கவும்!" : "Study history is not available yet. Complete your first session above!"}
               </p>
             )}
           </div>
