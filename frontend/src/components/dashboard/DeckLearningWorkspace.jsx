@@ -427,10 +427,10 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
           type="button"
           className="workspace-back-btn"
           onClick={onBack}
-          aria-label="Back to My Decks"
+          aria-label={isTamil ? "எனது தொகுப்புகளுக்குத் திரும்பு" : "Back to My Decks"}
         >
           <span>←</span>
-          <span>Back to My Decks</span>
+          <span>{isTamil ? "எனது தொகுப்புகளுக்குத் திரும்பு" : "Back to My Decks"}</span>
         </button>
 
         <span className="workspace-deck-badge">
@@ -450,12 +450,12 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
           <div className="workspace-header-meta">
             <span className="workspace-meta-pill">🌐 {langName}</span>
             <span className="workspace-meta-pill">📊 {level}</span>
-            <span className="workspace-meta-pill">📚 {cards.length} cards</span>
+            <span className="workspace-meta-pill">📚 {cards.length} {isTamil ? "அட்டைகள்" : "cards"}</span>
           </div>
         </div>
 
         <p className="workspace-deck-subtitle">
-          {deck.description || "Learn English step by step with active recall and practice."}
+          {deck.description || (isTamil ? "செயலில் நினைவு கூர்தல் மற்றும் பயிற்சி மூலம் படிப்படியாகக் கற்றுக்கொள்ளுங்கள்." : "Learn step by step with active recall and practice.")}
         </p>
 
         {/* Visual Learning Path Stepper (Section 10) */}
@@ -471,7 +471,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
             <span className="stepper-num-circle">
               {currentStep !== "learn" ? "✓" : "1"}
             </span>
-            <span className="stepper-label-text">Learn</span>
+            <span className="stepper-label-text">{isTamil ? "கற்க" : "Learn"}</span>
           </button>
 
           <div className={`stepper-connector-line ${currentStep !== "learn" ? "active" : ""}`} />
@@ -493,7 +493,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
             <span className="stepper-num-circle">
               {currentStep === "test" || currentStep === "result" ? "✓" : "2"}
             </span>
-            <span className="stepper-label-text">Practice</span>
+            <span className="stepper-label-text">{isTamil ? "பயிற்சி" : "Practice"}</span>
           </button>
 
           <div
@@ -515,7 +515,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
             <span className="stepper-num-circle">
               {currentStep === "result" ? "✓" : "3"}
             </span>
-            <span className="stepper-label-text">Test</span>
+            <span className="stepper-label-text">{isTamil ? "தேர்வு" : "Test"}</span>
           </button>
 
           <div className={`stepper-connector-line ${currentStep === "result" ? "active" : ""}`} />
@@ -526,7 +526,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
             style={{ cursor: "default" }}
           >
             <span className="stepper-num-circle">4</span>
-            <span className="stepper-label-text">Result</span>
+            <span className="stepper-label-text">{isTamil ? "முடிவு" : "Result"}</span>
           </div>
         </div>
       </header>
@@ -546,7 +546,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               onClick={() => setLearnCategory("vocabulary")}
             >
               <span>📚</span>
-              <span>Vocabulary</span>
+              <span>{isTamil ? "சொற்களஞ்சியம்" : "Vocabulary"}</span>
             </button>
 
             <button
@@ -555,7 +555,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               onClick={() => setLearnCategory("phrases")}
             >
               <span>💬</span>
-              <span>Common Phrases</span>
+              <span>{isTamil ? "பொதுவான சொற்றொடர்கள்" : "Common Phrases"}</span>
             </button>
 
             <button
@@ -564,7 +564,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               onClick={() => setLearnCategory("grammar")}
             >
               <span>📝</span>
-              <span>Grammar</span>
+              <span>{isTamil ? "இலக்கணம்" : "Grammar"}</span>
             </button>
 
             <button
@@ -573,7 +573,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               onClick={() => setLearnCategory("conversation")}
             >
               <span>🗣</span>
-              <span>Conversation</span>
+              <span>{isTamil ? "உரையாடல்" : "Conversation"}</span>
             </button>
           </div>
 
@@ -582,10 +582,20 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               {/* Counter & Progress bar */}
               <div className="stage-progress-header">
                 <span className="stage-mode-title">
-                  {learnCategory.toUpperCase()} LEARNING
+                  {isTamil
+                    ? (learnCategory === "vocabulary"
+                        ? "சொற்களஞ்சியம் கற்றல்"
+                        : learnCategory === "phrases"
+                        ? "பொதுவான சொற்றொடர்கள் கற்றல்"
+                        : learnCategory === "grammar"
+                        ? "இலக்கணம் கற்றல்"
+                        : "உரையாடல் கற்றல்")
+                    : `${learnCategory.toUpperCase()} LEARNING`}
                 </span>
                 <span className="stage-counter-pill">
-                  Word {learnIndex + 1} of {cards.length}
+                  {isTamil
+                    ? `சொல் ${learnIndex + 1} / ${cards.length}`
+                    : `Word ${learnIndex + 1} of ${cards.length}`}
                 </span>
               </div>
 
@@ -604,7 +614,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
               {/* Main Word Showcase */}
               <div className="learn-word-stage">
-                <span className="learn-kicker">{(deckLangDetails.languageName || "Learning").toUpperCase()} WORD / PHRASE</span>
+                <span className="learn-kicker">{(deckLangDetails.languageName || "Learning").toUpperCase()} {isTamil ? "சொல் / சொற்றொடர்" : "WORD / PHRASE"}</span>
                 <h2 className="learn-main-word">{currentLearnWord || "No Content"}</h2>
 
                 <div className="learn-pronunciation-row" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
@@ -617,11 +627,11 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                       type="button"
                       className={`learn-audio-btn ${isSpeaking && speakingText === currentLearnWord ? "speaking" : ""}`}
                       onClick={() => handleSpeak(currentLearnWord)}
-                      title={isSpeaking && speakingText === currentLearnWord ? "Stop pronunciation" : "Listen to pronunciation"}
-                      aria-label={isSpeaking && speakingText === currentLearnWord ? "Stop pronunciation" : "Listen to pronunciation"}
+                      title={isSpeaking && speakingText === currentLearnWord ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop pronunciation") : (isTamil ? "உச்சரிப்பைக் கேட்க" : "Listen to pronunciation")}
+                      aria-label={isSpeaking && speakingText === currentLearnWord ? (isTamil ? "உச்சரிப்பை நிறுத்து" : "Stop pronunciation") : (isTamil ? "உச்சரிப்பைக் கேட்க" : "Listen to pronunciation")}
                     >
                       <span aria-hidden="true">{isSpeaking && speakingText === currentLearnWord ? "⏹" : "🔊"}</span>
-                      <span>{isSpeaking && speakingText === currentLearnWord ? "Playing..." : "Listen"}</span>
+                      <span>{isSpeaking && speakingText === currentLearnWord ? (isTamil ? "ஒலிக்கிறது..." : "Playing...") : (isTamil ? "கேட்க" : "Listen")}</span>
                     </button>
                   </div>
 
@@ -635,7 +645,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
                 {/* Meaning Box */}
                 <div className="learn-meaning-card">
-                  <div className="learn-meaning-label">MEANING</div>
+                  <div className="learn-meaning-label">{isTamil ? "பொருள்" : "MEANING"}</div>
                   <div className="learn-meaning-tamil">{currentLearnMeaning || "—"}</div>
                 </div>
 
@@ -643,7 +653,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 {currentLearnExample && (
                   <div className="learn-example-card">
                     <div className="learn-example-title">
-                      <span>EXAMPLE</span>
+                      <span>{isTamil ? "உதாரணம்" : "EXAMPLE"}</span>
                       <button
                         type="button"
                         style={{
@@ -657,11 +667,11 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                           gap: "4px",
                         }}
                         onClick={() => handleSpeak(currentLearnExample)}
-                        title={isSpeaking && speakingText === currentLearnExample ? "Stop" : "Listen to example sentence"}
-                        aria-label={isSpeaking && speakingText === currentLearnExample ? "Stop example pronunciation" : "Listen to example sentence"}
+                        title={isSpeaking && speakingText === currentLearnExample ? (isTamil ? "நிறுத்து" : "Stop") : (isTamil ? "உதாரண வாக்கியத்தைக் கேட்க" : "Listen to example sentence")}
+                        aria-label={isSpeaking && speakingText === currentLearnExample ? (isTamil ? "நிறுத்து" : "Stop example pronunciation") : (isTamil ? "உதாரண வாக்கியத்தைக் கேட்க" : "Listen to example sentence")}
                       >
                         <span aria-hidden="true">{isSpeaking && speakingText === currentLearnExample ? "⏹" : "🔊"}</span>
-                        <span>{isSpeaking && speakingText === currentLearnExample ? "Playing..." : "Listen"}</span>
+                        <span>{isSpeaking && speakingText === currentLearnExample ? (isTamil ? "ஒலிக்கிறது..." : "Playing...") : (isTamil ? "கேட்க" : "Listen")}</span>
                       </button>
                     </div>
                     <blockquote className="learn-example-quote">
@@ -680,7 +690,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 disabled={learnIndex === 0}
                 onClick={() => setLearnIndex((prev) => Math.max(0, prev - 1))}
               >
-                ← Previous Word
+                {isTamil ? "← முந்தைய சொல்" : "← Previous Word"}
               </button>
 
               {learnIndex < cards.length - 1 ? (
@@ -689,7 +699,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                   className="workspace-btn-primary"
                   onClick={() => setLearnIndex((prev) => Math.min(cards.length - 1, prev + 1))}
                 >
-                  <span>Next Word</span>
+                  <span>{isTamil ? "அடுத்த சொல்" : "Next Word"}</span>
                   <span>→</span>
                 </button>
               ) : (
@@ -698,7 +708,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                   className="workspace-btn-primary"
                   onClick={handleStartPractice}
                 >
-                  <span>Start Practice</span>
+                  <span>{isTamil ? "பயிற்சியைத் தொடங்குங்கள்" : "Start Practice"}</span>
                   <span>→</span>
                 </button>
               )}
