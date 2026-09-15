@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import api from "../../services/api";
+import { useLanguage } from "../../utils/translations";
 import "./LinguistManagement.css";
 
 // Flag emoji lookup matching other admin components
@@ -55,12 +56,19 @@ function getLanguageFlag(isoCode = "", name = "") {
   return "🌐";
 }
 
-function normalizeDifficulty(level) {
+function getDifficultyClass(level) {
   const s = String(level || "").toUpperCase();
-  if (s.includes("ADVANCE")) return "Advanced";
-  if (s.includes("INTERMED")) return "Intermediate";
-  if (s.includes("BEGIN") || s.includes("BASIC")) return "Beginner";
-  return level ? level.charAt(0).toUpperCase() + level.slice(1).toLowerCase() : "Beginner";
+  if (s.includes("ADVANCE")) return "advanced";
+  if (s.includes("INTERMED")) return "intermediate";
+  return "beginner";
+}
+
+function normalizeDifficulty(level, isTamil = false) {
+  const s = String(level || "").toUpperCase();
+  if (s.includes("ADVANCE")) return isTamil ? "மேம்பட்ட நிலை" : "Advanced";
+  if (s.includes("INTERMED")) return isTamil ? "இடைநிலை" : "Intermediate";
+  if (s.includes("BEGIN") || s.includes("BASIC")) return isTamil ? "தொடக்கநிலை" : "Beginner";
+  return isTamil ? "தொடக்கநிலை" : (level ? level.charAt(0).toUpperCase() + level.slice(1).toLowerCase() : "Beginner");
 }
 
 function formatDisplayDate(rawDate) {
@@ -100,6 +108,8 @@ export default function LinguistManagement({
   linguistStats: propLinguistStats = null,
   onRefreshParent = null,
 }) {
+  const { t, isTamil } = useLanguage();
+
   // Data States
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
