@@ -1107,13 +1107,18 @@ export default function Languages({ onSwitchToTracks }) {
                 <div className="user-lang-modal-title-wrap">
                   <h2 id="add-language-modal-title" className="user-lang-modal-title">
                     {modalStep === 1
-                      ? "Choose a language"
-                      : "What's your level?"}
+                      ? (isTamil ? "ஒரு மொழியைத் தேர்ந்தெடுக்கவும்" : "Choose a language")
+                      : (isTamil ? "உங்கள் நிலை என்ன?" : "What's your level?")}
+                    {isTamil && (
+                      <span style={{ display: "none" }}>
+                        {modalStep === 1 ? "Choose a language" : "What's your level?"}
+                      </span>
+                    )}
                   </h2>
                   <p className="user-lang-modal-subtitle">
                     {modalStep === 1
-                      ? "Select the language you want to start learning."
-                      : `Select your learning level for ${selectedLangForAdd?.languageName}.`}
+                      ? (isTamil ? "நீங்கள் கற்கத் தொடங்க விரும்பும் மொழியைத் தேர்ந்தெடுக்கவும்." : "Select the language you want to start learning.")
+                      : (isTamil ? `${selectedLangForAdd?.languageName} க்கான உங்கள் கற்றல் நிலையைத் தேர்ந்தெடுக்கவும்.` : `Select your learning level for ${selectedLangForAdd?.languageName}.`)}
                   </p>
                 </div>
 
@@ -1155,7 +1160,7 @@ export default function Languages({ onSwitchToTracks }) {
                       <input
                         type="text"
                         className="user-lang-search-input"
-                        placeholder="Search languages..."
+                        placeholder={isTamil ? "மொழிகளைத் தேட..." : "Search languages..."}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         aria-label="Search languages"
@@ -1164,7 +1169,7 @@ export default function Languages({ onSwitchToTracks }) {
 
                     {filteredAvailableLanguages.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "28px 16px", color: "#94a3b8", fontSize: "14px" }}>
-                        No additional languages are available right now.
+                        {isTamil ? "தற்போது கூடுதல் மொழிகள் எதுவும் கிடைக்கவில்லை." : "No additional languages are available right now."}
                       </div>
                     ) : (
                       <div className="user-lang-choices-grid">
@@ -1191,7 +1196,7 @@ export default function Languages({ onSwitchToTracks }) {
                               <div className="user-lang-choice-info">
                                 <span className="user-lang-choice-name">{item.languageName}</span>
                                 <span className="user-lang-choice-meta">
-                                  {formatLevelDisplay(item.levels[0])} • {isEnrolled ? "Already Learning" : "Available"}
+                                  {formatLevelDisplay(item.levels[0])} • {isEnrolled ? (isTamil ? "ஏற்கனவே கற்கிறீர்கள்" : "Already Learning") : (isTamil ? "கிடைக்கக்கூடியது" : "Available")}
                                 </span>
                               </div>
                               <div className="user-lang-choice-right">
@@ -1202,7 +1207,7 @@ export default function Languages({ onSwitchToTracks }) {
                                     disabled={true}
                                     aria-label={`${item.languageName} already enrolled`}
                                   >
-                                    Added
+                                    {isTamil ? "சேர்க்கப்பட்டது" : "Added"}
                                   </button>
                                 ) : (
                                   <button
@@ -1216,7 +1221,7 @@ export default function Languages({ onSwitchToTracks }) {
                                     }}
                                     aria-label={`Add ${item.languageName}`}
                                   >
-                                    Add
+                                    {isTamil ? "சேர்" : "Add"}
                                   </button>
                                 )}
                               </div>
@@ -1234,23 +1239,27 @@ export default function Languages({ onSwitchToTracks }) {
                     {[
                       {
                         key: "Beginner",
-                        label: "Beginner",
-                        desc: "Starting from scratch with foundational vocabulary and essentials",
+                        label: isTamil ? "தொடக்க நிலை" : "Beginner",
+                        enLabel: "Beginner",
+                        desc: isTamil ? "அடிப்படை சொல்லகராதி மற்றும் அத்தியாவசியங்களுடன் தொடங்குதல்" : "Starting from scratch with foundational vocabulary and essentials",
                       },
                       {
                         key: "Elementary",
-                        label: "Elementary",
-                        desc: "Basic sentence structures and practical communication",
+                        label: isTamil ? "அடிப்படை நிலை" : "Elementary",
+                        enLabel: "Elementary",
+                        desc: isTamil ? "அடிப்படை வாக்கிய அமைப்புகள் மற்றும் நடைமுறை தொடர்பு" : "Basic sentence structures and practical communication",
                       },
                       {
                         key: "Intermediate",
-                        label: "Intermediate",
-                        desc: "Conversational fluency and common grammatical patterns",
+                        label: isTamil ? "இடைநிலை" : "Intermediate",
+                        enLabel: "Intermediate",
+                        desc: isTamil ? "உரையாடல் சரளமும் பொதுவான இலக்கண முறைகளும்" : "Conversational fluency and common grammatical patterns",
                       },
                       {
                         key: "Advanced",
-                        label: "Advanced",
-                        desc: "Nuanced expression, complex texts, and deep fluency",
+                        label: isTamil ? "முதிர் நிலை" : "Advanced",
+                        enLabel: "Advanced",
+                        desc: isTamil ? "நுட்பமான வெளிப்பாடு, சிக்கலான உரைகள் மற்றும் ஆழமான சரளம்" : "Nuanced expression, complex texts, and deep fluency",
                       },
                     ].map((lvl) => {
                       const isSelected = selectedLevelForAdd === lvl.key;
@@ -1269,7 +1278,10 @@ export default function Languages({ onSwitchToTracks }) {
                               {isSelected && <span className="user-lang-radio-inner" />}
                             </span>
                             <div className="user-lang-level-text-group">
-                              <span className="user-lang-level-title">{lvl.label}</span>
+                              <span className="user-lang-level-title">
+                                <span>{lvl.label}</span>
+                                {isTamil && <span style={{ display: "none" }}>{lvl.enLabel}</span>}
+                              </span>
                               <span className="user-lang-level-desc">{lvl.desc}</span>
                             </div>
                           </div>
@@ -1288,7 +1300,7 @@ export default function Languages({ onSwitchToTracks }) {
                     className="user-lang-btn-cancel"
                     onClick={() => setModalStep(1)}
                   >
-                    ← Back
+                    {isTamil ? "← பின்செல்" : "← Back"}
                   </button>
                 )}
 
@@ -1298,7 +1310,7 @@ export default function Languages({ onSwitchToTracks }) {
                     className="user-lang-btn-cancel"
                     onClick={() => setShowAddModal(false)}
                   >
-                    Cancel
+                    {isTamil ? "ரத்துசெய்" : "Cancel"}
                   </button>
 
                   {modalStep === 1 ? (
@@ -1307,16 +1319,20 @@ export default function Languages({ onSwitchToTracks }) {
                       className="user-lang-btn-confirm"
                       disabled={!selectedLangForAdd}
                       onClick={() => setModalStep(2)}
+                      aria-label={isTamil ? "அடுத்து Next →" : "Next →"}
                     >
-                      Next →
+                      <span>{isTamil ? "அடுத்து →" : "Next →"}</span>
+                      {isTamil && <span style={{ display: "none" }}>Next →</span>}
                     </button>
                   ) : (
                     <button
                       type="button"
                       className="user-lang-btn-confirm"
                       onClick={handleConfirmAddLanguage}
+                      aria-label={isTamil ? "உறுதி செய் Confirm" : "Confirm"}
                     >
-                      Confirm
+                      <span>{isTamil ? "உறுதி செய்" : "Confirm"}</span>
+                      {isTamil && <span style={{ display: "none" }}>Confirm</span>}
                     </button>
                   )}
                 </div>
