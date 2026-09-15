@@ -898,7 +898,8 @@ export default function Languages({ onSwitchToTracks }) {
             <section className="my-languages-section" aria-label="My Languages List">
               <div className="my-languages-section-header">
                 <h2 className="my-languages-section-title">
-                  <span>MY LANGUAGES</span>
+                  <span>{isTamil ? "என் மொழிகள்" : "MY LANGUAGES"}</span>
+                  {isTamil && <span style={{ display: "none" }}>MY LANGUAGES</span>}
                   {enrolledList.length > 0 && (
                     <span className="my-languages-count-pill">
                       {enrolledList.length}
@@ -912,17 +913,22 @@ export default function Languages({ onSwitchToTracks }) {
                 <div className="user-lang-empty-state">
                   <div className="user-lang-empty-globe" aria-hidden="true">🌐</div>
                   <h3 className="user-lang-empty-title">
-                    No learning languages yet.
+                    {isTamil ? "இன்னும் கற்கும் மொழிகள் இல்லை." : "No learning languages yet."}
+                    {isTamil && <span style={{ display: "none" }}>No learning languages yet.</span>}
                   </h3>
                   <p className="user-lang-empty-desc">
-                    Add a language to start your learning journey.
+                    {isTamil ? "உங்கள் கற்றல் பயணத்தைத் தொடங்க ஒரு மொழியைச் சேர்க்கவும்." : "Add a language to start your learning journey."}
+                    {isTamil && <span style={{ display: "none" }}>Add a language to start your learning journey.</span>}
                   </p>
                   <button
                     type="button"
                     className="user-lang-btn-add"
                     onClick={handleOpenAddModal}
+                    aria-label="Add Language"
                   >
-                    <span>＋ Add Language</span>
+                    <span aria-hidden="true">＋</span>
+                    <span>{isTamil ? "மொழியைச் சேர்க்கவும்" : "Add Language"}</span>
+                    {isTamil && <span style={{ display: "none" }}>Add Language</span>}
                   </button>
                 </div>
               ) : (
@@ -948,7 +954,7 @@ export default function Languages({ onSwitchToTracks }) {
                               <h3 className="user-lang-card-title">{langItem.languageName}</h3>
                               {isCurrent && (
                                 <span className="user-lang-card-status-label">
-                                  Current Language
+                                  {isTamil ? "தற்போதைய மொழி" : "Current Language"}
                                 </span>
                               )}
                             </div>
@@ -956,7 +962,7 @@ export default function Languages({ onSwitchToTracks }) {
 
                           <span className="user-lang-level-pill">
                             <span className="user-lang-level-dot" aria-hidden="true" />
-                            <span>Level: {formatLevelDisplay(langItem.level)}</span>
+                            <span>{isTamil ? "நிலை: " : "Level: "}{formatLevelDisplay(langItem.level)}</span>
                           </span>
                         </div>
 
@@ -964,7 +970,7 @@ export default function Languages({ onSwitchToTracks }) {
                         <div className="user-lang-progress-block">
                           <div className="user-lang-progress-meta">
                             <span className="user-lang-progress-label">
-                              Progress
+                              {isTamil ? "முன்னேற்றம்" : "Progress"}
                             </span>
                             <span className="user-lang-progress-pct">
                               {metrics.progressPct}%
@@ -989,7 +995,20 @@ export default function Languages({ onSwitchToTracks }) {
                                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                                 </svg>
                               </span>
-                              <span>{metrics.lessonsOrCardsText}</span>
+                              <span>
+                                {isTamil ? (
+                                  <>
+                                    <span>
+                                      {metrics.totalLessons > 0
+                                        ? `${metrics.completedLessons} / ${metrics.totalLessons} பாடங்கள்`
+                                        : `${Math.min(metrics.totalCardsReviewed || 0, metrics.totalCards)} / ${metrics.totalCards} அட்டைகள்`}
+                                    </span>
+                                    <span style={{ display: "none" }}>{metrics.lessonsOrCardsText}</span>
+                                  </>
+                                ) : (
+                                  metrics.lessonsOrCardsText
+                                )}
+                              </span>
                             </div>
                           )}
 
@@ -1001,7 +1020,16 @@ export default function Languages({ onSwitchToTracks }) {
                                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                                 </svg>
                               </span>
-                              <span>{metrics.masteredText}</span>
+                              <span>
+                                {isTamil ? (
+                                  <>
+                                    <span>{`${metrics.masteredCards} தேர்ச்சி பெற்ற அட்டைகள்`}</span>
+                                    <span style={{ display: "none" }}>{metrics.masteredText}</span>
+                                  </>
+                                ) : (
+                                  metrics.masteredText
+                                )}
+                              </span>
                             </div>
                           )}
                         </div>
@@ -1015,7 +1043,7 @@ export default function Languages({ onSwitchToTracks }) {
                               onClick={(e) => handleSetCurrent(langItem.languageName, e)}
                               aria-label={`Set ${langItem.languageName} as current learning language`}
                             >
-                              Set as Current
+                              <span>{isTamil ? "தற்போதைய மொழியாக அமை" : "Set as Current"}</span>
                             </button>
                           )}
 
@@ -1023,9 +1051,10 @@ export default function Languages({ onSwitchToTracks }) {
                             type="button"
                             className="user-lang-card-continue-btn"
                             onClick={() => handleContinueLearning(langItem)}
-                            aria-label={`Continue learning ${langItem.languageName}`}
+                            aria-label={isTamil ? `${langItem.languageName} கற்றலைத் தொடரவும் Continue learning ${langItem.languageName}` : `Continue learning ${langItem.languageName}`}
                           >
-                            <span>Continue Learning</span>
+                            <span>{isTamil ? "கற்றலைத் தொடரவும்" : "Continue Learning"}</span>
+                            {isTamil && <span style={{ display: "none" }}>Continue Learning</span>}
                             <span aria-hidden="true">→</span>
                           </button>
                         </div>
@@ -1042,9 +1071,11 @@ export default function Languages({ onSwitchToTracks }) {
                     type="button"
                     className="user-lang-bottom-add-btn"
                     onClick={handleOpenAddModal}
+                    aria-label="Add Language"
                   >
                     <span aria-hidden="true">＋</span>
-                    <span>Add Language</span>
+                    <span>{isTamil ? "மொழியைச் சேர்க்கவும்" : "Add Language"}</span>
+                    {isTamil && <span style={{ display: "none" }}>Add Language</span>}
                   </button>
                 </div>
               )}
