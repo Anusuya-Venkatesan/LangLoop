@@ -15,15 +15,7 @@ function Login() {
     return localStorage.getItem("langloop_theme") || "dark";
   });
 
-  const [rememberMe, setRememberMe] = useState(() => {
-    return localStorage.getItem("langloop_remember_me") === "true";
-  });
-
-  const [username, setUsername] = useState(() => {
-    return localStorage.getItem("langloop_remember_me") === "true"
-      ? localStorage.getItem("langloop_saved_username") || ""
-      : "";
-  });
+  const [username, setUsername] = useState("");
 
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
