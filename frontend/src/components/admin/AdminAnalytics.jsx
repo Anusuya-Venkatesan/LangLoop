@@ -1190,10 +1190,12 @@ export default function AdminAnalytics({
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
                 </svg>
-                <span>Learner Progress</span>
+                <span>{isTamil ? "கற்பவர் முன்னேற்றம்" : "Learner Progress"}</span>
               </h2>
               <p className="panel-subtitle">
-                Track learner accuracy, completed sessions, and mastery progression.
+                {isTamil
+                  ? "கற்பவர் துல்லியம், நிறைவு செய்த அமர்வுகள் மற்றும் தேர்ச்சி நிலைகளைக் கண்காணிக்கவும்."
+                  : "Track learner accuracy, completed sessions, and mastery progression."}
               </p>
             </div>
             <span className="panel-badge-pill">GET /api/analytics/progress</span>
@@ -1202,27 +1204,27 @@ export default function AdminAnalytics({
           {/* Metric Tiles inside Learner Progress */}
           <div className="progress-metric-tiles-row">
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Avg Accuracy</span>
+              <span className="progress-mini-label">{isTamil ? "சராசரி துல்லியம்" : "Avg Accuracy"}</span>
               <span className="progress-mini-value">
-                {progressMetrics.averageAccuracy !== null ? `${progressMetrics.averageAccuracy}%` : "Data unavailable"}
+                {progressMetrics.averageAccuracy !== null ? `${progressMetrics.averageAccuracy}%` : (isTamil ? "தரவு கிடைக்கவில்லை" : "Data unavailable")}
               </span>
             </div>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Cards Reviewed</span>
+              <span className="progress-mini-label">{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</span>
               <span className="progress-mini-value">
                 {progressMetrics.cardsReviewed.toLocaleString()}
               </span>
             </div>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Sessions Completed</span>
+              <span className="progress-mini-label">{isTamil ? "நிறைவு செய்யப்பட்ட அமர்வுகள்" : "Sessions Completed"}</span>
               <span className="progress-mini-value">
                 {progressMetrics.completedSessions.toLocaleString()}
               </span>
             </div>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Mastery Rate</span>
+              <span className="progress-mini-label">{isTamil ? "தேர்ச்சி விகிதம்" : "Mastery Rate"}</span>
               <span className="progress-mini-value">
-                {progressMetrics.masteryProgressionPct !== null ? `${progressMetrics.masteryProgressionPct}%` : (progressMetrics.masteredCardsCount > 0 ? `${progressMetrics.masteredCardsCount} cards` : "Data unavailable")}
+                {progressMetrics.masteryProgressionPct !== null ? `${progressMetrics.masteryProgressionPct}%` : (progressMetrics.masteredCardsCount > 0 ? `${progressMetrics.masteredCardsCount} ${isTamil ? "அட்டைகள்" : "cards"}` : (isTamil ? "தரவு கிடைக்கவில்லை" : "Data unavailable"))}
               </span>
             </div>
           </div>
@@ -1312,9 +1314,9 @@ export default function AdminAnalytics({
                     <line x1="6" y1="20" x2="6" y2="14" />
                   </svg>
                 </div>
-                <p className="analytics-empty-title">Historical progress data is not available.</p>
+                <p className="analytics-empty-title">{isTamil ? "வரலாற்று முன்னேற்றத் தரவு கிடைக்கவில்லை." : "Historical progress data is not available."}</p>
                 <p className="analytics-empty-desc">
-                  Aggregate learner metrics are displayed above from real session telemetry.
+                  {isTamil ? "உண்மையான அமர்வு அளவீடுகளிலிருந்து கற்பவர் தரவுகள் மேலே காட்டப்படுகின்றன." : "Aggregate learner metrics are displayed above from real session telemetry."}
                 </p>
               </div>
             )}
@@ -1329,9 +1331,9 @@ export default function AdminAnalytics({
                 }}
               >
                 <div><strong>{hoveredProgressPoint.label}</strong></div>
-                <div>Accuracy: {hoveredProgressPoint.accuracy !== null ? `${hoveredProgressPoint.accuracy}%` : "N/A"}</div>
-                <div>Cards: {hoveredProgressPoint.cards}</div>
-                <div>Sessions: {hoveredProgressPoint.sessions}</div>
+                <div>{isTamil ? "துல்லியம்:" : "Accuracy:"} {hoveredProgressPoint.accuracy !== null ? `${hoveredProgressPoint.accuracy}%` : "N/A"}</div>
+                <div>{isTamil ? "அட்டைகள்:" : "Cards:"} {hoveredProgressPoint.cards}</div>
+                <div>{isTamil ? "அமர்வுகள்:" : "Sessions:"} {hoveredProgressPoint.sessions}</div>
               </div>
             )}
           </div>
@@ -1346,9 +1348,9 @@ export default function AdminAnalytics({
                   <circle cx="12" cy="12" r="10" />
                   <path d="M12 2a10 10 0 0 1 10 10" />
                 </svg>
-                <span>Mastery Distribution</span>
+                <span>{isTamil ? "தேர்ச்சி பகிர்வு" : "Mastery Distribution"}</span>
               </h2>
-              <p className="panel-subtitle">SRS retention mastery progression</p>
+              <p className="panel-subtitle">{isTamil ? "SRS தக்கவைப்பு தேர்ச்சி முன்னேற்றம்" : "SRS retention mastery progression"}</p>
             </div>
             <span className="panel-badge-pill">SRS Retention</span>
           </div>
@@ -1415,7 +1417,7 @@ export default function AdminAnalytics({
                 </svg>
 
                 <div className="donut-center-content">
-                  <span className="donut-center-label">Total Cards</span>
+                  <span className="donut-center-label">{isTamil ? "மொத்த அட்டைகள்" : "Total Cards"}</span>
                   <span className="donut-center-val">{masteryData.total.toLocaleString()}</span>
                 </div>
               </div>
@@ -1425,7 +1427,7 @@ export default function AdminAnalytics({
                 <div className="mastery-legend-row">
                   <div className="mastery-legend-left">
                     <span className="mastery-color-indicator new" />
-                    <span className="mastery-legend-title">NEW</span>
+                    <span className="mastery-legend-title">{isTamil ? "புதியவை" : "NEW"}</span>
                   </div>
                   <div className="mastery-legend-right">
                     <span className="mastery-legend-count">{masteryData.newCards}</span>
@@ -1436,7 +1438,7 @@ export default function AdminAnalytics({
                 <div className="mastery-legend-row">
                   <div className="mastery-legend-left">
                     <span className="mastery-color-indicator learning" />
-                    <span className="mastery-legend-title">LEARNING</span>
+                    <span className="mastery-legend-title">{isTamil ? "கற்கிறது" : "LEARNING"}</span>
                   </div>
                   <div className="mastery-legend-right">
                     <span className="mastery-legend-count">{masteryData.learning}</span>
@@ -1447,7 +1449,7 @@ export default function AdminAnalytics({
                 <div className="mastery-legend-row">
                   <div className="mastery-legend-left">
                     <span className="mastery-color-indicator mastered" />
-                    <span className="mastery-legend-title">MASTERED</span>
+                    <span className="mastery-legend-title">{isTamil ? "தேர்ச்சி பெற்றது" : "MASTERED"}</span>
                   </div>
                   <div className="mastery-legend-right">
                     <span className="mastery-legend-count">{masteryData.mastered}</span>
@@ -1465,8 +1467,8 @@ export default function AdminAnalytics({
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
               </div>
-              <p className="analytics-empty-title">No mastery data available.</p>
-              <p className="analytics-empty-desc">Mastery distribution will populate as cards are reviewed.</p>
+              <p className="analytics-empty-title">{isTamil ? "தேர்ச்சித் தரவு எதுவும் கிடைக்கவில்லை." : "No mastery data available."}</p>
+              <p className="analytics-empty-desc">{isTamil ? "அட்டைகள் மதிப்பாய்வு செய்யப்படும்போது தேர்ச்சிப் பகிர்வு நிரப்பப்படும்." : "Mastery distribution will populate as cards are reviewed."}</p>
             </div>
           )}
         </div>
@@ -1486,9 +1488,11 @@ export default function AdminAnalytics({
                   <line x1="8" y1="21" x2="16" y2="21" />
                   <line x1="12" y1="17" x2="12" y2="21" />
                 </svg>
-                <span>Study Activity</span>
+                <span>{isTamil ? "படிப்பு செயல்பாடு" : "Study Activity"}</span>
               </h2>
-              <p className="panel-subtitle">Show how actively learners use LangLoop</p>
+              <p className="panel-subtitle">
+                {isTamil ? "கற்பவர்கள் லாங்லூப்பை எவ்வளவு சுறுசுறுப்பாகப் பயன்படுத்துகிறார்கள் என்பதைக் காட்டுகிறது" : "Show how actively learners use LangLoop"}
+              </p>
             </div>
             <span className="panel-badge-pill">StudySession</span>
           </div>
@@ -1496,19 +1500,19 @@ export default function AdminAnalytics({
           {/* Metric Tiles for Study Activity */}
           <div className="progress-metric-tiles-row" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Total Sessions</span>
+              <span className="progress-mini-label">{isTamil ? "மொத்த அமர்வுகள்" : "Total Sessions"}</span>
               <span className="progress-mini-value">{kpiData.studySessions}</span>
             </div>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Completed</span>
+              <span className="progress-mini-label">{isTamil ? "நிறைவு செய்யப்பட்டவை" : "Completed"}</span>
               <span className="progress-mini-value">{kpiData.studySessions}</span>
             </div>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Cards Reviewed</span>
+              <span className="progress-mini-label">{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</span>
               <span className="progress-mini-value">{kpiData.cardsReviewed}</span>
             </div>
             <div className="progress-mini-tile">
-              <span className="progress-mini-label">Session Accuracy</span>
+              <span className="progress-mini-label">{isTamil ? "அமர்வு துல்லியம்" : "Session Accuracy"}</span>
               <span className="progress-mini-value">
                 {progressMetrics.averageAccuracy !== null ? `${progressMetrics.averageAccuracy}%` : "N/A"}
               </span>
@@ -1566,8 +1570,8 @@ export default function AdminAnalytics({
                     <line x1="8" y1="2" x2="8" y2="6" />
                   </svg>
                 </div>
-                <p className="analytics-empty-title">No study activity recorded in this period.</p>
-                <p className="analytics-empty-desc">Sessions completed by learners will appear here.</p>
+                <p className="analytics-empty-title">{isTamil ? "இந்தக் காலத்தில் படிப்பு செயல்பாடு எதுவும் பதிவு செய்யப்படவில்லை." : "No study activity recorded in this period."}</p>
+                <p className="analytics-empty-desc">{isTamil ? "கற்பவர்கள் நிறைவு செய்யும் அமர்வுகள் இங்கே தோன்றும்." : "Sessions completed by learners will appear here."}</p>
               </div>
             )}
 
@@ -1580,8 +1584,8 @@ export default function AdminAnalytics({
                 }}
               >
                 <div><strong>{hoveredActivityBar.label}</strong></div>
-                <div>Sessions: {hoveredActivityBar.sessions}</div>
-                <div>Cards: {hoveredActivityBar.cards}</div>
+                <div>{isTamil ? "அமர்வுகள்:" : "Sessions:"} {hoveredActivityBar.sessions}</div>
+                <div>{isTamil ? "அட்டைகள்:" : "Cards:"} {hoveredActivityBar.cards}</div>
               </div>
             )}
           </div>
@@ -1596,9 +1600,9 @@ export default function AdminAnalytics({
                   <path d="M12 8v4l3 3" />
                   <circle cx="12" cy="12" r="9" />
                 </svg>
-                <span>Spaced Repetition Overview</span>
+                <span>{isTamil ? "இடைவெளி மறுபயிற்சி கண்ணோட்டம்" : "Spaced Repetition Overview"}</span>
               </h2>
-              <p className="panel-subtitle">Daily review queues and retention scheduling</p>
+              <p className="panel-subtitle">{isTamil ? "தினசரி மதிப்பாய்வு வரிசைகள் மற்றும் தக்கவைப்பு திட்டமிடல்" : "Daily review queues and retention scheduling"}</p>
             </div>
             <span className="panel-badge-pill">SRS Telemetry</span>
           </div>
@@ -1606,19 +1610,19 @@ export default function AdminAnalytics({
           {/* 4 SRS Metrics Grid */}
           <div className="srs-metrics-grid">
             <div className="srs-metric-tile">
-              <span className="srs-tile-label">Due Today</span>
+              <span className="srs-tile-label">{isTamil ? "இன்று செய்ய வேண்டியவை" : "Due Today"}</span>
               <span className="srs-tile-val">{srsOverview.dueToday}</span>
             </div>
             <div className="srs-metric-tile">
-              <span className="srs-tile-label">Reviewed Today</span>
+              <span className="srs-tile-label">{isTamil ? "இன்று மதிப்பாய்வு செய்தவை" : "Reviewed Today"}</span>
               <span className="srs-tile-val">{srsOverview.reviewedToday}</span>
             </div>
             <div className="srs-metric-tile">
-              <span className="srs-tile-label">Remaining</span>
+              <span className="srs-tile-label">{isTamil ? "மீதமுள்ளவை" : "Remaining"}</span>
               <span className="srs-tile-val">{srsOverview.remaining}</span>
             </div>
             <div className="srs-metric-tile">
-              <span className="srs-tile-label">Review Completion</span>
+              <span className="srs-tile-label">{isTamil ? "மறுபயிற்சி நிறைவு" : "Review Completion"}</span>
               <span className="srs-tile-val">{srsOverview.completionPct}%</span>
               <div className="srs-completion-bar">
                 <div
@@ -1631,8 +1635,8 @@ export default function AdminAnalytics({
 
           {/* Review Performance Section (Rule: Backend does not store Easy/Good/Hard/Again breakdown) */}
           <div className="review-perf-container">
-            <div className="review-perf-title">Review Performance (Easy / Good / Hard / Again)</div>
-            <p className="review-perf-message">Review performance data is not available yet.</p>
+            <div className="review-perf-title">{isTamil ? "மதிப்பாய்வு செயல்பாடு (எளிது / நன்று / கடினம் / மீண்டும்)" : "Review Performance (Easy / Good / Hard / Again)"}</div>
+            <p className="review-perf-message">{isTamil ? "மதிப்பாய்வு செயல்பாடு தரவு இன்னும் கிடைக்கவில்லை." : "Review performance data is not available yet."}</p>
           </div>
         </div>
       </div>
