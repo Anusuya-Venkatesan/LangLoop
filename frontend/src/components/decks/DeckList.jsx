@@ -174,6 +174,27 @@ function DeckList() {
     }
   }, [reduxDecks]);
 
+  const handleStudyNow = (deck) => {
+    const deckId = deck?.id ?? deck?.deckId;
+
+    if (!deckId) {
+      setError("This deck cannot be opened because it has no valid deck ID.");
+      return;
+    }
+
+    try {
+      dispatch(setSelectedDeck(deck));
+    } catch (e) {}
+
+    localStorage.setItem("selectedDeckId", String(deckId));
+
+    try {
+      localStorage.setItem("selectedDeck", JSON.stringify(deck));
+    } catch (e) {}
+
+    navigate(`/study/${deckId}`);
+  };
+
   const handleDelete = async (deckId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this deck?"
@@ -486,6 +507,20 @@ function DeckList() {
                       </svg>
                       {cardCount} {t.decksCardCount ? t.decksCardCount(cardCount) : "Cards"}
                     </span>
+
+                    {isLearner && (
+                      <button
+                        type="button"
+                        className="deck-premium-action-btn deck-continue-action-btn"
+                        onClick={() => handleStudyNow(deck)}
+                        aria-label={`Study ${deck.title || "this deck"}`}
+                      >
+                        <span>
+                          {t.decksStudyNow || "Study Now"}
+                        </span>
+                        <span className="deck-btn-arrow" aria-hidden="true">→</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Linguist / Admin subtle actions */}
