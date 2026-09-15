@@ -208,49 +208,16 @@ export default function Sidebar({
   const formattedUsername = rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
   const avatarLetter = formattedUsername.charAt(0).toUpperCase();
 
+  // UI Localization
+  const { t, isTamil } = useLanguage();
+
   // Role display label
   const roleDisplayLabel =
     normalizedRole === "ADMIN"
-      ? "ADMIN"
+      ? (isTamil ? "நிர்வாகி" : "ADMIN")
       : normalizedRole === "LINGUIST"
-      ? "LINGUIST"
-      : "LEARNER";
-
-  // Theme Management
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem("langloop_theme") || "dark";
-  });
-
-  const handleToggleTheme = () => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    localStorage.setItem("langloop_theme", nextTheme);
-    document.documentElement.setAttribute("data-theme", nextTheme);
-  };
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
-
-  // Logout Handler
-  const handleLogout = () => {
-    if (onCloseMobile) onCloseMobile();
-    localStorage.removeItem("token");
-    localStorage.removeItem("langloop_token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-    localStorage.removeItem("langloop_role");
-
-    try {
-      dispatch({ type: "auth/logout" });
-    } catch (e) {}
-
-    navigate("/login");
-  };
-
-  // UI Localization
-  const { t } = useLanguage();
+      ? (isTamil ? "மொழி ஆசிரியர்" : "LINGUIST")
+      : (isTamil ? "கற்பவர்" : "LEARNER");
 
   // Nav Items based on role (dynamically localized)
   const navItems = useMemo(() => {
@@ -259,19 +226,34 @@ export default function Sidebar({
     return baseItems.map((item) => {
       let label = item.label;
       let badge = item.badge;
-      if (item.id === "dashboard") label = t.navDashboard || item.label;
-      if (item.id === "decks") label = t.navDecks || item.label;
+      if (item.id === "dashboard") label = t.navDashboard || (isTamil ? "டேஷ்போர்டு" : item.label);
+      if (item.id === "decks") label = t.navDecks || (isTamil ? "எனது தொகுப்புகள்" : item.label);
       if (item.id === "study") {
-        label = t.navStudy || item.label;
-        badge = t.navStudyActive || item.badge;
+        label = t.navStudy || (isTamil ? "படிப்பு" : item.label);
+        badge = t.navStudyActive || (isTamil ? "செயலில்" : item.badge);
       }
-      if (item.id === "progress") label = t.navProgress || item.label;
-      if (item.id === "analytics") label = t.navAnalytics || item.label;
-      if (item.id === "languages") label = t.navLanguages || item.label;
-      if (item.id === "settings" || item.id === "profile_settings") label = t.navSettings || item.label;
+      if (item.id === "progress") label = t.navProgress || (isTamil ? "முன்னேற்றம்" : item.label);
+      if (item.id === "analytics") {
+        label = normalizedRole === "LINGUIST"
+          ? (t.learnerEngagement || (isTamil ? "கற்றவர் பகுப்பாய்வு" : item.label))
+          : (t.navAnalytics || (isTamil ? "பகுப்பாய்வு" : item.label));
+      }
+      if (item.id === "languages") {
+        label = normalizedRole === "LINGUIST"
+          ? (t.myLanguages || (isTamil ? "எனது மொழிகள்" : item.label))
+          : (t.navLanguages || (isTamil ? "மொழிகள்" : item.label));
+      }
+      if (item.id === "settings" || item.id === "profile_settings") {
+        label = t.navSettings || (isTamil ? "அமைப்புகள்" : item.label);
+      }
+      if (item.id === "users") label = t.navUserManagement || (isTamil ? "பயனர் மேலாண்மை" : item.label);
+      if (item.id === "linguists") label = t.navLinguists || (isTamil ? "மொழி ஆசிரியர்கள்" : item.label);
+      if (item.id === "reports") label = t.navReports || (isTamil ? "அறிக்கைகள்" : item.label);
+      if (item.id === "flashcards") label = t.navFlashcards || (isTamil ? "ஃப்ளாஷ்கார்டுகள்" : item.label);
+      if (item.id === "library") label = t.navContentLibrary || (isTamil ? "உள்ளடக்க நூலகம்" : item.label);
       return { ...item, label, badge };
     });
-  }, [normalizedRole, t]);
+  }, [normalizedRole, t, isTamil]);
 
   // Active status check
   const checkIsActive = (item) => {
