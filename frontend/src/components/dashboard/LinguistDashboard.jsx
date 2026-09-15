@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import api from "../../services/api";
 import StatCards from "./StatCards";
 import Sidebar from "../layout/Sidebar";
+import UiLanguageSelector from "../layout/UiLanguageSelector";
 
 export default function LinguistDashboard() {
   const navigate = useNavigate();

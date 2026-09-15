@@ -12,6 +12,7 @@ import AdminAnalytics from "../admin/AdminAnalytics";
 import AdminReports from "../admin/AdminReports";
 import sunsetBg from "../../assets/images/sunset_study_bg.jpg";
 import mountainLakeBg from "../../assets/images/mountain_lake_study.jpg";
+import UiLanguageSelector from "../layout/UiLanguageSelector";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({ initialNav = null }) {
@@ -771,6 +772,8 @@ export default function AdminDashboard({ initialNav = null }) {
 
           {/* Header Right Actions */}
           <div className="admin-top-right-group">
+            <UiLanguageSelector />
+
             {/* Notification Bell */}
             <div style={{ position: "relative" }}>
               <button

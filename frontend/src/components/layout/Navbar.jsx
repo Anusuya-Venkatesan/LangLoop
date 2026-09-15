@@ -52,12 +52,6 @@ function Navbar() {
       if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
-      if (langMenuRef.current && !langMenuRef.current.contains(event.target)) {
-        setLangDropdownOpen(false);
-      }
-      if (authLangMenuRef.current && !authLangMenuRef.current.contains(event.target)) {
-        setAuthLangDropdownOpen(false);
-      }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -71,8 +65,6 @@ function Navbar() {
 
   useEffect(() => {
     setDropdownOpen(false);
-    setLangDropdownOpen(false);
-    setAuthLangDropdownOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
