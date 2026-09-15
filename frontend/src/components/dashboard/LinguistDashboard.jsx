@@ -5,11 +5,15 @@ import api from "../../services/api";
 import StatCards from "./StatCards";
 import Sidebar from "../layout/Sidebar";
 import UiLanguageSelector from "../layout/UiLanguageSelector";
+import { useLanguage } from "../../utils/translations";
 
 export default function LinguistDashboard() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const reduxUser = useSelector((state) => state.auth?.user);
+
+  // Localization hook
+  const { t, isTamil } = useLanguage();
 
   // Retrieve user data dynamically - NEVER hardcoded
   let storedUser = null;
