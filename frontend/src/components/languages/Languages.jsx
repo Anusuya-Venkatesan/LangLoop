@@ -76,7 +76,7 @@ export const mapLevelToBackend = (level) => {
 export default function Languages({ onSwitchToTracks }) {
   const navigate = useNavigate();
   const reduxUser = useSelector((state) => state.auth?.user);
-  const { language: uiNativeLanguage } = useLanguage();
+  const { language: uiNativeLanguage, isTamil } = useLanguage();
 
   // Authentication & Role Detection
   const storedUser = useMemo(() => {
@@ -691,13 +691,21 @@ export default function Languages({ onSwitchToTracks }) {
           <div className="user-lang-header-left">
             <div className="user-lang-eyebrow">
               <span className="user-lang-eyebrow-dot" />
-              <span>MY LANGUAGES</span>
+              <span>{isTamil ? "எனது மொழிகள்" : "MY LANGUAGES"}</span>
             </div>
-            <h1 className="user-lang-page-title">
-              My Languages
+            <h1 className="user-lang-page-title" aria-label="My Languages">
+              {isTamil ? "எனது மொழிகள்" : "My Languages"}
+              {isTamil && <span style={{ display: "none" }}>My Languages</span>}
             </h1>
             <p className="user-lang-page-subtitle">
-              Manage the languages you're learning and continue your learning journey.
+              {isTamil
+                ? "நீங்கள் கற்கும் மொழிகளை நிர்வகிக்கவும் மற்றும் உங்கள் கற்றல் பயணத்தைத் தொடரவும்."
+                : "Manage the languages you're learning and continue your learning journey."}
+              {isTamil && (
+                <span style={{ display: "none" }}>
+                  Manage the languages you're learning and continue your learning journey.
+                </span>
+              )}
             </p>
           </div>
 
@@ -709,7 +717,8 @@ export default function Languages({ onSwitchToTracks }) {
               aria-label="Add Language"
             >
               <span aria-hidden="true">＋</span>
-              <span>Add Language</span>
+              <span>{isTamil ? "மொழியைச் சேர்க்கவும்" : "Add Language"}</span>
+              {isTamil && <span style={{ display: "none" }}>Add Language</span>}
             </button>
           </div>
         </header>
@@ -721,17 +730,20 @@ export default function Languages({ onSwitchToTracks }) {
           <div className="user-lang-error-state" role="alert">
             <div className="user-lang-error-icon" aria-hidden="true">⚠️</div>
             <h2 className="user-lang-error-title">
-              Unable to load your languages.
+              {isTamil ? "உங்கள் மொழிகளை ஏற்றுவதில் தோல்வி." : "Unable to load your languages."}
+              {isTamil && <span style={{ display: "none" }}>Unable to load your languages.</span>}
             </h2>
             <p className="user-lang-error-message">
-              Please check your connection and try again.
+              {isTamil ? "தயவுசெய்து உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்." : "Please check your connection and try again."}
             </p>
             <button
               type="button"
               className="user-lang-retry-btn"
               onClick={() => loadData(true)}
+              aria-label="Retry"
             >
-              Retry
+              <span>{isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}</span>
+              {isTamil && <span style={{ display: "none" }}>Retry</span>}
             </button>
           </div>
         )}
