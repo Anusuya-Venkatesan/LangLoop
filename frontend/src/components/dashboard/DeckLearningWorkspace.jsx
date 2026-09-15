@@ -724,9 +724,11 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
         <main className="workspace-stage-card" aria-label="Practice Question Card">
           <div>
             <div className="stage-progress-header">
-              <span className="stage-mode-title">PRACTICE • MULTIPLE CHOICE</span>
+              <span className="stage-mode-title">{isTamil ? "பயிற்சி • பலவுள் தெரிவு" : "PRACTICE • MULTIPLE CHOICE"}</span>
               <span className="stage-counter-pill">
-                Question {practiceIndex + 1} of {practiceQuestions.length}
+                {isTamil
+                  ? `கேள்வி ${practiceIndex + 1} / ${practiceQuestions.length}`
+                  : `Question ${practiceIndex + 1} of ${practiceQuestions.length}`}
               </span>
             </div>
 
@@ -747,7 +749,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
             <div className="practice-stage-content">
               <div className="practice-question-card">
-                <div className="practice-prompt-label">WHAT DOES THIS WORD MEAN?</div>
+                <div className="practice-prompt-label">{isTamil ? "இந்தச் சொல்லின் பொருள் என்ன?" : "WHAT DOES THIS WORD MEAN?"}</div>
                 <h2 className="practice-target-word">{currentPracticeQ.word}</h2>
 
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", marginTop: "6px" }}>
@@ -755,11 +757,11 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                     type="button"
                     className={`learn-audio-btn ${isSpeaking && speakingText === currentPracticeQ.word ? "speaking" : ""}`}
                     onClick={() => handleSpeak(currentPracticeQ.word)}
-                    title={isSpeaking && speakingText === currentPracticeQ.word ? "Stop" : "Listen"}
-                    aria-label={isSpeaking && speakingText === currentPracticeQ.word ? "Stop pronunciation" : "Listen to word"}
+                    title={isSpeaking && speakingText === currentPracticeQ.word ? (isTamil ? "நிறுத்து" : "Stop") : (isTamil ? "கேட்க" : "Listen")}
+                    aria-label={isSpeaking && speakingText === currentPracticeQ.word ? (isTamil ? "நிறுத்து" : "Stop pronunciation") : (isTamil ? "சொல்லைக் கேட்க" : "Listen to word")}
                   >
                     <span aria-hidden="true">{isSpeaking && speakingText === currentPracticeQ.word ? "⏹" : "🔊"}</span>
-                    <span>{isSpeaking && speakingText === currentPracticeQ.word ? "Playing..." : "Listen"}</span>
+                    <span>{isSpeaking && speakingText === currentPracticeQ.word ? (isTamil ? "ஒலிக்கிறது..." : "Playing...") : (isTamil ? "கேட்க" : "Listen")}</span>
                   </button>
 
                   {voiceError && (
@@ -771,7 +773,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 </div>
 
                 <p className="practice-sub-hint" style={{ marginTop: "12px" }}>
-                  Select the correct Tamil meaning below:
+                  {isTamil ? "சரியான தமிழ்ப் பொருளைத் தேர்ந்தெடுக்கவும்:" : "Select the correct meaning below:"}
                 </p>
               </div>
 
@@ -817,10 +819,10 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 >
                   <div>
                     {practiceSelectedOption === currentPracticeQ.correctAnswer ? (
-                      <span>✓ Correct! "{currentPracticeQ.word}" means "{currentPracticeQ.correctAnswer}"</span>
+                      <span>✓ {isTamil ? `சரி! "${currentPracticeQ.word}" என்பது "${currentPracticeQ.correctAnswer}" என்பதைக் குறிக்கும்` : `Correct! "${currentPracticeQ.word}" means "${currentPracticeQ.correctAnswer}"`}</span>
                     ) : (
                       <span>
-                        ✗ Incorrect. "{currentPracticeQ.word}" means "{currentPracticeQ.correctAnswer}"
+                        ✗ {isTamil ? `தவறு. "${currentPracticeQ.word}" என்பது "${currentPracticeQ.correctAnswer}" என்பதைக் குறிக்கும்` : `Incorrect. "${currentPracticeQ.word}" means "${currentPracticeQ.correctAnswer}"`}
                       </span>
                     )}
                   </div>
@@ -831,8 +833,8 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
 
           <div className="workspace-stage-actions">
             <div style={{ fontSize: "13px", color: "rgba(255, 255, 255, 0.6)" }}>
-              Score: <strong style={{ color: "#10B981" }}>{practiceScore.correct}</strong> Correct •{" "}
-              <strong style={{ color: "#EF4444" }}>{practiceScore.incorrect}</strong> Incorrect
+              {isTamil ? "மதிப்பெண்:" : "Score:"} <strong style={{ color: "#10B981" }}>{practiceScore.correct}</strong> {isTamil ? "சரி" : "Correct"} •{" "}
+              <strong style={{ color: "#EF4444" }}>{practiceScore.incorrect}</strong> {isTamil ? "தவறு" : "Incorrect"}
             </div>
 
             {practiceSubmitted ? (
@@ -843,8 +845,8 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               >
                 <span>
                   {practiceIndex + 1 < practiceQuestions.length
-                    ? "Next Question"
-                    : "Proceed to Final Quiz"}
+                    ? (isTamil ? "அடுத்த கேள்வி" : "Next Question")
+                    : (isTamil ? "இறுதி வினாடிவினாவுக்குச் செல்லவும்" : "Proceed to Final Quiz")}
                 </span>
                 <span>→</span>
               </button>
@@ -854,7 +856,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 className="workspace-btn-secondary"
                 disabled
               >
-                Choose an option
+                {isTamil ? "ஒரு விருப்பத்தைத் தேர்ந்தெடுக்கவும்" : "Choose an option"}
               </button>
             )}
           </div>
@@ -868,9 +870,11 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
         <main className="workspace-stage-card" aria-label="Final Quiz Test Card">
           <div>
             <div className="stage-progress-header">
-              <span className="stage-mode-title">FINAL QUIZ • TEST MODE</span>
+              <span className="stage-mode-title">{isTamil ? "இறுதி வினாடிவினா • தேர்வு முறை" : "FINAL QUIZ • TEST MODE"}</span>
               <span className="stage-counter-pill">
-                Question {testIndex + 1} of {testQuestions.length}
+                {isTamil
+                  ? `கேள்வி ${testIndex + 1} / ${testQuestions.length}`
+                  : `Question ${testIndex + 1} of ${testQuestions.length}`}
               </span>
             </div>
 
@@ -892,10 +896,12 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
             <div className="practice-stage-content">
               <div className="practice-question-card">
                 <div className="practice-prompt-label">
-                  QUESTION {testIndex + 1} OF {testQuestions.length}
+                  {isTamil
+                    ? `கேள்வி ${testIndex + 1} / ${testQuestions.length}`
+                    : `QUESTION ${testIndex + 1} OF ${testQuestions.length}`}
                 </div>
                 <h2 className="practice-target-word">
-                  What does "{currentTestQ.word}" mean?
+                  {isTamil ? `"${currentTestQ.word}" என்பதன் பொருள் என்ன?` : `What does "${currentTestQ.word}" mean?`}
                 </h2>
 
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", marginTop: "6px" }}>
@@ -903,11 +909,11 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                     type="button"
                     className={`learn-audio-btn ${isSpeaking && speakingText === currentTestQ.word ? "speaking" : ""}`}
                     onClick={() => handleSpeak(currentTestQ.word)}
-                    title={isSpeaking && speakingText === currentTestQ.word ? "Stop" : "Listen"}
-                    aria-label={isSpeaking && speakingText === currentTestQ.word ? "Stop pronunciation" : "Listen to question word"}
+                    title={isSpeaking && speakingText === currentTestQ.word ? (isTamil ? "நிறுத்து" : "Stop") : (isTamil ? "கேட்க" : "Listen")}
+                    aria-label={isSpeaking && speakingText === currentTestQ.word ? (isTamil ? "நிறுத்து" : "Stop pronunciation") : (isTamil ? "கேள்விச் சொல்லைக் கேட்க" : "Listen to question word")}
                   >
                     <span aria-hidden="true">{isSpeaking && speakingText === currentTestQ.word ? "⏹" : "🔊"}</span>
-                    <span>{isSpeaking && speakingText === currentTestQ.word ? "Playing..." : "Listen"}</span>
+                    <span>{isSpeaking && speakingText === currentTestQ.word ? (isTamil ? "ஒலிக்கிறது..." : "Playing...") : (isTamil ? "கேட்க" : "Listen")}</span>
                   </button>
 
                   {voiceError && (
@@ -962,10 +968,10 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 >
                   <div>
                     {testSelectedOption === currentTestQ.correctAnswer ? (
-                      <span>✓ Correct! "{currentTestQ.word}" means "{currentTestQ.correctAnswer}"</span>
+                      <span>✓ {isTamil ? `சரி! "${currentTestQ.word}" என்பது "${currentTestQ.correctAnswer}"` : `Correct! "${currentTestQ.word}" means "${currentTestQ.correctAnswer}"`}</span>
                     ) : (
                       <span>
-                        ✗ Incorrect. Correct answer: "{currentTestQ.correctAnswer}"
+                        ✗ {isTamil ? `தவறு. சரியான பதில்: "${currentTestQ.correctAnswer}"` : `Incorrect. Correct answer: "${currentTestQ.correctAnswer}"`}
                       </span>
                     )}
                   </div>
@@ -977,8 +983,8 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
           <div className="workspace-stage-actions">
             <span style={{ fontSize: "13px", color: "rgba(255, 255, 255, 0.55)" }}>
               {testSubmitted
-                ? "Answer saved. Move to the next question."
-                : "Select an option and click Submit Answer."}
+                ? (isTamil ? "பதில் சேமிக்கப்பட்டது. அடுத்த கேள்விக்குச் செல்லவும்." : "Answer saved. Move to the next question.")
+                : (isTamil ? "ஒரு விருப்பத்தைத் தேர்ந்தெடுத்து விடையைச் சமர்ப்பிக்கவும்." : "Select an option and click Submit Answer.")}
             </span>
 
             {!testSubmitted ? (
@@ -988,7 +994,7 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
                 disabled={!testSelectedOption}
                 onClick={handleSubmitTestAnswer}
               >
-                <span>Submit Answer</span>
+                <span>{isTamil ? "விடையைச் சமர்ப்பிக்கவும்" : "Submit Answer"}</span>
               </button>
             ) : (
               <button
@@ -999,10 +1005,10 @@ function DeckLearningWorkspace({ deck, user, isTamil, onBack }) {
               >
                 <span>
                   {sessionSaving
-                    ? "Saving Result..."
+                    ? (isTamil ? "சேமிக்கிறது..." : "Saving Result...")
                     : testIndex + 1 < testQuestions.length
-                    ? "Next Question →"
-                    : "View Results →"}
+                    ? (isTamil ? "அடுத்த கேள்வி →" : "Next Question →")
+                    : (isTamil ? "முடிவுகளைக் காண்க →" : "View Results →")}
                 </span>
               </button>
             )}
