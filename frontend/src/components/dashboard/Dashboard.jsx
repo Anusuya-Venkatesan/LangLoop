@@ -698,9 +698,9 @@ function LearnerDashboard() {
               <span className="stat-trend-pill trend-positive">↑ 12%</span>
             </div>
             <div className="stat-card-details">
-              <span className="stat-card-label">{t.dashCardsStudied || "Cards Studied"}</span>
+              <span className="stat-card-label">{isTamil ? "படித்த அட்டைகள்" : (t.dashCardsStudied || "Cards Studied")}</span>
               <strong className="stat-card-number">{animatedStats.cardsStudied || stats.cardsStudied || 250}</strong>
-              <p className="stat-card-subtext">Keep the momentum!</p>
+              <p className="stat-card-subtext">{isTamil ? "வேகத்தைத் தொடருங்கள்!" : "Keep the momentum!"}</p>
             </div>
             {/* Mini Sparkline SVG */}
             <svg className="stat-mini-sparkline" viewBox="0 0 100 24" fill="none">
@@ -720,9 +720,9 @@ function LearnerDashboard() {
               <span className="stat-trend-pill trend-positive">↑ 6%</span>
             </div>
             <div className="stat-card-details">
-              <span className="stat-card-label">{t.dashAccuracy || "Accuracy"}</span>
+              <span className="stat-card-label">{isTamil ? "துல்லியம்" : (t.dashAccuracy || "Accuracy")}</span>
               <strong className="stat-card-number">{animatedStats.accuracyRate || stats.accuracyRate || 84}%</strong>
-              <p className="stat-card-subtext">You're improving!</p>
+              <p className="stat-card-subtext">{isTamil ? "முன்னேற்றம் தெரிகிறது!" : "You're improving!"}</p>
             </div>
             {/* Mini Sparkline SVG */}
             <svg className="stat-mini-sparkline" viewBox="0 0 100 24" fill="none">
@@ -741,9 +741,9 @@ function LearnerDashboard() {
               <span className="stat-trend-pill trend-positive">↑ 18%</span>
             </div>
             <div className="stat-card-details">
-              <span className="stat-card-label">{t.dashMasteredCards || "Mastered"}</span>
+              <span className="stat-card-label">{isTamil ? "தேர்ச்சி பெற்றவை" : (t.dashMasteredCards || "Mastered")}</span>
               <strong className="stat-card-number">{animatedStats.masteredCards || stats.masteredCards || 120}</strong>
-              <p className="stat-card-subtext">Great progress!</p>
+              <p className="stat-card-subtext">{isTamil ? "சிறந்த முன்னேற்றம்!" : "Great progress!"}</p>
             </div>
             {/* Mini Sparkline SVG */}
             <svg className="stat-mini-sparkline" viewBox="0 0 100 24" fill="none">
@@ -763,9 +763,9 @@ function LearnerDashboard() {
               <span className="stat-trend-pill trend-cyan">↑ 5%</span>
             </div>
             <div className="stat-card-details">
-              <span className="stat-card-label">{t.dashDueCount || "Due Today"}</span>
+              <span className="stat-card-label">{isTamil ? "இன்று செய்ய வேண்டியவை" : (t.dashDueCount || "Due Today")}</span>
               <strong className="stat-card-number">{animatedStats.dueCount || stats.dueCount || 18}</strong>
-              <p className="stat-card-subtext">Time to review!</p>
+              <p className="stat-card-subtext">{isTamil ? "மதிப்பாய்வு செய்ய நேரம் வந்துவிட்டது!" : "Time to review!"}</p>
             </div>
             {/* Mini Sparkline SVG */}
             <svg className="stat-mini-sparkline" viewBox="0 0 100 24" fill="none">
@@ -783,19 +783,23 @@ function LearnerDashboard() {
             <div className="review-inner-content">
               <div className="review-badge-tag">
                 <span className="review-bolt-icon">⚡</span>
-                <span className="review-tag-text">SPACED REPETITION</span>
+                <span className="review-tag-text">{isTamil ? "இடைவெளி மறுபயிற்சி" : "SPACED REPETITION"}</span>
               </div>
 
-              <h2 className="panel-title">Today's Review</h2>
+              <h2 className="panel-title">{isTamil ? "இன்றைய மறுபயிற்சி" : "Today's Review"}</h2>
 
               <div className="review-due-highlight">
                 <span className="due-number-badge">
-                  {stats.dueCount > 0 ? `${stats.dueCount} cards due` : "18 cards due"}
+                  {stats.dueCount > 0
+                    ? `${stats.dueCount} ${isTamil ? "அட்டைகள் உள்ளன" : "cards due"}`
+                    : (isTamil ? "18 அட்டைகள் உள்ளன" : "18 cards due")}
                 </span>
               </div>
 
               <p className="panel-description">
-                Keep your knowledge fresh with a quick spaced-repetition session.
+                {isTamil
+                  ? "விரைவான இடைவெளி மறுபயிற்சி மூலம் அறிவை புத்துணர்ச்சியுடன் வைத்திருங்கள்."
+                  : "Keep your knowledge fresh with a quick spaced-repetition session."}
               </p>
 
               <button
@@ -803,7 +807,7 @@ function LearnerDashboard() {
                 className="cinematic-btn-primary review-action-btn"
                 onClick={handleStartSession}
               >
-                <span>Start Review</span>
+                <span>{isTamil ? "மறுபயிற்சியைத் தொடங்கவும்" : "Start Review"}</span>
                 <span className="btn-arrow-icon">→</span>
               </button>
             </div>
@@ -853,8 +857,8 @@ function LearnerDashboard() {
           <div className="glass-panel learning-progress-glass-card" id="analytics-section">
             <div className="glass-panel-header">
               <div>
-                <h2 className="panel-title">Learning Progress</h2>
-                <p className="panel-subtitle">Cards Practiced • Your recent learning activity</p>
+                <h2 className="panel-title">{isTamil ? "கற்றல் முன்னேற்றம்" : "Learning Progress"}</h2>
+                <p className="panel-subtitle">{isTamil ? "பயிற்சி செய்த அட்டைகள் • உங்களின் சமீபத்திய கற்றல் செயல்பாடு" : "Cards Practiced • Your recent learning activity"}</p>
               </div>
 
               <div className="chart-timeframe-dropdown">
@@ -864,16 +868,16 @@ function LearnerDashboard() {
                   onChange={(e) => setTimeframe(e.target.value)}
                   aria-label="Select timeframe"
                 >
-                  <option value="7d">Last 7 days</option>
-                  <option value="14d">Last 14 days</option>
-                  <option value="30d">Last 30 days</option>
+                  <option value="7d">{isTamil ? "கடந்த 7 நாட்கள்" : "Last 7 days"}</option>
+                  <option value="14d">{isTamil ? "கடந்த 14 நாட்கள்" : "Last 14 days"}</option>
+                  <option value="30d">{isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}</option>
                 </select>
               </div>
             </div>
 
             <div className="cinematic-bar-chart">
               <div className="bar-chart-y-axis">
-                <span className="y-axis-title">Cards</span>
+                <span className="y-axis-title">{isTamil ? "அட்டைகள்" : "Cards"}</span>
                 <span>{chartData.yTicks[0]}</span>
                 <span>{chartData.yTicks[1]}</span>
                 <span>{chartData.yTicks[2]}</span>
@@ -912,9 +916,9 @@ function LearnerDashboard() {
         <section className="glass-panel my-decks-glass-panel" id="my-decks-section">
           <div className="glass-panel-header my-decks-header-top">
             <div>
-              <h2 className="panel-title my-decks-title">{t.decksTitle || "My Decks"}</h2>
+              <h2 className="panel-title my-decks-title">{isTamil ? "எனது தொகுப்புகள்" : (t.decksTitle || "My Decks")}</h2>
               <p className="panel-subtitle my-decks-subtitle">
-                {t.decksSubtitle || "Continue your language learning journey and improve your skills every day."}
+                {isTamil ? "உங்கள் மொழிக் கற்றல் பயணத்தைத் தொடருங்கள் மற்றும் ஒவ்வொரு நாளும் உங்கள் திறன்களை மேம்படுத்துங்கள்." : (t.decksSubtitle || "Continue your language learning journey and improve your skills every day.")}
               </p>
               <div className="my-decks-accent-bar" />
             </div>
@@ -924,7 +928,7 @@ function LearnerDashboard() {
               className="view-all-decks-link"
               onClick={handleViewDecks}
             >
-              {t.dashViewAllDecks || "View All →"}
+              {isTamil ? "அனைத்தையும் காண்க →" : (t.dashViewAllDecks || "View All →")}
             </button>
           </div>
 
@@ -936,7 +940,7 @@ function LearnerDashboard() {
                 className={`my-decks-filter-btn ${deckFilterLang === "ALL" ? "active" : ""}`}
                 onClick={() => setDeckFilterLang("ALL")}
               >
-                All Languages ({recentDecks.length})
+                {isTamil ? "அனைத்து மொழிகளும்" : "All Languages"} ({recentDecks.length})
               </button>
               {enrolledLanguages.map((lang, idx) => {
                 const lName = lang.languageName || lang.name || lang;
@@ -980,14 +984,14 @@ function LearnerDashboard() {
           ) : decksError && recentDecks.length === 0 ? (
             <div className="dark-decks-error-card">
               <div className="error-icon-box" aria-hidden="true">⚠️</div>
-              <h3 className="error-card-title">{t.decksErrorTitle || "Unable to load your decks"}</h3>
+              <h3 className="error-card-title">{isTamil ? "உங்கள் தொகுப்புகளை ஏற்ற முடியவில்லை" : (t.decksErrorTitle || "Unable to load your decks")}</h3>
               <p className="error-card-message">{decksError}</p>
               <button
                 type="button"
                 className="dark-retry-btn"
                 onClick={loadDashboardData}
               >
-                {t.decksRetry || "Retry"}
+                {isTamil ? "மீண்டும் முயற்சி செய்" : (t.decksRetry || "Retry")}
               </button>
             </div>
           ) : recentDecks.length === 0 ? (
@@ -999,10 +1003,10 @@ function LearnerDashboard() {
                 </svg>
               </div>
               <h3 className="empty-state-title">
-                {t.decksEmptyLead || "No decks available yet"}
+                {isTamil ? "இன்னும் தொகுப்புகள் கிடைக்கவில்லை" : (t.decksEmptyLead || "No decks available yet")}
               </h3>
               <p className="empty-state-text">
-                {t.decksEmptyDesc || "Your learning decks will appear here when they are available."}
+                {isTamil ? "கிடைக்கும்போது உங்கள் கற்றல் தொகுப்புகள் இங்கே தோன்றும்." : (t.decksEmptyDesc || "Your learning decks will appear here when they are available.")}
               </p>
             </div>
           ) : displayedRecentDecks.length === 0 ? (
@@ -1014,10 +1018,10 @@ function LearnerDashboard() {
                 </svg>
               </div>
               <h3 className="empty-state-title">
-                No decks found for {deckFilterLang}
+                {isTamil ? `${deckFilterLang} - க்கான தொகுப்புகள் எதுவும் கிடைக்கவில்லை` : `No decks found for ${deckFilterLang}`}
               </h3>
               <p className="empty-state-text">
-                Try switching to another language or view all decks.
+                {isTamil ? "வேறு மொழிக்கு மாறவும் அல்லது அனைத்து தொகுப்புகளையும் காண்க." : "Try switching to another language or view all decks."}
               </p>
             </div>
           ) : (
@@ -1048,7 +1052,7 @@ function LearnerDashboard() {
                         </svg>
                       </div>
                       <span className="deck-public-pill">
-                        {deck.isPublic !== false ? (t.decksPublicBadge || "Public") : (t.decksPrivateBadge || "Private")}
+                        {deck.isPublic !== false ? (isTamil ? "பொது" : (t.decksPublicBadge || "Public")) : (isTamil ? "தனிப்பட்ட" : (t.decksPrivateBadge || "Private"))}
                       </span>
                     </div>
 
@@ -1070,7 +1074,7 @@ function LearnerDashboard() {
                     {deckStats.hasProgress && deckStats.progressPct > 0 ? (
                       <div className="deck-premium-progress-block">
                         <div className="deck-progress-header-row">
-                          <span className="deck-progress-label-text">{t.progressTitle || "Progress"}</span>
+                          <span className="deck-progress-label-text">{isTamil ? "முன்னேற்றம்" : (t.progressTitle || "Progress")}</span>
                           <span className="deck-progress-pct-text">{deckStats.progressPct}%</span>
                         </div>
                         <div className="deck-premium-progress-track">
@@ -1090,7 +1094,7 @@ function LearnerDashboard() {
                           <line x1="3" y1="9" x2="21" y2="9" />
                           <line x1="9" y1="21" x2="9" y2="9" />
                         </svg>
-                        {deckStats.totalCards} {t.decksCardCount ? t.decksCardCount(deckStats.totalCards) : "Cards"}
+                        {deckStats.totalCards} {isTamil ? "அட்டைகள்" : (t.decksCardCount ? t.decksCardCount(deckStats.totalCards) : "Cards")}
                       </span>
 
                       <button
@@ -1102,7 +1106,7 @@ function LearnerDashboard() {
                         <span>
                           {deckStats.hasProgress && deckStats.progressPct >= 100
                             ? (isTamil ? "மீண்டும் படிக்கவும்" : "Review Again")
-                            : (t.dashStartLearning || "Continue Learning")}
+                            : (isTamil ? "கற்றலைத் தொடரவும்" : (t.dashStartLearning || "Continue Learning"))}
                         </span>
                         <span className="deck-btn-arrow" aria-hidden="true">→</span>
                       </button>
