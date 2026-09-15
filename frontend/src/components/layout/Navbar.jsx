@@ -9,14 +9,7 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
-  const {
-    languageCode,
-    nativeName,
-    setUiLanguage,
-    supportedLanguages,
-    learningLanguage,
-    t,
-  } = useLanguage();
+  const { learningLanguage, t } = useLanguage();
 
   const reduxUser = useSelector((state) => state.auth?.user);
 
@@ -35,13 +28,9 @@ function Navbar() {
     localStorage.getItem("langloop_token");
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [authLangDropdownOpen, setAuthLangDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const profileMenuRef = useRef(null);
-  const langMenuRef = useRef(null);
-  const authLangMenuRef = useRef(null);
 
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("langloop_theme") || "dark";
@@ -304,52 +293,8 @@ function Navbar() {
               <span className="notification-dot" />
             </button>
 
-            {/* 4-Language UI Switcher Dropdown (Supports Tamil, English, Malayalam, Hindi) */}
-            <div className="topbar-lang-dropdown-wrapper" ref={langMenuRef}>
-              <button
-                type="button"
-                className={`topbar-lang-toggle navbar-lang-toggle ${langDropdownOpen ? "open" : ""}`}
-                onClick={() => setLangDropdownOpen((prev) => !prev)}
-                aria-haspopup="true"
-                aria-expanded={langDropdownOpen}
-                aria-label={`UI Language: ${nativeName}`}
-                title={`UI Language: ${nativeName}`}
-              >
-                <span className="lang-globe-icon">🌐</span>
-                <span className="lang-toggle-text">{nativeName}</span>
-                <span className="lang-toggle-arrow">▾</span>
-              </button>
-
-              {langDropdownOpen && (
-                <div className="topbar-lang-dropdown-menu" role="menu" aria-label="Select UI Language">
-                  <div className="lang-dropdown-header">
-                    <span>{t.navUiLang || "UI Language"}</span>
-                  </div>
-                  {supportedLanguages.map((lang) => {
-                    const isSelected = languageCode === lang.code;
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        className={`lang-dropdown-option ${isSelected ? "selected" : ""}`}
-                        role="menuitem"
-                        onClick={() => {
-                          setUiLanguage(lang.code);
-                          setLangDropdownOpen(false);
-                        }}
-                      >
-                        <span className="lang-option-flag">{lang.flag}</span>
-                        <div className="lang-option-text">
-                          <strong className="lang-option-native">{lang.nativeName}</strong>
-                          <span className="lang-option-name">{lang.name}</span>
-                        </div>
-                        {isSelected && <span className="lang-option-check">✓</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            {/* UI Language Switcher Dropdown (Tamil & English only) */}
+            <UiLanguageSelector />
 
             {/* Compact Profile with Dropdown */}
             <div className="topbar-profile-wrapper navbar-profile-wrapper" ref={profileMenuRef}>
