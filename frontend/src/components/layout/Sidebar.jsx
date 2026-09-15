@@ -529,10 +529,10 @@ export default function Sidebar({
             />
             <span className="sidebar-role-label">
               {normalizedRole === "ADMIN"
-                ? "ADMIN CONSOLE"
+                ? (isTamil ? "நிர்வாகக் கட்டுப்பாட்டு மையம்" : "ADMIN CONSOLE")
                 : normalizedRole === "LINGUIST"
-                ? "LINGUIST PORTAL"
-                : (t.navLearnerSpace || "LEARNER SPACE")}
+                ? (isTamil ? "மொழி ஆசிரியர் தளம்" : "LINGUIST PORTAL")
+                : (isTamil ? "கற்பவர் தளம்" : (t.navLearnerSpace || "LEARNER SPACE"))}
             </span>
           </div>
           <span className="sidebar-role-tag">PRO</span>
@@ -599,10 +599,10 @@ export default function Sidebar({
           </div>
           <p className="sidebar-inspiration-text sidebar-quote-text">
             {normalizedRole === "ADMIN"
-              ? "“A more connected world through language.”"
+              ? (isTamil ? "“மொழிகள் வழியாக மேலும் இணைந்த ஓர் உலகம்.”" : "“A more connected world through language.”")
               : normalizedRole === "LINGUIST"
-              ? "“Languages build bridges, not borders.”"
-              : (t.navQuote || "“A new language is a new world.”")}
+              ? (isTamil ? "“மொழிகள் பாலங்களை உருவாக்குகின்றன, தடைகளை அல்ல.”" : "“Languages build bridges, not borders.”")
+              : (isTamil ? "“ஒரு புதிய மொழி ஒரு புதிய உலகம்.”" : (t.navQuote || "“A new language is a new world.”"))}
           </p>
         </div>
 
@@ -615,7 +615,7 @@ export default function Sidebar({
             <div className="sidebar-theme-card">
               <span className="sidebar-theme-label theme-switch-indicator">
                 <span className="sidebar-theme-icon">{theme === "dark" ? "🌙" : "☀️"}</span>
-                <span>{theme === "dark" ? (t.navThemeDark || "Dark Theme") : (t.navThemeLight || "Light Theme")}</span>
+                <span>{theme === "dark" ? (t.navThemeDark || (isTamil ? "இருண்ட தீம்" : "Dark Theme")) : (t.navThemeLight || (isTamil ? "வெளிச்ச தீம்" : "Light Theme"))}</span>
               </span>
               <button
                 type="button"
@@ -649,8 +649,8 @@ export default function Sidebar({
               type="button"
               className="sidebar-logout-btn admin-logout-mini-btn"
               onClick={handleLogout}
-              title={t.navLogout || "Logout"}
-              aria-label={t.navLogout || "Logout"}
+              title={t.navLogout || (isTamil ? "வெளியேறு" : "Logout")}
+              aria-label={t.navLogout || (isTamil ? "வெளியேறு" : "Logout")}
             >
               <svg
                 width="16"
