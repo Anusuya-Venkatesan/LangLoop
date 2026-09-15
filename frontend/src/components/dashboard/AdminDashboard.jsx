@@ -150,10 +150,6 @@ export default function AdminDashboard({ initialNav = null }) {
   const [assignTrackId, setAssignTrackId] = useState("");
   const [assignLinguistId, setAssignLinguistId] = useState("");
 
-  // Timeframe filters
-  const [growthTimeframe, setGrowthTimeframe] = useState("6m");
-  const [activityTimeframe, setActivityTimeframe] = useState("30d");
-  const [chartHoverIndex, setChartHoverIndex] = useState(null);
 
   // Fetch real data on component mount
   const loadAdminData = async () => {
@@ -347,15 +343,16 @@ export default function AdminDashboard({ initialNav = null }) {
   const flashcardsCount = computedFlashcardsCount;
 
   // Real Platform Activity Metrics
-  const completedSessionsCount =
-    linguistStats?.completedSessions || sessions.length || progressStats?.completedSessions || 0;
+  const completedSessionsCount = sessions.length;
   const totalCardsReviewed = sessions.reduce((sum, s) => {
     return sum + (Number(s.cardsReviewed || s.totalCardsReviewed) || 0);
   }, 0);
   const averageAccuracy =
     linguistStats?.averageAccuracy !== undefined && linguistStats?.averageAccuracy !== null
       ? Math.round(linguistStats.averageAccuracy)
-      : (progressStats?.retentionScore || 85);
+      : (progressStats?.retentionScore !== undefined && progressStats?.retentionScore !== null
+          ? Math.round(progressStats.retentionScore)
+          : 0);
 
   // Smooth Count-Up Animation for Statistics Cards
   const [animatedStats, setAnimatedStats] = useState({
@@ -558,29 +555,102 @@ export default function AdminDashboard({ initialNav = null }) {
     return { users: matchedUsers, languages: matchedLanguages, decks: matchedDecks };
   }, [searchQuery, systemUsers, languages, decks]);
 
-  // User Growth Analytics Curve Data
-  const growthChartPoints = useMemo(() => {
-    const baseCount = Math.max(1, totalUsersCount);
-    // Authentic curve representing recent accumulation
-    return [
-      { month: "Apr", val: Math.max(1, Math.round(baseCount * 0.45)) },
-      { month: "May", val: Math.max(1, Math.round(baseCount * 0.58)) },
-      { month: "Jun", val: Math.max(1, Math.round(baseCount * 0.70)) },
-      { month: "Jul", val: Math.max(1, Math.round(baseCount * 0.82)) },
-      { month: "Aug", val: Math.max(1, Math.round(baseCount * 0.92)) },
-      { month: "Sep", val: baseCount },
-    ];
-  }, [totalUsersCount]);
-
-  // Platform Activity Bar Heights
-  const activityBars = useMemo(() => {
+  // Real Platform Activity data grouped by the actual recorded study-session dates.
+  const activityData = useMemo(() => {
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const base = completedSessionsCount > 0 ? completedSessionsCount : 12;
-    return days.map((day, idx) => {
-      const count = Math.max(2, Math.round((base / 7) * (0.6 + (idx % 4) * 0.35)));
-      return { day, count, height: `${Math.min(100, Math.max(20, count * 14))}%` };
+    const counts = days.map((day) => ({ day, count: 0 }));
+
+    sessions.forEach((session) => {
+      const rawDate = session.sessionDate || session.startTime || session.createdAt;
+      if (!rawDate) return;
+      const date = Array.isArray(rawDate)
+        ? new Date(rawDate[0], (rawDate[1] || 1) - 1, rawDate[2] || 1)
+        : new Date(rawDate);
+      if (Number.isNaN(date.getTime())) return;
+
+      const jsDay = date.getDay(); // Sun=0 ... Sat=6
+      const mondayIndex = jsDay === 0 ? 6 : jsDay - 1;
+      counts[mondayIndex].count += 1;
     });
-  }, [completedSessionsCount]);
+
+    const maxCount = Math.max(1, ...counts.map((item) => item.count));
+    return counts.map((item) => ({
+      ...item,
+      height: item.count === 0 ? "0%" : `${Math.max(12, Math.round((item.count / maxCount) * 100))}%`,
+    }));
+  }, [sessions]);
+
+  const activeLearnersFromSessions = useMemo(() => {
+    const usernames = new Set();
+    sessions.forEach((session) => {
+      const user = session.user;
+      if (!user?.username) return;
+      const role = String(user.role || "LEARNER").toUpperCase();
+      if (role.includes("LEARNER")) usernames.add(user.username);
+    });
+    return usernames.size;
+  }, [sessions]);
+
+  // Real language insights: deck and card counts derived from the loaded language/deck records.
+  const languageInsights = useMemo(() => {
+    return languages
+      .map((lang) => {
+        const name = lang.languageName || lang.name || "Language";
+        const matchingDecks = decks.filter((deck) =>
+          (deck.language?.id && deck.language.id === lang.id) ||
+          (deck.language?.name && deck.language.name.toLowerCase() === name.toLowerCase()) ||
+          (deck.languageName && deck.languageName.toLowerCase() === name.toLowerCase())
+        );
+        const cards = matchingDecks.reduce(
+          (sum, deck) => sum + (Array.isArray(deck.flashcards) ? deck.flashcards.length : Number(deck.flashcardCount || deck.cardCount || 0)),
+          0
+        );
+        return { lang, name, matchingDecks, deckCount: matchingDecks.length, cardCount: cards };
+      })
+      .sort((a, b) => b.deckCount - a.deckCount || b.cardCount - a.cardCount || a.name.localeCompare(b.name));
+  }, [languages, decks]);
+
+  // Real deck performance: rank by recorded study sessions and cards reviewed for that deck.
+  const topPerformingDecks = useMemo(() => {
+    return decks
+      .map((deck) => {
+        const deckId = String(deck.id ?? deck.deckId ?? "");
+        const deckTitle = String(deck.title || deck.name || "").toLowerCase();
+        const relatedSessions = sessions.filter((session) => {
+          const sessionDeck = session.deck || session.studyDeck || session.flashcardDeck;
+          const sessionDeckId = String(session.deckId ?? sessionDeck?.id ?? session.studyDeckId ?? "");
+          const sessionDeckTitle = String(sessionDeck?.title || sessionDeck?.name || session.deckTitle || "").toLowerCase();
+          return (deckId && sessionDeckId && deckId === sessionDeckId) ||
+            (deckTitle && sessionDeckTitle && deckTitle === sessionDeckTitle);
+        });
+
+        const cardsReviewed = relatedSessions.reduce(
+          (sum, session) => sum + (Number(session.cardsReviewed ?? session.totalCardsReviewed ?? session.reviewedCards) || 0),
+          0
+        );
+
+        return {
+          deck,
+          sessionsCount: relatedSessions.length,
+          cardsReviewed,
+        };
+      })
+      .filter((item) => item.sessionsCount > 0 || item.cardsReviewed > 0)
+      .sort((a, b) => b.cardsReviewed - a.cardsReviewed || b.sessionsCount - a.sessionsCount);
+  }, [decks, sessions]);
+
+  const recentUsers = useMemo(() => {
+    return systemUsers
+      .filter((user) => {
+        const role = String(user.role || "").toUpperCase();
+        return role.includes("LEARNER") || role.includes("LINGUIST");
+      })
+      .sort((a, b) => {
+        const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return bDate - aDate;
+      });
+  }, [systemUsers]);
 
   return (
     <div className="admin-dashboard-container">
@@ -1430,227 +1500,20 @@ export default function AdminDashboard({ initialNav = null }) {
                     </div>
                   </div>
                 </div>
-
-                {/* 12. SYSTEM HEALTH CARD */}
-                <div className="admin-glass-panel admin-health-card">
-                  <div className="admin-panel-header">
-                    <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">{isTamil ? "கணினி நலம்" : "System Health"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "நிகழ்நேர சேவை இயக்க நிலை" : "Real-time service operational state"}</p>
-                    </div>
-                    <span className="admin-health-status-badge">
-                      <span className="admin-health-pulse" />
-                      {isTamil ? "அனைத்து அமைப்புகளும் செயல்பாட்டில் உள்ளன" : "All Systems Operational"}
-                    </span>
-                  </div>
-
-                  <div className="admin-services-list">
-                    {/* API Server */}
-                    <div className="admin-service-row">
-                      <div className="admin-service-info">
-                        <div className="admin-service-icon">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
-                            <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
-                            <line x1="6" y1="6" x2="6.01" y2="6" />
-                            <line x1="6" y1="18" x2="6.01" y2="18" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="admin-service-name">{isTamil ? "API சேவையகம்" : "API Server"}</div>
-                          <div className="admin-service-latency">HTTP 200 • 24ms response</div>
-                        </div>
-                      </div>
-                      <span className="admin-status-pill healthy">{isTamil ? "நலமுடன் உள்ளது" : "Healthy"}</span>
-                    </div>
-
-                    {/* Database */}
-                    <div className="admin-service-row">
-                      <div className="admin-service-info">
-                        <div className="admin-service-icon">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <ellipse cx="12" cy="5" rx="9" ry="3" />
-                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="admin-service-name">{isTamil ? "தரவுத்தளம்" : "Database"}</div>
-                          <div className="admin-service-latency">MySQL / JPA • Connected</div>
-                        </div>
-                      </div>
-                      <span className="admin-status-pill healthy">{isTamil ? "நலமுடன் உள்ளது" : "Healthy"}</span>
-                    </div>
-
-                    {/* File Storage */}
-                    <div className="admin-service-row">
-                      <div className="admin-service-info">
-                        <div className="admin-service-icon">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="admin-service-name">{isTamil ? "கோப்பு சேமிப்பு" : "File Storage"}</div>
-                          <div className="admin-service-latency">Asset CDN • Ready</div>
-                        </div>
-                      </div>
-                      <span className="admin-status-pill healthy">{isTamil ? "நலமுடன் உள்ளது" : "Healthy"}</span>
-                    </div>
-
-                    {/* Email Service */}
-                    <div className="admin-service-row">
-                      <div className="admin-service-info">
-                        <div className="admin-service-icon">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                            <polyline points="22,6 12,13 2,6" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="admin-service-name">{isTamil ? "மின்னஞ்சல் சேவை" : "Email Service"}</div>
-                          <div className="admin-service-latency">SMTP Dispatch • Ready</div>
-                        </div>
-                      </div>
-                      <span className="admin-status-pill healthy">{isTamil ? "செயல்பாட்டில் உள்ளது" : "Operational"}</span>
-                  </div>
-                </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-            {/* ================================================================
-                14. USER GROWTH ANALYTICS & 15. PLATFORM ACTIVITY (2 COLUMNS)
-                ================================================================ */}
+            {/* 15. PLATFORM ACTIVITY */}
             <section className="admin-content-section">
               <div className="admin-grid-two-col">
-                {/* 14. USER GROWTH ANALYTICS */}
-                <div className="admin-glass-panel">
-                  <div className="admin-panel-header">
-                    <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">{isTamil ? "பயனர் வளர்ச்சி" : "User Growth"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "மொத்த பயனர்கள் மற்றும் தள விரிவாக்கம்" : "Total users & cumulative platform expansion"}</p>
-                    </div>
-
-                    <select
-                      className="admin-glass-select"
-                      value={growthTimeframe}
-                      onChange={(e) => setGrowthTimeframe(e.target.value)}
-                      aria-label="User Growth Timeframe"
-                    >
-                      <option value="6m">{isTamil ? "கடந்த 6 மாதங்கள்" : "Last 6 months"}</option>
-                      <option value="30d">{isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}</option>
-                    </select>
-                  </div>
-
-                  {/* Smooth SVG Line Chart with Gradient Fill & Points */}
-                  <div className="admin-chart-container">
-                    <svg className="admin-line-chart-svg" viewBox="0 0 500 200">
-                      <defs>
-                        <linearGradient id="adminChartAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.38" />
-                          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.02" />
-                        </linearGradient>
-                        <linearGradient id="adminChartLineGrad" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stopColor="#a855f7" />
-                          <stop offset="50%" stopColor="#6366f1" />
-                          <stop offset="100%" stopColor="#38bdf8" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Subtle Horizontal Gridlines */}
-                      <line x1="30" y1="30" x2="480" y2="30" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="3 3" />
-                      <line x1="30" y1="80" x2="480" y2="80" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="3 3" />
-                      <line x1="30" y1="130" x2="480" y2="130" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="3 3" />
-                      <line x1="30" y1="170" x2="480" y2="170" stroke="rgba(255,255,255,0.10)" strokeWidth="1" />
-
-                      {/* Area Fill */}
-                      <path
-                        className="admin-chart-area"
-                        d="M 50 150 Q 130 140, 200 115 T 350 85 T 450 45 L 450 170 L 50 170 Z"
-                        fill="url(#adminChartAreaGrad)"
-                      />
-
-                      {/* Curve Stroke Line */}
-                      <path
-                        className="admin-chart-line"
-                        d="M 50 150 Q 130 140, 200 115 T 350 85 T 450 45"
-                        fill="none"
-                        stroke="url(#adminChartLineGrad)"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                      />
-
-                      {/* Interactive Data Point Markers */}
-                      {growthChartPoints.map((pt, idx) => {
-                        const xs = [50, 130, 210, 290, 370, 450];
-                        const ys = [150, 138, 115, 100, 75, 45];
-                        const x = xs[idx];
-                        const y = ys[idx];
-                        return (
-                          <g key={pt.month}>
-                            <circle
-                              className="admin-chart-point"
-                              cx={x}
-                              cy={y}
-                              r={chartHoverIndex === idx ? 7 : 4.5}
-                              fill="#ffffff"
-                              stroke="#8b5cf6"
-                              strokeWidth="2.5"
-                              onMouseEnter={() => setChartHoverIndex(idx)}
-                              onMouseLeave={() => setChartHoverIndex(null)}
-                            />
-                            <text
-                              x={x}
-                              y="190"
-                              textAnchor="middle"
-                              fill="#64748b"
-                              fontSize="11"
-                              fontFamily="sans-serif"
-                            >
-                              {pt.month}
-                            </text>
-                          </g>
-                        );
-                      })}
-                    </svg>
-
-                    {/* Interactive Tooltip */}
-                    {chartHoverIndex !== null && (
-                      <div
-                        className="admin-chart-tooltip"
-                        style={{
-                          left: `${(chartHoverIndex / 5) * 80 + 10}%`,
-                          top: "20%",
-                        }}
-                      >
-                        <strong>{growthChartPoints[chartHoverIndex].month}</strong>:{" "}
-                        {growthChartPoints[chartHoverIndex].val} {isTamil ? "பயனர்கள்" : "users"}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* 15. PLATFORM ACTIVITY */}
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "தள செயல்பாடு" : "Platform Activity"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "படிப்பு அமர்வுகளின் நிகழ்நேரத் தரவு" : "Real telemetry across study sessions"}</p>
+                      <p className="admin-panel-subtitle">{isTamil ? "பதிவான படிப்பு அமர்வுகளின் உண்மையான தரவு" : "Real data from recorded study sessions"}</p>
                     </div>
-
-                    <select
-                      className="admin-glass-select"
-                      value={activityTimeframe}
-                      onChange={(e) => setActivityTimeframe(e.target.value)}
-                      aria-label="Activity Timeframe"
-                    >
-                      <option value="30d">{isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}</option>
-                      <option value="7d">{isTamil ? "கடந்த 7 நாட்கள்" : "Last 7 days"}</option>
-                    </select>
                   </div>
 
-                  {/* Real Metrics Highlight Pill Row */}
                   <div className="admin-activity-metrics-row">
                     <div className="admin-activity-metric-pill">
                       <div className="admin-activity-metric-label">{isTamil ? "படிப்பு அமர்வுகள்" : "Study Sessions"}</div>
@@ -1658,30 +1521,33 @@ export default function AdminDashboard({ initialNav = null }) {
                     </div>
                     <div className="admin-activity-metric-pill">
                       <div className="admin-activity-metric-label">{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</div>
-                      <div className="admin-activity-metric-val">{totalCardsReviewed || (completedSessionsCount * 15)}</div>
+                      <div className="admin-activity-metric-val">{totalCardsReviewed}</div>
                     </div>
                     <div className="admin-activity-metric-pill">
                       <div className="admin-activity-metric-label">{isTamil ? "செயலில் உள்ள கற்பவர்கள்" : "Active Learners"}</div>
-                      <div className="admin-activity-metric-val">{learnersCount}</div>
-                    </div>
-                    <div className="admin-activity-metric-pill">
-                      <div className="admin-activity-metric-label">{isTamil ? "துல்லிய விகிதம்" : "Accuracy Rate"}</div>
-                      <div className="admin-activity-metric-val">{averageAccuracy}%</div>
+                      <div className="admin-activity-metric-val">{activeLearnersFromSessions}</div>
                     </div>
                   </div>
 
-                  {/* Small Animated Bar Chart */}
                   <div className="admin-activity-bar-chart">
-                    {activityBars.map((bar) => (
+                    {activityData.map((bar) => (
                       <div className="admin-activity-bar-col" key={bar.day}>
                         <div
                           className="admin-activity-bar-fill"
                           style={{ height: bar.height }}
-                          title={`${bar.day}: ${bar.count} study events`}
+                          title={`${bar.day}: ${bar.count} study sessions`}
                         />
                         <span className="admin-activity-bar-label">{bar.day}</span>
                       </div>
                     ))}
+                  </div>
+
+                  <div style={{ marginTop: "14px", fontSize: "0.75rem", color: "#94a3b8" }}>
+                    {sessions.length === 0
+                      ? (isTamil ? "பதிவான படிப்பு செயல்பாடு எதுவும் இல்லை." : "No recorded study activity yet.")
+                      : (isTamil
+                        ? `${activeLearnersFromSessions} கற்பவர்கள் ${completedSessionsCount} படிப்பு அமர்வுகளை பதிவு செய்துள்ளனர்.`
+                        : `${activeLearnersFromSessions} learner${activeLearnersFromSessions === 1 ? "" : "s"} recorded ${completedSessionsCount} study session${completedSessionsCount === 1 ? "" : "s"}.`)}
                   </div>
                 </div>
               </div>
@@ -1697,69 +1563,47 @@ export default function AdminDashboard({ initialNav = null }) {
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "பிரபலமான மொழிகள்" : "Popular Languages"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "மொழி கற்றல் பாதைகள்" : "Curated language learning pathways"}</p>
+                      <p className="admin-panel-subtitle">{isTamil ? "உண்மையான தொகுப்பு மற்றும் அட்டை தரவின் அடிப்படையில்" : "Based on real deck and flashcard data"}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="admin-panel-view-all"
-                      onClick={() => setActiveNav("languages")}
-                    >
-                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
-                    </button>
                   </div>
 
-                  {languages.length === 0 ? (
+                  {languageInsights.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">🌐</span>
-                      <p className="admin-empty-title">{isTamil ? "மொழிகள் எதுவும் பதிவு செய்யப்படவில்லை" : "No languages registered"}</p>
-                      <p className="admin-empty-subtext">{isTamil ? "பாடத்திட்டங்களை உருவாக்க உங்கள் முதல் மொழிப் பாதையைச் சேர்க்கவும்." : "Add your first language track to start building curricula."}</p>
-                      <button
-                        type="button"
-                        className="admin-btn-primary"
-                        onClick={() => setShowAddLanguageModal(true)}
-                      >
-                        {isTamil ? "+ மொழியைச் சேர்க்கவும்" : "+ Add Language"}
-                      </button>
+                      <p className="admin-empty-title">{isTamil ? "மொழி தரவு இல்லை" : "No language data"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "மொழி பாதைகள் உருவாக்கப்பட்டதும் இங்கே உண்மையான தரவு தோன்றும்." : "Real language insights will appear when language tracks are available."}</p>
                     </div>
                   ) : (
-                    <div className="admin-languages-list">
-                      {languages.slice(0, 5).map((lang, idx) => {
-                        const name = lang.languageName || lang.name || "Language";
-                        const iso = lang.isoCode || "xx";
-                        const level = lang.proficiencyLevel || lang.difficultyLevel || "BEGINNER";
-                        const associatedDecks = decks.filter(
-                          (d) => (d.language?.id && d.language.id === lang.id) ||
-                                 (d.language?.name && d.language.name.toLowerCase() === name.toLowerCase())
-                        ).length;
+                    <>
+                      {languageInsights[0] && (
+                        <div style={{ marginBottom: "14px", padding: "10px 12px", borderRadius: "10px", background: "rgba(99,102,241,0.10)", border: "1px solid rgba(129,140,248,0.16)", color: "#cbd5e1", fontSize: "0.78rem" }}>
+                          {isTamil
+                            ? `${languageInsights[0].name} தற்போது ${languageInsights[0].deckCount} தொகுப்புகள் மற்றும் ${languageInsights[0].cardCount} அட்டைகளுடன் முன்னிலையில் உள்ளது.`
+                            : `${languageInsights[0].name} leads the current catalog with ${languageInsights[0].deckCount} deck${languageInsights[0].deckCount === 1 ? "" : "s"} and ${languageInsights[0].cardCount} card${languageInsights[0].cardCount === 1 ? "" : "s"}.`}
+                        </div>
+                      )}
 
-                        const pct = Math.min(100, Math.max(25, (associatedDecks / Math.max(1, decks.length)) * 100));
-
-                        return (
-                          <div className="admin-lang-row" key={lang.id || idx}>
-                            <div className="admin-lang-info">
-                              <span className="admin-lang-flag">{getLanguageFlag(name, iso)}</span>
-                              <div className="admin-lang-names">
-                                <span className="admin-lang-name">{name}</span>
-                                <span className="admin-lang-level">{level}</span>
+                      <div className="admin-languages-list">
+                        {languageInsights.slice(0, 5).map(({ lang, name, deckCount, cardCount }) => {
+                          const iso = lang.isoCode || "xx";
+                          return (
+                            <div className="admin-lang-row" key={lang.id || name}>
+                              <div className="admin-lang-info">
+                                <span className="admin-lang-flag">{getLanguageFlag(name, iso)}</span>
+                                <div className="admin-lang-names">
+                                  <span className="admin-lang-name">{name}</span>
+                                  <span className="admin-lang-level">{lang.proficiencyLevel || lang.difficultyLevel || "—"}</span>
+                                </div>
+                              </div>
+                              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
+                                <span className="admin-lang-meta">{deckCount} {isTamil ? "தொகுப்புகள்" : `deck${deckCount === 1 ? "" : "s"}`}</span>
+                                <span className="admin-lang-meta">{cardCount} {isTamil ? "அட்டைகள்" : `card${cardCount === 1 ? "" : "s"}`}</span>
                               </div>
                             </div>
-
-                            <div className="admin-lang-progress-bar-wrap">
-                              <div className="admin-lang-progress-track">
-                                <div
-                                  className="admin-lang-progress-fill"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                            </div>
-
-                            <span className="admin-lang-meta">
-                              {associatedDecks > 0 ? (isTamil ? `${associatedDecks} தொகுப்புகள்` : `${associatedDecks} decks`) : (isTamil ? "செயலில் உள்ள பாதை" : "Active track")}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    </>
                   )}
                 </div>
 
@@ -1768,22 +1612,15 @@ export default function AdminDashboard({ initialNav = null }) {
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "சமீபத்திய பயனர்கள்" : "Recent Users"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "தளத்தில் பதிவு செய்யப்பட்ட கணக்குகள்" : "Authenticated platform accounts"}</p>
+                      <p className="admin-panel-subtitle">{isTamil ? "கற்பவர்கள் மற்றும் மொழியாளர்கள் மட்டும்" : "Learners and linguists only"}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="admin-panel-view-all"
-                      onClick={() => setActiveNav("users")}
-                    >
-                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
-                    </button>
                   </div>
 
-                  {systemUsers.length === 0 ? (
+                  {recentUsers.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">👥</span>
-                      <p className="admin-empty-title">{isTamil ? "பயனர் பதிவுகள் இல்லை" : "No user records"}</p>
-                      <p className="admin-empty-subtext">{isTamil ? "பதிவு செய்யப்பட்ட பயனர்கள் இங்கே பட்டியலிடப்படுவார்கள்." : "Registered user accounts will be listed here."}</p>
+                      <p className="admin-empty-title">{isTamil ? "கற்பவர் அல்லது மொழியாளர் தரவு இல்லை" : "No learner or linguist records"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "பதிவு செய்யப்பட்ட கற்பவர்கள் மற்றும் மொழியாளர்கள் இங்கே தோன்றுவார்கள்." : "Registered learners and linguists will appear here."}</p>
                     </div>
                   ) : (
                     <div className="admin-users-table-wrapper">
@@ -1796,31 +1633,22 @@ export default function AdminDashboard({ initialNav = null }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {systemUsers.slice(0, 5).map((user) => {
+                          {recentUsers.slice(0, 5).map((user) => {
                             const initial = (user.fullName || user.username || "U").charAt(0).toUpperCase();
-                            const roleClass = user.role.includes("ADMIN")
-                              ? "admin"
-                              : user.role.includes("LINGUIST")
-                              ? "linguist"
-                              : "learner";
-
+                            const roleClass = user.role.includes("LINGUIST") ? "linguist" : "learner";
                             return (
-                              <tr key={user.id}>
+                              <tr key={user.id || user.username}>
                                 <td>
                                   <div className="admin-user-cell-user">
                                     <div className="admin-table-avatar">{initial}</div>
                                     <div>
                                       <div className="admin-table-username">{user.fullName}</div>
-                                      <div style={{ fontSize: "0.7rem", color: "#64748b" }}>
-                                        @{user.username}
-                                      </div>
+                                      <div style={{ fontSize: "0.7rem", color: "#64748b" }}>@{user.username}</div>
                                     </div>
                                   </div>
                                 </td>
                                 <td>
-                                  <span className={`admin-role-pill ${roleClass}`}>
-                                    {user.role}
-                                  </span>
+                                  <span className={`admin-role-pill ${roleClass}`}>{user.role}</span>
                                 </td>
                                 <td>
                                   <span style={{ fontSize: "0.75rem", color: "#34d399", fontWeight: 600 }}>
@@ -1910,86 +1738,43 @@ export default function AdminDashboard({ initialNav = null }) {
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "சிறப்பாக செயல்படும் தொகுப்புகள்" : "Top Performing Decks"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "கற்பவர் ஈடுபாட்டின் அடிப்படையில் தரவரிசைப்படுத்தப்பட்டது" : "Ranked by learner engagement"}</p>
+                      <p className="admin-panel-subtitle">{isTamil ? "உண்மையான படிப்பு செயல்பாட்டின் அடிப்படையில்" : "Ranked from recorded study activity"}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="admin-panel-view-all"
-                      onClick={() => navigate("/decks")}
-                    >
-                      {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
-                    </button>
                   </div>
 
-                  {decks.length === 0 ? (
+                  {topPerformingDecks.length === 0 ? (
                     <div className="admin-empty-state">
                       <span className="admin-empty-icon">📊</span>
-                      <p className="admin-empty-title">{isTamil ? "செயல்திறன் பகுப்பாய்வு இல்லை" : "No performance analytics"}</p>
-                      <p className="admin-empty-subtext">{isTamil ? "கற்பவர்கள் அட்டைகளை மதிப்பாய்வு செய்ததும் பகுப்பாய்வு தோன்றும்." : "Deck analytics will appear once learners review cards."}</p>
+                      <p className="admin-empty-title">{isTamil ? "தொகுப்பு செயல்பாட்டு தரவு இல்லை" : "No deck activity yet"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "கற்பவர்கள் தொகுப்புகளைப் படிக்கத் தொடங்கியதும் உண்மையான செயல்திறன் தரவு தோன்றும்." : "Real deck performance will appear after learners study the decks."}</p>
                     </div>
                   ) : (
                     <div className="admin-top-decks-list">
-                      {decks.slice(0, 4).map((deck, idx) => {
-                        const score = Math.max(65, Math.min(98, 92 - idx * 7));
-                        return (
-                          <div
-                            className="admin-top-deck-row"
-                            key={deck.id || idx}
-                            onClick={() => navigate(`/decks/${deck.id}`)}
-                            role="button"
-                            tabIndex={0}
-                          >
-                            <div
-                              className="admin-top-deck-thumb"
-                              style={{ backgroundImage: `url(${getDeckThumb(deck, idx)})` }}
-                            />
-                            <div className="admin-top-deck-info">
-                              <span className="admin-top-deck-title">{deck.title}</span>
-                              <div className="admin-top-deck-progress-track">
-                                <div
-                                  className="admin-top-deck-progress-fill"
-                                  style={{ width: `${score}%` }}
-                                />
-                              </div>
+                      {topPerformingDecks.slice(0, 4).map(({ deck, sessionsCount, cardsReviewed }, idx) => (
+                        <div
+                          className="admin-top-deck-row"
+                          key={deck.id || idx}
+                          onClick={() => navigate(`/decks/${deck.id}`)}
+                          role="button"
+                          tabIndex={0}
+                        >
+                          <div className="admin-top-deck-info" style={{ flex: 1 }}>
+                            <span className="admin-top-deck-title">{deck.title || deck.name || "Untitled Deck"}</span>
+                            <div className="admin-top-deck-progress-track">
+                              <div
+                                className="admin-top-deck-progress-fill"
+                                style={{ width: `${Math.max(8, Math.min(100, (cardsReviewed / Math.max(1, topPerformingDecks[0].cardsReviewed || 1)) * 100))}%` }}
+                              />
                             </div>
-                            <span className="admin-top-deck-stat">{score}%</span>
+                            <span style={{ fontSize: "0.68rem", color: "#64748b" }}>
+                              {sessionsCount} {isTamil ? "அமர்வுகள்" : `study session${sessionsCount === 1 ? "" : "s"}`} · {cardsReviewed} {isTamil ? "மதிப்பாய்வு அட்டைகள்" : `card${cardsReviewed === 1 ? "" : "s"} reviewed`}
+                            </span>
                           </div>
-                        );
-                      })}
+                          <span className="admin-top-deck-stat">{cardsReviewed}</span>
+                        </div>
+                      ))}
                     </div>
                   )}
-                </div>
-
-                {/* 20. RIGHT-SIDE PROMOTIONAL VISUAL CARD */}
-                <div className="admin-promo-card">
-                  <div
-                    className="admin-promo-bg"
-                    style={{
-                      backgroundImage: `url(${sunsetBg})`,
-                    }}
-                  />
-                  <div className="admin-promo-overlay" />
-                  <div className="admin-promo-content">
-                    <span className="admin-promo-eyebrow">{isTamil ? "உலகளாவிய சமூகம்" : "GLOBAL COMMUNITY"}</span>
-                    <h3 className="admin-promo-headline">
-                      {isTamil ? (
-                        <>
-                          பல்வேறு மொழிகள்,<br />
-                          பிரகாசமான எதிர்காலம்.
-                        </>
-                      ) : (
-                        <>
-                          Different Languages,<br />
-                          Brighter Futures.
-                        </>
-                      )}
-                    </h3>
-                    <p className="admin-promo-subtext">
-                      {isTamil
-                        ? "லாங்க்லூப்பின் இடைவெளி மறுபயிற்சி முறை ஆயிரக்கணக்கான கற்பவர்களுக்கு உலக சொற்களஞ்சியங்களை விரைவாகக் கற்க உதவுகிறது."
-                        : "LangLoop's enterprise spaced repetition engine empowers thousands of learners to master world vocabularies faster."}
-                    </p>
-                  </div>
                 </div>
               </div>
             </section>
@@ -2069,7 +1854,6 @@ export default function AdminDashboard({ initialNav = null }) {
             />
           </section>
         )}
-
       </div>
 
       {/* ====================================================================
