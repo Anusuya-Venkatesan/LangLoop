@@ -1221,7 +1221,7 @@ export default function UserManagement({
           >
             {/* Drawer Header */}
             <div className="user-drawer-header">
-              <h2 className="user-drawer-title">User Details</h2>
+              <h2 className="user-drawer-title">{isTamil ? "பயனர் விவரங்கள்" : "User Details"}</h2>
               <button
                 type="button"
                 className="user-drawer-close-btn"
@@ -1263,33 +1263,39 @@ export default function UserManagement({
                   }`}
                 >
                   <span className="user-role-dot" />
-                  {selectedUser.role}
+                  {isTamil
+                    ? (selectedUser.role || "").toLowerCase().includes("admin")
+                      ? "நிர்வாகி"
+                      : (selectedUser.role || "").toLowerCase().includes("linguist")
+                      ? "மொழி ஆசிரியர்"
+                      : "கற்பவர்"
+                    : selectedUser.role}
                 </span>
               </div>
 
               {/* Information Grid */}
               <div className="user-drawer-info-grid">
                 <div className="user-drawer-info-box full-width">
-                  <span className="user-drawer-info-label">Email Address</span>
+                  <span className="user-drawer-info-label">{isTamil ? "மின்னஞ்சல் முகவரி" : "Email Address"}</span>
                   <span className="user-drawer-info-value">{selectedUser.email || "—"}</span>
                 </div>
 
                 <div className="user-drawer-info-box">
-                  <span className="user-drawer-info-label">Native Language</span>
+                  <span className="user-drawer-info-label">{isTamil ? "தாய்மொழி" : "Native Language"}</span>
                   <span className="user-drawer-info-value">
                     {selectedUser.nativeLanguage || "—"}
                   </span>
                 </div>
 
                 <div className="user-drawer-info-box">
-                  <span className="user-drawer-info-label">Learning Language</span>
+                  <span className="user-drawer-info-label">{isTamil ? "கற்றல் மொழி" : "Learning Language"}</span>
                   <span className="user-drawer-info-value">
                     {selectedUser.learningLanguage || "—"}
                   </span>
                 </div>
 
                 <div className="user-drawer-info-box full-width">
-                  <span className="user-drawer-info-label">Joined Date</span>
+                  <span className="user-drawer-info-label">{isTamil ? "இணைந்த தேதி" : "Joined Date"}</span>
                   <span className="user-drawer-info-value">
                     {formatDisplayDate(selectedUser.createdAt)}
                   </span>
@@ -1300,41 +1306,41 @@ export default function UserManagement({
               <div className="user-drawer-activity-section">
                 <h4 className="user-drawer-section-title">
                   <span>⚡</span>
-                  <span>Study & Platform Activity</span>
+                  <span>{isTamil ? "படிப்பு & தள செயல்பாடு" : "Study & Platform Activity"}</span>
                 </h4>
 
                 {selectedUserAnalytics ? (
                   <div className="user-activity-grid">
                     <div className="user-activity-card">
-                      <span className="user-activity-metric-label">Study Sessions</span>
+                      <span className="user-activity-metric-label">{isTamil ? "படிப்பு அமர்வுகள்" : "Study Sessions"}</span>
                       <strong className="user-activity-metric-num">
                         {selectedUserAnalytics.sessionsCount}
                       </strong>
                     </div>
 
                     <div className="user-activity-card">
-                      <span className="user-activity-metric-label">Cards Reviewed</span>
+                      <span className="user-activity-metric-label">{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</span>
                       <strong className="user-activity-metric-num">
                         {selectedUserAnalytics.cardsReviewed}
                       </strong>
                     </div>
 
                     <div className="user-activity-card">
-                      <span className="user-activity-metric-label">Average Accuracy</span>
+                      <span className="user-activity-metric-label">{isTamil ? "சராசரி துல்லியம்" : "Average Accuracy"}</span>
                       <strong className="user-activity-metric-num" style={{ color: "#38bdf8" }}>
                         {selectedUserAnalytics.avgAccuracy}
                       </strong>
                     </div>
 
                     <div className="user-activity-card">
-                      <span className="user-activity-metric-label">Mastered Cards</span>
+                      <span className="user-activity-metric-label">{isTamil ? "தேர்ச்சி பெற்ற அட்டைகள்" : "Mastered Cards"}</span>
                       <strong className="user-activity-metric-num" style={{ color: "#34d399" }}>
                         {selectedUserAnalytics.masteredCards}
                       </strong>
                     </div>
 
                     <div className="user-activity-card full-width">
-                      <span className="user-activity-metric-label">Last Active</span>
+                      <span className="user-activity-metric-label">{isTamil ? "கடைசியாகச் செயலில்" : "Last Active"}</span>
                       <span style={{ fontSize: "0.92rem", fontWeight: 600, color: "#ffffff" }}>
                         {selectedUserAnalytics.lastActive}
                       </span>
@@ -1342,9 +1348,11 @@ export default function UserManagement({
                   </div>
                 ) : (
                   <div className="user-activity-unavailable-box">
-                    <div className="user-activity-unavailable-title">Activity data unavailable</div>
+                    <div className="user-activity-unavailable-title">{isTamil ? "செயல்பாட்டுத் தரவு கிடைக்கவில்லை" : "Activity data unavailable"}</div>
                     <p className="user-activity-unavailable-desc">
-                      No study sessions or card reviews recorded for this user yet.
+                      {isTamil
+                        ? "இந்த பயனருக்கு இன்னும் படிப்பு அமர்வுகள் அல்லது அட்டை மறுபயிற்சிகள் பதிவு செய்யப்படவில்லை."
+                        : "No study sessions or card reviews recorded for this user yet."}
                     </p>
                   </div>
                 )}
@@ -1365,7 +1373,7 @@ export default function UserManagement({
           aria-modal="true"
         >
           <div className="user-notice-modal-card" onClick={(e) => e.stopPropagation()}>
-            <span className="user-notice-badge">SECURITY NOTICE</span>
+            <span className="user-notice-badge">{isTamil ? "பாதுகாப்பு அறிவிப்பு" : "SECURITY NOTICE"}</span>
             <h3 className="user-notice-title">{actionNoticeDetails.title}</h3>
             <p className="user-notice-text">{actionNoticeDetails.text}</p>
             <button
@@ -1373,7 +1381,7 @@ export default function UserManagement({
               className="user-notice-close-btn"
               onClick={() => setShowActionNotice(false)}
             >
-              Understood
+              {isTamil ? "புரிந்தது" : "Understood"}
             </button>
           </div>
         </div>
