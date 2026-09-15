@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import api from "../../services/api";
+import { useLanguage } from "../../utils/translations";
 import "./LanguageManagement.css";
 
 // Safe mapping of known ISO codes to country flag emojis
@@ -63,12 +64,12 @@ function normalizeLevel(rawLevel) {
   return s || "BEGINNER";
 }
 
-function formatLevelDisplay(rawLevel) {
+function formatLevelDisplay(rawLevel, isTamil = false) {
   const norm = normalizeLevel(rawLevel);
-  if (norm === "BEGINNER") return "Beginner";
-  if (norm === "INTERMEDIATE") return "Intermediate";
-  if (norm === "ADVANCED") return "Advanced";
-  return norm ? norm.charAt(0).toUpperCase() + norm.slice(1).toLowerCase() : "Beginner";
+  if (norm === "BEGINNER") return isTamil ? "தொடக்கநிலை" : "Beginner";
+  if (norm === "INTERMEDIATE") return isTamil ? "இடைநிலை" : "Intermediate";
+  if (norm === "ADVANCED") return isTamil ? "மேம்பட்ட நிலை" : "Advanced";
+  return norm ? norm.charAt(0).toUpperCase() + norm.slice(1).toLowerCase() : (isTamil ? "தொடக்கநிலை" : "Beginner");
 }
 
 function formatDisplayDate(rawDate) {
