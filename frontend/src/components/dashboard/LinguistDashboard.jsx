@@ -743,6 +743,38 @@ Chip */}
 
             </div>
 
+            {/* Linguist top-right logout */}
+            <button
+              type="button"
+              className="header-logout-btn"
+              onClick={handleLogout}
+              aria-label={isTamil ? "வெளியேறு" : "Logout"}
+              title={isTamil ? "வெளியேறு" : "Logout"}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+                minHeight: "40px",
+                padding: "0 14px",
+                borderRadius: "12px",
+                border: "1px solid rgba(139, 92, 246, 0.35)",
+                background: "rgba(20, 25, 55, 0.75)",
+                color: "#e5e7eb",
+                cursor: "pointer",
+                fontWeight: 600,
+                fontSize: "13px",
+                whiteSpace: "nowrap"
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>{isTamil ? "வெளியேறு" : "Logout"}</span>
+            </button>
+
           </div>
 
         </header>
@@ -1942,91 +1974,11 @@ displayedDecks.map((deck, idx) => {
 
             </div>
 
-            {/* 20. RIGHT-SIDE
-PROMOTIONAL IMAGE PANEL */}
 
-            <div
-
-              className="dashboard-panel-glass promo-banner-panel admin-glass-panel"
-
-              style={{
-
-                background: "linear-gradient(135deg, rgba(17, 28, 56, 0.80) 0%, rgba(9, 16, 33, 0.90) 100%)",
-
-                border: "1px solid var(--admin-border-bright)",
-
-                backdropFilter: "blur(24px)",
-
-              }}
-
-            >
-
-              <div className="promo-overlay" />
-
-              <div className="promo-content">
-
-                <span className="promo-tag">{isTamil ? "லாங்க்லூப் உள்ளடக்க மையம்" : "LANGLOOP CREATOR HUB"}</span>
-
-                <h4 className="promo-title">
-
-                  {isTamil ? (
-
-                 
-  <>
-
-                 
-    பல்வேறு மொழிகள்,<br />
-
-                 
-    பிரகாசமான எதிர்காலம்.
-
-                 
-  </>
-
-                  )
-: (
-
-                 
-  <>
-
-                 
-    Different Languages,<br />
-
-                 
-    Brighter Futures.
-
-                 
-  </>
-
-                  )}
-
-                </h4>
-
-                <p className="promo-desc">
-
-                  {isTamil
-
-                 
-  ? "ஒரு நேரத்தில் ஒரு பாடம் மூலம் உலகளாவிய தொடர்பாளர்களுக்கு ஊக்கமளித்தல்."
-
-                 
-  : "Empowering global communicators, one lesson at a time."}
-
-                </p>
-
-                <div className="promo-branding-badge">
-
-                  <span>{isTamil ? "✦ சான்றளிக்கப்பட்ட மொழி ஆசிரியர் உள்ளடக்கம்" : "✦ Certified Linguist Content"}</span>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
 
         </div>
+
+      </div>
 
       </div>
 
