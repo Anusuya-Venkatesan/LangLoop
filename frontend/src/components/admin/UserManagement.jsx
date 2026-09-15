@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 import api from "../../services/api";
+import { useLanguage } from "../../utils/translations";
 import "./UserManagement.css";
 
 /**
