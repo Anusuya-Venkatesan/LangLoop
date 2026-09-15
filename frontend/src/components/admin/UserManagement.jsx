@@ -738,11 +738,11 @@ export default function UserManagement({
         <div className="user-analytics-panel">
           <div className="user-panel-header">
             <div>
-              <h2 className="user-panel-title">User Distribution</h2>
-              <p className="user-panel-desc">Role distribution based on real accounts</p>
+              <h2 className="user-panel-title">{isTamil ? "பயனர் பகிர்வு" : "User Distribution"}</h2>
+              <p className="user-panel-desc">{isTamil ? "உண்மையான கணக்குகளின் அடிப்படையிலான பங்குப் பகிர்வு" : "Role distribution based on real accounts"}</p>
             </div>
             <span style={{ fontSize: "0.74rem", color: "#38bdf8", fontWeight: 700 }}>
-              {totalUsersCount} Total
+              {totalUsersCount} {isTamil ? "மொத்தம்" : "Total"}
             </span>
           </div>
 
@@ -777,34 +777,34 @@ export default function UserManagement({
               <div className="user-legend-item">
                 <div className="user-legend-label">
                   <span className="user-legend-dot learners" />
-                  <span>Learners</span>
+                  <span>{isTamil ? "கற்பவர்கள்" : "Learners"}</span>
                 </div>
                 <div className="user-legend-value">
                   {totalUsersCount > 0 ? `${Math.round((learnersCount / totalUsersCount) * 100)}%` : "0%"}
                 </div>
-                <div className="user-legend-sub">{learnersCount} users</div>
+                <div className="user-legend-sub">{learnersCount} {isTamil ? "பயனர்கள்" : "users"}</div>
               </div>
 
               <div className="user-legend-item">
                 <div className="user-legend-label">
                   <span className="user-legend-dot linguists" />
-                  <span>Linguists</span>
+                  <span>{isTamil ? "மொழி ஆசிரியர்கள்" : "Linguists"}</span>
                 </div>
                 <div className="user-legend-value">
                   {totalUsersCount > 0 ? `${Math.round((linguistsCount / totalUsersCount) * 100)}%` : "0%"}
                 </div>
-                <div className="user-legend-sub">{linguistsCount} users</div>
+                <div className="user-legend-sub">{linguistsCount} {isTamil ? "பயனர்கள்" : "users"}</div>
               </div>
 
               <div className="user-legend-item">
                 <div className="user-legend-label">
                   <span className="user-legend-dot admins" />
-                  <span>Admins</span>
+                  <span>{isTamil ? "நிர்வாகிகள்" : "Admins"}</span>
                 </div>
                 <div className="user-legend-value">
                   {totalUsersCount > 0 ? `${Math.round((adminsCount / totalUsersCount) * 100)}%` : "0%"}
                 </div>
-                <div className="user-legend-sub">{adminsCount} users</div>
+                <div className="user-legend-sub">{adminsCount} {isTamil ? "பயனர்கள்" : "users"}</div>
               </div>
             </div>
           </div>
@@ -814,8 +814,8 @@ export default function UserManagement({
         <div className="user-analytics-panel">
           <div className="user-panel-header">
             <div>
-              <h2 className="user-panel-title">User Growth</h2>
-              <p className="user-panel-desc">Platform registration timeline</p>
+              <h2 className="user-panel-title">{isTamil ? "பயனர் வளர்ச்சி" : "User Growth"}</h2>
+              <p className="user-panel-desc">{isTamil ? "தளப் பதிவு காலவரிசை" : "Platform registration timeline"}</p>
             </div>
           </div>
 
@@ -857,7 +857,7 @@ export default function UserManagement({
               <div className="user-growth-notice">
                 <span className="user-growth-notice-icon" aria-hidden="true">📈</span>
                 <p className="user-growth-notice-text">
-                  User growth data will appear as more users join.
+                  {isTamil ? "மேலும் பயனர்கள் இணையும் போது பயனர் வளர்ச்சித் தரவு தோன்றும்." : "User growth data will appear as more users join."}
                 </p>
               </div>
             )}
@@ -871,9 +871,9 @@ export default function UserManagement({
       <section className="user-mgmt-table-card" aria-label="Platform Users List">
         <div className="user-table-top-bar">
           <div className="user-table-title-area">
-            <h2 className="user-table-title">Users</h2>
+            <h2 className="user-table-title">{isTamil ? "பயனர்கள்" : "Users"}</h2>
             <span className="user-table-count-badge">
-              {totalFilteredCount} {totalFilteredCount === 1 ? "user" : "users"}
+              {totalFilteredCount} {totalFilteredCount === 1 ? (isTamil ? "பயனர்" : "user") : (isTamil ? "பயனர்கள்" : "users")}
             </span>
           </div>
 
@@ -886,10 +886,10 @@ export default function UserManagement({
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort users by"
               >
-                <option value="username_asc">Username A → Z</option>
-                <option value="username_desc">Username Z → A</option>
-                <option value="newest">Newest Joined</option>
-                <option value="oldest">Oldest Joined</option>
+                <option value="username_asc">{isTamil ? "பயனர்பெயர் A → Z" : "Username A → Z"}</option>
+                <option value="username_desc">{isTamil ? "பயனர்பெயர் Z → A" : "Username Z → A"}</option>
+                <option value="newest">{isTamil ? "சமீபத்தில் இணைந்தவர்கள்" : "Newest Joined"}</option>
+                <option value="oldest">{isTamil ? "முதலில் இணைந்தவர்கள்" : "Oldest Joined"}</option>
               </select>
               <span className="user-sort-chevron" aria-hidden="true">▼</span>
             </div>
@@ -901,14 +901,14 @@ export default function UserManagement({
           <table className="user-premium-table">
             <thead>
               <tr>
-                <th style={{ width: "50px" }}>Avatar</th>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Native Language</th>
-                <th>Learning Language</th>
-                <th>Created Date</th>
-                <th style={{ textAlign: "right", width: "70px" }}>Actions</th>
+                <th style={{ width: "50px" }}>{isTamil ? "சுயவிவரப் படம்" : "Avatar"}</th>
+                <th>{isTamil ? "பயனர்பெயர்" : "Username"}</th>
+                <th>{isTamil ? "மின்னஞ்சல்" : "Email"}</th>
+                <th>{isTamil ? "பங்கு" : "Role"}</th>
+                <th>{isTamil ? "தாய்மொழி" : "Native Language"}</th>
+                <th>{isTamil ? "கற்றல் மொழி" : "Learning Language"}</th>
+                <th>{isTamil ? "உருவாக்கப்பட்ட தேதி" : "Created Date"}</th>
+                <th style={{ textAlign: "right", width: "70px" }}>{isTamil ? "செயல்கள்" : "Actions"}</th>
               </tr>
             </thead>
 
