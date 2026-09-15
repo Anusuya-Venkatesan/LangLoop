@@ -642,14 +642,14 @@ export default function UserManagement({
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
             </div>
-            <span className="user-stat-share-pill">Platform Wide</span>
+            <span className="user-stat-share-pill">{isTamil ? "தளம் முழுவதும்" : "Platform Wide"}</span>
           </div>
           <div className="user-stat-info">
-            <span className="user-stat-title">Total Users</span>
+            <span className="user-stat-title">{isTamil ? "மொத்த பயனர்கள்" : "Total Users"}</span>
             <strong className="user-stat-number">
               {internalLoading ? "—" : animatedStats.totalUsers.toLocaleString()}
             </strong>
-            <p className="user-stat-subtext">Active accounts across all roles</p>
+            <p className="user-stat-subtext">{isTamil ? "அனைத்துப் பங்குகளிலும் செயலில் உள்ள கணக்குகள்" : "Active accounts across all roles"}</p>
           </div>
         </div>
 
@@ -667,15 +667,15 @@ export default function UserManagement({
               </svg>
             </div>
             <span className="user-stat-share-pill">
-              {totalUsersCount > 0 ? `${Math.round((learnersCount / totalUsersCount) * 100)}% Share` : "0%"}
+              {totalUsersCount > 0 ? (isTamil ? `${Math.round((learnersCount / totalUsersCount) * 100)}% பங்கு` : `${Math.round((learnersCount / totalUsersCount) * 100)}% Share`) : "0%"}
             </span>
           </div>
           <div className="user-stat-info">
-            <span className="user-stat-title">Learners</span>
+            <span className="user-stat-title">{isTamil ? "கற்பவர்கள்" : "Learners"}</span>
             <strong className="user-stat-number">
               {internalLoading ? "—" : animatedStats.learners.toLocaleString()}
             </strong>
-            <p className="user-stat-subtext">Students practicing flashcards</p>
+            <p className="user-stat-subtext">{isTamil ? "அட்டைகளைப் பயிற்சி செய்யும் மாணவர்கள்" : "Students practicing flashcards"}</p>
           </div>
         </div>
 
@@ -694,15 +694,15 @@ export default function UserManagement({
               </svg>
             </div>
             <span className="user-stat-share-pill">
-              {totalUsersCount > 0 ? `${Math.round((linguistsCount / totalUsersCount) * 100)}% Share` : "0%"}
+              {totalUsersCount > 0 ? (isTamil ? `${Math.round((linguistsCount / totalUsersCount) * 100)}% பங்கு` : `${Math.round((linguistsCount / totalUsersCount) * 100)}% Share`) : "0%"}
             </span>
           </div>
           <div className="user-stat-info">
-            <span className="user-stat-title">Linguists</span>
+            <span className="user-stat-title">{isTamil ? "மொழி ஆசிரியர்கள்" : "Linguists"}</span>
             <strong className="user-stat-number">
               {internalLoading ? "—" : animatedStats.linguists.toLocaleString()}
             </strong>
-            <p className="user-stat-subtext">Curators & language specialists</p>
+            <p className="user-stat-subtext">{isTamil ? "உள்ளடக்க உருவாக்குநர்கள் & மொழி வல்லுநர்கள்" : "Curators & language specialists"}</p>
           </div>
         </div>
 
@@ -718,14 +718,14 @@ export default function UserManagement({
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
             </div>
-            <span className="user-stat-share-pill">Supervisors</span>
+            <span className="user-stat-share-pill">{isTamil ? "மேற்பார்வையாளர்கள்" : "Supervisors"}</span>
           </div>
           <div className="user-stat-info">
-            <span className="user-stat-title">Admins</span>
+            <span className="user-stat-title">{isTamil ? "நிர்வாகிகள்" : "Admins"}</span>
             <strong className="user-stat-number">
               {internalLoading ? "—" : animatedStats.admins.toLocaleString()}
             </strong>
-            <p className="user-stat-subtext">Platform administrators</p>
+            <p className="user-stat-subtext">{isTamil ? "தள நிர்வாகிகள்" : "Platform administrators"}</p>
           </div>
         </div>
       </section>
