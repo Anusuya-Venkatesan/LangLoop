@@ -729,6 +729,8 @@
 // }
 
 
+
+
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -751,7 +753,6 @@ const NAV_CONFIGS = {
     { id: "languages", label: "My Languages", path: "/languages", icon: "languages" },
     { id: "decks", label: "My Decks", path: "/decks", icon: "decks" },
     { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: "flashcards" },
-    { id: "analytics", label: "Learner Analytics", path: "/linguist/analytics", icon: "analytics" },
   ],
   ADMIN: [
     { id: "dashboard", label: "Dashboard", icon: "dashboard" },
@@ -1008,9 +1009,7 @@ export default function Sidebar({
       }
       if (item.id === "progress") label = t.navProgress || (isTamil ? "முன்னேற்றம்" : item.label);
       if (item.id === "analytics") {
-        label = normalizedRole === "LINGUIST"
-          ? (t.learnerEngagement || (isTamil ? "கற்றவர் பகுப்பாய்வு" : item.label))
-          : (t.navAnalytics || (isTamil ? "பகுப்பாய்வு" : item.label));
+        label = t.navAnalytics || (isTamil ? "பகுப்பாய்வு" : item.label);
       }
       if (item.id === "languages") {
         label = normalizedRole === "LINGUIST"
