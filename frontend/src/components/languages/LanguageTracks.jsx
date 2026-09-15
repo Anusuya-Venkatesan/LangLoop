@@ -201,46 +201,57 @@ function LanguageTracks() {
       <div className="deck-list-container">
 
         {/* HEADER */}
-        <section className="deck-list-header">
-          <div className="deck-list-header-text">
-            <h1>{t.tracksTitle}</h1>
-            <p>{t.tracksSubtitle}</p>
-          </div>
-
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
-            {isLinguist && (
-              <button
-                type="button"
-                className="manage-cards-button secondary-button"
-                onClick={() => setLinguistMode("learning")}
-              >
-                ← My Learning Languages
-              </button>
-            )}
-            {isLinguistOrAdmin && (
-              <button
-                type="button"
-                className="create-deck-button"
-                onClick={() => {
-                  setShowCreateForm(!showCreateForm);
-                  setActionError("");
-                  setSuccess("");
-                }}
-                aria-label="+ Create Language Track"
-              >
-                {showCreateForm ? (isTamil ? "✕ ரத்து செய்" : "✕ Cancel") : t.tracksCreateBtn}
-              </button>
-            )}
-
+        <section
+          className="deck-list-header"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+          }}
+        >
+          {isLinguist ? (
             <button
               type="button"
               className="manage-cards-button secondary-button"
-              onClick={() => navigate("/decks")}
-              aria-label="Back to Decks"
+              onClick={() => setLinguistMode("learning")}
+              style={{ alignSelf: "flex-start", marginBottom: "16px" }}
             >
-              {t.tracksBackToDecks}
+              My language
             </button>
-          </div>
+          ) : (
+            <>
+              <div className="deck-list-header-text">
+                <h1>{t.tracksTitle}</h1>
+                <p>{t.tracksSubtitle}</p>
+              </div>
+
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+                {isLinguistOrAdmin && (
+                  <button
+                    type="button"
+                    className="create-deck-button"
+                    onClick={() => {
+                      setShowCreateForm(!showCreateForm);
+                      setActionError("");
+                      setSuccess("");
+                    }}
+                    aria-label="+ Create Language Track"
+                  >
+                    {showCreateForm ? (isTamil ? "✕ ரத்து செய்" : "✕ Cancel") : t.tracksCreateBtn}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="manage-cards-button secondary-button"
+                  onClick={() => navigate("/decks")}
+                  aria-label="Back to Decks"
+                >
+                  {t.tracksBackToDecks}
+                </button>
+              </div>
+            </>
+          )}
         </section>
 
         {success && (
