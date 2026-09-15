@@ -461,6 +461,8 @@ export default function LinguistDashboard() {
           </div>
 
           <div className="header-right-col">
+            <UiLanguageSelector />
+
             {/* Notification Bell */}
             <button
               type="button"

@@ -252,10 +252,9 @@ export default function Sidebar({
   // UI Localization
   const { t } = useLanguage();
 
-  // Nav Items based on role (dynamically localized for LEARNER)
+  // Nav Items based on role (dynamically localized)
   const navItems = useMemo(() => {
     const baseItems = NAV_CONFIGS[normalizedRole] || NAV_CONFIGS.LEARNER;
-    if (normalizedRole !== "LEARNER") return baseItems;
 
     return baseItems.map((item) => {
       let label = item.label;
@@ -269,7 +268,7 @@ export default function Sidebar({
       if (item.id === "progress") label = t.navProgress || item.label;
       if (item.id === "analytics") label = t.navAnalytics || item.label;
       if (item.id === "languages") label = t.navLanguages || item.label;
-      if (item.id === "settings") label = t.navSettings || item.label;
+      if (item.id === "settings" || item.id === "profile_settings") label = t.navSettings || item.label;
       return { ...item, label, badge };
     });
   }, [normalizedRole, t]);
