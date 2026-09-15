@@ -1109,11 +1109,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">LIVE</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Total Users</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "மொத்த பயனர்கள்" : "Total Users"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.totalUsers}
                     </p>
-                    <p className="admin-stat-subtext">Registered accounts</p>
+                    <p className="admin-stat-subtext">{isTamil ? "பதிவு செய்யப்பட்ட கணக்குகள்" : "Registered accounts"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 18 Q 25 10, 50 14 T 100 4" stroke="#a855f7" strokeWidth="2" strokeLinecap="round" />
@@ -1137,11 +1137,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">ACTIVE</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Learners</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "கற்றவர்கள்" : "Learners"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.learners}
                     </p>
-                    <p className="admin-stat-subtext">Active study members</p>
+                    <p className="admin-stat-subtext">{isTamil ? "செயலில் உள்ள கற்பவர்கள்" : "Active study members"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 16 Q 30 20, 60 8 T 100 6" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" />
@@ -1169,11 +1169,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">CURATORS</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Linguists</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "மொழி ஆசிரியர்கள்" : "Linguists"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.linguists}
                     </p>
-                    <p className="admin-stat-subtext">Language authors</p>
+                    <p className="admin-stat-subtext">{isTamil ? "மொழி வல்லுநர்கள்" : "Language authors"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 14 Q 35 6, 70 16 T 100 5" stroke="#06b6d4" strokeWidth="2" strokeLinecap="round" />
@@ -1196,11 +1196,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">ROOT</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Admins</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "நிர்வாகிகள்" : "Admins"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.admins}
                     </p>
-                    <p className="admin-stat-subtext">System moderators</p>
+                    <p className="admin-stat-subtext">{isTamil ? "கணினி மதிப்பீட்டாளர்கள்" : "System moderators"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 20 Q 25 12, 50 16 T 100 8" stroke="#14b8a6" strokeWidth="2" strokeLinecap="round" />
@@ -1228,11 +1228,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">TRACKS</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Languages</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "மொழிகள்" : "Languages"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.languages}
                     </p>
-                    <p className="admin-stat-subtext">Curriculum paths</p>
+                    <p className="admin-stat-subtext">{isTamil ? "பாடத்திட்டப் பாதைகள்" : "Curriculum paths"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 12 Q 30 18, 60 8 T 100 4" stroke="#c084fc" strokeWidth="2" strokeLinecap="round" />
@@ -1260,11 +1260,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">CONTENT</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Decks</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "தொகுப்புகள்" : "Decks"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.decks}
                     </p>
-                    <p className="admin-stat-subtext">Published modules</p>
+                    <p className="admin-stat-subtext">{isTamil ? "வெளியிடப்பட்ட தொகுதிகள்" : "Published modules"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 18 Q 30 6, 60 12 T 100 4" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" />
@@ -1292,11 +1292,11 @@ export default function AdminDashboard({ initialNav = null }) {
                     <span className="admin-stat-badge">TOTAL</span>
                   </div>
                   <div className="admin-stat-body">
-                    <h2 className="admin-stat-title">Flashcards</h2>
+                    <h2 className="admin-stat-title">{isTamil ? "ஃப்ளாஷ்கார்டுகள்" : "Flashcards"}</h2>
                     <p className="admin-stat-value">
                       {loading ? "..." : animatedStats.flashcards}
                     </p>
-                    <p className="admin-stat-subtext">Vocabulary items</p>
+                    <p className="admin-stat-subtext">{isTamil ? "சொற்களஞ்சியப் பொருட்கள்" : "Vocabulary items"}</p>
                   </div>
                   <svg className="admin-stat-sparkline" viewBox="0 0 100 24" fill="none">
                     <path d="M0 15 Q 35 22, 65 10 T 100 5" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" />
@@ -1314,8 +1314,8 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">Quick Actions</h2>
-                      <p className="admin-panel-subtitle">Direct platform controls and operations</p>
+                      <h2 className="admin-panel-title">{isTamil ? "விரைவு செயல்கள்" : "Quick Actions"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "நேரடி தள கட்டுப்பாடுகள் மற்றும் செயல்பாடுகள்" : "Direct platform controls and operations"}</p>
                     </div>
                   </div>
 
@@ -1335,8 +1335,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         </svg>
                       </div>
                       <div className="admin-action-text">
-                        <span className="admin-action-name">+ Add New Language</span>
-                        <span className="admin-action-desc">Create curriculum track</span>
+                        <span className="admin-action-name">{isTamil ? "+ புதிய மொழியைச் சேர்க்கவும்" : "+ Add New Language"}</span>
+                        <span className="admin-action-desc">{isTamil ? "பாடத்திட்டப் பாதையை உருவாக்கவும்" : "Create curriculum track"}</span>
                       </div>
                     </div>
 
@@ -1356,8 +1356,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         </svg>
                       </div>
                       <div className="admin-action-text">
-                        <span className="admin-action-name">+ Assign Linguist</span>
-                        <span className="admin-action-desc">Allocate language lead</span>
+                        <span className="admin-action-name">{isTamil ? "+ மொழி ஆசிரியர் ஒதுக்கவும்" : "+ Assign Linguist"}</span>
+                        <span className="admin-action-desc">{isTamil ? "மொழித் தலைவரை நியமிக்கவும்" : "Allocate language lead"}</span>
                       </div>
                     </div>
 
@@ -1376,8 +1376,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         </svg>
                       </div>
                       <div className="admin-action-text">
-                        <span className="admin-action-name">Manage Users</span>
-                        <span className="admin-action-desc">Inspect all accounts</span>
+                        <span className="admin-action-name">{isTamil ? "பயனர் மேலாண்மை" : "Manage Users"}</span>
+                        <span className="admin-action-desc">{isTamil ? "அனைத்து கணக்குகளையும் ஆய்வு செய்யவும்" : "Inspect all accounts"}</span>
                       </div>
                     </div>
 
@@ -1396,8 +1396,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         </svg>
                       </div>
                       <div className="admin-action-text">
-                        <span className="admin-action-name">Review Content</span>
-                        <span className="admin-action-desc">Verify decks and cards</span>
+                        <span className="admin-action-name">{isTamil ? "உள்ளடக்கத்தை மதிப்பாய்வு செய்க" : "Review Content"}</span>
+                        <span className="admin-action-desc">{isTamil ? "தொகுப்புகள் மற்றும் அட்டைகளைச் சரிபார்க்கவும்" : "Verify decks and cards"}</span>
                       </div>
                     </div>
 
@@ -1415,8 +1415,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         </svg>
                       </div>
                       <div className="admin-action-text">
-                        <span className="admin-action-name">View Reports</span>
-                        <span className="admin-action-desc">Platform audit telemetry</span>
+                        <span className="admin-action-name">{isTamil ? "அறிக்கைகளைப் பார்க்கவும்" : "View Reports"}</span>
+                        <span className="admin-action-desc">{isTamil ? "தள தணிக்கைத் தரவு" : "Platform audit telemetry"}</span>
                       </div>
                     </div>
 
@@ -1434,8 +1434,8 @@ export default function AdminDashboard({ initialNav = null }) {
                         </svg>
                       </div>
                       <div className="admin-action-text">
-                        <span className="admin-action-name">+ Create Deck</span>
-                        <span className="admin-action-desc">Publish study deck</span>
+                        <span className="admin-action-name">{isTamil ? "+ தொகுப்பை உருவாக்கவும்" : "+ Create Deck"}</span>
+                        <span className="admin-action-desc">{isTamil ? "படிப்புத் தொகுப்பை வெளியிடவும்" : "Publish study deck"}</span>
                       </div>
                     </div>
                   </div>
@@ -1445,12 +1445,12 @@ export default function AdminDashboard({ initialNav = null }) {
                 <div className="admin-glass-panel admin-health-card">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">System Health</h2>
-                      <p className="admin-panel-subtitle">Real-time service operational state</p>
+                      <h2 className="admin-panel-title">{isTamil ? "கணினி நலம்" : "System Health"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "நிகழ்நேர சேவை இயக்க நிலை" : "Real-time service operational state"}</p>
                     </div>
                     <span className="admin-health-status-badge">
                       <span className="admin-health-pulse" />
-                      All Systems Operational
+                      {isTamil ? "அனைத்து அமைப்புகளும் செயல்பாட்டில் உள்ளன" : "All Systems Operational"}
                     </span>
                   </div>
 
@@ -1467,11 +1467,11 @@ export default function AdminDashboard({ initialNav = null }) {
                           </svg>
                         </div>
                         <div>
-                          <div className="admin-service-name">API Server</div>
+                          <div className="admin-service-name">{isTamil ? "API சேவையகம்" : "API Server"}</div>
                           <div className="admin-service-latency">HTTP 200 • 24ms response</div>
                         </div>
                       </div>
-                      <span className="admin-status-pill healthy">Healthy</span>
+                      <span className="admin-status-pill healthy">{isTamil ? "நலமுடன் உள்ளது" : "Healthy"}</span>
                     </div>
 
                     {/* Database */}
@@ -1485,11 +1485,11 @@ export default function AdminDashboard({ initialNav = null }) {
                           </svg>
                         </div>
                         <div>
-                          <div className="admin-service-name">Database</div>
+                          <div className="admin-service-name">{isTamil ? "தரவுத்தளம்" : "Database"}</div>
                           <div className="admin-service-latency">MySQL / JPA • Connected</div>
                         </div>
                       </div>
-                      <span className="admin-status-pill healthy">Healthy</span>
+                      <span className="admin-status-pill healthy">{isTamil ? "நலமுடன் உள்ளது" : "Healthy"}</span>
                     </div>
 
                     {/* File Storage */}
@@ -1501,11 +1501,11 @@ export default function AdminDashboard({ initialNav = null }) {
                           </svg>
                         </div>
                         <div>
-                          <div className="admin-service-name">File Storage</div>
+                          <div className="admin-service-name">{isTamil ? "கோப்பு சேமிப்பு" : "File Storage"}</div>
                           <div className="admin-service-latency">Asset CDN • Ready</div>
                         </div>
                       </div>
-                      <span className="admin-status-pill healthy">Healthy</span>
+                      <span className="admin-status-pill healthy">{isTamil ? "நலமுடன் உள்ளது" : "Healthy"}</span>
                     </div>
 
                     {/* Email Service */}
@@ -1518,12 +1518,11 @@ export default function AdminDashboard({ initialNav = null }) {
                           </svg>
                         </div>
                         <div>
-                          <div className="admin-service-name">Email Service</div>
+                          <div className="admin-service-name">{isTamil ? "மின்னஞ்சல் சேவை" : "Email Service"}</div>
                           <div className="admin-service-latency">SMTP Dispatch • Ready</div>
                         </div>
                       </div>
-                      <span className="admin-status-pill healthy">Operational</span>
-                    </div>
+                      <span className="admin-status-pill healthy">{isTamil ? "செயல்பாட்டில் உள்ளது" : "Operational"}</span>
                   </div>
                 </div>
               </div>
