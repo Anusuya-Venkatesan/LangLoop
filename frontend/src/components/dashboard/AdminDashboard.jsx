@@ -1526,7 +1526,8 @@ export default function AdminDashboard({ initialNav = null }) {
                   </div>
                 </div>
               </div>
-            </section>
+            </div>
+          </section>
 
             {/* ================================================================
                 14. USER GROWTH ANALYTICS & 15. PLATFORM ACTIVITY (2 COLUMNS)
