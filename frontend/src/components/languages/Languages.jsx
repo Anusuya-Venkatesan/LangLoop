@@ -124,9 +124,6 @@ export default function Languages({ onSwitchToTracks }) {
   const [enrolledList, setEnrolledList] = useState([]);
   const [currentLangName, setCurrentLangName] = useState("");
 
-  // Linguist Tab Switch State (if linguist visits /languages)
-  const [linguistViewMode, setLinguistViewMode] = useState("learning"); // "learning" | "tracks"
-
   // Modal State for "Add Language"
   const [showAddModal, setShowAddModal] = useState(false);
   const [modalStep, setModalStep] = useState(1); // 1: Choose Language, 2: Select Level
@@ -157,6 +154,14 @@ export default function Languages({ onSwitchToTracks }) {
       navigate("/admin/languages", { replace: true });
     }
   }, [isAdmin, navigate]);
+
+  // Linguists should see Curriculum Tracks directly on the My Languages route.
+  // Learners continue to use the normal My Languages experience.
+  useEffect(() => {
+    if (isLinguist && typeof onSwitchToTracks === "function") {
+      onSwitchToTracks();
+    }
+  }, [isLinguist, onSwitchToTracks]);
 
   // Load All Relevant Backend Data
   const loadData = useCallback(async (isRetry = false, getIsCancelled = () => false) => {
@@ -659,33 +664,6 @@ export default function Languages({ onSwitchToTracks }) {
       <div className="dashboard-cinematic-overlay user-languages-overlay" aria-hidden="true" />
 
       <main className="dashboard-main-content user-languages-main">
-        {/* ====================================================================
-            LINGUIST CURATION TOOLS TOGGLE (ONLY IF USER HAS LINGUIST ROLE)
-            Preserves 100% of existing linguist capabilities without cluttering learner
-            ==================================================================== */}
-        {isLinguist && (
-          <div style={{ display: "flex", gap: "10px", marginBottom: "-8px" }}>
-            <button
-              type="button"
-              className={linguistViewMode === "learning" ? "user-lang-btn-add" : "user-lang-btn-secondary"}
-              style={{ fontSize: "13px", padding: "8px 16px" }}
-              onClick={() => setLinguistViewMode("learning")}
-            >
-              My Learning Languages
-            </button>
-            <button
-              type="button"
-              className="user-lang-btn-secondary"
-              style={{ fontSize: "13px", padding: "8px 16px" }}
-              onClick={() => {
-                if (onSwitchToTracks) onSwitchToTracks();
-              }}
-            >
-              Curriculum Tracks (Linguist)
-            </button>
-          </div>
-        )}
-
         {/* ====================================================================
             1. PAGE HEADER
             Title: My Languages
