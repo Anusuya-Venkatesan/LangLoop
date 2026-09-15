@@ -339,17 +339,8 @@ function Login() {
                 </div>
               </div>
 
-              {/* 13. Remember Me + Forgot Password */}
+              {/* 13. Forgot Password */}
               <div className="login-meta-options">
-                <label className="remember-me-checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="remember-checkbox-input"
-                  />
-                  <span className="remember-text">Remember me</span>
-                </label>
                 <button
                   type="button"
                   className="forgot-password-trigger"
@@ -421,25 +412,12 @@ function Login() {
               <span className="feature-pill-text">Build a brighter future</span>
             </li>
           </ul>
-        </aside>
-      </div>
 
-      {/* ========================================================
-          18. BOTTOM RIGHT MOTIVATIONAL & FOOTER CONTENT
-      ======================================================== */}
-      <footer className="cinematic-bottom-footer">
-        <div className="footer-left-clearance" aria-hidden="true" />
-        <div className="footer-right-content">
           <p className="footer-cinematic-motto">
             Same words. New perspectives. A kinder world.
           </p>
-          <div className="footer-meta-line">
-            <span>© 2024 LangLoop. Learn without limits.</span>
-            <span className="footer-meta-separator">•</span>
-            <span className="footer-legal-links">Privacy | Terms | Help</span>
-          </div>
-        </div>
-      </footer>
+        </aside>
+      </div>
     </main>
   );
 }
