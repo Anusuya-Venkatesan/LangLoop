@@ -402,6 +402,96 @@ export const translations = {
     commonLoading: "Loading...",
     commonRetry: "Retry",
     commonViewAll: "View All",
+
+    // Admin Dashboard
+    adminConsole: "ADMIN CONSOLE",
+    navUserManagement: "User Management",
+    navLinguists: "Linguists",
+    navReports: "Reports",
+    buildingConnectedWorld: "Building a More Connected World",
+    manageCommunitySubtext: "Manage, monitor, and grow the LangLoop community. Empower learners, support linguists, and make languages accessible worldwide.",
+    addNewLanguage: "Add New Language",
+    assignLinguist: "Assign Linguist",
+    exploreDecks: "Explore Decks",
+    pillCreate: "Create",
+    pillLearn: "Learn",
+    pillShare: "Share",
+    pillConnect: "Connect",
+    pillGrow: "Grow",
+    totalUsers: "Total Users",
+    learners: "Learners",
+    linguists: "Linguists",
+    admins: "Admins",
+    languages: "Languages",
+    decks: "Decks",
+    flashcards: "Flashcards",
+    quickActions: "Quick Actions",
+    systemHealth: "System Health",
+    allSystemsOperational: "All Systems Operational",
+    apiServer: "API Server",
+    database: "Database",
+    userGrowth: "User Growth",
+    platformActivity: "Platform Activity",
+    popularLanguages: "Popular Languages",
+    recentUsers: "Recent Users",
+    myDecksContent: "My Decks & Content",
+    topPerformingDecks: "Top Performing Decks",
+    adminSearchPlaceholder: "Search users, languages, decks, or content...",
+    manageUsers: "Manage Users",
+    reviewContent: "Review Content",
+    viewReports: "View Reports",
+
+    // Linguist Dashboard
+    linguistPortal: "LINGUIST PORTAL",
+    contentCreator: "CONTENT CREATOR",
+    createKnowledgeHeadline: "Create Knowledge.",
+    changeLives: "Change Lives.",
+    linguistHeroSubtext: "Your content helps learners around the world discover new cultures, broaden their horizons, and unlock brighter opportunities.",
+    createNewDeck: "+ Create New Deck",
+    manageLanguages: "Manage Languages",
+    myLanguages: "My Languages",
+    assignedLanguages: "Assigned languages",
+    totalDecksCreated: "Total decks created",
+    totalFlashcardsAdded: "Total flashcards added",
+    learnersUsingContent: "Learners using your content",
+    yourLanguagesTitle: "Your Languages",
+    yourLanguagesSub: "Manage the languages you are assigned to create content for.",
+    learnerEngagement: "Learner Engagement",
+    activeStudySessions: "Active study sessions across your content",
+    yourImpact: "Your Impact",
+    makingDifference: "You're making a difference!",
+    activeLearners: "Active Learners",
+    avgLearnerAccuracy: "Avg. Learner Accuracy",
+    studySessions: "Study Sessions",
+    contentRating: "Content Rating",
+    addFlashcard: "+ Add Flashcard",
+    viewLearnerFeedback: "View Learner Feedback",
+    decksInProgress: "Decks currently published or in progress",
+    manageDeck: "Manage Deck →",
+    linguistSearchPlaceholder: "Search languages, decks, flashcards, or learners...",
+
+    // Learner Dashboard & Study
+    keepGoing: "Keep going!",
+    continueLearning: "Continue Learning",
+    startReview: "Start Review",
+    cardsDue: "Cards Due",
+    newCards: "New Cards",
+    reviewCards: "Review Cards",
+    estimatedTime: "Estimated Time",
+    todaysStudy: "Today's Study",
+    cardsReadyForReview: "cards ready for review",
+
+    // Structured Dashboard
+    dashboard: {
+      welcome: "Welcome back",
+      totalUsers: "Total Users",
+      learners: "Learners",
+      linguists: "Linguists",
+      admins: "Admins",
+      languages: "Languages",
+      decks: "Decks",
+      flashcards: "Flashcards",
+    },
   },
 
   ta: {
@@ -609,6 +699,96 @@ export const translations = {
     commonLoading: "ஏற்றுகிறது...",
     commonRetry: "மீண்டும் முயற்சி செய்",
     commonViewAll: "அனைத்தையும் காண்க",
+
+    // Admin Dashboard
+    adminConsole: "நிர்வாகக் கட்டுப்பாட்டு மையம்",
+    navUserManagement: "பயனர் மேலாண்மை",
+    navLinguists: "மொழி ஆசிரியர்கள்",
+    navReports: "அறிக்கைகள்",
+    buildingConnectedWorld: "மேலும் இணைந்த உலகை உருவாக்குதல்",
+    manageCommunitySubtext: "LangLoop சமூகத்தை நிர்வகித்து, கண்காணித்து வளர்க்கவும். கற்பவர்களை மேம்படுத்தி, மொழி ஆசிரியர்களுக்கு ஆதரவளித்து, உலகளவில் மொழிகளை அணுகக்கூடியதாக ஆக்குங்கள்.",
+    addNewLanguage: "புதிய மொழியைச் சேர்க்கவும்",
+    assignLinguist: "மொழி ஆசிரியர் ஒதுக்கவும்",
+    exploreDecks: "தொகுப்புகளைப் பார்க்கவும்",
+    pillCreate: "உருவாக்கு",
+    pillLearn: "கற்க",
+    pillShare: "பகிர்",
+    pillConnect: "இணை",
+    pillGrow: "வளர்",
+    totalUsers: "மொத்த பயனர்கள்",
+    learners: "கற்றவர்கள்",
+    linguists: "மொழி ஆசிரியர்கள்",
+    admins: "நிர்வாகிகள்",
+    languages: "மொழிகள்",
+    decks: "தொகுப்புகள்",
+    flashcards: "ஃப்ளாஷ்கார்டுகள்",
+    quickActions: "விரைவு செயல்கள்",
+    systemHealth: "கணினி நலம்",
+    allSystemsOperational: "அனைத்து அமைப்புகளும் செயல்பாட்டில் உள்ளன",
+    apiServer: "API சேவையகம்",
+    database: "தரவுத்தளம்",
+    userGrowth: "பயனர் வளர்ச்சி",
+    platformActivity: "தள செயல்பாடு",
+    popularLanguages: "பிரபலமான மொழிகள்",
+    recentUsers: "சமீபத்திய பயனர்கள்",
+    myDecksContent: "எனது தொகுப்புகள் மற்றும் உள்ளடக்கம்",
+    topPerformingDecks: "சிறப்பாக செயல்படும் தொகுப்புகள்",
+    adminSearchPlaceholder: "பயனர்கள், மொழிகள், தொகுப்புகள் அல்லது உள்ளடக்கத்தைத் தேட...",
+    manageUsers: "பயனர் மேலாண்மை",
+    reviewContent: "உள்ளடக்கத்தை மதிப்பாய்வு செய்யவும்",
+    viewReports: "அறிக்கைகளைப் பார்க்கவும்",
+
+    // Linguist Dashboard
+    linguistPortal: "மொழி ஆசிரியர் தளம்",
+    contentCreator: "உள்ளடக்க உருவாக்குநர்",
+    createKnowledgeHeadline: "அறிவை உருவாக்குங்கள்.",
+    changeLives: "வாழ்க்கையை மாற்றுங்கள்.",
+    linguistHeroSubtext: "உங்கள் உள்ளடக்கம் உலகெங்கிலும் உள்ள கற்பவர்கள் புதிய கலாச்சாரங்களைக் கண்டறியவும், தங்கள் அறிவை விரிவுபடுத்தவும், பிரகாசமான வாய்ப்புகளைத் திறக்கவும் உதவுகிறது.",
+    createNewDeck: "+ புதிய தொகுப்பை உருவாக்கவும்",
+    manageLanguages: "மொழிகளை நிர்வகிக்கவும்",
+    myLanguages: "எனது மொழிகள்",
+    assignedLanguages: "ஒதுக்கப்பட்ட மொழிகள்",
+    totalDecksCreated: "உருவாக்கப்பட்ட மொத்த தொகுப்புகள்",
+    totalFlashcardsAdded: "சேர்க்கப்பட்ட மொத்த ஃப்ளாஷ்கார்டுகள்",
+    learnersUsingContent: "உங்கள் உள்ளடக்கத்தைப் பயன்படுத்தும் கற்பவர்கள்",
+    yourLanguagesTitle: "உங்கள் மொழிகள்",
+    yourLanguagesSub: "உள்ளடக்கத்தை உருவாக்க உங்களுக்கு ஒதுக்கப்பட்ட மொழிகளை நிர்வகிக்கவும்.",
+    learnerEngagement: "கற்பவர் ஈடுபாடு",
+    activeStudySessions: "உங்கள் உள்ளடக்கத்தில் செயலில் உள்ள படிப்பு அமர்வுகள்",
+    yourImpact: "உங்கள் தாக்கம்",
+    makingDifference: "நீங்கள் ஒரு மாற்றத்தை ஏற்படுத்துகிறீர்கள்!",
+    activeLearners: "செயலில் உள்ள கற்பவர்கள்",
+    avgLearnerAccuracy: "சராசரி கற்பவர் துல்லியம்",
+    studySessions: "படிப்பு அமர்வுகள்",
+    contentRating: "உள்ளடக்க மதிப்பீடு",
+    addFlashcard: "+ ஃப்ளாஷ்கார்டு சேர்க்கவும்",
+    viewLearnerFeedback: "கற்பவர் கருத்தைப் பார்க்கவும்",
+    decksInProgress: "தற்போது வெளியிடப்பட்ட அல்லது செயல்பாட்டில் உள்ள தொகுப்புகள்",
+    manageDeck: "தொகுப்பை நிர்வகிக்கவும் →",
+    linguistSearchPlaceholder: "மொழிகள், தொகுப்புகள், அட்டைகளைத் தேட...",
+
+    // Learner Dashboard & Study
+    keepGoing: "தொடர்ந்து கற்றுக்கொள்ளுங்கள்!",
+    continueLearning: "கற்றலைத் தொடரவும்",
+    startReview: "மறுபயிற்சியைத் தொடங்கவும்",
+    cardsDue: "இன்று மதிப்பாய்வு செய்ய வேண்டிய அட்டைகள்",
+    newCards: "புதிய அட்டைகள்",
+    reviewCards: "மதிப்பாய்வு அட்டைகள்",
+    estimatedTime: "மதிப்பிடப்பட்ட நேரம்",
+    todaysStudy: "இன்றைய படிப்பு",
+    cardsReadyForReview: "அட்டைகள் மதிப்பாய்வுக்கு தயாராக உள்ளன",
+
+    // Structured Dashboard
+    dashboard: {
+      welcome: "மீண்டும் வரவேற்கிறோம்",
+      totalUsers: "மொத்த பயனர்கள்",
+      learners: "கற்றவர்கள்",
+      linguists: "மொழி ஆசிரியர்கள்",
+      admins: "நிர்வாகிகள்",
+      languages: "மொழிகள்",
+      decks: "தொகுப்புகள்",
+      flashcards: "ஃப்ளாஷ்கார்டுகள்",
+    },
   },
 
   ml: {
@@ -1037,9 +1217,26 @@ export function createTranslator(langCode) {
   const dict = translations[code] || translations.en;
   const fallbackDict = translations.en;
 
+  const getNested = (obj, path) => {
+    if (!obj || !path) return undefined;
+    const parts = path.split(".");
+    let cur = obj;
+    for (const p of parts) {
+      if (cur && typeof cur === "object" && p in cur) {
+        cur = cur[p];
+      } else {
+        return undefined;
+      }
+    }
+    return cur;
+  };
+
   const fn = (key, fallback) => {
     if (!key) return "";
-    const val = dict[key] !== undefined ? dict[key] : fallbackDict[key];
+    let val = dict[key] !== undefined ? dict[key] : fallbackDict[key];
+    if (val === undefined && typeof key === "string" && key.includes(".")) {
+      val = getNested(dict, key) !== undefined ? getNested(dict, key) : getNested(fallbackDict, key);
+    }
     if (val !== undefined) return val;
     return fallback !== undefined ? fallback : key;
   };
