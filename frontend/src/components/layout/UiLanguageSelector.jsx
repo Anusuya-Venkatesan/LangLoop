@@ -63,7 +63,6 @@ export default function UiLanguageSelector({ className = "" }) {
                 <span className="lang-option-flag">{lang.flag}</span>
                 <div className="lang-option-text">
                   <strong className="lang-option-native">{lang.nativeName}</strong>
-                  <span className="lang-option-name">{lang.name}</span>
                 </div>
                 {isSelected && <span className="lang-option-check">✓</span>}
               </button>

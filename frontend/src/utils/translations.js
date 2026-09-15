@@ -2,41 +2,49 @@ import { useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
 
 /**
- * Supported UI Languages (Exactly 4)
- * 1. Tamil — தமிழ் (ta)
+ * Supported UI Languages (Exactly 2: Tamil and English)
+ * 1. Tamil — தமிழ் / Tamil (ta)
  * 2. English — English (en)
- * 3. Malayalam — മലയാളം (ml)
- * 4. Hindi — हिन्दी (hi)
  */
 export const SUPPORTED_LANGUAGES = [
+  { code: "ta", name: "Tamil", nativeName: "தமிழ் / Tamil", flag: "🇮🇳" },
   { code: "en", name: "English", nativeName: "English", flag: "🇬🇧" },
-  { code: "ta", name: "Tamil", nativeName: "தமிழ்", flag: "🇮🇳" },
-  { code: "ml", name: "Malayalam", nativeName: "മലയാളം", flag: "🇮🇳" },
-  { code: "hi", name: "Hindi", nativeName: "हिन्दी", flag: "🇮🇳" },
 ];
 
 /**
- * Normalizes any language string (code, English name, or native name) to a supported code.
+ * Normalizes any language string to a supported UI code (ta or en).
+ * Non-supported languages (including Malayalam and Hindi) safely fall back to "en".
  */
 export const normalizeLangCode = (raw) => {
   if (!raw) return "en";
   const s = String(raw).trim().toLowerCase();
-  if (s === "ta" || s === "tam" || s === "tamil" || s === "தமிழ்") return "ta";
-  if (s === "ml" || s === "mal" || s === "malayalam" || s === "മലയാളം") return "ml";
-  if (s === "hi" || s === "hin" || s === "hindi" || s === "हिन्दी" || s === "हिंदी") return "hi";
+  if (
+    s === "ta" ||
+    s === "tam" ||
+    s === "tamil" ||
+    s === "தமிழ்" ||
+    s.includes("தமிழ்") ||
+    s.includes("tamil")
+  ) {
+    return "ta";
+  }
   if (s === "en" || s === "eng" || s === "english") return "en";
   return "en";
 };
 
 export const getLanguageObject = (codeOrName) => {
   const code = normalizeLangCode(codeOrName);
-  return SUPPORTED_LANGUAGES.find((l) => l.code === code) || SUPPORTED_LANGUAGES[0];
+  return (
+    SUPPORTED_LANGUAGES.find((l) => l.code === code) ||
+    SUPPORTED_LANGUAGES.find((l) => l.code === "en") ||
+    SUPPORTED_LANGUAGES[0]
+  );
 };
 
 export const isTamilLanguage = (lang) => normalizeLangCode(lang) === "ta";
 export const isEnglishLanguage = (lang) => normalizeLangCode(lang) === "en";
-export const isMalayalamLanguage = (lang) => normalizeLangCode(lang) === "ml";
-export const isHindiLanguage = (lang) => normalizeLangCode(lang) === "hi";
+export const isMalayalamLanguage = () => false;
+export const isHindiLanguage = () => false;
 
 /**
  * Reads stored UI language.
@@ -1085,8 +1093,8 @@ export function useLanguage() {
     flag: langObj.flag,
     isTamil: currentCode === "ta",
     isEnglish: currentCode === "en",
-    isMalayalam: currentCode === "ml",
-    isHindi: currentCode === "hi",
+    isMalayalam: false,
+    isHindi: false,
     t,
     setUiLanguage,
     setNativeLanguage,
