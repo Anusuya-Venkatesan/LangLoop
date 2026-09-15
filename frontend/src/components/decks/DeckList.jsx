@@ -41,7 +41,6 @@ function DeckList() {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [retentionMetrics, setRetentionMetrics] = useState([]);
   const [selectedLanguageFilter, setSelectedLanguageFilter] = useState("ALL");
   const [enrolledLanguages, setEnrolledLanguages] = useState([]);
 
@@ -107,32 +106,6 @@ function DeckList() {
 
     return 0;
   };
-
-  const getDeckProgress = (deck) => {
-    const cards = deck?.flashcards || deck?.cards || [];
-    const totalCards = cards.length || deck?.flashcardCount || deck?.cardCount || 0;
-    if (totalCards === 0 || !Array.isArray(retentionMetrics) || retentionMetrics.length === 0) {
-      return null;
-    }
-    const cardIdSet = new Set(cards.map((c) => c?.id).filter(Boolean));
-    if (cardIdSet.size === 0) return null;
-
-    let mastered = 0;
-    let learning = 0;
-    retentionMetrics.forEach((m) => {
-      const cid = m?.flashcard?.id || m?.flashcardId;
-      if (cid && cardIdSet.has(cid)) {
-        const lvl = (m.masteryLevel || "").toUpperCase();
-        const sc = m.retentionScore || 0;
-        if (lvl === "MASTERED" || sc >= 80) mastered++;
-        else if (lvl === "LEARNING" || sc > 0 || m.repetitionCount > 0) learning++;
-      }
-    });
-
-    if (mastered === 0 && learning === 0) return null;
-    return Math.min(100, Math.round(((mastered + learning) / totalCards) * 100));
-  };
-
   const fetchDecks = async () => {
     try {
       setLoading(true);
@@ -142,13 +115,6 @@ function DeckList() {
       const fetchedDecks = normalizeDecks(response?.data);
 
       setDecks(fetchedDecks);
-
-      try {
-        const retRes = await api.get("/retention");
-        if (Array.isArray(retRes?.data)) {
-          setRetentionMetrics(retRes.data);
-        }
-      } catch (e) {}
 
       try {
         const elRes = await api.get("/languages/enrolled").catch(() => api.get("/languages/my"));
@@ -259,19 +225,6 @@ function DeckList() {
           "Failed to clone deck."
       );
     }
-  };
-
-  const handleStudyNow = (deck) => {
-    try {
-      dispatch(setSelectedDeck(deck));
-    } catch (e) {}
-    if (deck?.id) {
-      localStorage.setItem("selectedDeckId", String(deck.id));
-      try {
-        localStorage.setItem("selectedDeck", JSON.stringify(deck));
-      } catch (e) {}
-    }
-    navigate(`/study/${deck.id}`);
   };
 
   const visibleDecks = React.useMemo(() => {
@@ -456,7 +409,6 @@ function DeckList() {
           <section className="my-decks-cards-grid deck-grid">
             {visibleDecks.map((deck, index) => {
               const cardCount = getCardCount(deck);
-              const realProgress = getDeckProgress(deck);
 
               const isDeckPublic =
                 deck.isPublic !== undefined
@@ -524,22 +476,6 @@ function DeckList() {
                     <span className="deck-premium-badge">{formatDifficulty(level, languageCode)}</span>
                   </div>
 
-                  {/* Real Progress (only if exists) */}
-                  {realProgress !== null && realProgress > 0 && (
-                    <div className="deck-premium-progress-block">
-                      <div className="deck-progress-header-row">
-                        <span className="deck-progress-label-text">{t.progressTitle || "Progress"}</span>
-                        <span className="deck-progress-pct-text">{realProgress}%</span>
-                      </div>
-                      <div className="deck-premium-progress-track">
-                        <div
-                          className="deck-premium-progress-fill"
-                          style={{ width: `${realProgress}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-
                   {/* Card Footer */}
                   <div className="deck-card-premium-footer">
                     <span className="deck-card-count-text">
@@ -550,20 +486,6 @@ function DeckList() {
                       </svg>
                       {cardCount} {t.decksCardCount ? t.decksCardCount(cardCount) : "Cards"}
                     </span>
-
-                    <button
-                      type="button"
-                      className="deck-premium-action-btn study-deck-button"
-                      onClick={() => handleStudyNow(deck)}
-                      aria-label="Continue Learning"
-                    >
-                      <span>
-                        {realProgress !== null && realProgress >= 100
-                          ? (isTamil ? "மீண்டும் படிக்கவும்" : "Review Again")
-                          : (t.decksStudyNow || "Study Now")}
-                      </span>
-                      <span className="deck-btn-arrow" aria-hidden="true">→</span>
-                    </button>
                   </div>
 
                   {/* Linguist / Admin subtle actions */}
