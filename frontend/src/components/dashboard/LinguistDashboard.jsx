@@ -505,21 +505,31 @@ export default function LinguistDashboard() {
               <div className="hero-text-content">
                 <div className="hero-eyebrow-pill">
                   <span className="hero-pulse-dot" />
-                  <span>LINGUIST PORTAL · CONTENT CREATOR</span>
+                  <span>{isTamil ? "மொழி ஆசிரியர் தளம் · உள்ளடக்க உருவாக்குநர்" : "LINGUIST PORTAL · CONTENT CREATOR"}</span>
                 </div>
 
                 <h1 className="hero-greeting-title">
-                  Welcome back, <span className="highlight-username">{username}</span>! 👋
+                  {isTamil ? "மீண்டும் வரவேற்கிறோம், " : "Welcome back, "}<span className="highlight-username">{username}</span>! 👋
                 </h1>
 
                 <h2 className="hero-main-headline">
-                  Create Knowledge.<br />
-                  <span className="gradient-highlight-text">Change Lives.</span>
+                  {isTamil ? (
+                    <>
+                      அறிவை உருவாக்குங்கள்.<br />
+                      <span className="gradient-highlight-text">வாழ்க்கையை மாற்றுங்கள்.</span>
+                    </>
+                  ) : (
+                    <>
+                      Create Knowledge.<br />
+                      <span className="gradient-highlight-text">Change Lives.</span>
+                    </>
+                  )}
                 </h2>
 
                 <p className="hero-supporting-text">
-                  Your content helps learners around the world discover new cultures,
-                  broaden their horizons, and unlock brighter opportunities.
+                  {isTamil
+                    ? "உங்கள் உள்ளடக்கம் உலகெங்கிலும் உள்ள கற்பவர்களுக்குப் புதிய கலாச்சாரங்களைக் கண்டறியவும், வாய்ப்புகளைத் திறக்கவும் உதவுகிறது."
+                    : "Your content helps learners around the world discover new cultures, broaden their horizons, and unlock brighter opportunities."}
                 </p>
 
                 <div className="hero-cta-button-row">
@@ -532,7 +542,7 @@ export default function LinguistDashboard() {
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span>+ Create New Deck</span>
+                    <span>{isTamil ? "+ புதிய தொகுப்பை உருவாக்கவும்" : "+ Create New Deck"}</span>
                   </button>
 
                   <button
@@ -540,7 +550,7 @@ export default function LinguistDashboard() {
                     className="hero-secondary-btn"
                     onClick={() => navigate("/languages")}
                   >
-                    <span>Manage Languages</span>
+                    <span>{isTamil ? "மொழிகளை நிர்வகிக்கவும்" : "Manage Languages"}</span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
@@ -625,10 +635,10 @@ export default function LinguistDashboard() {
 
                   {/* 9. Hero Decoration: Handwritten-style text & heart */}
                   <div className="hero-handwritten-badge">
-                    <span className="handwritten-line">Teach</span>
-                    <span className="handwritten-line">Cultures</span>
-                    <span className="handwritten-line">Connect</span>
-                    <span className="handwritten-line highlight-the-world">The World</span>
+                    <span className="handwritten-line">{isTamil ? "கற்பிப்போம்" : "Teach"}</span>
+                    <span className="handwritten-line">{isTamil ? "கலாச்சாரம்" : "Cultures"}</span>
+                    <span className="handwritten-line">{isTamil ? "இணைப்போம்" : "Connect"}</span>
+                    <span className="handwritten-line highlight-the-world">{isTamil ? "உலகை" : "The World"}</span>
                     <svg className="handwritten-heart-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(244, 63, 94, 0.8)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                     </svg>
@@ -653,8 +663,8 @@ export default function LinguistDashboard() {
                 </div>
                 <div className="stat-data-col">
                   <span className="stat-number">{loading ? "—" : displayStats.languages}</span>
-                  <span className="stat-title">My Languages</span>
-                  <span className="stat-subtitle">Assigned languages</span>
+                  <span className="stat-title">{isTamil ? "எனது மொழிகள்" : "My Languages"}</span>
+                  <span className="stat-subtitle">{isTamil ? "ஒதுக்கப்பட்ட மொழிகள்" : "Assigned languages"}</span>
                 </div>
               </div>
               <div className="stat-card-glow" />
@@ -670,8 +680,8 @@ export default function LinguistDashboard() {
                 </div>
                 <div className="stat-data-col">
                   <span className="stat-number">{loading ? "—" : displayStats.decks}</span>
-                  <span className="stat-title">My Decks</span>
-                  <span className="stat-subtitle">Total decks created</span>
+                  <span className="stat-title">{isTamil ? "எனது தொகுப்புகள்" : "My Decks"}</span>
+                  <span className="stat-subtitle">{isTamil ? "உருவாக்கப்பட்ட மொத்த தொகுப்புகள்" : "Total decks created"}</span>
                 </div>
               </div>
               <div className="stat-card-glow" />
@@ -688,8 +698,8 @@ export default function LinguistDashboard() {
                 </div>
                 <div className="stat-data-col">
                   <span className="stat-number">{loading ? "—" : displayStats.flashcards}</span>
-                  <span className="stat-title">Flashcards</span>
-                  <span className="stat-subtitle">Total flashcards added</span>
+                  <span className="stat-title">{isTamil ? "ஃப்ளாஷ்கார்டுகள்" : "Flashcards"}</span>
+                  <span className="stat-subtitle">{isTamil ? "சேர்க்கப்பட்ட மொத்த ஃப்ளாஷ்கார்டுகள்" : "Total flashcards added"}</span>
                 </div>
               </div>
               <div className="stat-card-glow" />
@@ -707,8 +717,8 @@ export default function LinguistDashboard() {
                 </div>
                 <div className="stat-data-col">
                   <span className="stat-number">{loading ? "—" : displayStats.learners}</span>
-                  <span className="stat-title">Learners</span>
-                  <span className="stat-subtitle">Learners using your content</span>
+                  <span className="stat-title">{isTamil ? "கற்றவர்கள்" : "Learners"}</span>
+                  <span className="stat-subtitle">{isTamil ? "உங்கள் உள்ளடக்கத்தைப் பயன்படுத்தும் கற்பவர்கள்" : "Learners using your content"}</span>
                 </div>
               </div>
               <div className="stat-card-glow" />
