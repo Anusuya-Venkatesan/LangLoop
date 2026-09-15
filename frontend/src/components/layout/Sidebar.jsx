@@ -222,6 +222,48 @@ export default function Sidebar({
       ? (isTamil ? "மொழி ஆசிரியர்" : "LINGUIST")
       : (isTamil ? "கற்பவர்" : "LEARNER");
 
+  // Theme Management
+  const [themeState, setThemeState] = useState(() => {
+    return localStorage.getItem("langloop_theme") || "dark";
+  });
+  const theme = propTheme || themeState;
+
+  const handleToggleTheme = () => {
+    if (onToggleTheme) {
+      onToggleTheme();
+    } else {
+      const nextTheme = theme === "dark" ? "light" : "dark";
+      setThemeState(nextTheme);
+      localStorage.setItem("langloop_theme", nextTheme);
+      document.documentElement.setAttribute("data-theme", nextTheme);
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  // Logout Handler
+  const handleLogout = () => {
+    if (onLogout) {
+      onLogout();
+      return;
+    }
+    if (onCloseMobile) onCloseMobile();
+    localStorage.removeItem("token");
+    localStorage.removeItem("langloop_token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("username");
+    localStorage.removeItem("role");
+    localStorage.removeItem("langloop_role");
+
+    try {
+      dispatch({ type: "auth/logout" });
+    } catch (e) {}
+
+    navigate("/login");
+  };
+
   // Nav Items based on role (dynamically localized)
   const navItems = useMemo(() => {
     const baseItems = NAV_CONFIGS[normalizedRole] || NAV_CONFIGS.LEARNER;
