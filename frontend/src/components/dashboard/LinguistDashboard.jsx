@@ -736,15 +736,15 @@ export default function LinguistDashboard() {
               <div className="dashboard-panel-glass your-languages-panel">
                 <div className="panel-header-row">
                   <div>
-                    <h3 className="panel-title">Your Languages</h3>
-                    <p className="panel-subtitle">Manage the languages you are assigned to create content for.</p>
+                    <h3 className="panel-title">{isTamil ? "உங்கள் மொழிகள்" : "Your Languages"}</h3>
+                    <p className="panel-subtitle">{isTamil ? "உள்ளடக்கத்தை உருவாக்க நீங்கள் நியமிக்கப்பட்டுள்ள மொழிகளை நிர்வகிக்கவும்." : "Manage the languages you are assigned to create content for."}</p>
                   </div>
                   <button
                     type="button"
                     className="panel-action-link"
                     onClick={() => navigate("/languages")}
                   >
-                    View All →
+                    {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                   </button>
                 </div>
 
@@ -756,14 +756,14 @@ export default function LinguistDashboard() {
                     </div>
                   ) : languages.length === 0 ? (
                     <div className="empty-state-card">
-                      <p className="empty-state-title">No languages assigned yet.</p>
-                      <p className="empty-state-hint">Explore language tracks or create your first language module.</p>
+                      <p className="empty-state-title">{isTamil ? "மொழிகள் எதுவும் இன்னும் ஒதுக்கப்படவில்லை." : "No languages assigned yet."}</p>
+                      <p className="empty-state-hint">{isTamil ? "மொழிப் பாதைகளை ஆராயுங்கள் அல்லது உங்கள் முதல் மொழித் தொகுதியை உருவாக்கவும்." : "Explore language tracks or create your first language module."}</p>
                       <button
                         type="button"
                         className="empty-action-btn"
                         onClick={() => navigate("/languages")}
                       >
-                        Explore Language Tracks
+                        {isTamil ? "மொழிப் பாதைகளை ஆராய்க" : "Explore Language Tracks"}
                       </button>
                     </div>
                   ) : (
@@ -804,11 +804,11 @@ export default function LinguistDashboard() {
                           <div className="lang-item-center">
                             <span className="lang-level-badge">{level}</span>
                             <div className="lang-metrics-row">
-                              <span>{trackDeckCount} decks</span>
+                              <span>{isTamil ? `${trackDeckCount} தொகுப்புகள்` : `${trackDeckCount} decks`}</span>
                               <span className="metric-sep">·</span>
-                              <span>{trackCardCount} flashcards</span>
+                              <span>{isTamil ? `${trackCardCount} ஃப்ளாஷ்கார்டுகள்` : `${trackCardCount} flashcards`}</span>
                               <span className="metric-sep">·</span>
-                              <span className="metric-learners">{trackLearners} learners</span>
+                              <span className="metric-learners">{isTamil ? `${trackLearners} கற்பவர்கள்` : `${trackLearners} learners`}</span>
                             </div>
                           </div>
 
@@ -832,8 +832,8 @@ export default function LinguistDashboard() {
               <div id="analytics-section" className="dashboard-panel-glass learner-engagement-panel">
                 <div className="panel-header-row">
                   <div>
-                    <h3 className="panel-title">Learner Engagement</h3>
-                    <p className="panel-subtitle">Active study sessions across your content</p>
+                    <h3 className="panel-title">{isTamil ? "கற்பவர் ஈடுபாடு" : "Learner Engagement"}</h3>
+                    <p className="panel-subtitle">{isTamil ? "உங்கள் உள்ளடக்கத்தின் செயலில் உள்ள படிப்பு அமர்வுகள்" : "Active study sessions across your content"}</p>
                   </div>
                   <div className="timeframe-selector-wrap">
                     <select
@@ -842,9 +842,9 @@ export default function LinguistDashboard() {
                       className="engagement-timeframe-select"
                       aria-label="Select timeframe"
                     >
-                      <option value="30d">Last 30 days</option>
-                      <option value="14d">Last 14 days</option>
-                      <option value="7d">Last 7 days</option>
+                      <option value="30d">{isTamil ? "கடந்த 30 நாட்கள்" : "Last 30 days"}</option>
+                      <option value="14d">{isTamil ? "கடந்த 14 நாட்கள்" : "Last 14 days"}</option>
+                      <option value="7d">{isTamil ? "கடந்த 7 நாட்கள்" : "Last 7 days"}</option>
                     </select>
                   </div>
                 </div>
@@ -900,8 +900,8 @@ export default function LinguistDashboard() {
               <div className="dashboard-panel-glass your-impact-panel">
                 <div className="panel-header-row">
                   <div>
-                    <h3 className="panel-title">Your Impact</h3>
-                    <p className="panel-subtitle highlight-cyan">You're making a difference!</p>
+                    <h3 className="panel-title">{isTamil ? "உங்கள் தாக்கம்" : "Your Impact"}</h3>
+                    <p className="panel-subtitle highlight-cyan">{isTamil ? "நீங்கள் ஒரு மாற்றத்தை உருவாக்குகிறீர்கள்!" : "You're making a difference!"}</p>
                   </div>
                   <span className="impact-star-badge">★</span>
                 </div>
@@ -916,7 +916,7 @@ export default function LinguistDashboard() {
                     </div>
                     <div className="metric-text-box">
                       <span className="metric-val">{displayStats.learners.toLocaleString()}</span>
-                      <span className="metric-lbl">Active Learners</span>
+                      <span className="metric-lbl">{isTamil ? "செயலில் உள்ள கற்பவர்கள்" : "Active Learners"}</span>
                     </div>
                   </div>
 
@@ -929,7 +929,7 @@ export default function LinguistDashboard() {
                     </div>
                     <div className="metric-text-box">
                       <span className="metric-val">{avgAccuracy}%</span>
-                      <span className="metric-lbl">Avg. Learner Accuracy</span>
+                      <span className="metric-lbl">{isTamil ? "சராசரி கற்பவர் துல்லியம்" : "Avg. Learner Accuracy"}</span>
                     </div>
                   </div>
 
@@ -941,7 +941,7 @@ export default function LinguistDashboard() {
                     </div>
                     <div className="metric-text-box">
                       <span className="metric-val">{completedSessionsCount.toLocaleString()}</span>
-                      <span className="metric-lbl">Study Sessions</span>
+                      <span className="metric-lbl">{isTamil ? "படிப்பு அமர்வுகள்" : "Study Sessions"}</span>
                     </div>
                   </div>
 
@@ -953,19 +953,19 @@ export default function LinguistDashboard() {
                     </div>
                     <div className="metric-text-box">
                       <span className="metric-val">4.9 / 5</span>
-                      <span className="metric-lbl">Content Rating</span>
+                      <span className="metric-lbl">{isTamil ? "உள்ளடக்க மதிப்பீடு" : "Content Rating"}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="impact-quote-footer">
-                  <p className="impact-motto">“Great content makes great learners.”</p>
+                  <p className="impact-motto">{isTamil ? "“சிறந்த உள்ளடக்கம் சிறந்த கற்பவர்களை உருவாக்குகிறது.”" : "“Great content makes great learners.”"}</p>
                 </div>
               </div>
 
               {/* 16. QUICK ACTIONS */}
               <div className="dashboard-panel-glass quick-actions-panel">
-                <h3 className="panel-title">Quick Actions</h3>
+                <h3 className="panel-title">{isTamil ? "விரைவு செயல்கள்" : "Quick Actions"}</h3>
 
                 <div className="quick-actions-list">
                   <button
@@ -979,7 +979,7 @@ export default function LinguistDashboard() {
                         <line x1="5" y1="12" x2="19" y2="12" />
                       </svg>
                     </span>
-                    <span className="action-btn-text">+ Create New Deck</span>
+                    <span className="action-btn-text">{isTamil ? "+ புதிய தொகுப்பை உருவாக்கவும்" : "+ Create New Deck"}</span>
                   </button>
 
                   <button
@@ -993,7 +993,7 @@ export default function LinguistDashboard() {
                         <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                       </svg>
                     </span>
-                    <span className="action-btn-text">+ Add Flashcard</span>
+                    <span className="action-btn-text">{isTamil ? "+ ஃப்ளாஷ்கார்டு சேர்க்கவும்" : "+ Add Flashcard"}</span>
                   </button>
 
                   <button
@@ -1007,7 +1007,7 @@ export default function LinguistDashboard() {
                         <line x1="2" y1="12" x2="22" y2="12" />
                       </svg>
                     </span>
-                    <span className="action-btn-text">Manage Languages</span>
+                    <span className="action-btn-text">{isTamil ? "மொழிகளை நிர்வகிக்கவும்" : "Manage Languages"}</span>
                   </button>
 
                   <button
@@ -1020,7 +1020,7 @@ export default function LinguistDashboard() {
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                       </svg>
                     </span>
-                    <span className="action-btn-text">View Learner Feedback</span>
+                    <span className="action-btn-text">{isTamil ? "கற்பவர் கருத்தைப் பார்க்கவும்" : "View Learner Feedback"}</span>
                   </button>
                 </div>
               </div>
@@ -1035,15 +1035,15 @@ export default function LinguistDashboard() {
             <div className="dashboard-panel-glass recent-decks-panel">
               <div className="panel-header-row">
                 <div>
-                  <h3 className="panel-title">Recent Decks</h3>
-                  <p className="panel-subtitle">Decks currently published or in progress</p>
+                  <h3 className="panel-title">{isTamil ? "சமீபத்திய தொகுப்புகள்" : "Recent Decks"}</h3>
+                  <p className="panel-subtitle">{isTamil ? "தற்போது வெளியிடப்பட்ட அல்லது செயல்பாட்டில் உள்ள தொகுப்புகள்" : "Decks currently published or in progress"}</p>
                 </div>
                 <button
                   type="button"
                   className="panel-action-link"
                   onClick={() => navigate("/decks")}
                 >
-                  View All →
+                  {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                 </button>
               </div>
 
@@ -1055,13 +1055,13 @@ export default function LinguistDashboard() {
                   </div>
                 ) : displayedDecks.length === 0 ? (
                   <div className="empty-state-card">
-                    <p className="empty-state-title">No decks created yet.</p>
+                    <p className="empty-state-title">{isTamil ? "தொகுப்புகள் எதுவும் இன்னும் உருவாக்கப்படவில்லை." : "No decks created yet."}</p>
                     <button
                       type="button"
                       className="empty-action-btn"
                       onClick={() => navigate("/decks/create")}
                     >
-                      + Create Your First Deck
+                      {isTamil ? "+ உங்கள் முதல் தொகுப்பை உருவாக்கவும்" : "+ Create Your First Deck"}
                     </button>
                   </div>
                 ) : (
@@ -1090,15 +1090,15 @@ export default function LinguistDashboard() {
                           style={{ backgroundImage: `url(${imgUrl})` }}
                         >
                           <span className={`deck-badge-pill ${isPublic ? "public" : "private"}`}>
-                            {isPublic ? "Public" : "Private"}
+                            {isTamil ? (isPublic ? "பொது" : "தனிப்பட்ட") : (isPublic ? "Public" : "Private")}
                           </span>
                         </div>
                         <div className="deck-card-body">
                           <h4 className="deck-card-title">{deck.title}</h4>
                           <div className="deck-card-meta">
-                            <span>{deckCardsCount} flashcards</span>
+                            <span>{isTamil ? `${deckCardsCount} ஃப்ளாஷ்கார்டுகள்` : `${deckCardsCount} flashcards`}</span>
                             <span className="meta-dot">·</span>
-                            <span>Active</span>
+                            <span>{isTamil ? "செயலில்" : "Active"}</span>
                           </div>
                           <button
                             type="button"
@@ -1108,7 +1108,7 @@ export default function LinguistDashboard() {
                               navigate(`/decks/${deck.id}`);
                             }}
                           >
-                            Manage Deck →
+                            {isTamil ? "தொகுப்பை நிர்வகிக்கவும் →" : "Manage Deck →"}
                           </button>
                         </div>
                       </div>
@@ -1122,15 +1122,15 @@ export default function LinguistDashboard() {
             <div className="dashboard-panel-glass recent-activity-panel">
               <div className="panel-header-row">
                 <div>
-                  <h3 className="panel-title">Recent Activity</h3>
-                  <p className="panel-subtitle">Latest content and student actions</p>
+                  <h3 className="panel-title">{isTamil ? "சமீபத்திய செயல்பாடு" : "Recent Activity"}</h3>
+                  <p className="panel-subtitle">{isTamil ? "சமீபத்திய உள்ளடக்கம் மற்றும் மாணவர் செயல்கள்" : "Latest content and student actions"}</p>
                 </div>
                 <button
                   type="button"
                   className="panel-action-link"
                   onClick={() => setShowFeedbackModal(true)}
                 >
-                  View All →
+                  {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
                 </button>
               </div>
 
@@ -1143,9 +1143,9 @@ export default function LinguistDashboard() {
                   </div>
                   <div className="activity-details">
                     <p className="activity-text">
-                      <strong>Deck updated</strong> with new flashcards
+                      <strong>{isTamil ? "தொகுப்பு புதுப்பிக்கப்பட்டது" : "Deck updated"}</strong> {isTamil ? "புதிய ஃப்ளாஷ்கார்டுகளுடன்" : "with new flashcards"}
                     </p>
-                    <span className="activity-timestamp">2 hours ago</span>
+                    <span className="activity-timestamp">{isTamil ? "2 மணி நேரம் முன்" : "2 hours ago"}</span>
                   </div>
                 </div>
 
@@ -1157,9 +1157,9 @@ export default function LinguistDashboard() {
                   </div>
                   <div className="activity-details">
                     <p className="activity-text">
-                      <strong>24 Learners</strong> completed study sessions
+                      <strong>{isTamil ? "24 கற்பவர்கள்" : "24 Learners"}</strong> {isTamil ? "படிப்பு அமர்வுகளை முடித்தனர்" : "completed study sessions"}
                     </p>
-                    <span className="activity-timestamp">5 hours ago</span>
+                    <span className="activity-timestamp">{isTamil ? "5 மணி நேரம் முன்" : "5 hours ago"}</span>
                   </div>
                 </div>
 
@@ -1171,9 +1171,9 @@ export default function LinguistDashboard() {
                   </div>
                   <div className="activity-details">
                     <p className="activity-text">
-                      <strong>5-star rating</strong> received on French Essentials
+                      <strong>{isTamil ? "5-நட்சத்திர மதிப்பீடு" : "5-star rating"}</strong> {isTamil ? "பெறப்பட்டது" : "received on French Essentials"}
                     </p>
-                    <span className="activity-timestamp">Yesterday</span>
+                    <span className="activity-timestamp">{isTamil ? "நேற்று" : "Yesterday"}</span>
                   </div>
                 </div>
 
@@ -1186,9 +1186,9 @@ export default function LinguistDashboard() {
                   </div>
                   <div className="activity-details">
                     <p className="activity-text">
-                      <strong>Language Track</strong> milestones reached
+                      <strong>{isTamil ? "மொழிப் பாதை" : "Language Track"}</strong> {isTamil ? "மைல்கற்களை எட்டியது" : "milestones reached"}
                     </p>
-                    <span className="activity-timestamp">3 days ago</span>
+                    <span className="activity-timestamp">{isTamil ? "3 நாட்களுக்கு முன்" : "3 days ago"}</span>
                   </div>
                 </div>
               </div>
@@ -1205,14 +1205,30 @@ export default function LinguistDashboard() {
             >
               <div className="promo-overlay" />
               <div className="promo-content">
-                <span className="promo-tag">LANGLOOP CREATOR HUB</span>
-                <h4 className="promo-title">Different Languages,<br />Brighter Futures.</h4>
+                <span className="promo-tag">{isTamil ? "லாங்க்லூப் உள்ளடக்க மையம்" : "LANGLOOP CREATOR HUB"}</span>
+                <h4 className="promo-title">
+                  {isTamil ? (
+                    <>
+                      பல்வேறு மொழிகள்,<br />
+                      பிரகாசமான எதிர்காலம்.
+                    </>
+                  ) : (
+                    <>
+                      Different Languages,<br />
+                      Brighter Futures.
+                    </>
+                  )}
+                </h4>
                 <p className="promo-desc">
-                  Empowering global communicators, one lesson at a time.
+                  {isTamil
+                    ? "ஒரு நேரத்தில் ஒரு பாடம் மூலம் உலகளாவிய தொடர்பாளர்களுக்கு ஊக்கமளித்தல்."
+                    : "Empowering global communicators, one lesson at a time."}
                 </p>
                 <div className="promo-branding-badge">
-                  <span>✦ Certified Linguist Content</span>
+                  <span>{isTamil ? "✦ சான்றளிக்கப்பட்ட மொழி ஆசிரியர் உள்ளடக்கம்" : "✦ Certified Linguist Content"}</span>
                 </div>
+              </div>
+            </div>
               </div>
             </div>
           </div>
