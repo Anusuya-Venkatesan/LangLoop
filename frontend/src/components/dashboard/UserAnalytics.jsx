@@ -516,92 +516,6 @@ export default function UserAnalytics() {
   }, [trendView, studyTimeMetrics, safeSessions]);
 
   // ---------------------------------------------------------------------------
-  // 6. Skill Performance (Vocabulary, Grammar, Phrases, Conversation)
-  // ---------------------------------------------------------------------------
-  const skillPerformanceList = useMemo(() => {
-    const skills = [
-      {
-        id: "vocabulary",
-        title: isTamil ? "சொற்களஞ்சியம்" : "Vocabulary",
-        regex: /(vocab|word|term|noun|adjective|beginner|basics|hiragana|katakana|alphabet|letters|kanji)/i,
-        icon: "📖",
-      },
-      {
-        id: "grammar",
-        title: isTamil ? "இலக்கணம்" : "Grammar",
-        regex: /(grammar|verb|tense|conjugat|particle|syntax|rule|preposition|structure)/i,
-        icon: "📐",
-      },
-      {
-        id: "phrases",
-        title: isTamil ? "சொற்றொடர்கள்" : "Phrases",
-        regex: /(phrase|idiom|expression|greeting|common|daily|essential|sentence)/i,
-        icon: "💬",
-      },
-      {
-        id: "conversation",
-        title: isTamil ? "உரையாடல்" : "Conversation",
-        regex: /(conversation|dialogue|chat|speaking|travel|interview|situation|roleplay|audio)/i,
-        icon: "🎙️",
-      },
-    ];
-
-    // Build deck lookup
-    const deckLookup = new Map();
-    safeDecks.forEach((d) => {
-      if (d?.id) deckLookup.set(d.id, d);
-    });
-
-    return skills.map((skill) => {
-      let matchingReviewed = 0;
-      let matchingCorrect = 0;
-
-      safeSessions.forEach((s) => {
-        const deckObj = s.deck || deckLookup.get(s.deckId);
-        const deckText = `${deckObj?.title || ""} ${deckObj?.description || ""}`;
-
-        if (skill.regex.test(deckText)) {
-          const rev = Number(s.cardsReviewed ?? s.totalCardsReviewed ?? 0);
-          const cor = Number(s.correctAnswers ?? 0);
-
-          if (Number.isFinite(rev) && rev > 0) {
-            matchingReviewed += rev;
-            if (Number.isFinite(cor) && cor >= 0) {
-              matchingCorrect += Math.min(cor, rev);
-            }
-          }
-        }
-      });
-
-      if (matchingReviewed > 0) {
-        const pct = Math.min(
-          100,
-          Math.max(0, Math.round((matchingCorrect / matchingReviewed) * 100))
-        );
-        return {
-          id: skill.id,
-          title: skill.title,
-          icon: skill.icon,
-          percentage: pct,
-          displayPct: `${pct}%`,
-          hasData: true,
-          detail: `${matchingCorrect} / ${matchingReviewed} correct cards`,
-        };
-      }
-
-      return {
-        id: skill.id,
-        title: skill.title,
-        icon: skill.icon,
-        percentage: 0,
-        displayPct: "Not enough data",
-        hasData: false,
-        detail: "No study activity recorded for this skill yet",
-      };
-    });
-  }, [safeSessions, safeDecks, isTamil]);
-
-  // ---------------------------------------------------------------------------
   // Check if learner has zero recorded study history
   const hasStudyHistory = useMemo(() => {
     return (
@@ -758,7 +672,7 @@ export default function UserAnalytics() {
                   Card 1: Study Time
                   Card 2: Cards Studied (with Mastered)
               =============================================================== */}
-              <div className="user-analytics-kpi-grid">
+              <div className="user-analytics-kpi-grid user-analytics-kpi-grid-centered">
                 {/* CARD 1: STUDY TIME */}
                 <article
                   className="user-analytics-glass-panel user-analytics-kpi-card"
@@ -923,57 +837,9 @@ export default function UserAnalytics() {
               </div>
 
               {/* ===============================================================
-                  3. TWO-COLUMN GRID:
-                     Left Column: Skill Performance
-                     Right Column: Learning Trend
+                  3. LEARNING TREND
               =============================================================== */}
-              <div className="user-analytics-two-col-grid">
-                {/* LEFT: SKILL PERFORMANCE */}
-                <div className="user-analytics-glass-panel skill-performance-card" role="region" aria-label="Skill Performance">
-                  <div className="skill-header">
-                    <div className="skill-title-group">
-                      <h2 className="skill-title">{isTamil ? "திறன் செயல்திறன்" : "Skill Performance"}</h2>
-                      <p className="skill-subtitle">
-                        {isTamil
-                          ? "கற்றல் வகைகளின்படி உங்கள் துல்லியம் மற்றும் செயல்திறன்"
-                          : "Performance across learning categories based on your completed sessions"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="skill-bars-list">
-                    {skillPerformanceList.map((skill) => (
-                      <div key={skill.id} className="skill-item">
-                        <div className="skill-item-header">
-                          <div className="skill-identity">
-                            <span className="skill-icon" aria-hidden="true">{skill.icon}</span>
-                            <span className="skill-name">{skill.title}</span>
-                          </div>
-
-                          <span
-                            className={`skill-pct-badge ${skill.hasData ? "has-data" : "no-data"}`}
-                            title={skill.detail}
-                          >
-                            {skill.displayPct}
-                          </span>
-                        </div>
-
-                        {/* Horizontal Progress Bar */}
-                        <div className="skill-progress-track">
-                          <div
-                            className={`skill-progress-fill ${skill.id}`}
-                            style={{ width: `${skill.percentage}%` }}
-                          />
-                        </div>
-
-                        <span className="skill-item-footnote">{skill.detail}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* RIGHT: TREND & SUPPORTING METRICS */}
-                <div className="user-analytics-right-col">
+              <div className="user-analytics-trend-only">
                   {/* LEARNING TREND (WEEKLY / MONTHLY TOGGLE) */}
                   <div className="user-analytics-glass-panel learning-trend-card" role="region" aria-label="Learning Trend">
                     <div className="trend-card-top">
@@ -1046,7 +912,7 @@ export default function UserAnalytics() {
                     )}
                   </div>
 
-                </div>
+
               </div>
             </div>
           )}
