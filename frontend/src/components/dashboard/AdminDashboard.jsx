@@ -2109,10 +2109,10 @@ export default function AdminDashboard({ initialNav = null }) {
                 </div>
 
                 <div className="admin-theme-switch-row" style={{ padding: "14px 18px" }}>
-                  {/* <div>
+                  <div>
                     <div style={{ fontWeight: 700, color: "#ffffff" }}>{isTamil ? "நிர்வாகி அமர்வு" : "Admin Session"}</div>
                     <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{isTamil ? `உள்நுழைந்துள்ள பயனர்: ${adminName}` : `Logged in as ${adminName}`}</div>
-                  </div> */}
+                  </div>
                   <button type="button" className="admin-btn-secondary" onClick={handleLogout}>
                     {isTamil ? "வெளியேறு" : "Sign Out"}
                   </button>
