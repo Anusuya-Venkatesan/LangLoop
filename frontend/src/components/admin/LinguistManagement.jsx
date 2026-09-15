@@ -172,7 +172,11 @@ export default function LinguistManagement({
       }
     } catch (err) {
       console.warn("LinguistManagement data load error:", err);
-      setFetchError("Unable to load linguists. Please check network connectivity.");
+      setFetchError(
+        isTamil
+          ? "மொழி ஆசிரியர்களின் தகவல்களை ஏற்ற முடியவில்லை. பிணைய இணைப்பைச் சரிபார்க்கவும்."
+          : "Unable to load linguists. Please check network connectivity."
+      );
     } finally {
       setLoading(false);
     }
@@ -472,17 +476,17 @@ export default function LinguistManagement({
   const handleAssignLanguageSubmit = async (e) => {
     e.preventDefault();
     if (!modalTargetLinguist) {
-      setAssignError("No linguist selected.");
+      setAssignError(isTamil ? "மொழி ஆசிரியர் தேர்ந்தெடுக்கப்படவில்லை." : "No linguist selected.");
       return;
     }
     if (!selectedTrackId) {
-      setAssignError("Please select a language track.");
+      setAssignError(isTamil ? "மொழிப் பாடத்திட்டத்தைத் தேர்ந்தெடுக்கவும்." : "Please select a language track.");
       return;
     }
 
     const linguistId = modalTargetLinguist.id;
     if (!linguistId) {
-      setAssignError("Invalid linguist identifier.");
+      setAssignError(isTamil ? "செல்லுபடியாகாத மொழி ஆசிரியர் அடையாளம்." : "Invalid linguist identifier.");
       return;
     }
 
@@ -493,7 +497,7 @@ export default function LinguistManagement({
     try {
       // Existing API Contract: POST /api/languages/{trackId}/assign/{linguistId}
       const response = await api.post(`/languages/${selectedTrackId}/assign/${linguistId}`);
-      setAssignSuccess("Language assigned successfully.");
+      setAssignSuccess(isTamil ? "மொழிப் பாடத்திட்டம் வெற்றிகரமாக ஒதுக்கப்பட்டது." : "Language assigned successfully.");
 
       // Refresh real platform data
       await loadLinguistData();
@@ -526,7 +530,7 @@ export default function LinguistManagement({
       setAssignError(
         err.response?.data?.message ||
         err.response?.data?.error ||
-        "Failed to assign language track. Please try again."
+        (isTamil ? "மொழிப் பாடத்திட்டத்தை ஒதுக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்." : "Failed to assign language track. Please try again.")
       );
     } finally {
       setAssignSubmitting(false);
