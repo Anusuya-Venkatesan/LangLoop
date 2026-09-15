@@ -9,7 +9,13 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
-  const { learningLanguage, t } = useLanguage();
+  const {
+    learningLanguage,
+    t,
+    nativeName,
+    languageCode,
+    setUiLanguage,
+  } = useLanguage();
 
   const reduxUser = useSelector((state) => state.auth?.user);
 
@@ -345,7 +351,7 @@ function Navbar() {
                   role="menuitem"
                   onClick={() => {
                     setDropdownOpen(false);
-                    setLangDropdownOpen(true);
+                    setUiLanguage(languageCode === "ta" ? "en" : "ta");
                   }}
                 >
                   <span className="dropdown-item-icon">🌐</span>
