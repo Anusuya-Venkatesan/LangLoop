@@ -1330,9 +1330,13 @@ export default function LanguageManagement({
           <div className="lang-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="lang-modal-header">
               <div>
-                <h3 id="add-track-title" className="lang-modal-title">Create Language Track</h3>
+                <h3 id="add-track-title" className="lang-modal-title">
+                  {isTamil ? "மொழிப் பாடத்திட்டத்தை உருவாக்கவும்" : "Create Language Track"}
+                </h3>
                 <p className="lang-modal-subtitle">
-                  Configure a new curriculum path and language proficiency level.
+                  {isTamil
+                    ? "புதிய பாடத்திட்ட பாதை மற்றும் மொழி தேர்ச்சி நிலையை கட்டமைக்கவும்."
+                    : "Configure a new curriculum path and language proficiency level."}
                 </p>
               </div>
               <button
@@ -1340,7 +1344,7 @@ export default function LanguageManagement({
                 className="lang-modal-close-btn"
                 disabled={addModalSubmitting}
                 onClick={() => setShowAddModal(false)}
-                aria-label="Close dialog"
+                aria-label={isTamil ? "உரையாடலை மூடு" : "Close dialog"}
               >
                 ✕
               </button>
@@ -1361,7 +1365,7 @@ export default function LanguageManagement({
             <form onSubmit={handleCreateTrack} className="lang-modal-form">
               <div className="lang-form-group">
                 <label htmlFor="modal-lang-name" className="lang-form-label">
-                  Language Name <span className="lang-required-asterisk">*</span>
+                  {isTamil ? "மொழியின் பெயர்" : "Language Name"} <span className="lang-required-asterisk">*</span>
                 </label>
                 <input
                   id="modal-lang-name"
@@ -1379,7 +1383,7 @@ export default function LanguageManagement({
               <div className="lang-form-row-2">
                 <div className="lang-form-group">
                   <label htmlFor="modal-lang-iso" className="lang-form-label">
-                    ISO Code <span className="lang-required-asterisk">*</span>
+                    {isTamil ? "ISO குறியீடு" : "ISO Code"} <span className="lang-required-asterisk">*</span>
                   </label>
                   <input
                     id="modal-lang-iso"
@@ -1396,7 +1400,7 @@ export default function LanguageManagement({
 
                 <div className="lang-form-group">
                   <label htmlFor="modal-lang-level" className="lang-form-label">
-                    Difficulty <span className="lang-required-asterisk">*</span>
+                    {isTamil ? "சிரம நிலை" : "Difficulty"} <span className="lang-required-asterisk">*</span>
                   </label>
                   <select
                     id="modal-lang-level"
@@ -1405,22 +1409,26 @@ export default function LanguageManagement({
                     onChange={(e) => setNewLangLevel(e.target.value)}
                     disabled={addModalSubmitting}
                   >
-                    <option value="BEGINNER">Beginner</option>
-                    <option value="INTERMEDIATE">Intermediate</option>
-                    <option value="ADVANCED">Advanced</option>
+                    <option value="BEGINNER">{isTamil ? "தொடக்கநிலை" : "Beginner"}</option>
+                    <option value="INTERMEDIATE">{isTamil ? "இடைநிலை" : "Intermediate"}</option>
+                    <option value="ADVANCED">{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</option>
                   </select>
                 </div>
               </div>
 
               <div className="lang-form-group">
                 <label htmlFor="modal-lang-desc" className="lang-form-label">
-                  Description
+                  {isTamil ? "விளக்கம்" : "Description"}
                 </label>
                 <textarea
                   id="modal-lang-desc"
                   rows={3}
                   className="lang-form-textarea"
-                  placeholder="Describe curriculum milestones, vocabulary scope, or conversation skills..."
+                  placeholder={
+                    isTamil
+                      ? "பாடத்திட்ட மைல்கற்கள், சொல்லகராதி நோக்கம் அல்லது உரையாடல் திறன்களை விவரிக்கவும்..."
+                      : "Describe curriculum milestones, vocabulary scope, or conversation skills..."
+                  }
                   value={newLangDesc}
                   onChange={(e) => setNewLangDesc(e.target.value)}
                   disabled={addModalSubmitting}
@@ -1434,7 +1442,7 @@ export default function LanguageManagement({
                   disabled={addModalSubmitting}
                   onClick={() => setShowAddModal(false)}
                 >
-                  Cancel
+                  {isTamil ? "ரத்து செய்" : "Cancel"}
                 </button>
                 {/* 22. Duplicate submission protection */}
                 <button
@@ -1442,7 +1450,9 @@ export default function LanguageManagement({
                   className="lang-btn-primary"
                   disabled={addModalSubmitting}
                 >
-                  {addModalSubmitting ? "Creating..." : "Create Track"}
+                  {addModalSubmitting
+                    ? (isTamil ? "உருவாக்குகிறது..." : "Creating...")
+                    : (isTamil ? "தடத்தை உருவாக்கவும்" : "Create Track")}
                 </button>
               </div>
             </form>
@@ -1466,9 +1476,13 @@ export default function LanguageManagement({
           <div className="lang-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="lang-modal-header">
               <div>
-                <h3 id="assign-modal-title" className="lang-modal-title">Assign Linguist</h3>
+                <h3 id="assign-modal-title" className="lang-modal-title">
+                  {isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}
+                </h3>
                 <p className="lang-modal-subtitle">
-                  Assign a verified language curator to manage and supervise this track.
+                  {isTamil
+                    ? "இந்தத் தடத்தை நிர்வகிக்கவும் மேற்பார்வையிடவும் சரிபார்க்கப்பட்ட மொழிப் பொறுப்பாளரை ஒதுக்கவும்."
+                    : "Assign a verified language curator to manage and supervise this track."}
                 </p>
               </div>
               <button
@@ -1476,7 +1490,7 @@ export default function LanguageManagement({
                 className="lang-modal-close-btn"
                 disabled={assignModalSubmitting}
                 onClick={() => setShowAssignModal(false)}
-                aria-label="Close dialog"
+                aria-label={isTamil ? "உரையாடலை மூடு" : "Close dialog"}
               >
                 ✕
               </button>
@@ -1502,7 +1516,7 @@ export default function LanguageManagement({
                 </span>
                 <div>
                   <div style={{ fontSize: "0.72rem", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    Selected Language
+                    {isTamil ? "தேர்ந்தெடுக்கப்பட்ட மொழி" : "Selected Language"}
                   </div>
                   <strong style={{ fontSize: "1.05rem", color: "#ffffff" }}>
                     {assignTrack.languageName || assignTrack.name}
@@ -1516,7 +1530,7 @@ export default function LanguageManagement({
               {/* Select Linguist Control */}
               <div className="lang-form-group">
                 <label htmlFor="modal-linguist-select" className="lang-form-label">
-                  Select Linguist <span className="lang-required-asterisk">*</span>
+                  {isTamil ? "மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும்" : "Select Linguist"} <span className="lang-required-asterisk">*</span>
                 </label>
 
                 {realLinguists.length > 0 ? (
@@ -1528,7 +1542,7 @@ export default function LanguageManagement({
                     disabled={assignModalSubmitting}
                     required
                   >
-                    <option value="">— Select a registered linguist —</option>
+                    <option value="">{isTamil ? "— பதிவுசெய்த மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும் —" : "— Select a registered linguist —"}</option>
                     {realLinguists.map((ling) => (
                       <option key={ling.id || ling.username} value={ling.id}>
                         {ling.fullName || ling.username} (@{ling.username}) — User ID: {ling.id}
@@ -1541,14 +1555,16 @@ export default function LanguageManagement({
                       id="modal-linguist-select"
                       type="number"
                       className="lang-form-input"
-                      placeholder="Enter Linguist User ID (e.g. 2)"
+                      placeholder={isTamil ? "மொழி ஆசிரியர் பயனர் ஐடியை உள்ளிடவும் (எ.கா. 2)" : "Enter Linguist User ID (e.g. 2)"}
                       value={selectedLinguistId}
                       onChange={(e) => setSelectedLinguistId(e.target.value)}
                       disabled={assignModalSubmitting}
                       required
                     />
                     <p style={{ fontSize: "0.74rem", color: "#94a3b8", margin: "6px 0 0" }}>
-                      Enter the database ID of the registered linguist user.
+                      {isTamil
+                        ? "பதிவுசெய்யப்பட்ட மொழி ஆசிரியர் பயனரின் தரவுத்தள ஐடியை உள்ளிடவும்."
+                        : "Enter the database ID of the registered linguist user."}
                     </p>
                   </div>
                 )}
@@ -1559,7 +1575,7 @@ export default function LanguageManagement({
                 <div style={{ marginTop: "-6px", marginBottom: "6px" }}>
                   <details style={{ fontSize: "0.76rem", color: "#94a3b8" }}>
                     <summary style={{ cursor: "pointer", color: "#38bdf8" }}>
-                      Enter custom Linguist User ID directly
+                      {isTamil ? "தனிப்பயன் மொழி ஆசிரியர் பயனர் ஐடியை நேரடியாக உள்ளிடவும்" : "Enter custom Linguist User ID directly"}
                     </summary>
                     <div style={{ marginTop: "8px" }}>
                       <input
@@ -1583,7 +1599,7 @@ export default function LanguageManagement({
                   disabled={assignModalSubmitting}
                   onClick={() => setShowAssignModal(false)}
                 >
-                  Cancel
+                  {isTamil ? "ரத்து செய்" : "Cancel"}
                 </button>
                 {/* 22. Duplicate submission protection */}
                 <button
@@ -1591,8 +1607,12 @@ export default function LanguageManagement({
                   className="lang-btn-primary"
                   disabled={assignModalSubmitting || !selectedLinguistId}
                 >
-                  {assignModalSubmitting ? "Assigning..." : "Assign Linguist"}
+                  {assignModalSubmitting
+                    ? (isTamil ? "ஒதுக்குகிறது..." : "Assigning...")
+                    : (isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist")}
                 </button>
+              </div>
+            </form>
               </div>
             </form>
           </div>
