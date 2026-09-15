@@ -133,6 +133,7 @@ export default function AdminDashboard({ initialNav = null }) {
   const [languages, setLanguages] = useState([]);
   const [decks, setDecks] = useState([]);
   const [sessions, setSessions] = useState([]);
+  const [users, setUsers] = useState([]);
   const [linguistStats, setLinguistStats] = useState(null);
   const [progressStats, setProgressStats] = useState(null);
 
@@ -164,7 +165,29 @@ export default function AdminDashboard({ initialNav = null }) {
         : langRes.data?.languages || [];
       setLanguages(langList);
 
-      // 2. Decks
+      // 2. System Users
+      // Recent Users must come from the actual SystemUser records so learners
+      // who have not created a deck or completed a session are still visible.
+      let userList = [];
+      try {
+        const userRes = await api.get("/users");
+        userList = Array.isArray(userRes.data)
+          ? userRes.data
+          : userRes.data?.users || userRes.data?.data || [];
+      } catch (err) {
+        // Some deployments expose admin user data under /admin/users.
+        try {
+          const adminUserRes = await api.get("/admin/users");
+          userList = Array.isArray(adminUserRes.data)
+            ? adminUserRes.data
+            : adminUserRes.data?.users || adminUserRes.data?.data || [];
+        } catch (fallbackErr) {
+          userList = [];
+        }
+      }
+      setUsers(userList);
+
+      // 3. Decks
       const deckRes = await api.get("/decks").catch(() => ({ data: [] }));
       const deckList = Array.isArray(deckRes.data)
         ? deckRes.data
@@ -241,7 +264,32 @@ export default function AdminDashboard({ initialNav = null }) {
       lastActive: "Just now",
     });
 
-    // 2. From Decks
+    // 2. From actual SystemUser records
+    // This is the authoritative source for learners/linguists. It prevents
+    // a learner from disappearing just because they have no deck/session yet.
+    users.forEach((u) => {
+      const username = u?.username || u?.userName || u?.login;
+      if (!username) return;
+
+      const normalizedRole = String(
+        u?.role || u?.userRole || u?.authority || u?.authorities?.[0] || "LEARNER"
+      ).toUpperCase();
+
+      usersMap.set(username, {
+        id: u?.id || `user-${username}`,
+        username,
+        fullName: u?.fullName || u?.name || username,
+        email: u?.email || `${username}@langloop.com`,
+        role: normalizedRole,
+        nativeLanguage: u?.nativeLanguage || null,
+        learningLanguage: u?.learningLanguage || null,
+        createdAt: u?.createdAt || u?.registrationDate || u?.registeredAt || null,
+        status: u?.status || (u?.active === false ? "Inactive" : "Active"),
+        lastActive: u?.lastActive || "Recent",
+      });
+    });
+
+    // 3. From Decks
     decks.forEach((d) => {
       if (d.user && d.user.username) {
         const u = d.user;
@@ -331,7 +379,7 @@ export default function AdminDashboard({ initialNav = null }) {
     });
 
     return Array.from(usersMap.values());
-  }, [adminName, reduxUser, storedUser, decks, languages, sessions]);
+  }, [adminName, reduxUser, storedUser, users, decks, languages, sessions]);
 
   // Exact real metrics
   const totalUsersCount = systemUsers.length;
@@ -581,15 +629,51 @@ export default function AdminDashboard({ initialNav = null }) {
   }, [sessions]);
 
   const activeLearnersFromSessions = useMemo(() => {
-    const usernames = new Set();
-    sessions.forEach((session) => {
-      const user = session.user;
-      if (!user?.username) return;
-      const role = String(user.role || "LEARNER").toUpperCase();
-      if (role.includes("LEARNER")) usernames.add(user.username);
+    const learnerKeys = new Set();
+
+    const knownLearners = new Map();
+    users.forEach((user) => {
+      const keyCandidates = [user?.id, user?.username, user?.userName].filter(Boolean).map(String);
+      const role = String(
+        user?.role || user?.userRole || user?.authority || user?.authorities?.[0] || "LEARNER"
+      ).toUpperCase();
+      if (role.includes("LEARNER") && !role.includes("ADMIN") && !role.includes("LINGUIST")) {
+        keyCandidates.forEach((key) => knownLearners.set(key, true));
+      }
     });
-    return usernames.size;
-  }, [sessions]);
+
+    sessions.forEach((session) => {
+      const user = session?.user || session?.learner || session?.student;
+      const role = String(
+        user?.role || user?.userRole || user?.authority || user?.authorities?.[0] || ""
+      ).toUpperCase();
+
+      // If the session explicitly belongs to an admin/linguist, do not count it.
+      if (role.includes("ADMIN") || role.includes("LINGUIST")) return;
+
+      const keys = [
+        user?.id,
+        user?.username,
+        user?.userName,
+        session?.userId,
+        session?.learnerId,
+        session?.studentId,
+      ].filter((value) => value !== undefined && value !== null && value !== "").map(String);
+
+      if (keys.some((key) => knownLearners.has(key))) {
+        keys.filter((key) => knownLearners.has(key)).forEach((key) => learnerKeys.add(key));
+        return;
+      }
+
+      // When the session payload does not carry role/user details, the study-session
+      // itself is learner activity by definition, so use its stable user identifier.
+      if (keys.length > 0 && !role.includes("ADMIN") && !role.includes("LINGUIST")) {
+        learnerKeys.add(keys[0]);
+      }
+    });
+
+    return learnerKeys.size;
+  }, [sessions, users]);
 
   // Real language insights: deck and card counts derived from the loaded language/deck records.
   const languageInsights = useMemo(() => {
@@ -648,7 +732,8 @@ export default function AdminDashboard({ initialNav = null }) {
       .sort((a, b) => {
         const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
         const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        return bDate - aDate;
+        if (bDate !== aDate) return bDate - aDate;
+        return String(b.id ?? "").localeCompare(String(a.id ?? ""), undefined, { numeric: true });
       });
   }, [systemUsers]);
 
@@ -1366,12 +1451,20 @@ export default function AdminDashboard({ initialNav = null }) {
             </section>
 
             {/* ================================================================
-                12. SYSTEM HEALTH & 13. QUICK ACTIONS ROW (2 COLUMNS)
+                QUICK ACTIONS + PLATFORM ACTIVITY + RECENT USERS
                 ================================================================ */}
             <section className="admin-content-section">
-              <div className="admin-grid-two-col">
-                {/* 13. QUICK ACTIONS CARD */}
-                <div className="admin-glass-panel">
+              <div
+                className="admin-dashboard-activity-layout"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 2fr) minmax(330px, 1fr)",
+                  gap: "18px",
+                  alignItems: "stretch",
+                }}
+              >
+                <div style={{ display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 }}>
+<div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "விரைவு செயல்கள்" : "Quick Actions"}</h2>
@@ -1500,13 +1593,7 @@ export default function AdminDashboard({ initialNav = null }) {
                     </div>
                   </div>
                 </div>
-              </div>
-            </section>
-
-            {/* 15. PLATFORM ACTIVITY */}
-            <section className="admin-content-section">
-              <div className="admin-grid-two-col">
-                <div className="admin-glass-panel">
+<div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "தள செயல்பாடு" : "Platform Activity"}</h2>
@@ -1550,65 +1637,9 @@ export default function AdminDashboard({ initialNav = null }) {
                         : `${activeLearnersFromSessions} learner${activeLearnersFromSessions === 1 ? "" : "s"} recorded ${completedSessionsCount} study session${completedSessionsCount === 1 ? "" : "s"}.`)}
                   </div>
                 </div>
-              </div>
-            </section>
-
-            {/* ================================================================
-                16. POPULAR LANGUAGES & 17. RECENT USERS (2 COLUMNS)
-                ================================================================ */}
-            <section className="admin-content-section">
-              <div className="admin-grid-two-col">
-                {/* 16. POPULAR LANGUAGES */}
-                <div className="admin-glass-panel">
-                  <div className="admin-panel-header">
-                    <div className="admin-panel-title-block">
-                      <h2 className="admin-panel-title">{isTamil ? "பிரபலமான மொழிகள்" : "Popular Languages"}</h2>
-                      <p className="admin-panel-subtitle">{isTamil ? "உண்மையான தொகுப்பு மற்றும் அட்டை தரவின் அடிப்படையில்" : "Based on real deck and flashcard data"}</p>
-                    </div>
-                  </div>
-
-                  {languageInsights.length === 0 ? (
-                    <div className="admin-empty-state">
-                      <span className="admin-empty-icon">🌐</span>
-                      <p className="admin-empty-title">{isTamil ? "மொழி தரவு இல்லை" : "No language data"}</p>
-                      <p className="admin-empty-subtext">{isTamil ? "மொழி பாதைகள் உருவாக்கப்பட்டதும் இங்கே உண்மையான தரவு தோன்றும்." : "Real language insights will appear when language tracks are available."}</p>
-                    </div>
-                  ) : (
-                    <>
-                      {languageInsights[0] && (
-                        <div style={{ marginBottom: "14px", padding: "10px 12px", borderRadius: "10px", background: "rgba(99,102,241,0.10)", border: "1px solid rgba(129,140,248,0.16)", color: "#cbd5e1", fontSize: "0.78rem" }}>
-                          {isTamil
-                            ? `${languageInsights[0].name} தற்போது ${languageInsights[0].deckCount} தொகுப்புகள் மற்றும் ${languageInsights[0].cardCount} அட்டைகளுடன் முன்னிலையில் உள்ளது.`
-                            : `${languageInsights[0].name} leads the current catalog with ${languageInsights[0].deckCount} deck${languageInsights[0].deckCount === 1 ? "" : "s"} and ${languageInsights[0].cardCount} card${languageInsights[0].cardCount === 1 ? "" : "s"}.`}
-                        </div>
-                      )}
-
-                      <div className="admin-languages-list">
-                        {languageInsights.slice(0, 5).map(({ lang, name, deckCount, cardCount }) => {
-                          const iso = lang.isoCode || "xx";
-                          return (
-                            <div className="admin-lang-row" key={lang.id || name}>
-                              <div className="admin-lang-info">
-                                <span className="admin-lang-flag">{getLanguageFlag(name, iso)}</span>
-                                <div className="admin-lang-names">
-                                  <span className="admin-lang-name">{name}</span>
-                                  <span className="admin-lang-level">{lang.proficiencyLevel || lang.difficultyLevel || "—"}</span>
-                                </div>
-                              </div>
-                              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
-                                <span className="admin-lang-meta">{deckCount} {isTamil ? "தொகுப்புகள்" : `deck${deckCount === 1 ? "" : "s"}`}</span>
-                                <span className="admin-lang-meta">{cardCount} {isTamil ? "அட்டைகள்" : `card${cardCount === 1 ? "" : "s"}`}</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </>
-                  )}
                 </div>
-
-                {/* 17. RECENT USERS */}
-                <div className="admin-glass-panel">
+                <div style={{ minWidth: 0, display: "flex" }}>
+<div className="admin-glass-panel">
                   <div className="admin-panel-header">
                     <div className="admin-panel-title-block">
                       <h2 className="admin-panel-title">{isTamil ? "சமீபத்திய பயனர்கள்" : "Recent Users"}</h2>
@@ -1663,8 +1694,67 @@ export default function AdminDashboard({ initialNav = null }) {
                       </table>
                     </div>
                   )}
-                </div>
+                </div>                </div>
               </div>
+            </section>
+
+            {/* ================================================================
+                POPULAR LANGUAGES
+                ================================================================ */}
+            <section className="admin-content-section">
+              <div className="admin-grid-two-col">
+<div className="admin-glass-panel">
+                  <div className="admin-panel-header">
+                    <div className="admin-panel-title-block">
+                      <h2 className="admin-panel-title">{isTamil ? "பிரபலமான மொழிகள்" : "Popular Languages"}</h2>
+                      <p className="admin-panel-subtitle">{isTamil ? "உண்மையான தொகுப்பு மற்றும் அட்டை தரவின் அடிப்படையில்" : "Based on real deck and flashcard data"}</p>
+                    </div>
+                  </div>
+
+                  {languageInsights.length === 0 ? (
+                    <div className="admin-empty-state">
+                      <span className="admin-empty-icon">🌐</span>
+                      <p className="admin-empty-title">{isTamil ? "மொழி தரவு இல்லை" : "No language data"}</p>
+                      <p className="admin-empty-subtext">{isTamil ? "மொழி பாதைகள் உருவாக்கப்பட்டதும் இங்கே உண்மையான தரவு தோன்றும்." : "Real language insights will appear when language tracks are available."}</p>
+                    </div>
+                  ) : (
+                    <>
+                      {languageInsights[0] && (
+                        <div style={{ marginBottom: "14px", padding: "10px 12px", borderRadius: "10px", background: "rgba(99,102,241,0.10)", border: "1px solid rgba(129,140,248,0.16)", color: "#cbd5e1", fontSize: "0.78rem" }}>
+                          {isTamil
+                            ? `${languageInsights[0].name} தற்போது ${languageInsights[0].deckCount} தொகுப்புகள் மற்றும் ${languageInsights[0].cardCount} அட்டைகளுடன் முன்னிலையில் உள்ளது.`
+                            : `${languageInsights[0].name} leads the current catalog with ${languageInsights[0].deckCount} deck${languageInsights[0].deckCount === 1 ? "" : "s"} and ${languageInsights[0].cardCount} card${languageInsights[0].cardCount === 1 ? "" : "s"}.`}
+                          <div style={{ marginTop: "5px", color: "#94a3b8", fontSize: "0.72rem" }}>
+                            {isTamil
+                              ? `${languages.length} மொழிகள், ${decks.length} தொகுப்புகள் மற்றும் ${computedFlashcardsCount} ஃப்ளாஷ்கார்டுகள் தற்போது தளத்தில் உள்ளன.`
+                              : `${languages.length} languages, ${decks.length} decks, and ${computedFlashcardsCount} flashcards are currently in the catalog.`}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="admin-languages-list">
+                        {languageInsights.slice(0, 5).map(({ lang, name, deckCount, cardCount }) => {
+                          const iso = lang.isoCode || "xx";
+                          return (
+                            <div className="admin-lang-row" key={lang.id || name}>
+                              <div className="admin-lang-info">
+                                <span className="admin-lang-flag">{getLanguageFlag(name, iso)}</span>
+                                <div className="admin-lang-names">
+                                  <span className="admin-lang-name">{name}</span>
+                                  <span className="admin-lang-level">{lang.proficiencyLevel || lang.difficultyLevel || "—"}</span>
+                                </div>
+                              </div>
+                              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
+                                <span className="admin-lang-meta">{deckCount} {isTamil ? "தொகுப்புகள்" : `deck${deckCount === 1 ? "" : "s"}`}</span>
+                                <span className="admin-lang-meta">{cardCount} {isTamil ? "அட்டைகள்" : `card${cardCount === 1 ? "" : "s"}`}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </div>              </div>
             </section>
 
             {/* ================================================================
