@@ -942,13 +942,15 @@ export default function AdminAnalytics({
       <section className="analytics-header-card">
         <div className="analytics-title-group">
           <span className="analytics-badge-tag">
-            <span className="admin-status-dot-active" /> Platform Telemetry
+            <span className="admin-status-dot-active" /> {isTamil ? "தள அளவீடுகள்" : "Platform Telemetry"}
           </span>
           <h1 className="analytics-page-title">
-            <span className="title-gradient">Analytics</span>
+            <span className="title-gradient">{isTamil ? "பகுப்பாய்வு" : "Analytics"}</span>
           </h1>
           <p className="analytics-page-subtitle">
-            Understand learner progress, study activity, content performance, and platform growth.
+            {isTamil
+              ? "கற்பவர் முன்னேற்றம், படிப்பு செயல்பாடு, உள்ளடக்க செயல்பாடு மற்றும் தள வளர்ச்சியைப் புரிந்து கொள்ளுங்கள்."
+              : "Understand learner progress, study activity, content performance, and platform growth."}
           </p>
         </div>
 
@@ -959,7 +961,7 @@ export default function AdminAnalytics({
               type="button"
               className="analytics-filter-btn"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              aria-label="Filter Date Range"
+              aria-label={isTamil ? "தேதி வரம்பை வடிகட்டவும்" : "Filter Date Range"}
               aria-expanded={dropdownOpen}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -968,7 +970,10 @@ export default function AdminAnalytics({
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              <span>{DATE_RANGES.find((r) => r.id === dateRange)?.label || "Last 7 Days"}</span>
+              <span>{(() => {
+                const current = DATE_RANGES.find((r) => r.id === dateRange);
+                return current ? (isTamil ? current.ta : current.label) : (isTamil ? "கடந்த 7 நாட்கள்" : "Last 7 Days");
+              })()}</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
@@ -987,7 +992,7 @@ export default function AdminAnalytics({
                     }}
                     role="menuitem"
                   >
-                    <span>{r.label}</span>
+                    <span>{isTamil ? r.ta : r.label}</span>
                     {dateRange === r.id && (
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <polyline points="20 6 9 17 4 12" />
@@ -1004,15 +1009,15 @@ export default function AdminAnalytics({
             type="button"
             className="analytics-export-btn"
             onClick={handleExportReport}
-            title="Download CSV Analytics Report"
-            aria-label="Export Report"
+            title={isTamil ? "CSV பகுப்பாய்வு அறிக்கையைப் பதிவிறக்கவும்" : "Download CSV Analytics Report"}
+            aria-label={isTamil ? "அறிக்கையை ஏற்றுமதி செய்" : "Export Report"}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Export Report</span>
+            <span>{isTamil ? "அறிக்கையை ஏற்றுமதி செய்" : "Export Report"}</span>
           </button>
 
           {/* Manual Refresh Button */}
@@ -1020,8 +1025,8 @@ export default function AdminAnalytics({
             type="button"
             className={`analytics-refresh-btn ${refreshing ? "spinning" : ""}`}
             onClick={() => fetchAnalyticsData(true)}
-            title="Refresh Analytics Telemetry"
-            aria-label="Refresh Data"
+            title={isTamil ? "பகுப்பாய்வு அளவீடுகளைப் புதுப்பிக்கவும்" : "Refresh Analytics Telemetry"}
+            aria-label={isTamil ? "தரவைப் புதுப்பிக்கவும்" : "Refresh Data"}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="23 4 23 10 17 10" />
@@ -1049,7 +1054,7 @@ export default function AdminAnalytics({
             className="analytics-retry-btn"
             onClick={() => fetchAnalyticsData(true)}
           >
-            Retry
+            {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
           </button>
         </div>
       )}
@@ -1069,7 +1074,7 @@ export default function AdminAnalytics({
             className="analytics-retry-btn"
             onClick={() => fetchAnalyticsData(true)}
           >
-            Retry
+            {isTamil ? "மீண்டும் முயற்சி செய்" : "Retry"}
           </button>
         </div>
       )}
@@ -1090,7 +1095,7 @@ export default function AdminAnalytics({
             {/* Card 1: Total Learners */}
             <div className="analytics-kpi-card learners">
               <div className="kpi-top-row">
-                <span className="kpi-label">Total Learners</span>
+                <span className="kpi-label">{isTamil ? "மொத்த கற்பவர்கள்" : "Total Learners"}</span>
                 <div className="kpi-icon-pill learners" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -1104,14 +1109,14 @@ export default function AdminAnalytics({
                 <span className="kpi-big-number">{kpiData.totalLearners.toLocaleString()}</span>
               </div>
               <div className="kpi-subtext">
-                Registered learner accounts
+                {isTamil ? "பதிவுசெய்யப்பட்ட கற்பவர் கணக்குகள்" : "Registered learner accounts"}
               </div>
             </div>
 
             {/* Card 2: Active Learners */}
             <div className="analytics-kpi-card active-users">
               <div className="kpi-top-row">
-                <span className="kpi-label">Active Learners</span>
+                <span className="kpi-label">{isTamil ? "செயலில் உள்ள கற்பவர்கள்" : "Active Learners"}</span>
                 <div className="kpi-icon-pill active-users" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -1122,14 +1127,14 @@ export default function AdminAnalytics({
                 <span className="kpi-big-number">{kpiData.activeLearners.toLocaleString()}</span>
               </div>
               <div className="kpi-subtext">
-                Studied in selected timeframe
+                {isTamil ? "தேர்ந்தெடுக்கப்பட்ட காலத்தில் படித்தவர்கள்" : "Studied in selected timeframe"}
               </div>
             </div>
 
             {/* Card 3: Study Sessions */}
             <div className="analytics-kpi-card sessions">
               <div className="kpi-top-row">
-                <span className="kpi-label">Study Sessions</span>
+                <span className="kpi-label">{isTamil ? "படிப்பு அமர்வுகள்" : "Study Sessions"}</span>
                 <div className="kpi-icon-pill sessions" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -1146,14 +1151,14 @@ export default function AdminAnalytics({
                 )}
               </div>
               <div className="kpi-subtext">
-                Completed spaced review sessions
+                {isTamil ? "நிறைவு செய்யப்பட்ட இடைவெளி மறுபயிற்சி அமர்வுகள்" : "Completed spaced review sessions"}
               </div>
             </div>
 
             {/* Card 4: Cards Reviewed */}
             <div className="analytics-kpi-card cards">
               <div className="kpi-top-row">
-                <span className="kpi-label">Cards Reviewed</span>
+                <span className="kpi-label">{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</span>
                 <div className="kpi-icon-pill cards" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -1166,7 +1171,7 @@ export default function AdminAnalytics({
                 <span className="kpi-big-number">{kpiData.cardsReviewed.toLocaleString()}</span>
               </div>
               <div className="kpi-subtext">
-                Total flashcard recall repetitions
+                {isTamil ? "மொத்த நினைவூட்டல் அட்டை மறுபயிற்சிகள்" : "Total flashcard recall repetitions"}
               </div>
             </div>
           </>
