@@ -978,7 +978,13 @@ export default function UserManagement({
                       <td>
                         <span className={`user-role-badge ${roleClass}`}>
                           <span className="user-role-dot" />
-                          {user.role}
+                          {isTamil
+                            ? roleUpper.includes("ADMIN")
+                              ? "நிர்வாகி"
+                              : roleUpper.includes("LINGUIST")
+                              ? "மொழி ஆசிரியர்"
+                              : "கற்பவர்"
+                            : user.role}
                         </span>
                       </td>
 
@@ -1039,7 +1045,7 @@ export default function UserManagement({
                               role="menuitem"
                             >
                               <span>👤</span>
-                              <span>View Profile</span>
+                              <span>{isTamil ? "சுயவிவரத்தைக் காண்க" : "View Profile"}</span>
                             </button>
                             <button
                               type="button"
@@ -1048,7 +1054,7 @@ export default function UserManagement({
                               role="menuitem"
                             >
                               <span>⚡</span>
-                              <span>View Activity</span>
+                              <span>{isTamil ? "செயல்பாட்டைக் காண்க" : "View Activity"}</span>
                             </button>
                             <button
                               type="button"
@@ -1057,35 +1063,35 @@ export default function UserManagement({
                               role="menuitem"
                             >
                               <span>📊</span>
-                              <span>View Progress</span>
+                              <span>{isTamil ? "முன்னேற்றத்தைக் காண்க" : "View Progress"}</span>
                             </button>
                             <div className="user-action-separator" />
                             <button
                               type="button"
                               className="user-action-item"
-                              onClick={() => handleRestrictedAction("Edit User")}
+                              onClick={() => handleRestrictedAction(isTamil ? "பயனரைத் திருத்து" : "Edit User")}
                               role="menuitem"
                             >
                               <span>✏️</span>
-                              <span>Edit User</span>
+                              <span>{isTamil ? "பயனரைத் திருத்து" : "Edit User"}</span>
                             </button>
                             <button
                               type="button"
                               className="user-action-item"
-                              onClick={() => handleRestrictedAction("Change Role")}
+                              onClick={() => handleRestrictedAction(isTamil ? "பங்கை மாற்று" : "Change Role")}
                               role="menuitem"
                             >
                               <span>🛡️</span>
-                              <span>Change Role</span>
+                              <span>{isTamil ? "பங்கை மாற்று" : "Change Role"}</span>
                             </button>
                             <button
                               type="button"
                               className="user-action-item danger"
-                              onClick={() => handleRestrictedAction("Suspend User")}
+                              onClick={() => handleRestrictedAction(isTamil ? "பயனரை இடைநிறுத்து" : "Suspend User")}
                               role="menuitem"
                             >
                               <span>🚫</span>
-                              <span>Suspend User</span>
+                              <span>{isTamil ? "பயனரை இடைநிறுத்து" : "Suspend User"}</span>
                             </button>
                           </div>
                         )}
@@ -1104,12 +1110,12 @@ export default function UserManagement({
               {searchQuery || roleFilter !== "ALL" ? "🔍" : "👥"}
             </span>
             <h3 className="user-empty-title">
-              {allUsers.length === 0 ? "No Users Yet" : "No Users Found"}
+              {allUsers.length === 0 ? (isTamil ? "பயனர்கள் இன்னும் இல்லை" : "No Users Yet") : (isTamil ? "பயனர்கள் காணப்படவில்லை" : "No Users Found")}
             </h3>
             <p className="user-empty-subtext">
               {allUsers.length === 0
-                ? "No registered accounts currently exist on the platform."
-                : "No users match your current search or filter criteria. Try adjusting your search query."}
+                ? (isTamil ? "தளத்தில் தற்போது பதிவு செய்யப்பட்ட கணக்குகள் எதுவும் இல்லை." : "No registered accounts currently exist on the platform.")
+                : (isTamil ? "உங்கள் தற்போதைய தேடல் அல்லது வடிகட்டிக்கு பயனர்கள் பொருந்தவில்லை. தேடல் வினவலை மாற்ற முயற்சிக்கவும்." : "No users match your current search or filter criteria. Try adjusting your search query.")}
             </p>
             {(searchQuery || roleFilter !== "ALL") && (
               <button
@@ -1121,7 +1127,7 @@ export default function UserManagement({
                   setCurrentPage(1);
                 }}
               >
-                Clear Search & Filters
+                {isTamil ? "தேடல் & வடிகட்டிகளை அழிக்கவும்" : "Clear Search & Filters"}
               </button>
             )}
           </div>
@@ -1131,15 +1137,15 @@ export default function UserManagement({
         {!internalLoading && totalFilteredCount > 0 && (
           <div className="user-pagination-bar">
             <div className="user-pagination-info">
-              Showing {(validPage - 1) * pageSize + 1}–
-              {Math.min(validPage * pageSize, totalFilteredCount)} of{" "}
-              {totalFilteredCount.toLocaleString()} users
+              {isTamil
+                ? `${totalFilteredCount.toLocaleString()} பயனர்களில் ${(validPage - 1) * pageSize + 1}–${Math.min(validPage * pageSize, totalFilteredCount)} காட்டப்படுகிறது`
+                : `Showing ${(validPage - 1) * pageSize + 1}–${Math.min(validPage * pageSize, totalFilteredCount)} of ${totalFilteredCount.toLocaleString()} users`}
             </div>
 
             <div className="user-pagination-right">
               {/* Page size selector */}
               <div className="user-page-size-selector">
-                <span>Per page:</span>
+                <span>{isTamil ? "ஒரு பக்கத்திற்கு:" : "Per page:"}</span>
                 <select
                   className="user-page-size-select"
                   value={pageSize}
@@ -1165,7 +1171,7 @@ export default function UserManagement({
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     aria-label="Previous page"
                   >
-                    ‹ Previous
+                    {isTamil ? "‹ முந்தையது" : "‹ Previous"}
                   </button>
 
                   {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -1192,7 +1198,7 @@ export default function UserManagement({
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     aria-label="Next page"
                   >
-                    Next ›
+                    {isTamil ? "அடுத்தது ›" : "Next ›"}
                   </button>
                 </div>
               )}
