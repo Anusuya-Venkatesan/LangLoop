@@ -1655,11 +1655,11 @@ export default function AdminAnalytics({
                   <line x1="2" y1="12" x2="22" y2="12" />
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 </svg>
-                <span>Language Performance</span>
+                <span>{isTamil ? "மொழித் தடங்கள் செயல்பாடு" : "Language Performance"}</span>
               </h2>
-              <p className="panel-subtitle">Curriculum track metrics and learner participation</p>
+              <p className="panel-subtitle">{isTamil ? "பாடத்திட்ட அளவீடுகள் மற்றும் கற்பவர் பங்கேற்பு" : "Curriculum track metrics and learner participation"}</p>
             </div>
-            <span className="panel-badge-pill">{languagePerformance.length} Tracks</span>
+            <span className="panel-badge-pill">{languagePerformance.length} {isTamil ? "தடங்கள்" : "Tracks"}</span>
           </div>
 
           {/* Optional Highlights */}
@@ -1667,20 +1667,20 @@ export default function AdminAnalytics({
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "16px" }}>
               {languageHighlights.mostPopular && (
                 <div style={{ background: "rgba(59, 130, 246, 0.08)", border: "1px solid rgba(59, 130, 246, 0.2)", borderRadius: "10px", padding: "10px 14px" }}>
-                  <div style={{ fontSize: "0.7rem", color: "#60a5fa", textTransform: "uppercase", fontWeight: 700 }}>Most Popular Track</div>
+                  <div style={{ fontSize: "0.7rem", color: "#60a5fa", textTransform: "uppercase", fontWeight: 700 }}>{isTamil ? "மிகவும் பிரபலமான தடம்" : "Most Popular Track"}</div>
                   <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#ffffff", marginTop: "2px" }}>
                     {getLanguageFlag(languageHighlights.mostPopular.isoCode, languageHighlights.mostPopular.name)} {languageHighlights.mostPopular.name}
                   </div>
-                  <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>{languageHighlights.mostPopular.learnersCount} learners enrolled</div>
+                  <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>{languageHighlights.mostPopular.learnersCount} {isTamil ? "கற்பவர்கள் சேர்ந்துள்ளனர்" : "learners enrolled"}</div>
                 </div>
               )}
               {languageHighlights.highestAcc && (
                 <div style={{ background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.2)", borderRadius: "10px", padding: "10px 14px" }}>
-                  <div style={{ fontSize: "0.7rem", color: "#34d399", textTransform: "uppercase", fontWeight: 700 }}>Highest Accuracy</div>
+                  <div style={{ fontSize: "0.7rem", color: "#34d399", textTransform: "uppercase", fontWeight: 700 }}>{isTamil ? "அதிகபட்ச துல்லியம்" : "Highest Accuracy"}</div>
                   <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#ffffff", marginTop: "2px" }}>
                     {getLanguageFlag(languageHighlights.highestAcc.isoCode, languageHighlights.highestAcc.name)} {languageHighlights.highestAcc.name}
                   </div>
-                  <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>{languageHighlights.highestAcc.accuracy}% average recall</div>
+                  <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>{languageHighlights.highestAcc.accuracy}% {isTamil ? "சராசரி நினைவுகூர்தல்" : "average recall"}</div>
                 </div>
               )}
             </div>
@@ -1692,12 +1692,12 @@ export default function AdminAnalytics({
               <table className="analytics-table">
                 <thead>
                   <tr>
-                    <th>Language</th>
-                    <th>Proficiency</th>
-                    <th>Learners</th>
-                    <th>Decks</th>
-                    <th>Cards Reviewed</th>
-                    <th>Accuracy</th>
+                    <th>{isTamil ? "மொழி" : "Language"}</th>
+                    <th>{isTamil ? "நிலை" : "Proficiency"}</th>
+                    <th>{isTamil ? "கற்பவர்கள்" : "Learners"}</th>
+                    <th>{isTamil ? "அடுக்குகள்" : "Decks"}</th>
+                    <th>{isTamil ? "மதிப்பாய்வு செய்யப்பட்ட அட்டைகள்" : "Cards Reviewed"}</th>
+                    <th>{isTamil ? "துல்லியம்" : "Accuracy"}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1716,7 +1716,7 @@ export default function AdminAnalytics({
                       </td>
                       <td>
                         <span className={`table-badge ${lang.proficiencyLevel.toLowerCase()}`}>
-                          {lang.proficiencyLevel}
+                          {formatDifficulty(lang.proficiencyLevel, isTamil)}
                         </span>
                       </td>
                       <td>{lang.learnersCount > 0 ? lang.learnersCount : "—"}</td>
@@ -1734,7 +1734,7 @@ export default function AdminAnalytics({
                             <span>{lang.accuracy}%</span>
                           </div>
                         ) : (
-                          <span style={{ color: "#64748b", fontSize: "0.76rem" }}>Analytics unavailable</span>
+                          <span style={{ color: "#64748b", fontSize: "0.76rem" }}>{isTamil ? "பகுப்பாய்வு கிடைக்கவில்லை" : "Analytics unavailable"}</span>
                         )}
                       </td>
                     </tr>
@@ -1744,7 +1744,7 @@ export default function AdminAnalytics({
             </div>
           ) : (
             <div className="analytics-empty-panel">
-              <p className="analytics-empty-title">No language tracks available.</p>
+              <p className="analytics-empty-title">{isTamil ? "மொழித் தடங்கள் எதுவும் கிடைக்கவில்லை." : "No language tracks available."}</p>
             </div>
           )}
         </div>
@@ -1758,9 +1758,9 @@ export default function AdminAnalytics({
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                 </svg>
-                <span>Top Performing Decks</span>
+                <span>{isTamil ? "சிறந்த செயல்திறன் கொண்ட அடுக்குகள்" : "Top Performing Decks"}</span>
               </h2>
-              <p className="panel-subtitle">Deck review volume and accuracy ratings</p>
+              <p className="panel-subtitle">{isTamil ? "அடுக்கு மதிப்பாய்வு எண்ணிக்கை மற்றும் துல்லியம்" : "Deck review volume and accuracy ratings"}</p>
             </div>
             <span className="panel-badge-pill">StudyDeck</span>
           </div>
@@ -1770,11 +1770,11 @@ export default function AdminAnalytics({
               <table className="analytics-table">
                 <thead>
                   <tr>
-                    <th>Deck Title</th>
-                    <th>Language</th>
-                    <th>Flashcards</th>
-                    <th>Reviews</th>
-                    <th>Accuracy</th>
+                    <th>{isTamil ? "அடுக்கு தலைப்பு" : "Deck Title"}</th>
+                    <th>{isTamil ? "மொழி" : "Language"}</th>
+                    <th>{isTamil ? "நினைவூட்டல் அட்டைகள்" : "Flashcards"}</th>
+                    <th>{isTamil ? "மதிப்பாய்வுகள்" : "Reviews"}</th>
+                    <th>{isTamil ? "துல்லியம்" : "Accuracy"}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1819,10 +1819,14 @@ export default function AdminAnalytics({
                 </svg>
               </div>
               <p className="analytics-empty-title">
-                Deck performance analytics will appear when deck-level review data is available.
+                {isTamil
+                  ? "அடுக்கு அளவிலான மதிப்பாய்வுத் தரவு கிடைக்கும்போது அடுக்கு செயல்திறன் பகுப்பாய்வு தோன்றும்."
+                  : "Deck performance analytics will appear when deck-level review data is available."}
               </p>
               <p className="analytics-empty-desc">
-                Review data is recorded automatically as learners study decks in Study Mode.
+                {isTamil
+                  ? "கற்பவர்கள் படிப்பு முறையில் அடுக்குகளைப் படிக்கும்போது மதிப்பாய்வுத் தரவு தானாகவே பதிவு செய்யப்படும்."
+                  : "Review data is recorded automatically as learners study decks in Study Mode."}
               </p>
             </div>
           )}
