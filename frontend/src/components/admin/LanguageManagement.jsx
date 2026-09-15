@@ -97,6 +97,8 @@ export default function LanguageManagement({
   onRefreshParent = null,
   availableLinguists = [],
 }) {
+  const { t, isTamil } = useLanguage();
+
   // Data State
   const [loading, setLoading] = useState(!initialLanguages);
   const [fetchError, setFetchError] = useState("");
