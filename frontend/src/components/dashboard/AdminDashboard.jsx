@@ -844,16 +844,6 @@ export default function AdminDashboard({ initialNav = null }) {
                     type="button"
                     className="admin-dropdown-menu-item"
                     onClick={() => {
-                      setActiveNav("settings");
-                      setShowUserDropdown(false);
-                    }}
-                  >
-                    {isTamil ? "⚙️ தள அமைப்புகள்" : "⚙️ Platform Settings"}
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-dropdown-menu-item"
-                    onClick={() => {
                       toggleTheme();
                       setShowUserDropdown(false);
                     }}
@@ -2080,47 +2070,6 @@ export default function AdminDashboard({ initialNav = null }) {
           </section>
         )}
 
-        {activeNav === "settings" && (
-          <section className="admin-content-section">
-            <div className="admin-glass-panel">
-              <div className="admin-view-header-row">
-                <div className="admin-view-headline-group">
-                  <h2>{isTamil ? "கணினி அமைப்புகள்" : "System Settings"}</h2>
-                  <p>{isTamil ? "உலகளாவிய லாங்க்லூப் நிர்வாக கன்சோல் விருப்பத்தேர்வுகள் மற்றும் கட்டமைப்பு" : "Global LangLoop admin console preferences and configuration"}</p>
-                </div>
-                <button
-                  type="button"
-                  className="admin-btn-secondary"
-                  onClick={() => setActiveNav("dashboard")}
-                >
-                  {isTamil ? "← டேஷ்போர்டுக்குத் திரும்பு" : "← Back to Dashboard"}
-                </button>
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "600px" }}>
-                <div className="admin-theme-switch-row" style={{ padding: "14px 18px" }}>
-                  <div>
-                    <div style={{ fontWeight: 700, color: "#ffffff" }}>{isTamil ? "தோற்ற தீம்" : "Appearance Theme"}</div>
-                    <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{isTamil ? `தற்போது: ${theme === "dark" ? "இருண்ட" : "வெளிச்ச"} முறை` : `Currently: ${theme.toUpperCase()} MODE`}</div>
-                  </div>
-                  <button type="button" className="admin-btn-secondary" onClick={toggleTheme}>
-                    {isTamil ? `${theme === "dark" ? "வெளிச்ச" : "இருண்ட"} முறைக்கு மாறவும்` : `Toggle to ${theme === "dark" ? "Light" : "Dark"}`}
-                  </button>
-                </div>
-
-                <div className="admin-theme-switch-row" style={{ padding: "14px 18px" }}>
-                  <div>
-                    <div style={{ fontWeight: 700, color: "#ffffff" }}>{isTamil ? "நிர்வாகி அமர்வு" : "Admin Session"}</div>
-                    <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{isTamil ? `உள்நுழைந்துள்ள பயனர்: ${adminName}` : `Logged in as ${adminName}`}</div>
-                  </div>
-                  <button type="button" className="admin-btn-secondary" onClick={handleLogout}>
-                    {isTamil ? "வெளியேறு" : "Sign Out"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
       </div>
 
       {/* ====================================================================
