@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import api from "../../services/api";
+import { useLanguage } from "../../utils/translations";
 import "./AdminAnalytics.css";
 
 // Flag emoji lookup matching other admin components
@@ -68,31 +69,44 @@ function parseRawDate(rawDate) {
   }
 }
 
-function formatDisplayDate(rawDate) {
+function formatDisplayDate(rawDate, isTamil = false) {
   const dateObj = parseRawDate(rawDate);
-  if (!dateObj) return "Recent";
-  return dateObj.toLocaleDateString("en-US", {
+  if (!dateObj) return isTamil ? "சமீபத்திய" : "Recent";
+  return dateObj.toLocaleDateString(isTamil ? "ta-IN" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 }
 
-function formatRelativeTime(rawDate) {
+function formatRelativeTime(rawDate, isTamil = false) {
   const dateObj = parseRawDate(rawDate);
-  if (!dateObj) return "Recently";
+  if (!dateObj) return isTamil ? "சமீபத்தில்" : "Recently";
   const now = new Date();
   const diffMs = now.getTime() - dateObj.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 2) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (diffMins < 2) return isTamil ? "சற்று முன்" : "Just now";
+  if (diffMins < 60) return isTamil ? `${diffMins} நிமிடம் முன்` : `${diffMins}m ago`;
+  if (diffHours < 24) return isTamil ? `${diffHours} மணி நேரம் முன்` : `${diffHours}h ago`;
+  if (diffDays === 1) return isTamil ? "நேற்று" : "Yesterday";
+  if (diffDays < 7) return isTamil ? `${diffDays} நாட்கள் முன்` : `${diffDays}d ago`;
+  return dateObj.toLocaleDateString(isTamil ? "ta-IN" : "en-US", { month: "short", day: "numeric" });
+}
+
+function formatDifficulty(level = "", isTamil = false) {
+  const l = (level || "").toLowerCase().trim();
+  if (isTamil) {
+    if (l.includes("beginner") || l.includes("தொடக்க")) return "தொடக்கநிலை";
+    if (l.includes("intermediate") || l.includes("இடை")) return "இடைநிலை";
+    if (l.includes("advanced") || l.includes("மேம்பட்ட")) return "மேம்பட்ட நிலை";
+  }
+  if (l.includes("beginner")) return "Beginner";
+  if (l.includes("intermediate")) return "Intermediate";
+  if (l.includes("advanced")) return "Advanced";
+  return level || (isTamil ? "தொடக்கநிலை" : "Beginner");
 }
 
 function getUserInitials(name = "") {
@@ -105,11 +119,11 @@ function getUserInitials(name = "") {
 }
 
 const DATE_RANGES = [
-  { id: "today", label: "Today" },
-  { id: "7d", label: "Last 7 Days" },
-  { id: "30d", label: "Last 30 Days" },
-  { id: "3m", label: "Last 3 Months" },
-  { id: "all", label: "All Time" },
+  { id: "today", label: "Today", ta: "இன்று" },
+  { id: "7d", label: "Last 7 Days", ta: "கடந்த 7 நாட்கள்" },
+  { id: "30d", label: "Last 30 Days", ta: "கடந்த 30 நாட்கள்" },
+  { id: "3m", label: "Last 3 Months", ta: "கடந்த 3 மாதங்கள்" },
+  { id: "all", label: "All Time", ta: "எல்லா காலமும்" },
 ];
 
 export default function AdminAnalytics({
@@ -121,6 +135,8 @@ export default function AdminAnalytics({
   progressStats: propProgressStats = null,
   onRefreshParent = null,
 }) {
+  const { t, isTamil } = useLanguage();
+
   // Loading & error states
   const [loading, setLoading] = useState(!propProgressStats && !propLinguistStats);
   const [refreshing, setRefreshing] = useState(false);
@@ -176,7 +192,7 @@ export default function AdminAnalytics({
       // 1. Progress endpoint
       const pRes = await api.get("/analytics/progress").catch((err) => {
         console.warn("Learner analytics progress fetch failed:", err);
-        setProgressError("Unable to load learner analytics.");
+        setProgressError(isTamil ? "கற்பவர் பகுப்பாய்வை ஏற்றுவதில் தோல்வி." : "Unable to load learner analytics.");
         return { data: null };
       });
       if (pRes.data) setProgressData(pRes.data);
@@ -184,7 +200,7 @@ export default function AdminAnalytics({
       // 2. Linguist endpoint
       const lRes = await api.get("/analytics/linguist").catch((err) => {
         console.warn("Linguist analytics fetch failed:", err);
-        setLinguistError("Unable to load linguist analytics.");
+        setLinguistError(isTamil ? "மொழி ஆசிரியர் பகுப்பாய்வை ஏற்றுவதில் தோல்வி." : "Unable to load linguist analytics.");
         return { data: null };
       });
       if (lRes.data) setLinguistData(lRes.data);
