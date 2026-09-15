@@ -7,9 +7,11 @@ import { useSelector } from "react-redux";
  * 2. English — English (en)
  */
 export const SUPPORTED_LANGUAGES = [
-  { code: "ta", name: "Tamil", nativeName: "தமிழ் / Tamil", flag: "🇮🇳" },
-  { code: "en", name: "English", nativeName: "English", flag: "🇬🇧" },
+  { code: "ta", name: "Tamil", nativeName: "தமிழ்", label: "தமிழ்", flag: "🇮🇳" },
+  { code: "en", name: "English", nativeName: "English", label: "English", flag: "🇬🇧" },
 ];
+
+export const supportedUiLanguages = SUPPORTED_LANGUAGES;
 
 /**
  * Normalizes any language string to a supported UI code (ta or en).
@@ -59,15 +61,15 @@ export const getStoredUiLanguage = () => {
     const explicitUi = localStorage.getItem("langloop_ui_language");
     if (explicitUi) return normalizeLangCode(explicitUi);
 
-    const explicitNative = localStorage.getItem("langloop_native_language");
-    if (explicitNative) return normalizeLangCode(explicitNative);
-
     const userRaw = localStorage.getItem("user");
     if (userRaw) {
       const parsed = JSON.parse(userRaw);
       if (parsed?.uiLanguage) return normalizeLangCode(parsed.uiLanguage);
       if (parsed?.nativeLanguage) return normalizeLangCode(parsed.nativeLanguage);
     }
+
+    const explicitNative = localStorage.getItem("langloop_native_language");
+    if (explicitNative) return normalizeLangCode(explicitNative);
   } catch (e) {}
   return "en";
 };
@@ -77,13 +79,12 @@ export const setStoredUiLanguage = (langCodeOrName) => {
   const langObj = getLanguageObject(code);
   try {
     localStorage.setItem("langloop_ui_language", code);
-    localStorage.setItem("langloop_native_language", langObj.name);
 
     const userRaw = localStorage.getItem("user");
     if (userRaw) {
       const parsed = JSON.parse(userRaw);
       parsed.uiLanguage = code;
-      parsed.nativeLanguage = langObj.name;
+      // Do NOT overwrite nativeLanguage - Native Language and UI Language must remain separate
       localStorage.setItem("user", JSON.stringify(parsed));
     }
   } catch (e) {}
@@ -100,12 +101,32 @@ export const setStoredUiLanguage = (langCodeOrName) => {
 
 // Backward-compatibility aliases
 export const getStoredNativeLanguage = () => {
+  try {
+    const explicitNative = localStorage.getItem("langloop_native_language");
+    if (explicitNative) return explicitNative;
+    const userRaw = localStorage.getItem("user");
+    if (userRaw) {
+      const parsed = JSON.parse(userRaw);
+      if (parsed?.nativeLanguage) return parsed.nativeLanguage;
+    }
+  } catch (e) {}
   const code = getStoredUiLanguage();
   return getLanguageObject(code).name;
 };
 
 export const setStoredNativeLanguage = (lang) => {
-  setStoredUiLanguage(lang);
+  try {
+    localStorage.setItem("langloop_native_language", lang);
+    const userRaw = localStorage.getItem("user");
+    if (userRaw) {
+      const parsed = JSON.parse(userRaw);
+      parsed.nativeLanguage = lang;
+      localStorage.setItem("user", JSON.stringify(parsed));
+    }
+  } catch (e) {}
+  if (!localStorage.getItem("langloop_ui_language")) {
+    setStoredUiLanguage(lang);
+  }
 };
 
 export const getStoredLearningLanguage = () => {
@@ -1079,15 +1100,22 @@ export function useLanguage() {
 
   const setNativeLanguage = useCallback(
     (lang) => {
-      setUiLanguage(lang);
+      setStoredNativeLanguage(lang);
     },
-    [setUiLanguage]
+    []
   );
+
+  const nativeLanguage =
+    reduxUser?.nativeLanguage ||
+    localStorage.getItem("langloop_native_language") ||
+    "English";
 
   return {
     language: langObj.name,
     languageCode: currentCode,
     uiLanguage: currentCode,
+    selectedUiLanguage: currentCode,
+    nativeLanguage,
     languageName: langObj.name,
     nativeName: langObj.nativeName,
     flag: langObj.flag,
@@ -1100,6 +1128,7 @@ export function useLanguage() {
     setNativeLanguage,
     setLanguage: setUiLanguage,
     supportedLanguages: SUPPORTED_LANGUAGES,
+    supportedUiLanguages: SUPPORTED_LANGUAGES,
     learningLanguage: getStoredLearningLanguage(),
   };
 }
