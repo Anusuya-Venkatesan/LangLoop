@@ -29,7 +29,7 @@ function parseDateSafe(raw) {
 
 /**
  * Calculates duration in seconds for a study session.
- * Uses endTime - startTime when valid, or estimates 45s per card reviewed.
+ * Uses only the actual endTime - startTime recorded by the backend.
  */
 function getSessionDurationSeconds(session) {
   if (!session) return 0;
@@ -39,22 +39,15 @@ function getSessionDurationSeconds(session) {
 
   if (start && end && end.getTime() > start.getTime()) {
     const diffSeconds = Math.floor((end.getTime() - start.getTime()) / 1000);
-    // Reasonable threshold: 10s to 4 hours
-    if (diffSeconds >= 10 && diffSeconds <= 4 * 3600) {
+
+    // Study time comes only from the actual recorded session duration.
+    if (diffSeconds > 0) {
       return diffSeconds;
     }
   }
 
-  const cards =
-    session.cardsReviewed ||
-    session.totalCardsReviewed ||
-    (session.correctAnswers ? Number(session.correctAnswers) : 0);
-
-  if (cards > 0) {
-    return cards * 45;
-  }
-
-  return 60; // 1 minute default baseline for an empty recorded session
+  // No recorded duration: do not invent or estimate a value.
+  return 0;
 }
 
 /**
@@ -73,21 +66,6 @@ function formatSecondsToDuration(seconds) {
   return `${Math.max(1, m)}m`;
 }
 
-/**
- * Formats hours into human-readable string.
- */
-function formatHoursRemaining(hoursRemaining) {
-  const hrs = Math.max(0, hoursRemaining || 0);
-  if (hrs <= 0) return "0 hours remaining";
-
-  if (hrs < 1) {
-    const mins = Math.round(hrs * 60);
-    return `${mins} minute${mins === 1 ? "" : "s"} remaining`;
-  }
-
-  const rounded = Math.round(hrs * 10) / 10;
-  return `${rounded} hour${rounded === 1 ? "" : "s"} remaining`;
-}
 
 /**
  * Returns Monday 00:00:00 to Sunday 23:59:59 for a given offset from current week.
@@ -148,50 +126,17 @@ export default function UserAnalytics() {
   const reduxUser = useSelector((state) => state.auth?.user);
   const { isTamil } = useLanguage();
 
-  // Retrieve authenticated username for goal keying
-  const currentUsername = useMemo(() => {
-    let resolved =
-      reduxUser?.username ||
-      reduxUser?.fullName ||
-      reduxUser?.name ||
-      localStorage.getItem("username") ||
-      "";
-    if (!resolved) {
-      try {
-        const u = JSON.parse(localStorage.getItem("user") || "{}");
-        resolved = u.username || u.fullName || u.name || "";
-      } catch (e) {}
-    }
-    return resolved || "learner";
-  }, [reduxUser]);
-
   // Primary state
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [stats, setStats] = useState({});
   const [sessions, setSessions] = useState([]);
-  const [retentionMetrics, setRetentionMetrics] = useState([]);
   const [decks, setDecks] = useState([]);
 
   // Trend view toggle: "weekly" | "monthly"
   const [trendView, setTrendView] = useState("weekly");
 
-  // Weekly Goal configuration
-  const goalStorageKey = useMemo(
-    () => `langloop_weekly_goal_${currentUsername}`,
-    [currentUsername]
-  );
-  const [weeklyGoalHours, setWeeklyGoalHours] = useState(() => {
-    const saved = localStorage.getItem(goalStorageKey);
-    if (saved !== null && !isNaN(Number(saved))) {
-      return Number(saved);
-    }
-    return 10; // Sensible default: 10 hours
-  });
-
-  const [isEditingGoal, setIsEditingGoal] = useState(false);
-  const [tempGoalInput, setTempGoalInput] = useState(10);
   const [activeTooltipDay, setActiveTooltipDay] = useState(null);
 
   // Controlled data loader
@@ -201,14 +146,13 @@ export default function UserAnalytics() {
     setError("");
 
     try {
-      const [pResult, sResult, rResult, dResult] = await Promise.allSettled([
+      const [pResult, sResult, dResult] = await Promise.allSettled([
         api.get("/analytics/progress"),
         api.get("/study/sessions"),
-        api.get("/retention"),
         api.get("/decks"),
       ]);
 
-      const allFailed = [pResult, sResult, rResult, dResult].every(
+      const allFailed = [pResult, sResult, dResult].every(
         (r) => r.status === "rejected"
       );
       if (allFailed) {
@@ -246,14 +190,7 @@ export default function UserAnalytics() {
       }
       setSessions(sList);
 
-      // 3. Retention metrics
-      let rList = [];
-      if (rResult.status === "fulfilled") {
-        rList = Array.isArray(rResult.value?.data) ? rResult.value.data : [];
-      }
-      setRetentionMetrics(rList);
-
-      // 4. Decks
+      // 3. Decks
       let dList = [];
       if (dResult.status === "fulfilled") {
         const rawDecks = dResult.value?.data;
@@ -290,10 +227,6 @@ export default function UserAnalytics() {
   const safeSessions = useMemo(
     () => (Array.isArray(sessions) ? sessions : []),
     [sessions]
-  );
-  const safeMetrics = useMemo(
-    () => (Array.isArray(retentionMetrics) ? retentionMetrics : []),
-    [retentionMetrics]
   );
   const safeDecks = useMemo(
     () => (Array.isArray(decks) ? decks : []),
@@ -373,78 +306,20 @@ export default function UserAnalytics() {
   const cardsMetrics = useMemo(() => {
     let totalReviewed = 0;
     safeSessions.forEach((s) => {
-      totalReviewed +=
-        s.cardsReviewed ||
-        s.totalCardsReviewed ||
-        (s.correctAnswers ? Number(s.correctAnswers) : 0);
+      const reviewed = Number(s.cardsReviewed ?? s.totalCardsReviewed ?? 0);
+      if (Number.isFinite(reviewed) && reviewed > 0) {
+        totalReviewed += reviewed;
+      }
     });
 
-    if (totalReviewed === 0 && stats?.totalFlashcards > 0 && stats?.completedSessions > 0) {
-      totalReviewed = stats.completedSessions * 10;
-    }
-
-    let mastered = 0;
-    if (safeMetrics.length > 0) {
-      mastered = safeMetrics.filter((m) => {
-        const lvl = (m?.masteryLevel || "").toUpperCase();
-        const score = m?.retentionScore || 0;
-        return lvl === "MASTERED" || score >= 80;
-      }).length;
-    } else if (stats?.masteredCards !== undefined && stats?.masteredCards !== null) {
-      mastered = stats.masteredCards;
-    }
+    const mastered =
+      stats?.masteredCards !== undefined && stats?.masteredCards !== null
+        ? Number(stats.masteredCards)
+        : 0;
 
     return {
       totalReviewed,
       masteredCount: mastered,
-    };
-  }, [safeSessions, safeMetrics, stats]);
-
-  // ---------------------------------------------------------------------------
-  // KPI 3: Accuracy
-  // ---------------------------------------------------------------------------
-  const accuracyMetrics = useMemo(() => {
-    let totalCorrect = 0;
-    let totalReviewed = 0;
-    let sessionAccuracySum = 0;
-    let sessionAccuracyCount = 0;
-
-    safeSessions.forEach((s) => {
-      const reviewed =
-        s.cardsReviewed ||
-        s.totalCardsReviewed ||
-        (s.correctAnswers ? Number(s.correctAnswers) : 0);
-      const correct = s.correctAnswers || s.score || 0;
-
-      totalReviewed += reviewed;
-      totalCorrect += correct;
-
-      if (s.accuracyRate !== null && s.accuracyRate !== undefined && !isNaN(Number(s.accuracyRate))) {
-        sessionAccuracySum += Number(s.accuracyRate);
-        sessionAccuracyCount += 1;
-      }
-    });
-
-    let overallAccuracyPct = 0;
-    if (totalReviewed > 0) {
-      overallAccuracyPct = Math.min(
-        100,
-        Math.max(0, Math.round((totalCorrect / totalReviewed) * 100))
-      );
-    } else if (sessionAccuracyCount > 0) {
-      overallAccuracyPct = Math.min(
-        100,
-        Math.max(0, Math.round(sessionAccuracySum / sessionAccuracyCount))
-      );
-    } else if (stats?.retentionScore && !isNaN(Number(stats.retentionScore))) {
-      overallAccuracyPct = Math.min(100, Math.max(0, Math.round(stats.retentionScore)));
-    }
-
-    return {
-      percentage: overallAccuracyPct,
-      formatted: `${overallAccuracyPct}%`,
-      totalCorrect,
-      totalReviewed,
     };
   }, [safeSessions, stats]);
 
@@ -500,10 +375,7 @@ export default function UserAnalytics() {
       if (!sDate) return;
 
       const dur = getSessionDurationSeconds(s);
-      const cards =
-        s.cardsReviewed ||
-        s.totalCardsReviewed ||
-        (s.correctAnswers ? Number(s.correctAnswers) : 0);
+      const cards = Number(s.cardsReviewed ?? s.totalCardsReviewed ?? 0);
 
       days.forEach((dayItem) => {
         if (
@@ -517,7 +389,7 @@ export default function UserAnalytics() {
       });
     });
 
-    const maxSeconds = Math.max(...days.map((d) => d.studySeconds), 1800); // minimum scale: 30m
+    const maxSeconds = Math.max(...days.map((d) => d.studySeconds), 1);
 
     return days.map((d) => {
       const heightPct =
@@ -689,26 +561,13 @@ export default function UserAnalytics() {
         const deckText = `${deckObj?.title || ""} ${deckObj?.description || ""}`;
 
         if (skill.regex.test(deckText)) {
-          const rev =
-            s.cardsReviewed ||
-            s.totalCardsReviewed ||
-            (s.correctAnswers ? Number(s.correctAnswers) : 0);
-          const cor = s.correctAnswers || s.score || 0;
-          matchingReviewed += rev;
-          matchingCorrect += cor;
-        }
-      });
+          const rev = Number(s.cardsReviewed ?? s.totalCardsReviewed ?? 0);
+          const cor = Number(s.correctAnswers ?? 0);
 
-      // Also check RetentionMetrics for flashcard content matching
-      safeMetrics.forEach((m) => {
-        const fc = m.flashcard;
-        const fcText = `${fc?.question || ""} ${fc?.answer || ""} ${fc?.exampleSentence || ""}`;
-        if (skill.regex.test(fcText)) {
-          const reps = m.repetitionCount || 0;
-          if (reps > 0) {
-            matchingReviewed += 1;
-            if (m.masteryLevel === "MASTERED" || (m.retentionScore || 0) >= 80) {
-              matchingCorrect += 1;
+          if (Number.isFinite(rev) && rev > 0) {
+            matchingReviewed += rev;
+            if (Number.isFinite(cor) && cor >= 0) {
+              matchingCorrect += Math.min(cor, rev);
             }
           }
         }
@@ -740,137 +599,9 @@ export default function UserAnalytics() {
         detail: "No study activity recorded for this skill yet",
       };
     });
-  }, [safeSessions, safeMetrics, safeDecks, isTamil]);
+  }, [safeSessions, safeDecks, isTamil]);
 
   // ---------------------------------------------------------------------------
-  // 7. Streak Analytics (Current Streak & Longest Streak)
-  // ---------------------------------------------------------------------------
-  const { currentStreak, longestStreak } = useMemo(() => {
-    if (safeSessions.length === 0) {
-      const sStreak = stats?.streak || 0;
-      return { currentStreak: sStreak, longestStreak: sStreak };
-    }
-
-    const dateSet = new Set();
-    safeSessions.forEach((s) => {
-      const rawDate = s.sessionDate || s.startTime || s.createdAt;
-      const d = parseDateSafe(rawDate);
-      if (d) {
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
-          2,
-          "0"
-        )}-${String(d.getDate()).padStart(2, "0")}`;
-        dateSet.add(key);
-      }
-    });
-
-    if (dateSet.size === 0) {
-      return { currentStreak: 0, longestStreak: 0 };
-    }
-
-    const now = new Date();
-    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-      2,
-      "0"
-    )}-${String(now.getDate()).padStart(2, "0")}`;
-
-    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    const yesterdayKey = `${yesterday.getFullYear()}-${String(
-      yesterday.getMonth() + 1
-    ).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
-
-    // Calculate current streak
-    let curr = 0;
-    let checkDate = dateSet.has(todayKey)
-      ? now
-      : dateSet.has(yesterdayKey)
-      ? yesterday
-      : null;
-
-    if (checkDate) {
-      while (checkDate) {
-        const k = `${checkDate.getFullYear()}-${String(
-          checkDate.getMonth() + 1
-        ).padStart(2, "0")}-${String(checkDate.getDate()).padStart(2, "0")}`;
-        if (dateSet.has(k)) {
-          curr += 1;
-          checkDate = new Date(
-            checkDate.getFullYear(),
-            checkDate.getMonth(),
-            checkDate.getDate() - 1
-          );
-        } else {
-          break;
-        }
-      }
-    }
-
-    // Calculate longest streak in historical dates
-    const sortedDates = Array.from(dateSet).sort();
-    let maxStreak = 1;
-    let tempRun = 1;
-
-    for (let i = 1; i < sortedDates.length; i++) {
-      const prevDate = new Date(sortedDates[i - 1]);
-      const currDate = new Date(sortedDates[i]);
-      const diffMs = currDate.getTime() - prevDate.getTime();
-      const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-
-      if (diffDays === 1) {
-        tempRun += 1;
-        if (tempRun > maxStreak) maxStreak = tempRun;
-      } else if (diffDays > 1) {
-        tempRun = 1;
-      }
-    }
-
-    return {
-      currentStreak: Math.max(curr, stats?.streak || 0),
-      longestStreak: Math.max(maxStreak, curr, stats?.streak || 0),
-    };
-  }, [safeSessions, stats]);
-
-  // ---------------------------------------------------------------------------
-  // 8. Weekly Goal
-  // ---------------------------------------------------------------------------
-  const weeklyGoalMetrics = useMemo(() => {
-    const goalHours = weeklyGoalHours > 0 ? weeklyGoalHours : 0;
-    const completedHours = studyTimeMetrics.thisWeekSeconds / 3600;
-
-    if (goalHours === 0) {
-      return {
-        hasGoal: false,
-        goalHours: 0,
-        completedHours: 0,
-        remainingHours: 0,
-        progressPct: 0,
-      };
-    }
-
-    const progressPct = Math.min(
-      100,
-      Math.max(0, Math.round((completedHours / goalHours) * 100))
-    );
-    const remainingHours = Math.max(0, goalHours - completedHours);
-
-    return {
-      hasGoal: true,
-      goalHours,
-      completedHours,
-      remainingHours,
-      progressPct,
-      formattedCompleted: formatSecondsToDuration(studyTimeMetrics.thisWeekSeconds),
-      formattedRemaining: formatHoursRemaining(remainingHours),
-    };
-  }, [weeklyGoalHours, studyTimeMetrics]);
-
-  const handleSaveGoal = () => {
-    const val = Math.max(1, Math.min(100, Number(tempGoalInput) || 10));
-    setWeeklyGoalHours(val);
-    localStorage.setItem(goalStorageKey, String(val));
-    setIsEditingGoal(false);
-  };
-
   // Check if learner has zero recorded study history
   const hasStudyHistory = useMemo(() => {
     return (
@@ -955,7 +686,6 @@ export default function UserAnalytics() {
               <div className="skeleton-kpi-row">
                 <div className="user-analytics-skeleton-card" />
                 <div className="user-analytics-skeleton-card" />
-                <div className="user-analytics-skeleton-card" />
               </div>
               <div className="user-analytics-skeleton-card skeleton-activity-card" />
               <div className="skeleton-two-col-row">
@@ -1004,8 +734,8 @@ export default function UserAnalytics() {
               </h2>
               <p className="user-analytics-empty-desc">
                 {isTamil
-                  ? "உங்கள் படிப்பு நேரம், அட்டைகள், துல்லியம், தொடர்ச்சி மற்றும் முன்னேற்றத்தை இங்கே காண கற்கத் தொடங்குங்கள்."
-                  : "Start learning to see your study time, cards, accuracy, streak and progress here."}
+                  ? "உங்கள் உண்மையான படிப்பு செயல்பாடு மற்றும் கற்றல் தரவை இங்கே காண கற்கத் தொடங்குங்கள்."
+                  : "Start learning to see your real study activity and learning data here."}
               </p>
               <button
                 type="button"
@@ -1024,10 +754,9 @@ export default function UserAnalytics() {
             ================================================================= */
             <div className="user-analytics-content-flow">
               {/* ===============================================================
-                  1. TOP 3 KPI SUMMARY CARDS
+                  1. TOP 2 KPI SUMMARY CARDS
                   Card 1: Study Time
                   Card 2: Cards Studied (with Mastered)
-                  Card 3: Accuracy
               =============================================================== */}
               <div className="user-analytics-kpi-grid">
                 {/* CARD 1: STUDY TIME */}
@@ -1113,45 +842,6 @@ export default function UserAnalytics() {
                   </div>
                 </article>
 
-                {/* CARD 3: ACCURACY */}
-                <article
-                  className="user-analytics-glass-panel user-analytics-kpi-card"
-                  aria-label="Accuracy Card"
-                >
-                  <div className="kpi-top-bar">
-                    <div className="kpi-icon-wrap kpi-icon-emerald" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <circle cx="12" cy="12" r="6" />
-                        <circle cx="12" cy="12" r="2" />
-                      </svg>
-                    </div>
-                    <span className="kpi-meta-badge" title="Your overall learning accuracy">
-                      {isTamil ? "துல்லியம்" : "Performance"}
-                    </span>
-                  </div>
-
-                  <div className="kpi-body">
-                    <span className="kpi-title">{isTamil ? "துல்லியம்" : "Accuracy"}</span>
-                    <div className="kpi-main-value" title="Overall percentage of correct answers">
-                      {accuracyMetrics.formatted}
-                    </div>
-                  </div>
-
-                  <div className="kpi-footer">
-                    <div className="kpi-sub-metric">
-                      <span className="kpi-sub-label">
-                        {accuracyMetrics.totalReviewed > 0
-                          ? `${accuracyMetrics.totalCorrect} / ${accuracyMetrics.totalReviewed} ${isTamil ? "சரியானவை" : "correct"}`
-                          : isTamil ? "அனைத்து அமர்வுகள்" : "All completed sessions"}
-                      </span>
-                    </div>
-
-                    <span className="kpi-pill-badge" title="Overall learning accuracy across quiz/study responses">
-                      {accuracyMetrics.percentage >= 80 ? "✨ High" : "Overall"}
-                    </span>
-                  </div>
-                </article>
               </div>
 
               {/* ===============================================================
@@ -1235,7 +925,7 @@ export default function UserAnalytics() {
               {/* ===============================================================
                   3. TWO-COLUMN GRID:
                      Left Column: Skill Performance
-                     Right Column: Learning Trend & Supporting Cards (Weekly Goal + Streak)
+                     Right Column: Learning Trend
               =============================================================== */}
               <div className="user-analytics-two-col-grid">
                 {/* LEFT: SKILL PERFORMANCE */}
@@ -1356,133 +1046,6 @@ export default function UserAnalytics() {
                     )}
                   </div>
 
-                  {/* BOTTOM SUB-GRID: WEEKLY GOAL & STREAK */}
-                  <div className="user-analytics-subgrid">
-                    {/* WEEKLY GOAL CARD */}
-                    <article className="user-analytics-glass-panel weekly-goal-card" aria-label="Weekly Goal Card">
-                      <div className="goal-top-bar">
-                        <div className="goal-identity">
-                          <span className="goal-icon" aria-hidden="true">🎯</span>
-                          <h3 className="goal-card-title">{isTamil ? "வாராந்திர இலக்கு" : "Weekly Goal"}</h3>
-                        </div>
-
-                        <button
-                          type="button"
-                          className="goal-edit-btn"
-                          onClick={() => {
-                            setTempGoalInput(weeklyGoalHours);
-                            setIsEditingGoal(true);
-                          }}
-                          aria-label="Edit weekly goal"
-                        >
-                          {isTamil ? "மாற்று" : "Edit Goal"}
-                        </button>
-                      </div>
-
-                      {/* Inline Goal Editor Modal */}
-                      {isEditingGoal ? (
-                        <div className="goal-inline-editor">
-                          <label htmlFor="weeklyGoalInput" className="editor-label">
-                            {isTamil ? "வாராந்திர படிப்பு இலக்கு (மணிநேரங்கள்):" : "Weekly Study Goal (Hours):"}
-                          </label>
-                          <div className="editor-input-row">
-                            <input
-                              id="weeklyGoalInput"
-                              type="number"
-                              min="1"
-                              max="60"
-                              className="editor-number-input"
-                              value={tempGoalInput}
-                              onChange={(e) => setTempGoalInput(e.target.value)}
-                            />
-                            <button
-                              type="button"
-                              className="editor-save-btn"
-                              onClick={handleSaveGoal}
-                            >
-                              {isTamil ? "சேமி" : "Save"}
-                            </button>
-                            <button
-                              type="button"
-                              className="editor-cancel-btn"
-                              onClick={() => setIsEditingGoal(false)}
-                            >
-                              {isTamil ? "ரத்து" : "Cancel"}
-                            </button>
-                          </div>
-                        </div>
-                      ) : !weeklyGoalMetrics.hasGoal ? (
-                        <div className="goal-not-set-box">
-                          <p className="goal-not-set-text">{isTamil ? "வாராந்திர இலக்கு அமைக்கப்படவில்லை" : "Weekly goal not set"}</p>
-                          <button
-                            type="button"
-                            className="goal-set-cta"
-                            onClick={() => {
-                              setTempGoalInput(10);
-                              setIsEditingGoal(true);
-                            }}
-                          >
-                            {isTamil ? "இலக்கு அமைக்கவும்" : "Set Weekly Goal"}
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="goal-content-body">
-                          <div className="goal-numbers-row">
-                            <div className="goal-pct-display">{weeklyGoalMetrics.progressPct}%</div>
-                            <div className="goal-detail-text">
-                              <div className="goal-completed-text">
-                                {weeklyGoalMetrics.formattedCompleted} / {weeklyGoalMetrics.goalHours} {isTamil ? "மணிநேரம் முடிந்தது" : "hours completed"}
-                              </div>
-                              <div className="goal-remaining-text">
-                                {weeklyGoalMetrics.formattedRemaining}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Clamped Goal Progress Bar */}
-                          <div className="goal-progress-track">
-                            <div
-                              className="goal-progress-fill"
-                              style={{ width: `${weeklyGoalMetrics.progressPct}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </article>
-
-                    {/* STREAK CARD */}
-                    <article className="user-analytics-glass-panel streak-card" aria-label="Study Streak Card">
-                      <div className="streak-top-bar">
-                        <div className="streak-identity">
-                          <span className="streak-flame-icon" aria-hidden="true">🔥</span>
-                          <h3 className="streak-card-title">{isTamil ? "தொடர்ச்சி" : "Streak"}</h3>
-                        </div>
-                        <span className="streak-badge-pill" title="Consecutive days with study activity">
-                          {isTamil ? "செயலில்" : "Active"}
-                        </span>
-                      </div>
-
-                      <div className="streak-content-body">
-                        <div className="streak-stat-box">
-                          <span className="streak-label">{isTamil ? "தற்போதைய தொடர்ச்சி:" : "Current Streak"}</span>
-                          <div className="streak-number-row">
-                            <span className="streak-number">{currentStreak}</span>
-                            <span className="streak-unit">{currentStreak === 1 ? (isTamil ? "நாள்" : "day") : (isTamil ? "நாட்கள்" : "days")}</span>
-                          </div>
-                        </div>
-
-                        <div className="streak-sub-divider" aria-hidden="true" />
-
-                        <div className="streak-stat-box">
-                          <span className="streak-label">{isTamil ? "நீண்ட தொடர்ச்சி:" : "Longest Streak"}</span>
-                          <div className="streak-number-row">
-                            <span className="streak-number longest">{longestStreak}</span>
-                            <span className="streak-unit">{longestStreak === 1 ? (isTamil ? "நாள்" : "day") : (isTamil ? "நாட்கள்" : "days")}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1492,3 +1055,4 @@ export default function UserAnalytics() {
     </div>
   );
 }
+
