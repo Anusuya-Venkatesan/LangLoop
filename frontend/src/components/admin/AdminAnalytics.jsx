@@ -806,9 +806,11 @@ export default function AdminAnalytics({
         activities.push({
           id: `session-${s.id || Math.random()}`,
           type: "session",
-          text: `Learner @${s.user.username} completed study session on "${s.deck?.title || "Vocabulary Deck"}"${s.accuracyRate !== null && s.accuracyRate !== undefined ? ` (${Math.round(s.accuracyRate)}% accuracy)` : ""}`,
+          text: isTamil
+            ? `கற்பவர் @${s.user.username} "${s.deck?.title || "சொற்களஞ்சிய அடுக்கு"}" அடுக்கில் படிப்பு அமர்வை நிறைவு செய்தார்${s.accuracyRate !== null && s.accuracyRate !== undefined ? ` (${Math.round(s.accuracyRate)}% துல்லியம்)` : ""}`
+            : `Learner @${s.user.username} completed study session on "${s.deck?.title || "Vocabulary Deck"}"${s.accuracyRate !== null && s.accuracyRate !== undefined ? ` (${Math.round(s.accuracyRate)}% accuracy)` : ""}`,
           date: d || new Date(),
-          formattedTime: formatRelativeTime(d),
+          formattedTime: formatRelativeTime(d, isTamil),
         });
       }
     });
@@ -819,9 +821,11 @@ export default function AdminAnalytics({
         activities.push({
           id: `deck-${d.id || Math.random()}`,
           type: "deck",
-          text: `Linguist @${d.user.username} published study deck "${d.title}"`,
+          text: isTamil
+            ? `மொழி ஆசிரியர் @${d.user.username} "${d.title}" படிப்பு அடுக்கை வெளியிட்டார்`
+            : `Linguist @${d.user.username} published study deck "${d.title}"`,
           date: date || new Date(0),
-          formattedTime: formatRelativeTime(date),
+          formattedTime: formatRelativeTime(date, isTamil),
         });
       }
     });
@@ -832,15 +836,17 @@ export default function AdminAnalytics({
       activities.push({
         id: `lang-${t.id || Math.random()}`,
         type: "language",
-        text: `Language track "${t.languageName || t.name}" added${ling?.username ? ` by @${ling.username}` : ""}`,
+        text: isTamil
+          ? `"${t.languageName || t.name}" மொழித் தடம் சேர்க்கப்பட்டது${ling?.username ? ` (@${ling.username} மூலம்)` : ""}`
+          : `Language track "${t.languageName || t.name}" added${ling?.username ? ` by @${ling.username}` : ""}`,
         date: date || new Date(0),
-        formattedTime: formatRelativeTime(date),
+        formattedTime: formatRelativeTime(date, isTamil),
       });
     });
 
     if (activities.length === 0) return [];
     return activities.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 8);
-  }, [rawSessions, rawDecks, rawLanguages]);
+  }, [rawSessions, rawDecks, rawLanguages, isTamil]);
 
   // Export Client-Side CSV Report Handler
   const handleExportReport = () => {
@@ -911,7 +917,7 @@ export default function AdminAnalytics({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      setExportToast("Analytics report exported successfully!");
+      setExportToast(isTamil ? "பகுப்பாய்வு அறிக்கை வெற்றிகரமாக ஏற்றுமதி செய்யப்பட்டது!" : "Analytics report exported successfully!");
       setTimeout(() => setExportToast(""), 3500);
     } catch (err) {
       console.error("Export report failed:", err);
