@@ -1613,8 +1613,6 @@ export default function LanguageManagement({
                 </button>
               </div>
             </form>
-              </div>
-            </form>
           </div>
         </div>
       )}
