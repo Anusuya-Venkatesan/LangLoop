@@ -344,6 +344,9 @@ function LearnerDashboard() {
   };
 
   const getGreeting = () => {
+    if (isTamil) {
+      return `மீண்டும் வரவேற்கிறோம், ${username}! ✨`;
+    }
     const hour = new Date().getHours();
     if (hour < 12) {
       if (typeof t.dashGreetingMorning === "function") return t.dashGreetingMorning(username);
@@ -576,7 +579,7 @@ function LearnerDashboard() {
             <div className="cinematic-hero-content">
               <span className="cinematic-eyebrow">
                 <span className="eyebrow-pulsing-dot" />
-                LANGLOOP · SPACED REPETITION
+                {isTamil ? "LANGLOOP · இடைவெளி மறுபயிற்சி" : "LANGLOOP · SPACED REPETITION"}
               </span>
 
               <h1 className="cinematic-hero-title">
@@ -584,12 +587,12 @@ function LearnerDashboard() {
               </h1>
 
               <p className="cinematic-hero-subtitle">
-                {t.dashSubtitle || "A few minutes of practice today makes a big difference tomorrow."}
+                {isTamil ? "இன்று செய்யும் சில நிமிடப் பயிற்சி, நாளை பெரிய மாற்றத்தை ஏற்படுத்தும்." : (t.dashSubtitle || "A few minutes of practice today makes a big difference tomorrow.")}
               </p>
 
               {/* Multi-Learning Language Switcher */}
               <div className="hero-language-context-row">
-                <span className="hero-lang-label">Learning:</span>
+                <span className="hero-lang-label">{isTamil ? "கற்கப்படும் மொழி:" : "Learning:"}</span>
                 <div className="hero-lang-switcher">
                   {enrolledLanguages.map((lang, idx) => {
                     const lName = lang.languageName || lang.name || lang;
@@ -613,7 +616,7 @@ function LearnerDashboard() {
                     onClick={() => navigate("/languages")}
                     title="Add another learning language"
                   >
-                    <span>＋ Add</span>
+                    <span>{isTamil ? "＋ சேர்" : "＋ Add"}</span>
                   </button>
                 </div>
               </div>
@@ -624,7 +627,7 @@ function LearnerDashboard() {
                   className="cinematic-btn-primary"
                   onClick={handleStartSession}
                 >
-                  <span>{t.dashStartLearning || "Continue Learning"}</span>
+                  <span>{isTamil ? "கற்றலைத் தொடரவும்" : (t.dashStartLearning || "Continue Learning")}</span>
                   <span className="btn-arrow-icon">→</span>
                 </button>
 
@@ -634,7 +637,7 @@ function LearnerDashboard() {
                   onClick={handleViewDecks}
                 >
                   <span className="btn-play-icon">▶</span>
-                  <span>{t.dashViewMyDecks || "View My Decks"}</span>
+                  <span>{isTamil ? "எனது தொகுப்புகளைப் பார்க்கவும்" : (t.dashViewMyDecks || "View My Decks")}</span>
                 </button>
               </div>
             </div>
@@ -643,17 +646,27 @@ function LearnerDashboard() {
             <div className="cinematic-hero-decoration" aria-hidden="true">
               {/* Subtle Handwritten Decorative Note */}
               <div className="hero-handwritten-note">
-                <span className="handwritten-line1">New words</span>
-                <span className="handwritten-line2">A brighter you.</span>
+                <span className="handwritten-line1">{isTamil ? "புதிய சொற்கள்" : "New words"}</span>
+                <span className="handwritten-line2">{isTamil ? "ஒரு சிறந்த நீங்கள்." : "A brighter you."}</span>
               </div>
 
               {/* Floating Glass Quote Card */}
               <div className="hero-floating-quote-card">
                 <span className="quote-sparkle-icon">✦</span>
                 <p className="floating-quote-text">
-                  “Language is not just words,
-                  <br />
-                  it's a new way to see the world.”
+                  {isTamil ? (
+                    <>
+                      “மொழி என்பது வெறும் சொற்கள் அல்ல,
+                      <br />
+                      அது உலகைப் பார்க்கும் ஒரு புதிய வழி.”
+                    </>
+                  ) : (
+                    <>
+                      “Language is not just words,
+                      <br />
+                      it's a new way to see the world.”
+                    </>
+                  )}
                 </p>
                 <span className="floating-quote-tag">LANGLOOP PRO</span>
               </div>
