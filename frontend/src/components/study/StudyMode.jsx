@@ -1059,7 +1059,7 @@ function StudyMode() {
                     </div>
                   )}
 
-                  <div className="srs-rating-buttons-grid study-now-rating-actions">
+                  <div className="srs-rating-buttons-grid study-now-rating-actions" style={{ display: "flex", justifyContent: "center", alignItems: "stretch", gap: "14px", width: "100%" }}>
                     {/* Button 2: Hard */}
                     <button
                       type="button"
