@@ -540,11 +540,13 @@ export default function LanguageManagement({
         <div className="lang-mgmt-title-group">
           <div className="lang-mgmt-eyebrow">
             <span className="lang-mgmt-eyebrow-dot" />
-            ADMINISTRATION · CURRICULUM ARCHITECTURE
+            {isTamil ? "நிர்வாகம் · பாடத்திட்ட கட்டமைப்பு" : "ADMINISTRATION · CURRICULUM ARCHITECTURE"}
           </div>
-          <h1 className="lang-mgmt-title">Languages</h1>
+          <h1 className="lang-mgmt-title">{isTamil ? "மொழிகள்" : "Languages"}</h1>
           <p className="lang-mgmt-subtitle">
-            Manage language tracks, difficulty levels, ISO codes, and assigned linguists.
+            {isTamil
+              ? "மொழிப் பாடத்திட்டங்கள், சிரம நிலைகள், ISO குறியீடுகள் மற்றும் ஒதுக்கப்பட்ட மொழி ஆசிரியர்களை நிர்வகிக்கவும்."
+              : "Manage language tracks, difficulty levels, ISO codes, and assigned linguists."}
           </p>
         </div>
 
@@ -568,17 +570,17 @@ export default function LanguageManagement({
               ref={searchInputRef}
               type="text"
               className="lang-mgmt-search-input"
-              placeholder="Search languages, ISO code, linguist..."
+              placeholder={isTamil ? "மொழிகள், ISO குறியீடு, ஆசிரியரைத் தேடுங்கள்..." : "Search languages, ISO code, linguist..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search languages, ISO code, linguist"
+              aria-label={isTamil ? "மொழிகள், ISO குறியீடு, ஆசிரியரைத் தேடுங்கள்" : "Search languages, ISO code, linguist"}
             />
             {searchQuery && (
               <button
                 type="button"
                 className="lang-mgmt-search-clear"
                 onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
+                aria-label={isTamil ? "தேடலை அழிக்கவும்" : "Clear search"}
               >
                 ✕
               </button>
@@ -594,13 +596,13 @@ export default function LanguageManagement({
               setAddModalSuccess("");
               setShowAddModal(true);
             }}
-            aria-label="Add Language"
+            aria-label={isTamil ? "மொழி சேர்க்க" : "Add Language"}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>+ Add Language</span>
+            <span>{isTamil ? "+ மொழி சேர்க்க" : "+ Add Language"}</span>
           </button>
         </div>
       </header>
@@ -617,7 +619,7 @@ export default function LanguageManagement({
             className="lang-btn-glass-sm"
             onClick={loadPlatformData}
           >
-            Retry
+            {isTamil ? "மீண்டும் முயற்சி செய்க" : "Retry"}
           </button>
         </div>
       )}
@@ -625,7 +627,7 @@ export default function LanguageManagement({
       {/* ====================================================================
           5. & 6. & 7. LANGUAGE STATISTICS (4 PREMIUM CARDS)
           ==================================================================== */}
-      <section className="lang-stats-grid" aria-label="Language Platform Statistics">
+      <section className="lang-stats-grid" aria-label={isTamil ? "மொழி இயங்குதள புள்ளிவிவரங்கள்" : "Language Platform Statistics"}>
         {/* Card 1: Total Languages (Purple Accent) */}
         <div
           className="lang-stat-card purple"
@@ -640,14 +642,16 @@ export default function LanguageManagement({
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
             </div>
-            <span className="lang-stat-pill">Platform Active</span>
+            <span className="lang-stat-pill">{isTamil ? "இயங்குதளத்தில் செயலில்" : "Platform Active"}</span>
           </div>
           <div className="lang-stat-info">
-            <span className="lang-stat-label">Total Languages</span>
+            <span className="lang-stat-label">{isTamil ? "மொத்த மொழிகள்" : "Total Languages"}</span>
             <strong className="lang-stat-number">
               {loading ? "—" : animatedStats.totalLanguages.toLocaleString()}
             </strong>
-            <p className="lang-stat-subtext">Active learning tracks in database</p>
+            <p className="lang-stat-subtext">
+              {isTamil ? "தரவுத்தளத்தில் உள்ள செயலில் கற்றல் தடங்கள்" : "Active learning tracks in database"}
+            </p>
           </div>
         </div>
 
@@ -665,16 +669,18 @@ export default function LanguageManagement({
             </div>
             <span className="lang-stat-pill">
               {totalLanguagesCount > 0
-                ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}% Share`
+                ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
                 : "0%"}
             </span>
           </div>
           <div className="lang-stat-info">
-            <span className="lang-stat-label">Beginner</span>
+            <span className="lang-stat-label">{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
             <strong className="lang-stat-number">
               {loading ? "—" : animatedStats.beginner.toLocaleString()}
             </strong>
-            <p className="lang-stat-subtext">Foundational vocabulary tracks</p>
+            <p className="lang-stat-subtext">
+              {isTamil ? "அடிப்படை சொல்லகராதி தடங்கள்" : "Foundational vocabulary tracks"}
+            </p>
           </div>
         </div>
 
@@ -692,16 +698,18 @@ export default function LanguageManagement({
             </div>
             <span className="lang-stat-pill">
               {totalLanguagesCount > 0
-                ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}% Share`
+                ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
                 : "0%"}
             </span>
           </div>
           <div className="lang-stat-info">
-            <span className="lang-stat-label">Intermediate</span>
+            <span className="lang-stat-label">{isTamil ? "இடைநிலை" : "Intermediate"}</span>
             <strong className="lang-stat-number">
               {loading ? "—" : animatedStats.intermediate.toLocaleString()}
             </strong>
-            <p className="lang-stat-subtext">Conversational fluency modules</p>
+            <p className="lang-stat-subtext">
+              {isTamil ? "உரையாடல் சரள தொகுதிகள்" : "Conversational fluency modules"}
+            </p>
           </div>
         </div>
 
@@ -720,16 +728,18 @@ export default function LanguageManagement({
             </div>
             <span className="lang-stat-pill">
               {totalLanguagesCount > 0
-                ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}% Share`
+                ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
                 : "0%"}
             </span>
           </div>
           <div className="lang-stat-info">
-            <span className="lang-stat-label">Advanced</span>
+            <span className="lang-stat-label">{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
             <strong className="lang-stat-number">
               {loading ? "—" : animatedStats.advanced.toLocaleString()}
             </strong>
-            <p className="lang-stat-subtext">Mastery & complex expressions</p>
+            <p className="lang-stat-subtext">
+              {isTamil ? "முழுத் தேர்ச்சி மற்றும் சிக்கலான வெளிப்பாடுகள்" : "Mastery & complex expressions"}
+            </p>
           </div>
         </div>
       </section>
@@ -737,16 +747,18 @@ export default function LanguageManagement({
       {/* ====================================================================
           31. DIFFICULTY DISTRIBUTION & 33. DISTRIBUTION CHART SECTION
           ==================================================================== */}
-      <section className="lang-analytics-panel" aria-label="Curriculum Distribution Analytics">
+      <section className="lang-analytics-panel" aria-label={isTamil ? "பாடத்திட்ட பகிர்வு பகுப்பாய்வு" : "Curriculum Distribution Analytics"}>
         <div className="lang-panel-header">
           <div>
-            <h2 className="lang-panel-title">Languages by Difficulty</h2>
+            <h2 className="lang-panel-title">{isTamil ? "நிலையின் அடிப்படையில் மொழிகள்" : "Languages by Difficulty"}</h2>
             <p className="lang-panel-desc">
-              Real-time curriculum distribution calculated from live database records
+              {isTamil
+                ? "நேரடி தரவுத்தள பதிவுகளிலிருந்து கணக்கிடப்பட்ட நிகழ்நேர பாடத்திட்ட பகிர்வு"
+                : "Real-time curriculum distribution calculated from live database records"}
             </p>
           </div>
           <span className="lang-panel-meta">
-            {totalLanguagesCount} Active Tracks
+            {totalLanguagesCount} {isTamil ? "செயலில் உள்ள தடங்கள்" : "Active Tracks"}
           </span>
         </div>
 
@@ -758,21 +770,21 @@ export default function LanguageManagement({
               style={{
                 width: totalLanguagesCount > 0 ? `${(beginnerCount / totalLanguagesCount) * 100}%` : "0%",
               }}
-              title={`Beginner: ${beginnerCount} tracks`}
+              title={`${isTamil ? "தொடக்கநிலை" : "Beginner"}: ${beginnerCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
             />
             <div
               className="lang-distribution-segment intermediate"
               style={{
                 width: totalLanguagesCount > 0 ? `${(intermediateCount / totalLanguagesCount) * 100}%` : "0%",
               }}
-              title={`Intermediate: ${intermediateCount} tracks`}
+              title={`${isTamil ? "இடைநிலை" : "Intermediate"}: ${intermediateCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
             />
             <div
               className="lang-distribution-segment advanced"
               style={{
                 width: totalLanguagesCount > 0 ? `${(advancedCount / totalLanguagesCount) * 100}%` : "0%",
               }}
-              title={`Advanced: ${advancedCount} tracks`}
+              title={`${isTamil ? "மேம்பட்ட நிலை" : "Advanced"}: ${advancedCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
             />
           </div>
 
@@ -781,34 +793,34 @@ export default function LanguageManagement({
             <div className="lang-legend-item">
               <div className="lang-legend-label">
                 <span className="lang-legend-dot beginner" />
-                <span>Beginner</span>
+                <span>{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
               </div>
               <div className="lang-legend-val">
                 {totalLanguagesCount > 0 ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}%` : "0%"}
               </div>
-              <div className="lang-legend-sub">{beginnerCount} tracks</div>
+              <div className="lang-legend-sub">{beginnerCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
             </div>
 
             <div className="lang-legend-item">
               <div className="lang-legend-label">
                 <span className="lang-legend-dot intermediate" />
-                <span>Intermediate</span>
+                <span>{isTamil ? "இடைநிலை" : "Intermediate"}</span>
               </div>
               <div className="lang-legend-val">
                 {totalLanguagesCount > 0 ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}%` : "0%"}
               </div>
-              <div className="lang-legend-sub">{intermediateCount} tracks</div>
+              <div className="lang-legend-sub">{intermediateCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
             </div>
 
             <div className="lang-legend-item">
               <div className="lang-legend-label">
                 <span className="lang-legend-dot advanced" />
-                <span>Advanced</span>
+                <span>{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
               </div>
               <div className="lang-legend-val">
                 {totalLanguagesCount > 0 ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}%` : "0%"}
               </div>
-              <div className="lang-legend-sub">{advancedCount} tracks</div>
+              <div className="lang-legend-sub">{advancedCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
             </div>
           </div>
         </div>
