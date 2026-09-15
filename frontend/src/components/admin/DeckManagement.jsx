@@ -8,6 +8,7 @@ import {
   removeDeck as removeDeckAction,
   setSelectedDeck as setSelectedDeckAction,
 } from "../../store/slices/deckSlice";
+import { useLanguage } from "../../utils/translations";
 import "./DeckManagement.css";
 
 // Flag emoji lookup
