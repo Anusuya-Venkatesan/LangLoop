@@ -634,7 +634,11 @@ export default function Languages({ onSwitchToTracks }) {
       setCurrentLangName(newLangName);
     }
 
-    setModalSuccess(`Language added successfully. Successfully added ${newLangName}!`);
+    setModalSuccess(
+      isTamil
+        ? `மொழி வெற்றிகரமாக சேர்க்கப்பட்டது! Successfully added ${newLangName}!`
+        : `Successfully added ${newLangName}!`
+    );
     setTimeout(() => {
       setShowAddModal(false);
       setModalSuccess("");
