@@ -553,11 +553,13 @@ export default function LinguistManagement({
         <div className="ling-title-group">
           <div className="ling-eyebrow">
             <span className="ling-eyebrow-dot" />
-            ADMINISTRATION · LINGUIST MANAGEMENT
+            {isTamil ? "நிர்வாகம் · மொழி ஆசிரியர் மேலாண்மை" : "ADMINISTRATION · LINGUIST MANAGEMENT"}
           </div>
-          <h1 className="ling-title">Linguists</h1>
+          <h1 className="ling-title">{isTamil ? "மொழி ஆசிரியர்கள்" : "Linguists"}</h1>
           <p className="ling-subtitle">
-            Manage your language experts, assignments, and content contributions.
+            {isTamil
+              ? "உங்கள் மொழி நிபுணர்கள், ஒதுக்கீடுகள் மற்றும் உள்ளடக்கப் பங்களிப்புகளை நிர்வகிக்கவும்."
+              : "Manage your language experts, assignments, and content contributions."}
           </p>
         </div>
 
@@ -581,17 +583,17 @@ export default function LinguistManagement({
               ref={searchInputRef}
               type="text"
               className="ling-search-input"
-              placeholder="Search Linguists..."
+              placeholder={isTamil ? "மொழி ஆசிரியர்களைத் தேடுங்கள்..." : "Search Linguists..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search Linguists"
+              aria-label={isTamil ? "மொழி ஆசிரியர்களைத் தேடுங்கள்" : "Search Linguists"}
             />
             {searchQuery && (
               <button
                 type="button"
                 className="ling-search-clear"
                 onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
+                aria-label={isTamil ? "தேடலை அழிக்கவும்" : "Clear search"}
               >
                 ✕
               </button>
@@ -603,13 +605,13 @@ export default function LinguistManagement({
             type="button"
             className="ling-btn-primary"
             onClick={() => handleOpenAssignModal(allLinguists[0] || null)}
-            aria-label="Assign Language"
+            aria-label={isTamil ? "மொழி ஒதுக்கவும்" : "Assign Language"}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Assign Track</span>
+            <span>{isTamil ? "தடம் ஒதுக்கவும்" : "Assign Track"}</span>
           </button>
         </div>
       </header>
@@ -627,7 +629,7 @@ export default function LinguistManagement({
             style={{ height: "30px", padding: "0 12px", fontSize: "0.78rem" }}
             onClick={loadLinguistData}
           >
-            Retry
+            {isTamil ? "மீண்டும் முயற்சி செய்க" : "Retry"}
           </button>
         </div>
       )}
@@ -635,7 +637,7 @@ export default function LinguistManagement({
       {/* ====================================================================
           4, 5, 6. STATISTICS CARDS (PRIMARY & REAL METRICS)
           ==================================================================== */}
-      <section className="ling-stats-grid" aria-label="Linguist Statistics Summary">
+      <section className="ling-stats-grid" aria-label={isTamil ? "மொழி ஆசிரியர் புள்ளிவிவரச் சுருக்கம்" : "Linguist Statistics Summary"}>
         {/* Card 1: Total Linguists (Primary Safe Card) */}
         <div className="ling-stat-card purple" style={{ animation: "lingCardEntrance 0.5s ease-out 100ms both" }}>
           <div className="ling-stat-glow" aria-hidden="true" />
@@ -648,14 +650,14 @@ export default function LinguistManagement({
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
             </div>
-            <span className="ling-stat-share-pill">Verified Specialists</span>
+            <span className="ling-stat-share-pill">{isTamil ? "சரிபார்க்கப்பட்ட நிபுணர்கள்" : "Verified Specialists"}</span>
           </div>
           <div className="ling-stat-info">
-            <span className="ling-stat-title">Total Linguists</span>
+            <span className="ling-stat-title">{isTamil ? "மொத்த மொழி ஆசிரியர்கள்" : "Total Linguists"}</span>
             <strong className="ling-stat-number">
               {loading ? "—" : animatedStats.linguists.toLocaleString()}
             </strong>
-            <p className="ling-stat-subtext">Registered language experts</p>
+            <p className="ling-stat-subtext">{isTamil ? "பதிவுசெய்த மொழி நிபுணர்கள்" : "Registered language experts"}</p>
           </div>
         </div>
 
@@ -672,16 +674,16 @@ export default function LinguistManagement({
             </div>
             <span className="ling-stat-share-pill">
               {rawLanguages.length > 0
-                ? `${Math.round((assignedTracksCount / rawLanguages.length) * 100)}% Assigned`
-                : "Active Tracks"}
+                ? `${Math.round((assignedTracksCount / rawLanguages.length) * 100)}% ${isTamil ? "ஒதுக்கப்பட்டது" : "Assigned"}`
+                : (isTamil ? "செயலில் உள்ள தடங்கள்" : "Active Tracks")}
             </span>
           </div>
           <div className="ling-stat-info">
-            <span className="ling-stat-title">Assigned Language Tracks</span>
+            <span className="ling-stat-title">{isTamil ? "ஒதுக்கப்பட்ட மொழித் தடங்கள்" : "Assigned Language Tracks"}</span>
             <strong className="ling-stat-number">
               {loading ? "—" : animatedStats.assignedTracks.toLocaleString()}
             </strong>
-            <p className="ling-stat-subtext">Tracks supervised by linguists</p>
+            <p className="ling-stat-subtext">{isTamil ? "மொழி ஆசிரியர்களால் மேற்பார்வையிடப்படும் தடங்கள்" : "Tracks supervised by linguists"}</p>
           </div>
         </div>
 
@@ -695,14 +697,14 @@ export default function LinguistManagement({
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
               </svg>
             </div>
-            <span className="ling-stat-share-pill">Content Modules</span>
+            <span className="ling-stat-share-pill">{isTamil ? "உள்ளடக்க தொகுதிகள்" : "Content Modules"}</span>
           </div>
           <div className="ling-stat-info">
-            <span className="ling-stat-title">Decks Created</span>
+            <span className="ling-stat-title">{isTamil ? "உருவாக்கப்பட்ட அடுக்குகள்" : "Decks Created"}</span>
             <strong className="ling-stat-number">
               {loading ? "—" : animatedStats.decks.toLocaleString()}
             </strong>
-            <p className="ling-stat-subtext">Curated learning decks</p>
+            <p className="ling-stat-subtext">{isTamil ? "தொகுக்கப்பட்ட கற்றல் அடுக்குகள்" : "Curated learning decks"}</p>
           </div>
         </div>
 
@@ -717,14 +719,14 @@ export default function LinguistManagement({
                 <polyline points="2 12 12 17 22 12" />
               </svg>
             </div>
-            <span className="ling-stat-share-pill">Vocab Items</span>
+            <span className="ling-stat-share-pill">{isTamil ? "சொற்களஞ்சிய உருப்படிகள்" : "Vocab Items"}</span>
           </div>
           <div className="ling-stat-info">
-            <span className="ling-stat-title">Flashcards</span>
+            <span className="ling-stat-title">{isTamil ? "நினைவூட்டல் அட்டைகள்" : "Flashcards"}</span>
             <strong className="ling-stat-number">
               {loading ? "—" : animatedStats.flashcards.toLocaleString()}
             </strong>
-            <p className="ling-stat-subtext">Active curriculum cards</p>
+            <p className="ling-stat-subtext">{isTamil ? "செயலில் உள்ள பாடத்திட்ட அட்டைகள்" : "Active curriculum cards"}</p>
           </div>
         </div>
       </section>
@@ -732,13 +734,13 @@ export default function LinguistManagement({
       {/* ====================================================================
           9 & 10. MAIN LINGUIST TABLE CARD
           ==================================================================== */}
-      <section className="ling-table-card" aria-label="Platform Linguists List">
+      <section className="ling-table-card" aria-label={isTamil ? "இயங்குதள மொழி ஆசிரியர்கள் பட்டியல்" : "Platform Linguists List"}>
         {/* Table Top Controls Bar */}
         <div className="ling-table-top-bar">
           <div className="ling-table-title-area">
-            <h2 className="ling-table-title">Linguists</h2>
+            <h2 className="ling-table-title">{isTamil ? "மொழி ஆசிரியர்கள்" : "Linguists"}</h2>
             <span className="ling-table-count-badge">
-              {sortedLinguists.length} {sortedLinguists.length === 1 ? "linguist" : "linguists"}
+              {sortedLinguists.length} {sortedLinguists.length === 1 ? (isTamil ? "மொழி ஆசிரியர்" : "linguist") : (isTamil ? "மொழி ஆசிரியர்கள்" : "linguists")}
             </span>
           </div>
 
@@ -746,18 +748,18 @@ export default function LinguistManagement({
             {/* 14. Assignment Filter */}
             <div className="ling-select-wrapper">
               <label htmlFor="assignment-filter-select" className="ling-select-label">
-                Assignment:
+                {isTamil ? "ஒதுக்கீடு:" : "Assignment:"}
               </label>
               <select
                 id="assignment-filter-select"
                 className="ling-glass-select"
                 value={assignmentFilter}
                 onChange={(e) => setAssignmentFilter(e.target.value)}
-                aria-label="Filter by Assignment"
+                aria-label={isTamil ? "ஒதுக்கீட்டின் அடிப்படையில் வடிகட்டவும்" : "Filter by Assignment"}
               >
-                <option value="ALL">All Assignments</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="UNASSIGNED">Unassigned</option>
+                <option value="ALL">{isTamil ? "அனைத்து ஒதுக்கீடுகளும்" : "All Assignments"}</option>
+                <option value="ASSIGNED">{isTamil ? "ஒதுக்கப்பட்டது" : "Assigned"}</option>
+                <option value="UNASSIGNED">{isTamil ? "ஒதுக்கப்படாதது" : "Unassigned"}</option>
               </select>
               <span className="ling-select-chevron" aria-hidden="true">▼</span>
             </div>
@@ -765,16 +767,16 @@ export default function LinguistManagement({
             {/* 15. Language Filter */}
             <div className="ling-select-wrapper">
               <label htmlFor="language-filter-select" className="ling-select-label">
-                Language:
+                {isTamil ? "மொழி:" : "Language:"}
               </label>
               <select
                 id="language-filter-select"
                 className="ling-glass-select"
                 value={languageFilter}
                 onChange={(e) => setLanguageFilter(e.target.value)}
-                aria-label="Filter by Language"
+                aria-label={isTamil ? "மொழியின் அடிப்படையில் வடிகட்டவும்" : "Filter by Language"}
               >
-                <option value="ALL">All Languages</option>
+                <option value="ALL">{isTamil ? "அனைத்து மொழிகளும்" : "All Languages"}</option>
                 {availableLanguageNames.map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -787,21 +789,21 @@ export default function LinguistManagement({
             {/* 17. Sort Control */}
             <div className="ling-select-wrapper">
               <label htmlFor="sort-select" className="ling-select-label">
-                Sort:
+                {isTamil ? "வரிசைப்படுத்து:" : "Sort:"}
               </label>
               <select
                 id="sort-select"
                 className="ling-glass-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Sort linguists by"
+                aria-label={isTamil ? "மொழி ஆசிரியர்களை வரிசைப்படுத்து" : "Sort linguists by"}
               >
-                <option value="name_asc">Name A → Z</option>
-                <option value="name_desc">Name Z → A</option>
-                <option value="newest">Newest</option>
-                <option value="oldest">Oldest</option>
-                <option value="most_decks">Most Decks</option>
-                <option value="most_cards">Most Flashcards</option>
+                <option value="name_asc">{isTamil ? "பெயர் A → Z" : "Name A → Z"}</option>
+                <option value="name_desc">{isTamil ? "பெயர் Z → A" : "Name Z → A"}</option>
+                <option value="newest">{isTamil ? "புதியவை" : "Newest"}</option>
+                <option value="oldest">{isTamil ? "பழையவை" : "Oldest"}</option>
+                <option value="most_decks">{isTamil ? "அதிக அடுக்குகள்" : "Most Decks"}</option>
+                <option value="most_cards">{isTamil ? "அதிக அட்டைகள்" : "Most Flashcards"}</option>
               </select>
               <span className="ling-select-chevron" aria-hidden="true">▼</span>
             </div>
@@ -813,15 +815,15 @@ export default function LinguistManagement({
           <table className="ling-premium-table">
             <thead>
               <tr>
-                <th style={{ width: "54px" }}>Avatar</th>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Assigned Language</th>
-                <th>Difficulty</th>
-                <th>Decks</th>
-                <th>Flashcards</th>
-                <th>Joined</th>
-                <th style={{ textAlign: "right", width: "70px" }}>Actions</th>
+                <th style={{ width: "54px" }}>{isTamil ? "சுயவிவரப் படம்" : "Avatar"}</th>
+                <th>{isTamil ? "பயனர்பெயர்" : "Username"}</th>
+                <th>{isTamil ? "மின்னஞ்சல்" : "Email"}</th>
+                <th>{isTamil ? "ஒதுக்கப்பட்ட மொழி" : "Assigned Language"}</th>
+                <th>{isTamil ? "சிரம நிலை" : "Difficulty"}</th>
+                <th>{isTamil ? "அடுக்குகள்" : "Decks"}</th>
+                <th>{isTamil ? "நினைவூட்டல் அட்டைகள்" : "Flashcards"}</th>
+                <th>{isTamil ? "இணைந்த தேதி" : "Joined"}</th>
+                <th style={{ textAlign: "right", width: "70px" }}>{isTamil ? "செயல்கள்" : "Actions"}</th>
               </tr>
             </thead>
 
@@ -877,7 +879,7 @@ export default function LinguistManagement({
                           {linguist.fullName && linguist.fullName !== linguist.username && (
                             <span className="ling-cell-fullname">{linguist.fullName}</span>
                           )}
-                          <span className="ling-role-badge">LINGUIST</span>
+                          <span className="ling-role-badge">{isTamil ? "மொழி ஆசிரியர்" : "LINGUIST"}</span>
                         </div>
                       </td>
 
@@ -893,7 +895,7 @@ export default function LinguistManagement({
                             {assignedTracks.map((track) => (
                               <span key={track.id} className="ling-assigned-lang-pill" title={track.description || ""}>
                                 <span className="ling-lang-flag">
-                                  {getLanguageFlag(track.isoCode, track.languageName || track.name)}
+                                   {getLanguageFlag(track.isoCode, track.languageName || track.name)}
                                 </span>
                                 <span className="ling-lang-name">
                                   {track.languageName || track.name}
@@ -908,7 +910,7 @@ export default function LinguistManagement({
                           </div>
                         ) : (
                           <div className="ling-unassigned-wrap">
-                            <span className="ling-unassigned-badge">Unassigned</span>
+                            <span className="ling-unassigned-badge">{isTamil ? "ஒதுக்கப்படவில்லை" : "Unassigned"}</span>
                             <button
                               type="button"
                               className="ling-inline-assign-btn"
@@ -916,9 +918,9 @@ export default function LinguistManagement({
                                 e.stopPropagation();
                                 handleOpenAssignModal(linguist);
                               }}
-                              title="Assign a Language Track"
+                              title={isTamil ? "மொழிப் பாடத்திட்டத்தை ஒதுக்கவும்" : "Assign a Language Track"}
                             >
-                              Assign Language
+                              {isTamil ? "மொழி ஒதுக்கவும்" : "Assign Language"}
                             </button>
                           </div>
                         )}
@@ -929,11 +931,11 @@ export default function LinguistManagement({
                         {isAssigned ? (
                           <div className="ling-difficulty-stack">
                             {assignedTracks.map((track) => {
-                              const diff = normalizeDifficulty(track.proficiencyLevel || track.difficultyLevel);
-                              const diffClass = diff.toLowerCase();
+                              const diffClass = getDifficultyClass(track.proficiencyLevel || track.difficultyLevel);
+                              const diffDisplay = normalizeDifficulty(track.proficiencyLevel || track.difficultyLevel, isTamil);
                               return (
                                 <span key={track.id} className={`ling-diff-pill ${diffClass}`}>
-                                  {diff}
+                                  {diffDisplay}
                                 </span>
                               );
                             })}
@@ -974,8 +976,8 @@ export default function LinguistManagement({
                           onClick={() =>
                             setActiveActionMenuLinguistId(isActionMenuOpen ? null : linguist.id)
                           }
-                          title="Actions menu"
-                          aria-label={`Actions for linguist ${linguist.username}`}
+                          title={isTamil ? "செயல்கள் பட்டி" : "Actions menu"}
+                          aria-label={isTamil ? `${linguist.username} செயல்கள்` : `Actions for linguist ${linguist.username}`}
                         >
                           •••
                         </button>
@@ -990,7 +992,7 @@ export default function LinguistManagement({
                               role="menuitem"
                             >
                               <span>👤</span>
-                              <span>View Profile</span>
+                              <span>{isTamil ? "சுயவிவரத்தைக் காண்க" : "View Profile"}</span>
                             </button>
 
                             <button
@@ -1000,7 +1002,7 @@ export default function LinguistManagement({
                               role="menuitem"
                             >
                               <span>🌐</span>
-                              <span>Assign Language</span>
+                              <span>{isTamil ? "மொழி ஒதுக்கவும்" : "Assign Language"}</span>
                             </button>
 
                             {linguist.totalDecks > 0 && (
@@ -1018,7 +1020,7 @@ export default function LinguistManagement({
                                 role="menuitem"
                               >
                                 <span>📚</span>
-                                <span>View Content</span>
+                                <span>{isTamil ? "உள்ளடக்கத்தைக் காண்க" : "View Content"}</span>
                               </button>
                             )}
 
@@ -1037,7 +1039,7 @@ export default function LinguistManagement({
                                 role="menuitem"
                               >
                                 <span>📊</span>
-                                <span>View Analytics</span>
+                                <span>{isTamil ? "பகுப்பாய்வைக் காண்க" : "View Analytics"}</span>
                               </button>
                             )}
                           </div>
@@ -1057,12 +1059,12 @@ export default function LinguistManagement({
               {hasActiveFilters ? "🔍" : "👥"}
             </span>
             <h3 className="ling-empty-title">
-              {allLinguists.length === 0 ? "No Linguists Found" : "No Linguists Found"}
+              {isTamil ? "மொழி ஆசிரியர்கள் எதுவும் கிடைக்கவில்லை" : "No Linguists Found"}
             </h3>
             <p className="ling-empty-subtext">
               {allLinguists.length === 0
-                ? "No language experts are currently available."
-                : "Try adjusting your search or filters."}
+                ? (isTamil ? "தற்போது மொழி நிபுணர்கள் யாரும் இல்லை." : "No language experts are currently available.")
+                : (isTamil ? "உங்கள் தேடல் அல்லது வடிகட்டிகளை மாற்றியமைக்க முயற்சிக்கவும்." : "Try adjusting your search or filters.")}
             </p>
             {hasActiveFilters && (
               <button
@@ -1074,7 +1076,7 @@ export default function LinguistManagement({
                   setLanguageFilter("ALL");
                 }}
               >
-                Clear Filters
+                {isTamil ? "வடிகட்டிகளை அழிக்கவும்" : "Clear Filters"}
               </button>
             )}
           </div>
