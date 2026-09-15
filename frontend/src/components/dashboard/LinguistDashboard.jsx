@@ -264,8 +264,7 @@ export default function LinguistDashboard() {
 
     } catch (globalErr) {
 
-      console.warn("Linguist dashboard data load
-notice:", globalErr);
+      console.warn("Linguist dashboard data load notice:", globalErr);
 
     } finally {
 
@@ -438,8 +437,7 @@ myFlashcardsCount, myLearnersCount]);
 
     if (!selectedDeckForCard) {
 
-      setCardError("Please select a
-deck to add this flashcard to.");
+      setCardError("Please select a deck to add this flashcard to.");
 
       return;
 
@@ -447,8 +445,7 @@ deck to add this flashcard to.");
 
     if (!cardFront.trim() || !cardBack.trim()) {
 
-      setCardError("Both front question
-and back answer are required.");
+      setCardError("Both front question and back answer are required.");
 
       return;
 
@@ -474,8 +471,7 @@ and back answer are required.");
 
       });
 
-      setCardSuccess("Flashcard created
-successfully!");
+      setCardSuccess("Flashcard created successfully!");
 
       setCardFront("");
 
@@ -498,8 +494,7 @@ successfully!");
     } catch (err) {
 
       setCardError(err.response?.data?.message
-|| "Failed to add
-flashcard.");
+|| "Failed to add flashcard.");
 
     } finally {
 
@@ -749,8 +744,7 @@ SIDEBAR)
 
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
 
-              aria-label="Toggle Navigation
-Menu"
+              aria-label="Toggle Navigation Menu"
 
             >
 
@@ -789,8 +783,7 @@ Bar */}
 
                 type="text"
 
-                placeholder={isTamil ? "மொழிகள், தொகுப்புகள் அல்லது ஃப்ளாஷ்கார்டுகளைத் தேடுங்கள்..." : "Search languages,
-decks, flashcards, or learners..."}
+                placeholder={isTamil ? "மொழிகள், தொகுப்புகள் அல்லது ஃப்ளாஷ்கார்டுகளைத் தேடுங்கள்..." : "Search languages, decks, flashcards, or learners..."}
 
                 value={searchQuery}
 
@@ -826,11 +819,9 @@ decks, flashcards, or learners..."}
 
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 
-                <path d="M18 8A6 6 0 0 0 6
-8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
 
-                <path d="M13.73 21a2 2 0 0
-1-3.46 0" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
 
               </svg>
 
@@ -942,9 +933,7 @@ SECTION (GLOWING GLOBE + MOTTO)
   ? "உங்கள் உள்ளடக்கம் உலகெங்கிலும் உள்ள கற்பவர்களுக்குப் புதிய கலாச்சாரங்களைக் கண்டறியவும், வாய்ப்புகளைத் திறக்கவும் உதவுகிறது."
 
                  
-  : "Your content helps
-learners around the world discover new cultures, broaden their horizons, and
-unlock brighter opportunities."}
+  : "Your content helps learners around the world discover new cultures, broaden their horizons, and unlock brighter opportunities."}
 
                 </p>
 
@@ -976,8 +965,7 @@ unlock brighter opportunities."}
   </svg>
 
                  
-  <span>{isTamil ? "+ புதிய தொகுப்பை உருவாக்கவும்" : "+ Create New
-Deck"}</span>
+  <span>{isTamil ? "+ புதிய தொகுப்பை உருவாக்கவும்" : "+ Create New Deck"}</span>
 
                   </button>
 
@@ -1028,12 +1016,10 @@ SVG with subtle rotating orbit lines */}
   {/* Orbit lines */}
 
                  
-  <div className="orbit-ring
-orbit-ring-1" aria-hidden="true" />
+  <div className="orbit-ring orbit-ring-1" aria-hidden="true" />
 
                  
-  <div className="orbit-ring
-orbit-ring-2" aria-hidden="true" />
+  <div className="orbit-ring orbit-ring-2" aria-hidden="true" />
 
                  
   {/* Atmosphere Halo Glow
@@ -1107,12 +1093,10 @@ orbit-ring-2" aria-hidden="true" />
     <g fill="url(#continentGrad)" className="globe-continents-group">
 
                  
-      <path d="M100 55 Q125 45 145 60 T165 95 Q150 115 135 125 T110 145
-Q90 140 85 115 T95 75 Z" opacity="0.85" />
+      <path d="M100 55 Q125 45 145 60 T165 95 Q150 115 135 125 T110 145 Q90 140 85 115 T95 75 Z" opacity="0.85" />
 
                  
-      <path d="M130 135 Q145 145 140 170 T125 190 Q115 180 120 155
-Z" opacity="0.8" />
+      <path d="M130 135 Q145 145 140 170 T125 190 Q115 180 120 155 Z" opacity="0.8" />
 
                  
       <path d="M40 70 Q60 65 70 85 T55 120 Q40 110 40 70 Z" opacity="0.8" />
@@ -1146,8 +1130,7 @@ Z" opacity="0.8" />
 Pills around the globe */}
 
                  
-  <div className="floating-lang-pill
-pill-french">
+  <div className="floating-lang-pill pill-french">
 
                  
     <span className="pill-flag">🇫🇷</span>
@@ -1159,8 +1142,7 @@ pill-french">
   </div>
 
                  
-  <div className="floating-lang-pill
-pill-spanish">
+  <div className="floating-lang-pill pill-spanish">
 
                  
     <span className="pill-flag">🇪🇸</span>
@@ -1172,8 +1154,7 @@ pill-spanish">
   </div>
 
                  
-  <div className="floating-lang-pill
-pill-german">
+  <div className="floating-lang-pill pill-german">
 
                  
     <span className="pill-flag">🇩🇪</span>
@@ -1185,8 +1166,7 @@ pill-german">
   </div>
 
                  
-  <div className="floating-lang-pill
-pill-italian">
+  <div className="floating-lang-pill pill-italian">
 
                  
     <span className="pill-flag">🇮🇹</span>
@@ -1198,8 +1178,7 @@ pill-italian">
   </div>
 
                  
-  <div className="floating-lang-pill
-pill-japanese">
+  <div className="floating-lang-pill pill-japanese">
 
                  
     <span className="pill-flag">🇯🇵</span>
@@ -1227,17 +1206,13 @@ Handwritten-style text & heart */}
   <span className="handwritten-line">{isTamil ? "இணைப்போம்" : "Connect"}</span>
 
                  
-  <span className="handwritten-line
-highlight-the-world">{isTamil ? "உலகை" : "The World"}</span>
+  <span className="handwritten-line highlight-the-world">{isTamil ? "உலகை" : "The World"}</span>
 
                  
-  <svg className="handwritten-heart-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(244, 63, 94,
-0.8)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg className="handwritten-heart-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(244, 63, 94, 0.8)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
 
                  
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5
-5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0
-0-7.78z" />
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
 
                  
   </svg>
@@ -1261,16 +1236,13 @@ STATISTICS CARDS (WITH COUNT-UP ANIMATION)
           =====================================================================
 */}
 
-          <section className="linguist-stats-section" aria-label="Key Performance
-Indicators">
+          <section className="linguist-stats-section" aria-label="Key Performance Indicators">
 
-            <div className="stat-card-glass
-stat-card-languages">
+            <div className="stat-card-glass stat-card-languages">
 
               <div className="stat-card-inner">
 
-                <div className="stat-icon-wrapper
-icon-cyan">
+                <div className="stat-icon-wrapper icon-cyan">
 
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 
@@ -1281,8 +1253,7 @@ icon-cyan">
   <line x1="2" y1="12" x2="22" y2="12" />
 
                  
-  <path d="M12 2a15.3 15.3 0 0
-1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
 
                   </svg>
 
@@ -1304,23 +1275,19 @@ icon-cyan">
 
             </div>
 
-            <div className="stat-card-glass
-stat-card-decks">
+            <div className="stat-card-glass stat-card-decks">
 
               <div className="stat-card-inner">
 
-                <div className="stat-icon-wrapper
-icon-purple">
+                <div className="stat-icon-wrapper icon-purple">
 
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 
                  
-  <path d="M4 19.5A2.5 2.5 0 0
-1 6.5 17H20" />
+  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
 
                  
-  <path d="M6.5
-2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
 
                   </svg>
 
@@ -1342,27 +1309,22 @@ icon-purple">
 
             </div>
 
-            <div className="stat-card-glass
-stat-card-flashcards">
+            <div className="stat-card-glass stat-card-flashcards">
 
               <div className="stat-card-inner">
 
-                <div className="stat-icon-wrapper
-icon-amber">
+                <div className="stat-icon-wrapper icon-amber">
 
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 
                  
-  <polygon points="12 2 2 7 12 12 22 7
-12 2" />
+  <polygon points="12 2 2 7 12 12 22 7 12 2" />
 
                  
-  <polyline points="2 17 12 22 22
-17" />
+  <polyline points="2 17 12 22 22 17" />
 
                  
-  <polyline points="2 12 12 17 22
-12" />
+  <polyline points="2 12 12 17 22 12" />
 
                   </svg>
 
@@ -1409,8 +1371,7 @@ YOUR LANGUAGES & LEARNER ENGAGEMENT (LEFT)
               {/* 12, 13. YOUR LANGUAGES
 SECTION */}
 
-              <div className="dashboard-panel-glass
-your-languages-panel">
+              <div className="dashboard-panel-glass your-languages-panel">
 
                 <div className="panel-header-row">
 
@@ -1420,8 +1381,7 @@ your-languages-panel">
   <h3 className="panel-title">{isTamil ? "உங்கள் மொழிகள்" : "Your Languages"}</h3>
 
                  
-  <p className="panel-subtitle">{isTamil ? "உள்ளடக்கத்தை உருவாக்க நீங்கள் நியமிக்கப்பட்டுள்ள மொழிகளை நிர்வகிக்கவும்." : "Manage the languages you are assigned to create content
-for."}</p>
+  <p className="panel-subtitle">{isTamil ? "உள்ளடக்கத்தை உருவாக்க நீங்கள் நியமிக்கப்பட்டுள்ள மொழிகளை நிர்வகிக்கவும்." : "Manage the languages you are assigned to create content for."}</p>
 
                   </div>
 
@@ -1471,8 +1431,7 @@ for."}</p>
     <p className="empty-state-title">{isTamil ? "மொழிகள் எதுவும் இன்னும் ஒதுக்கப்படவில்லை." : "No languages assigned yet."}</p>
 
                  
-    <p className="empty-state-hint">{isTamil ? "மொழிப் பாதைகளை ஆராயுங்கள் அல்லது உங்கள் முதல் மொழித் தொகுதியை உருவாக்கவும்." : "Explore language
-tracks or create your first language module."}</p>
+    <p className="empty-state-hint">{isTamil ? "மொழிப் பாதைகளை ஆராயுங்கள் அல்லது உங்கள் முதல் மொழித் தொகுதியை உருவாக்கவும்." : "Explore language tracks or create your first language module."}</p>
 
                  
     <button
@@ -1505,8 +1464,7 @@ tracks or create your first language module."}</p>
   languages.map((track) => {
 
                  
-    const trackName = track.languageName || track.name || "Language
-Track";
+    const trackName = track.languageName || track.name || "Language Track";
 
                  
     const native = getNativeName(trackName);
@@ -1665,8 +1623,7 @@ Impact & Quick Actions */}
 
               {/* 16. QUICK ACTIONS */}
 
-              <div className="dashboard-panel-glass
-quick-actions-panel">
+              <div className="dashboard-panel-glass quick-actions-panel">
 
                 <h3 className="panel-title">{isTamil ? "விரைவு செயல்கள்" : "Quick Actions"}</h3>
 
@@ -1678,8 +1635,7 @@ quick-actions-panel">
   type="button"
 
                  
-  className="quick-action-btn
-btn-create-deck"
+  className="quick-action-btn btn-create-deck"
 
                  
   onClick={() => navigate("/decks/create")}
@@ -1705,8 +1661,7 @@ btn-create-deck"
   </span>
 
                  
-  <span className="action-btn-text">{isTamil ? "+ புதிய தொகுப்பை உருவாக்கவும்" : "+ Create New
-Deck"}</span>
+  <span className="action-btn-text">{isTamil ? "+ புதிய தொகுப்பை உருவாக்கவும்" : "+ Create New Deck"}</span>
 
                   </button>
 
@@ -1716,8 +1671,7 @@ Deck"}</span>
   type="button"
 
                  
-  className="quick-action-btn
-btn-add-card"
+  className="quick-action-btn btn-add-card"
 
                  
   onClick={() => navigate("/flashcards?create=true")}
@@ -1753,8 +1707,7 @@ btn-add-card"
   type="button"
 
                  
-  className="quick-action-btn
-btn-manage-languages"
+  className="quick-action-btn btn-manage-languages"
 
                  
   onClick={() => navigate("/languages")}
@@ -1808,8 +1761,7 @@ RECENT DECKS + RECENT ACTIVITY + PROMO IMAGE
             {/* 17, 18. RECENT DECKS
 */}
 
-            <div className="dashboard-panel-glass
-recent-decks-panel">
+            <div className="dashboard-panel-glass recent-decks-panel">
 
               <div className="panel-header-row">
 
@@ -1856,8 +1808,7 @@ recent-decks-panel">
                   <div className="empty-state-card">
 
                  
-  <p className="empty-state-title">{isTamil ? "தொகுப்புகள் எதுவும் இன்னும் உருவாக்கப்படவில்லை." : "No decks created
-yet."}</p>
+  <p className="empty-state-title">{isTamil ? "தொகுப்புகள் எதுவும் இன்னும் உருவாக்கப்படவில்லை." : "No decks created yet."}</p>
 
                  
   <button
@@ -1875,8 +1826,7 @@ yet."}</p>
   >
 
                  
-    {isTamil ? "+ உங்கள் முதல் தொகுப்பை உருவாக்கவும்" : "+ Create Your First
-Deck"}
+    {isTamil ? "+ உங்கள் முதல் தொகுப்பை உருவாக்கவும்" : "+ Create Your First Deck"}
 
                  
   </button>
@@ -2034,8 +1984,7 @@ displayedDecks.map((deck, idx) => {
 
             {/* 19. RECENT ACTIVITY */}
 
-            <div className="dashboard-panel-glass
-recent-activity-panel">
+            <div className="dashboard-panel-glass recent-activity-panel">
 
               <div className="panel-header-row">
 
@@ -2116,16 +2065,13 @@ PROMOTIONAL IMAGE PANEL */}
 
             <div
 
-              className="dashboard-panel-glass
-promo-banner-panel admin-glass-panel"
+              className="dashboard-panel-glass promo-banner-panel admin-glass-panel"
 
               style={{
 
-                background: "linear-gradient(135deg,
-rgba(17, 28, 56, 0.80) 0%, rgba(9, 16, 33, 0.90) 100%)",
+                background: "linear-gradient(135deg, rgba(17, 28, 56, 0.80) 0%, rgba(9, 16, 33, 0.90) 100%)",
 
-                border: "1px solid
-var(--admin-border-bright)",
+                border: "1px solid var(--admin-border-bright)",
 
                 backdropFilter: "blur(24px)",
 
@@ -2137,8 +2083,7 @@ var(--admin-border-bright)",
 
               <div className="promo-content">
 
-                <span className="promo-tag">{isTamil ? "லாங்க்லூப் உள்ளடக்க மையம்" : "LANGLOOP CREATOR
-HUB"}</span>
+                <span className="promo-tag">{isTamil ? "லாங்க்லூப் உள்ளடக்க மையம்" : "LANGLOOP CREATOR HUB"}</span>
 
                 <h4 className="promo-title">
 
@@ -2183,15 +2128,13 @@ HUB"}</span>
   ? "ஒரு நேரத்தில் ஒரு பாடம் மூலம் உலகளாவிய தொடர்பாளர்களுக்கு ஊக்கமளித்தல்."
 
                  
-  : "Empowering global
-communicators, one lesson at a time."}
+  : "Empowering global communicators, one lesson at a time."}
 
                 </p>
 
                 <div className="promo-branding-badge">
 
-                  <span>{isTamil ? "✦ சான்றளிக்கப்பட்ட மொழி ஆசிரியர் உள்ளடக்கம்" : "✦ Certified Linguist
-Content"}</span>
+                  <span>{isTamil ? "✦ சான்றளிக்கப்பட்ட மொழி ஆசிரியர் உள்ளடக்கம்" : "✦ Certified Linguist Content"}</span>
 
                 </div>
 
@@ -2296,8 +2239,7 @@ Prompt) *</label>
 
                   type="text"
 
-                  placeholder="e.g. Bonjour / How
-are you?"
+                  placeholder="e.g. Bonjour / How are you?"
 
                   value={cardFront}
 
@@ -2322,8 +2264,7 @@ Answer) *</label>
 
                   type="text"
 
-                  placeholder="e.g. Hello / Good
-morning"
+                  placeholder="e.g. Hello / Good morning"
 
                   value={cardBack}
 
