@@ -144,6 +144,7 @@ export default function DeckManagement({
   onRefreshParent = null,
 }) {
   const dispatch = useDispatch();
+  const { isTamil } = useLanguage();
 
   // Core Data State
   const [decks, setDecks] = useState(Array.isArray(initialDecks) ? initialDecks : []);
@@ -769,11 +770,13 @@ export default function DeckManagement({
         <div className="deck-mgmt-title-group">
           <span className="deck-mgmt-eyebrow">
             <span className="deck-mgmt-eyebrow-dot" />
-            ADMIN CURATION CONSOLE
+            {isTamil ? "நிர்வாகி தொகுப்பு மேலாண்மை" : "ADMIN CURATION CONSOLE"}
           </span>
-          <h1 className="deck-mgmt-title">My Decks</h1>
+          <h1 className="deck-mgmt-title">{isTamil ? "படிப்புக் தொகுப்புகள்" : "My Decks"}</h1>
           <p className="deck-mgmt-subtitle">
-            Manage learning decks, flashcards, visibility, language categories, and content quality.
+            {isTamil
+              ? "கற்றல் தொகுப்புகள், ஃபிளாஷ்கார்டுகள், தெரிவுநிலை, மொழி பிரிவுகள் மற்றும் உள்ளடக்க தரத்தை நிர்வகிக்கவும்."
+              : "Manage learning decks, flashcards, visibility, language categories, and content quality."}
           </p>
         </div>
 
@@ -785,7 +788,7 @@ export default function DeckManagement({
             aria-label="Create New Deck"
           >
             <span className="deck-create-icon">+</span>
-            <span>Create New Deck</span>
+            <span>{isTamil ? "புதிய தொகுப்பை உருவாக்கு" : "Create New Deck"}</span>
           </button>
         </div>
       </header>
@@ -812,12 +815,12 @@ export default function DeckManagement({
                 <polyline points="2 12 12 17 22 12" />
               </svg>
             </div>
-            <span className="deck-stat-badge">ALL DECKS</span>
+            <span className="deck-stat-badge">{isTamil ? "அனைத்து தொகுப்புகள்" : "ALL DECKS"}</span>
           </div>
           <div className="deck-stat-body">
-            <span className="deck-stat-label">Total Decks</span>
+            <span className="deck-stat-label">{isTamil ? "மொத்த தொகுப்புகள்" : "Total Decks"}</span>
             <strong className="deck-stat-number">{loading ? "..." : animatedStats.total}</strong>
-            <p className="deck-stat-hint">Active curriculum modules</p>
+            <p className="deck-stat-hint">{isTamil ? "செயலில் உள்ள தொகுப்புகள்" : "Active curriculum modules"}</p>
           </div>
         </div>
 
@@ -836,12 +839,12 @@ export default function DeckManagement({
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
             </div>
-            <span className="deck-stat-badge" style={{ color: "#34d399" }}>CATALOG</span>
+            <span className="deck-stat-badge" style={{ color: "#34d399" }}>{isTamil ? "பொது பட்டியல்" : "CATALOG"}</span>
           </div>
           <div className="deck-stat-body">
-            <span className="deck-stat-label">Public Decks</span>
+            <span className="deck-stat-label">{isTamil ? "பொதுவான தொகுப்புகள்" : "Public Decks"}</span>
             <strong className="deck-stat-number">{loading ? "..." : animatedStats.public}</strong>
-            <p className="deck-stat-hint">Available to all learners</p>
+            <p className="deck-stat-hint">{isTamil ? "அனைத்து கற்பவர்களுக்கும் கிடைக்கும்" : "Available to all learners"}</p>
           </div>
         </div>
 
@@ -859,12 +862,12 @@ export default function DeckManagement({
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </div>
-            <span className="deck-stat-badge" style={{ color: "#c084fc" }}>CURATED</span>
+            <span className="deck-stat-badge" style={{ color: "#c084fc" }}>{isTamil ? "தனிப்பயன்" : "CURATED"}</span>
           </div>
           <div className="deck-stat-body">
-            <span className="deck-stat-label">Private Decks</span>
+            <span className="deck-stat-label">{isTamil ? "தனிப்பட்ட தொகுப்புகள்" : "Private Decks"}</span>
             <strong className="deck-stat-number">{loading ? "..." : animatedStats.private}</strong>
-            <p className="deck-stat-hint">Restricted or custom decks</p>
+            <p className="deck-stat-hint">{isTamil ? "வரையறுக்கப்பட்ட தொகுப்புகள்" : "Restricted or custom decks"}</p>
           </div>
         </div>
 
@@ -883,12 +886,12 @@ export default function DeckManagement({
                 <path d="M2 9.5h20" />
               </svg>
             </div>
-            <span className="deck-stat-badge" style={{ color: "#38bdf8" }}>TOTAL CARDS</span>
+            <span className="deck-stat-badge" style={{ color: "#38bdf8" }}>{isTamil ? "மொத்த அட்டைகள்" : "TOTAL CARDS"}</span>
           </div>
           <div className="deck-stat-body">
-            <span className="deck-stat-label">Flashcards</span>
+            <span className="deck-stat-label">{isTamil ? "ஃபிளாஷ்கார்டுகள்" : "Flashcards"}</span>
             <strong className="deck-stat-number">{loading ? "..." : animatedStats.flashcards}</strong>
-            <p className="deck-stat-hint">Vocabulary & prompt items</p>
+            <p className="deck-stat-hint">{isTamil ? "சொற்களஞ்சியம் மற்றும் பயிற்சி உருப்படிகள்" : "Vocabulary & prompt items"}</p>
           </div>
         </div>
       </section>
@@ -906,7 +909,7 @@ export default function DeckManagement({
           <input
             type="text"
             className="deck-search-input"
-            placeholder="Search decks, creators, languages..."
+            placeholder={isTamil ? "தொகுப்புகள், உருவாக்கியவர்கள், மொழிகளைத் தேடுங்கள்..." : "Search decks, creators, languages..."}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search decks, creators, languages"
@@ -922,7 +925,7 @@ export default function DeckManagement({
             onChange={(e) => setLanguageFilter(e.target.value)}
             aria-label="Filter by Language"
           >
-            <option value="ALL">All Languages</option>
+            <option value="ALL">{isTamil ? "அனைத்து மொழிகளும்" : "All Languages"}</option>
             {availableLanguagesList.map((lang) => (
               <option key={lang} value={lang}>
                 {getFlag("", lang)} {lang}
@@ -937,9 +940,9 @@ export default function DeckManagement({
             onChange={(e) => setVisibilityFilter(e.target.value)}
             aria-label="Filter by Visibility"
           >
-            <option value="ALL">All Visibility</option>
-            <option value="PUBLIC">Public</option>
-            <option value="PRIVATE">Private</option>
+            <option value="ALL">{isTamil ? "அனைத்து தெரிவுநிலைகளும்" : "All Visibility"}</option>
+            <option value="PUBLIC">{isTamil ? "பொதுவானது" : "Public"}</option>
+            <option value="PRIVATE">{isTamil ? "தனிப்பட்டது" : "Private"}</option>
           </select>
 
           {/* Sort Filter */}
@@ -949,10 +952,10 @@ export default function DeckManagement({
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort decks"
           >
-            <option value="newest">Newest</option>
-            <option value="updated">Recently Updated</option>
+            <option value="newest">{isTamil ? "சமீபத்தியவை" : "Newest"}</option>
+            <option value="updated">{isTamil ? "சமீபத்தில் புதுப்பிக்கப்பட்டது" : "Recently Updated"}</option>
             <option value="az">A – Z</option>
-            <option value="cards">Most Flashcards</option>
+            <option value="cards">{isTamil ? "அதிக அட்டைகள்" : "Most Flashcards"}</option>
           </select>
 
           {hasActiveFilters && (
@@ -962,7 +965,7 @@ export default function DeckManagement({
               onClick={clearAllFilters}
               aria-label="Clear all filters"
             >
-              Clear
+              {isTamil ? "அழி" : "Clear"}
             </button>
           )}
         </div>
