@@ -1060,19 +1060,6 @@ function StudyMode() {
                   )}
 
                   <div className="srs-rating-buttons-grid study-now-rating-actions">
-                    {/* Button 1: Again */}
-                    <button
-                      type="button"
-                      className="srs-btn srs-btn-again study-now-again"
-                      onClick={() => handleRatingSubmit("again")}
-                      disabled={submittingRating}
-                      aria-label="Again: I didn't remember."
-                    >
-                      <span className="srs-btn-name">{t.studyAgain || "Again"}</span>
-                      <span className="srs-btn-desc">{t.studyAgainDesc || "I didn't remember."}</span>
-                      <span className="srs-btn-key shortcut-kbd">1</span>
-                    </button>
-
                     {/* Button 2: Hard */}
                     <button
                       type="button"
@@ -1084,19 +1071,6 @@ function StudyMode() {
                       <span className="srs-btn-name">{t.studyHard || "Hard"}</span>
                       <span className="srs-btn-desc">{t.studyHardDesc || "I remembered, but it was difficult."}</span>
                       <span className="srs-btn-key shortcut-kbd">2</span>
-                    </button>
-
-                    {/* Button 3: Good */}
-                    <button
-                      type="button"
-                      className="srs-btn srs-btn-good study-now-easy"
-                      onClick={() => handleRatingSubmit("good")}
-                      disabled={submittingRating}
-                      aria-label="Good: I remembered normally."
-                    >
-                      <span className="srs-btn-name">{t.studyGood || "Good"}</span>
-                      <span className="srs-btn-desc">{t.studyGoodDesc || "I remembered normally."}</span>
-                      <span className="srs-btn-key shortcut-kbd">3</span>
                     </button>
 
                     {/* Button 4: Easy */}
@@ -1168,10 +1142,6 @@ function StudyMode() {
                 {totalReviewed} / {totalReviewed}
               </div>
 
-              <div className="complete-accuracy-line">
-                {t.studyAccuracy || "Accuracy"}: {accuracy}%
-              </div>
-
               {completionError && (
                 <div className="rating-error-banner" role="alert" style={{ margin: "8px 0" }}>
                   <span>{completionError}</span>
@@ -1185,22 +1155,6 @@ function StudyMode() {
                   </button>
                 </div>
               )}
-
-              {/* Metrics Grid */}
-              <div className="complete-stats-row study-now-results">
-                <div className="complete-stat-box highlight study-now-result-box highlight">
-                  <strong>{accuracy}%</strong>
-                  <span>{t.studyAccuracy || "Accuracy"}</span>
-                </div>
-
-                <div className="complete-stat-box success study-now-result-box">
-                  <strong>{correctCount} Correct</strong>
-                </div>
-
-                <div className="complete-stat-box warn study-now-result-box">
-                  <strong>{incorrectCount} Incorrect</strong>
-                </div>
-              </div>
 
               {/* Navigation CTAs */}
               <div className="complete-action-buttons study-now-complete-actions">
