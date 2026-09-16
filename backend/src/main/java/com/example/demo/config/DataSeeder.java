@@ -560,25 +560,11 @@ public class DataSeeder implements CommandLineRunner {
             languageTrackRepository.save(taBeginner);
         }
 
-        // Seed Hindi track if missing
-        if (languageTrackRepository.findByLanguageName("Hindi").isEmpty()) {
-            LanguageTrack hiBeginner = new LanguageTrack();
-            hiBeginner.setLanguageName("Hindi");
-            hiBeginner.setIsoCode("hi");
-            hiBeginner.setProficiencyLevel("BEGINNER");
-            hiBeginner.setDescription("Learn basic Hindi vocabulary, devanagari script, and everyday conversation.");
-            languageTrackRepository.save(hiBeginner);
-        }
-
-        // Seed Malayalam track if missing
-        if (languageTrackRepository.findByLanguageName("Malayalam").isEmpty()) {
-            LanguageTrack mlBeginner = new LanguageTrack();
-            mlBeginner.setLanguageName("Malayalam");
-            mlBeginner.setIsoCode("ml");
-            mlBeginner.setProficiencyLevel("BEGINNER");
-            mlBeginner.setDescription("Learn essential Malayalam phrases, vocabulary, and daily communication.");
-            languageTrackRepository.save(mlBeginner);
-        }
+        // NOTE:
+        // Hindi and Malayalam are intentionally NOT recreated when missing.
+        // Admin deletion must persist across application restarts.
+        // They should only be created by the initial empty-database seed above
+        // or by the admin "Add Language" functionality.
 
         // Ensure learners have multiple learning languages enrolled in LearnerLanguage (English, Hindi, Malayalam)
         // while preserving native language (Tamil) strictly separate.
@@ -606,8 +592,17 @@ public class DataSeeder implements CommandLineRunner {
                 u.setLearningLanguage("English");
                 systemUserRepository.save(u);
 
-                for (LanguageTrack trk : java.util.Arrays.asList(enTrack, hiTrack, mlTrack)) {
-                    if (trk != null && !learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, trk)) {
+                // IMPORTANT:
+                // Do not use List.of(enTrack, hiTrack, mlTrack) here.
+                // List.of() does not allow null values, and a missing language
+                // track would make the application fail during startup.
+                java.util.List<LanguageTrack> learnerTracks = new java.util.ArrayList<>();
+                if (enTrack != null) learnerTracks.add(enTrack);
+                if (hiTrack != null) learnerTracks.add(hiTrack);
+                if (mlTrack != null) learnerTracks.add(mlTrack);
+
+                for (LanguageTrack trk : learnerTracks) {
+                    if (!learnerLanguageRepository.existsByLearnerAndLanguageTrack(u, trk)) {
                         LearnerLanguage ll = new LearnerLanguage(u, trk);
                         learnerLanguageRepository.save(ll);
                     }
@@ -812,6 +807,10 @@ public class DataSeeder implements CommandLineRunner {
 
         // 8. Auto-migrate existing learners in database to LearnerLanguage table
         for (SystemUser u : systemUserRepository.findAll()) {
+            if (u.getRole() == null || !"LEARNER".equalsIgnoreCase(u.getRole())) {
+                continue;
+            }
+
             if (u.getLearningLanguage() != null && !u.getLearningLanguage().trim().isEmpty()) {
                 String ll = u.getLearningLanguage().trim();
                 if (u.getNativeLanguage() == null || !u.getNativeLanguage().equalsIgnoreCase(ll)) {
