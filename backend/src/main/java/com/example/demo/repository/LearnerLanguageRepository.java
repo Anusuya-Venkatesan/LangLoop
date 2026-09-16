@@ -33,8 +33,6 @@
 //     void deleteByLearnerIdAndLanguageTrackId(Long learnerId, Long languageTrackId);
 // }
 
-
-
 package com.example.demo.repository;
 
 import com.example.demo.entity.LanguageTrack;
@@ -42,6 +40,9 @@ import com.example.demo.entity.LearnerLanguage;
 import com.example.demo.entity.SystemUser;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -51,13 +52,9 @@ import java.util.Optional;
 public interface LearnerLanguageRepository
         extends JpaRepository<LearnerLanguage, Long> {
 
-    List<LearnerLanguage> findByLearner(
-            SystemUser learner
-    );
+    List<LearnerLanguage> findByLearner(SystemUser learner);
 
-    List<LearnerLanguage> findByLearnerId(
-            Long learnerId
-    );
+    List<LearnerLanguage> findByLearnerId(Long learnerId);
 
     List<LearnerLanguage> findByLanguageTrack(
             LanguageTrack languageTrack
@@ -77,14 +74,12 @@ public interface LearnerLanguageRepository
             Long languageTrackId
     );
 
-    Optional<LearnerLanguage>
-    findByLearnerAndLanguageTrack(
+    Optional<LearnerLanguage> findByLearnerAndLanguageTrack(
             SystemUser learner,
             LanguageTrack languageTrack
     );
 
-    Optional<LearnerLanguage>
-    findByLearnerIdAndLanguageTrackId(
+    Optional<LearnerLanguage> findByLearnerIdAndLanguageTrackId(
             Long learnerId,
             Long languageTrackId
     );
@@ -99,11 +94,20 @@ public interface LearnerLanguageRepository
             Long languageTrackId
     );
 
+
     // =========================================================
-    // DELETE ALL ENROLLMENTS FOR A LANGUAGE TRACK
+    // DELETE ALL LEARNER ENROLLMENTS FOR A LANGUAGE TRACK
     // =========================================================
 
-    void deleteByLanguageTrackId(
-            Long languageTrackId
+    @Modifying
+    @Query(
+        value = """
+                DELETE FROM learner_languages
+                WHERE language_track_id = :trackId
+                """,
+        nativeQuery = true
+    )
+    int deleteAllByLanguageTrackId(
+            @Param("trackId") Long trackId
     );
 }
