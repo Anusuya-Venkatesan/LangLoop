@@ -679,11 +679,7 @@ export default function LanguageManagement({
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
               </svg>
             </div>
-            <span className="lang-stat-pill">
-              {totalLanguagesCount > 0
-                ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
-                : "0%"}
-            </span>
+
           </div>
           <div className="lang-stat-info">
             <span className="lang-stat-label">{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
@@ -708,11 +704,7 @@ export default function LanguageManagement({
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
               </svg>
             </div>
-            <span className="lang-stat-pill">
-              {totalLanguagesCount > 0
-                ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
-                : "0%"}
-            </span>
+
           </div>
           <div className="lang-stat-info">
             <span className="lang-stat-label">{isTamil ? "இடைநிலை" : "Intermediate"}</span>
@@ -738,11 +730,7 @@ export default function LanguageManagement({
                 <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
               </svg>
             </div>
-            <span className="lang-stat-pill">
-              {totalLanguagesCount > 0
-                ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
-                : "0%"}
-            </span>
+
           </div>
           <div className="lang-stat-info">
             <span className="lang-stat-label">{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
@@ -808,9 +796,9 @@ export default function LanguageManagement({
                 <span>{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
               </div>
               <div className="lang-legend-val">
-                {totalLanguagesCount > 0 ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}%` : "0%"}
+                {beginnerCount}
               </div>
-              <div className="lang-legend-sub">{beginnerCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
+              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : beginnerCount === 1 ? "track" : "tracks"}</div>
             </div>
 
             <div className="lang-legend-item">
@@ -819,9 +807,9 @@ export default function LanguageManagement({
                 <span>{isTamil ? "இடைநிலை" : "Intermediate"}</span>
               </div>
               <div className="lang-legend-val">
-                {totalLanguagesCount > 0 ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}%` : "0%"}
+                {intermediateCount}
               </div>
-              <div className="lang-legend-sub">{intermediateCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
+              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : intermediateCount === 1 ? "track" : "tracks"}</div>
             </div>
 
             <div className="lang-legend-item">
@@ -830,9 +818,9 @@ export default function LanguageManagement({
                 <span>{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
               </div>
               <div className="lang-legend-val">
-                {totalLanguagesCount > 0 ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}%` : "0%"}
+                {advancedCount}
               </div>
-              <div className="lang-legend-sub">{advancedCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
+              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : advancedCount === 1 ? "track" : "tracks"}</div>
             </div>
           </div>
         </div>
