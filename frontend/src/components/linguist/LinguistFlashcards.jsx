@@ -123,6 +123,15 @@ const getLanguageFlag = (name = "", code = "") => {
 export default function LinguistFlashcards() {
   const location = useLocation();
 
+  // Current logged-in user. Language assignments are tied to this real user.
+  const [currentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "{}");
+    } catch (e) {
+      return {};
+    }
+  });
+
   // Theme support
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("langloop_theme") || "dark";
@@ -280,6 +289,56 @@ export default function LinguistFlashcards() {
     }
   };
 
+  // Only language tracks assigned to the logged-in linguist.
+  // The backend exposes the assigned linguist on each LanguageTrack as
+  // track.user or track.linguist.
+  const assignedLanguages = useMemo(() => {
+    const role = String(currentUser?.role || currentUser?.authorities?.[0]?.authority || "").toUpperCase();
+
+    // This page is the linguist workspace. For a non-linguist session,
+    // keep the existing language list so the component remains reusable.
+    if (!role.includes("LINGUIST")) {
+      return languages;
+    }
+
+    const currentId = currentUser?.id ?? currentUser?.userId ?? currentUser?.user?.id ?? null;
+    const currentUsername = String(
+      currentUser?.username ?? currentUser?.user?.username ?? ""
+    ).trim().toLowerCase();
+
+    return languages.filter((track) => {
+      const assignedUser = track?.user || track?.linguist;
+      if (!assignedUser) return false;
+
+      const assignedId = assignedUser?.id ?? assignedUser?.userId ?? null;
+      const assignedUsername = String(assignedUser?.username || "").trim().toLowerCase();
+
+      if (currentId != null && assignedId != null && String(currentId) === String(assignedId)) {
+        return true;
+      }
+
+      if (currentUsername && assignedUsername && currentUsername === assignedUsername) {
+        return true;
+      }
+
+      return false;
+    });
+  }, [languages, currentUser]);
+
+  // Decks belonging to the languages assigned to the logged-in linguist.
+  const assignedLanguageIds = useMemo(
+    () => new Set(assignedLanguages.map((l) => String(l.id))),
+    [assignedLanguages]
+  );
+
+  // Decks available for the create form must also belong to an assigned language.
+  const linguistCreateDecks = useMemo(() => {
+    return decks.filter((d) => {
+      const languageId = d?.language?.id ?? d?.languageId;
+      return languageId != null && assignedLanguageIds.has(String(languageId));
+    });
+  }, [decks, assignedLanguageIds]);
+
   // 4 Stats Cards Computations
   const totalCardsCount = cards.length;
   const publishedCardsCount = cards.filter(
@@ -304,13 +363,20 @@ export default function LinguistFlashcards() {
   }, [decks, selectedLanguage]);
 
   const availableDecksForCreate = useMemo(() => {
-    if (!createForm.languageId) return decks;
-    return decks.filter(
+    const assignedDecks = decks.filter((d) => {
+      const languageId = d?.language?.id ?? d?.languageId;
+      return languageId != null && assignedLanguageIds.has(String(languageId));
+    });
+
+    if (!createForm.languageId) return assignedDecks;
+
+    return assignedDecks.filter(
       (d) =>
         String(d.language?.id) === String(createForm.languageId) ||
-        String(d.languageId) === String(createForm.languageId)
+        String(d.languageId) === String(createForm.languageId) ||
+        String(d.language?.languageName || "").toLowerCase() === String(createForm.languageId).toLowerCase()
     );
-  }, [decks, createForm.languageId]);
+  }, [decks, createForm.languageId, assignedLanguageIds]);
 
   // Filtered Cards
   const filteredCards = useMemo(() => {
@@ -390,9 +456,18 @@ export default function LinguistFlashcards() {
   // CREATE FLASHCARD (SAVE DRAFT OR PUBLISH)
   // --------------------------------------------------------------------------
   const handleOpenCreateModal = () => {
+    const firstAssignedLanguage = assignedLanguages[0];
+    const firstAssignedLanguageId = firstAssignedLanguage?.id || "";
+
+    const firstAssignedDeck =
+      linguistCreateDecks.find((d) => {
+        const deckLanguageId = d?.language?.id ?? d?.languageId;
+        return String(deckLanguageId) === String(firstAssignedLanguageId);
+      }) || linguistCreateDecks[0];
+
     setCreateForm({
-      languageId: languages[0]?.id || "",
-      deckId: decks[0]?.id || "",
+      languageId: firstAssignedLanguageId,
+      deckId: firstAssignedDeck?.id || "",
       question: "",
       answer: "",
       pronunciationGuide: "",
@@ -404,6 +479,24 @@ export default function LinguistFlashcards() {
   };
 
   const handleSubmitCreateCard = async (status = "PUBLISHED") => {
+    if (!createForm.languageId || !assignedLanguageIds.has(String(createForm.languageId))) {
+      setCreateError("Please choose a language assigned to your linguist account.");
+      return;
+    }
+
+    const selectedCreateDeck = decks.find((d) => String(d.id) === String(createForm.deckId));
+    const selectedDeckLanguageId =
+      selectedCreateDeck?.language?.id ?? selectedCreateDeck?.languageId;
+
+    if (
+      !selectedCreateDeck ||
+      selectedDeckLanguageId == null ||
+      !assignedLanguageIds.has(String(selectedDeckLanguageId))
+    ) {
+      setCreateError("Please choose a deck from one of your assigned languages.");
+      return;
+    }
+
     if (!createForm.deckId) {
       setCreateError("Please choose a deck for this flashcard.");
       return;
@@ -1319,14 +1412,24 @@ export default function LinguistFlashcards() {
                       setCreateForm((prev) => ({
                         ...prev,
                         languageId: newLangId,
-                        deckId: decks.find((d) => String(d.language?.id) === String(newLangId))?.id || "",
+                        deckId:
+                          availableDecksForCreate.find(
+                            (d) =>
+                              String(d.language?.id) === String(newLangId) ||
+                              String(d.languageId) === String(newLangId)
+                          )?.id || "",
                       }));
                     }}
                   >
                     <option value="">Select Language</option>
-                    {languages.map((l) => (
+                    {assignedLanguages.length === 0 ? (
+                      <option value="" disabled>
+                        No language assigned
+                      </option>
+                    ) : null}
+                    {assignedLanguages.map((l) => (
                       <option key={l.id} value={l.id}>
-                        {getLanguageFlag(l.languageName)} {l.languageName}
+                        {getLanguageFlag(l.languageName, l.isoCode || l.code)} {l.languageName || l.name}
                       </option>
                     ))}
                   </select>
