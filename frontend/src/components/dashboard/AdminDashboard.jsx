@@ -134,6 +134,7 @@ export default function AdminDashboard({ initialNav = null }) {
   const [decks, setDecks] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [users, setUsers] = useState([]);
+  const [linguistUsers, setLinguistUsers] = useState([]);
   const [linguistStats, setLinguistStats] = useState(null);
   const [progressStats, setProgressStats] = useState(null);
 
@@ -167,13 +168,30 @@ export default function AdminDashboard({ initialNav = null }) {
       setLanguages(langList);
 
       // 2. System Users
-      // Load the real user records from every user-list endpoint exposed by the
-      // current backend. We merge the responses because some deployments expose
-      // the same SystemUser data under /users while others expose it under
-      // /admin/users or role-specific routes. No user is fabricated here.
+      // Load the real user records. Keep a dedicated linguist list as well,
+      // because some backend deployments return only a subset from /users.
       const extractList = (data) => {
         if (Array.isArray(data)) return data;
-        return data?.users || data?.learners || data?.linguists || data?.data || data?.content || [];
+
+        const candidates = [
+          data?.users,
+          data?.linguists,
+          data?.data,
+          data?.content,
+          data?.items,
+          data?.results,
+          data?.data?.users,
+          data?.data?.linguists,
+          data?.data?.content,
+          data?.data?.items,
+          data?.data?.results,
+        ];
+
+        for (const value of candidates) {
+          if (Array.isArray(value)) return value;
+        }
+
+        return [];
       };
 
       const userEndpointCandidates = [
@@ -185,22 +203,107 @@ export default function AdminDashboard({ initialNav = null }) {
         "/admin/users/linguists",
       ];
 
-      const userResponses = await Promise.all(
-        userEndpointCandidates.map((endpoint) =>
-          api.get(endpoint).then((res) => extractList(res.data)).catch(() => [])
-        )
-      );
+      const linguistEndpointCandidates = [
+        "/users/linguists",
+        "/admin/users/linguists",
+        "/linguists",
+        "/admin/linguists",
+        "/users?role=LINGUIST",
+        "/users?roles=LINGUIST",
+        "/users?userRole=LINGUIST",
+        "/admin/users?role=LINGUIST",
+      ];
+
+      const [userResponses, linguistResponses] = await Promise.all([
+        Promise.all(
+          userEndpointCandidates.map((endpoint) =>
+            api.get(endpoint)
+              .then((res) => extractList(res.data))
+              .catch(() => [])
+          )
+        ),
+        Promise.all(
+          linguistEndpointCandidates.map((endpoint) =>
+            api.get(endpoint)
+              .then((res) => extractList(res.data))
+              .catch(() => [])
+          )
+        ),
+      ]);
 
       const mergedUsers = [];
       const seenUsers = new Set();
-      userResponses.flat().forEach((user) => {
+
+      [...userResponses.flat(), ...linguistResponses.flat()].forEach((user) => {
         if (!user || typeof user !== "object") return;
-        const key = String(user.id ?? user.userId ?? user.username ?? user.userName ?? user.email ?? "");
+
+        const key = String(
+          user.id ??
+          user.userId ??
+          user.username ??
+          user.userName ??
+          user.email ??
+          ""
+        ).trim();
+
         if (!key || seenUsers.has(key)) return;
         seenUsers.add(key);
         mergedUsers.push(user);
       });
+
+      const normalizeRole = (user) => {
+        const rawRole =
+          Array.isArray(user?.roles)
+            ? user.roles.join(" ")
+            : Array.isArray(user?.authorities)
+              ? user.authorities.join(" ")
+              : (
+                  user?.role ||
+                  user?.userRole ||
+                  user?.authority ||
+                  user?.userType ||
+                  user?.type ||
+                  ""
+                );
+
+        return String(rawRole).toUpperCase().replace(/^ROLE_/, "");
+      };
+
+      const mergedLinguists = [];
+      const seenLinguists = new Set();
+
+      [...linguistResponses.flat(), ...userResponses.flat()].forEach((user) => {
+        if (!user || typeof user !== "object") return;
+
+        const role = normalizeRole(user);
+
+        const isLinguist =
+          role.includes("LINGUIST") ||
+          user?.isLinguist === true ||
+          user?.linguist === true;
+
+        if (!isLinguist || role.includes("ADMIN")) return;
+
+        const key = String(
+          user.id ??
+          user.userId ??
+          user.username ??
+          user.userName ??
+          user.email ??
+          ""
+        ).trim();
+
+        if (!key || seenLinguists.has(key)) return;
+        seenLinguists.add(key);
+
+        mergedLinguists.push({
+          ...user,
+          role: "LINGUIST",
+        });
+      });
+
       setUsers(mergedUsers);
+      setLinguistUsers(mergedLinguists);
 
       // 3. Decks
       const deckRes = await api.get("/decks").catch(() => ({ data: [] }));
@@ -407,15 +510,57 @@ export default function AdminDashboard({ initialNav = null }) {
 
   // Only real users whose backend role is LINGUIST can be assigned to a track.
   const availableLinguists = useMemo(() => {
-    return systemUsers
-      .filter((u) => String(u?.role || "").toUpperCase().includes("LINGUIST"))
-      .filter((u) => u?.id !== null && u?.id !== undefined)
-      .sort((a, b) =>
-        String(a?.fullName || a?.username || "").localeCompare(
-          String(b?.fullName || b?.username || "")
-        )
-      );
-  }, [systemUsers]);
+    const merged = new Map();
+
+    [...linguistUsers, ...systemUsers].forEach((user) => {
+      if (!user) return;
+
+      const role = String(
+        Array.isArray(user?.roles)
+          ? user.roles.join(" ")
+          : Array.isArray(user?.authorities)
+            ? user.authorities.join(" ")
+            : (
+                user?.role ||
+                user?.userRole ||
+                user?.authority ||
+                user?.userType ||
+                user?.type ||
+                ""
+              )
+      ).toUpperCase();
+
+      const isLinguist =
+        role.includes("LINGUIST") ||
+        user?.isLinguist === true ||
+        user?.linguist === true;
+
+      if (!isLinguist || role.includes("ADMIN")) return;
+
+      const id = user?.id ?? user?.userId;
+      const username = user?.username || user?.userName || user?.login || user?.email;
+
+      if (id === null || id === undefined || id === "") return;
+      if (!username) return;
+
+      const key = String(id);
+      if (!merged.has(key)) {
+        merged.set(key, {
+          ...user,
+          id,
+          username,
+          fullName: user?.fullName || user?.name || username,
+          role: "LINGUIST",
+        });
+      }
+    });
+
+    return Array.from(merged.values()).sort((a, b) =>
+      String(a?.fullName || a?.username || "").localeCompare(
+        String(b?.fullName || b?.username || "")
+      )
+    );
+  }, [linguistUsers, systemUsers]);
   const languagesCount = languages.length || linguistStats?.tracksCount || 0;
   const decksCount = decks.length || linguistStats?.totalDecks || progressStats?.totalDecks || 0;
   const flashcardsCount = computedFlashcardsCount;
@@ -2252,4 +2397,3 @@ export default function AdminDashboard({ initialNav = null }) {
     </div>
   );
 }
-
