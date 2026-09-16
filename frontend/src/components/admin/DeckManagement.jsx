@@ -364,41 +364,6 @@ export default function DeckManagement({
     return () => cancelAnimationFrame(handle);
   }, [loading, totalDecksCount, publicDecksCount, privateDecksCount, totalFlashcardsCount]);
 
-  // Content Quality Calculation (Real data only)
-  const qualityStats = useMemo(() => {
-    if (decks.length === 0) return null;
-
-    const decksWithCards = decks.filter((d) => getFlashcardCount(d) > 0).length;
-    const completenessPct = Math.round((decksWithCards / decks.length) * 100);
-
-    // Check if flashcards arrays are loaded
-    const allLoadedCards = decks.flatMap((d) => (Array.isArray(d.flashcards) ? d.flashcards : []));
-
-    let pronunciationPct = null;
-    let exampleSentencePct = null;
-
-    if (allLoadedCards.length > 0) {
-      const withPron = allLoadedCards.filter(
-        (c) => Boolean(c.pronunciationGuide || c.pronunciation)
-      ).length;
-      pronunciationPct = Math.round((withPron / allLoadedCards.length) * 100);
-
-      const withEx = allLoadedCards.filter(
-        (c) => Boolean(c.exampleSentence || c.example)
-      ).length;
-      exampleSentencePct = Math.round((withEx / allLoadedCards.length) * 100);
-    }
-
-    return {
-      completenessPct,
-      decksWithCards,
-      totalDecks: decks.length,
-      pronunciationPct,
-      exampleSentencePct,
-      totalLoadedCards: allLoadedCards.length,
-    };
-  }, [decks]);
-
   // Filtered & Sorted Decks
   const filteredDecks = useMemo(() => {
     let list = [...decks];
@@ -1275,84 +1240,7 @@ export default function DeckManagement({
       </section>
 
       {/* ====================================================================
-          5. CONTENT QUALITY SECTION (REAL DATA ONLY)
-          ==================================================================== */}
-      {qualityStats && (
-        <section className="deck-quality-section" aria-label="Content Quality Metrics">
-          <div className="deck-quality-header">
-            <div className="deck-quality-title-group">
-              <h3 className="deck-quality-title">{isTamil ? "உள்ளடக்க தரம் மற்றும் முழுமை" : "Content Quality & Completeness"}</h3>
-              <p className="deck-quality-subtitle">
-                {isTamil
-                  ? "பாடத்திட்டத்தில் உள்ள ஃபிளாஷ்கார்டு தரவுகளிலிருந்து கணக்கிடப்பட்ட உண்மையான புள்ளிவிவரங்கள்"
-                  : "Real metrics calculated from available flashcard data across the curriculum"}
-              </p>
-            </div>
-          </div>
-
-          <div className="deck-quality-grid">
-            {/* Metric 1: Decks with content */}
-            <div className="deck-quality-card">
-              <div className="deck-quality-metric-row">
-                <span className="deck-quality-metric-name">{isTamil ? "முழுமையான உள்ளடக்கம்" : "Complete Content"}</span>
-                <strong className="deck-quality-metric-pct">{qualityStats.completenessPct}%</strong>
-              </div>
-              <div className="deck-quality-bar-track">
-                <div
-                  className="deck-quality-bar-fill emerald"
-                  style={{ width: `${qualityStats.completenessPct}%` }}
-                />
-              </div>
-              <span style={{ fontSize: "0.74rem", color: "#64748b" }}>
-                {isTamil
-                  ? `${qualityStats.totalDecks} தொகுப்புகளில் ${qualityStats.decksWithCards} தொகுப்புகளில் ஃபிளாஷ்கார்டுகள் உள்ளன`
-                  : `${qualityStats.decksWithCards} of ${qualityStats.totalDecks} decks contain flashcards`}
-              </span>
-            </div>
-
-            {/* Metric 2: Pronunciation Guide (Rendered only if cards data present) */}
-            {qualityStats.pronunciationPct !== null && (
-              <div className="deck-quality-card">
-                <div className="deck-quality-metric-row">
-                  <span className="deck-quality-metric-name">{isTamil ? "உச்சரிப்பு வழிகாட்டிகள்" : "Pronunciation Guides"}</span>
-                  <strong className="deck-quality-metric-pct">{qualityStats.pronunciationPct}%</strong>
-                </div>
-                <div className="deck-quality-bar-track">
-                  <div
-                    className="deck-quality-bar-fill"
-                    style={{ width: `${qualityStats.pronunciationPct}%` }}
-                  />
-                </div>
-                <span style={{ fontSize: "0.74rem", color: "#64748b" }}>
-                  {isTamil ? "சொற்களஞ்சிய நினைவாற்றலுக்கான ஒலிப்பு வழிகாட்டிகள்" : "Phonetic guides for vocabulary retention"}
-                </span>
-              </div>
-            )}
-
-            {/* Metric 3: Example Sentences (Rendered only if cards data present) */}
-            {qualityStats.exampleSentencePct !== null && (
-              <div className="deck-quality-card">
-                <div className="deck-quality-metric-row">
-                  <span className="deck-quality-metric-name">{isTamil ? "உதாரண வாக்கியங்கள்" : "Example Sentences"}</span>
-                  <strong className="deck-quality-metric-pct">{qualityStats.exampleSentencePct}%</strong>
-                </div>
-                <div className="deck-quality-bar-track">
-                  <div
-                    className="deck-quality-bar-fill amber"
-                    style={{ width: `${qualityStats.exampleSentencePct}%` }}
-                  />
-                </div>
-                <span style={{ fontSize: "0.74rem", color: "#64748b" }}>
-                  {isTamil ? "சூழல் சார்ந்த பயன்பாட்டு வாக்கியங்கள்" : "Contextual usage sentences"}
-                </span>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ====================================================================
-          6. RIGHT-SIDE VIEW DETAILS DRAWER
+          5. RIGHT-SIDE VIEW DETAILS DRAWER
           ==================================================================== */}
       {drawerOpen && selectedDeck && (
         <div className="deck-drawer-overlay" onClick={() => setDrawerOpen(false)}>
