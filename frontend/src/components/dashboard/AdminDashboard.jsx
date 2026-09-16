@@ -152,6 +152,7 @@ export default function AdminDashboard({ initialNav = null }) {
   const [assignLinguistId, setAssignLinguistId] = useState("");
 
 
+
   // Fetch real data on component mount
   const loadAdminData = async () => {
     setLoading(true);
@@ -403,6 +404,18 @@ export default function AdminDashboard({ initialNav = null }) {
   const learnersCount = systemUsers.filter((u) => u.role.includes("LEARNER")).length;
   const linguistsCount = systemUsers.filter((u) => u.role.includes("LINGUIST")).length;
   const adminsCount = systemUsers.filter((u) => u.role.includes("ADMIN")).length;
+
+  // Only real users whose backend role is LINGUIST can be assigned to a track.
+  const availableLinguists = useMemo(() => {
+    return systemUsers
+      .filter((u) => String(u?.role || "").toUpperCase().includes("LINGUIST"))
+      .filter((u) => u?.id !== null && u?.id !== undefined)
+      .sort((a, b) =>
+        String(a?.fullName || a?.username || "").localeCompare(
+          String(b?.fullName || b?.username || "")
+        )
+      );
+  }, [systemUsers]);
   const languagesCount = languages.length || linguistStats?.tracksCount || 0;
   const decksCount = decks.length || linguistStats?.totalDecks || progressStats?.totalDecks || 0;
   const flashcardsCount = computedFlashcardsCount;
@@ -528,7 +541,7 @@ export default function AdminDashboard({ initialNav = null }) {
   const handleAssignLinguistSubmit = async (e) => {
     e.preventDefault();
     if (!assignTrackId || !assignLinguistId) {
-      setModalError("Please select both a Language Track and enter a Linguist User ID.");
+      setModalError("Please select both a Language Track and a Linguist.");
       return;
     }
 
@@ -2157,28 +2170,62 @@ export default function AdminDashboard({ initialNav = null }) {
                   value={assignTrackId}
                   onChange={(e) => setAssignTrackId(e.target.value)}
                   required
+                  style={{
+                    width: "100%",
+                    backgroundColor: "#1a263d",
+                    color: "#f8fafc",
+                    border: "1px solid #334155",
+                    colorScheme: "dark",
+                  }}
                 >
-                  <option value="">-- Choose Language Track --</option>
+                  <option value="" style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}>
+                    -- Choose Language Track --
+                  </option>
                   {languages.map((track) => (
-                    <option key={track.id} value={track.id}>
-                      {track.languageName || track.name} ({track.proficiencyLevel || "Beginner"}) - ID #{track.id}
+                    <option
+                      key={track.id}
+                      value={track.id}
+                      style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}
+                    >
+                      {track.languageName || track.name} ({track.proficiencyLevel || track.difficultyLevel || "Beginner"}) - ID #{track.id}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="admin-form-group">
-                <label className="admin-form-label">Linguist User ID *</label>
-                <input
-                  type="text"
-                  className="admin-form-input"
-                  placeholder="Enter Linguist User ID (e.g. 2)"
+                <label className="admin-form-label">Linguist *</label>
+                <select
+                  className="admin-form-select"
                   value={assignLinguistId}
                   onChange={(e) => setAssignLinguistId(e.target.value)}
                   required
-                />
-                <span style={{ fontSize: "0.7rem", color: "#94a3b8" }}>
-                  Available linguists: {systemUsers.filter(u => u.role.includes("LINGUIST")).map(u => `${u.fullName} (ID: ${u.id})`).join(", ") || "User ID 2 (linguist)"}
+                  disabled={availableLinguists.length === 0}
+                  style={{
+                    width: "100%",
+                    backgroundColor: "#1a263d",
+                    color: "#f8fafc",
+                    border: "1px solid #334155",
+                    colorScheme: "dark",
+                  }}
+                >
+                  <option value="" style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}>
+                    {availableLinguists.length > 0 ? "-- Select Linguist --" : "No linguists available"}
+                  </option>
+                  {availableLinguists.map((linguist) => (
+                    <option
+                      key={linguist.id}
+                      value={String(linguist.id)}
+                      style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}
+                    >
+                      {linguist.fullName || linguist.username || `Linguist #${linguist.id}`} (ID: {linguist.id})
+                    </option>
+                  ))}
+                </select>
+                <span style={{ fontSize: "0.7rem", color: "#94a3b8", marginTop: "5px", display: "block" }}>
+                  {availableLinguists.length > 0
+                    ? `${availableLinguists.length} linguist${availableLinguists.length === 1 ? "" : "s"} available`
+                    : "No real LINGUIST users were found."}
                 </span>
               </div>
 
