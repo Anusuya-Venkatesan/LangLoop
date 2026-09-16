@@ -330,9 +330,12 @@ export default function AdminReports({
 
   const learnerUsers = useMemo(
     () =>
-      consolidatedUsers.filter(
-        (user) => String(user.role || "").toUpperCase() === "LEARNER"
-      ),
+      consolidatedUsers.filter((user) => {
+        const role = String(user.role || user.userRole || "")
+          .toUpperCase()
+          .replace(/^ROLE_/, "");
+        return role === "LEARNER";
+      }),
     [consolidatedUsers]
   );
 
@@ -519,55 +522,52 @@ export default function AdminReports({
   }, [rawRetentionMetrics]);
 
   // ========================================================================
-  // TOP PERFORMING LEARNERS - LEARNERS ONLY
+  // TOP PERFORMING LEARNERS - REAL LEARNER DATA
   // ========================================================================
   const topLearners = useMemo(() => {
-    const learnerRoleByUsername = new Map(
-      learnerUsers.map((user) => [
-        String(user.username).toLowerCase(),
-        String(user.role || "").toUpperCase(),
-      ])
-    );
-
     const learnerMap = new Map();
 
-    periodSessions.forEach((session) => {
-      const sessionUser = session.user;
-      const username = sessionUser?.username;
+    // Start from the real learner accounts so the report is based on the
+    // original user data, not only on whichever sessions happen to be loaded.
+    learnerUsers.forEach((user) => {
+      const username = user.username || user.userName || user.login;
       if (!username) return;
 
       const key = String(username).toLowerCase();
-      const explicitRole = String(
-        sessionUser?.role || sessionUser?.userRole || ""
-      ).toUpperCase();
-      const knownRole = learnerRoleByUsername.get(key);
+      learnerMap.set(key, {
+        username,
+        fullName: user.fullName || user.name || username,
+        sessions: 0,
+        cardsReviewed: 0,
+      });
+    });
 
-      // Only real LEARNER accounts are allowed into this table.
-      if (explicitRole && explicitRole !== "LEARNER" && explicitRole !== "ROLE_LEARNER") {
-        return;
-      }
-      if (knownRole && knownRole !== "LEARNER" && knownRole !== "ROLE_LEARNER") {
-        return;
-      }
+    // Add the learner's real study activity for the selected period.
+    periodSessions.forEach((session) => {
+      const username = session.user?.username || session.username || session.userName;
+      if (!username) return;
 
-      // If the session does not carry a role, it must at least not conflict
-      // with a known non-learner account.
-      const userRecord = consolidatedUsers.find(
-        (user) => String(user.username).toLowerCase() === key
-      );
-      if (
-        userRecord &&
-        !["LEARNER", "ROLE_LEARNER"].includes(
-          String(userRecord.role || "").toUpperCase()
-        )
-      ) {
-        return;
-      }
+      const key = String(username).toLowerCase();
+      const sessionRole = String(
+        session.user?.role || session.user?.userRole || session.role || session.userRole || ""
+      )
+        .toUpperCase()
+        .replace(/^ROLE_/, "");
+
+      const knownLearner = learnerMap.has(key);
+
+      // If a session carries an explicit non-learner role, never show it here.
+      if (sessionRole && sessionRole !== "LEARNER") return;
+
+      // When the users endpoint is available, only its real learner accounts
+      // are allowed. If it is unavailable, learner sessions can still populate
+      // the table as a fallback.
+      if (!knownLearner && learnerUsers.length > 0) return;
 
       if (!learnerMap.has(key)) {
         learnerMap.set(key, {
           username,
-          fullName: sessionUser?.fullName || sessionUser?.name || username,
+          fullName: session.user?.fullName || session.user?.name || username,
           sessions: 0,
           cardsReviewed: 0,
         });
@@ -580,18 +580,15 @@ export default function AdminReports({
       );
     });
 
-    // Performance is represented by actual study volume, not accuracy.
-    // Higher reviewed-card activity comes first, then completed sessions.
-    const list = Array.from(learnerMap.values());
-    list.sort(
+    // Learning order: learners with more actual study sessions first, then
+    // cards reviewed, then name for a stable order.
+    return Array.from(learnerMap.values()).sort(
       (a, b) =>
-        b.cardsReviewed - a.cardsReviewed ||
         b.sessions - a.sessions ||
+        b.cardsReviewed - a.cardsReviewed ||
         a.fullName.localeCompare(b.fullName)
     );
-
-    return list;
-  }, [periodSessions, learnerUsers, consolidatedUsers]);
+  }, [periodSessions, learnerUsers]);
 
   // ========================================================================
   // STUDY ACTIVITY DAILY AGGREGATION (SECTION 8) - REAL DATA ONLY
@@ -986,124 +983,7 @@ export default function AdminReports({
           </p>
         </div>
 
-        {/* Right Header Controls */}
-        <div className="reports-header-controls">
-          {/* Report Type Dropdown */}
-          <div className="reports-control-item" ref={reportTypeDropdownRef}>
-            <button
-              type="button"
-              className="reports-select-btn"
-              onClick={() => setReportTypeDropdownOpen(!reportTypeDropdownOpen)}
-              aria-expanded={reportTypeDropdownOpen}
-              aria-label="Select Report Type"
-            >
-              <span>{REPORT_TYPES.find((r) => r.id === reportType)?.label || "Report Type"}</span>
-              <svg className={`chevron ${reportTypeDropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
 
-            {reportTypeDropdownOpen && (
-              <div className="reports-dropdown-menu">
-                {REPORT_TYPES.map((type) => (
-                  <button
-                    key={type.id}
-                    type="button"
-                    className={`reports-dropdown-item ${reportType === type.id ? "active" : ""}`}
-                    onClick={() => {
-                      setReportType(type.id);
-                      setReportTypeDropdownOpen(false);
-                    }}
-                  >
-                    <span>{type.label}</span>
-                    {reportType === type.id && (
-                      <svg className="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Date Range Dropdown */}
-          <div className="reports-control-item" ref={dateRangeDropdownRef}>
-            <button
-              type="button"
-              className="reports-select-btn"
-              onClick={() => setDateRangeDropdownOpen(!dateRangeDropdownOpen)}
-              aria-expanded={dateRangeDropdownOpen}
-              aria-label="Select Date Range"
-            >
-              <span>{DATE_RANGES.find((d) => d.id === dateRange)?.label || "Date Range"}</span>
-              <svg className={`chevron ${dateRangeDropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
-
-            {dateRangeDropdownOpen && (
-              <div className="reports-dropdown-menu">
-                {DATE_RANGES.map((range) => (
-                  <button
-                    key={range.id}
-                    type="button"
-                    className={`reports-dropdown-item ${dateRange === range.id ? "active" : ""}`}
-                    onClick={() => {
-                      setDateRange(range.id);
-                      setDateRangeDropdownOpen(false);
-                    }}
-                  >
-                    <span>{range.label}</span>
-                    {dateRange === range.id && (
-                      <svg className="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Generate Report Button */}
-          <button
-            type="button"
-            className="reports-btn-primary"
-            onClick={handleGenerateReportClick}
-            disabled={generating}
-          >
-            {generating ? (
-              <>
-                <svg className="reports-spinner" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                </svg>
-                <span>Generating...</span>
-              </>
-            ) : (
-              <>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polygon points="5 3 19 12 5 21 5 3" />
-                </svg>
-                <span>Generate Report</span>
-              </>
-            )}
-          </button>
-
-          {/* Generator Modal Opener */}
-          <button
-            type="button"
-            className="reports-btn-secondary"
-            onClick={() => setShowGeneratorModal(true)}
-            title="Open Report Generator Configuration"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 3v18" />
-              <path d="M3 12h18" />
-            </svg>
-            <span>Configure & Export</span>
-          </button>
-        </div>
       </section>
 
       {/* Custom Date Range Picker Bar when 'custom' is active */}
@@ -1146,24 +1026,7 @@ export default function AdminReports({
           <span>Active Report Window:</span>
           <strong>{periodDisplayText}</strong>
         </div>
-        <div className="reports-period-tags">
-          <span className="reports-filter-chip">
-            Type: {REPORT_TYPES.find((r) => r.id === reportType)?.label}
-          </span>
-          <button
-            type="button"
-            className="reports-btn-secondary"
-            style={{ padding: "4px 10px", fontSize: "0.74rem" }}
-            onClick={() => exportCurrentReportCSV()}
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            Export CSV
-          </button>
-        </div>
+
       </section>
 
       {/* ====================================================================
@@ -1249,28 +1112,27 @@ export default function AdminReports({
                 Individual and cohort mastery, retention progress, and top learners for {periodDisplayText}.
               </p>
             </div>
-            <div className="reports-panel-actions">
-              <button
-                type="button"
-                className="reports-btn-secondary"
-                onClick={() => exportCurrentReportCSV("learner_progress")}
-              >
-                Export Learner CSV
-              </button>
-            </div>
+
           </div>
 
           {/* Sub-KPI Row */}
           <div className="reports-table-summary-bar">
             <div className="reports-submetric-box">
-              <span className="reports-submetric-label">Total Learners</span>
-              <span className="reports-submetric-value">
-                {learnerUsers.length}
-              </span>
-            </div>
-            <div className="reports-submetric-box">
               <span className="reports-submetric-label">Active Learners</span>
-              <span className="reports-submetric-value">{topLearners.length}</span>
+              <span className="reports-submetric-value">
+                {new Set(
+                  periodSessions
+                    .map((session) => session.user?.username || session.username || session.userName)
+                    .filter(Boolean)
+                    .map((username) => String(username).toLowerCase())
+                    .filter((username) =>
+                      learnerUsers.some(
+                        (user) =>
+                          String(user.username || user.userName || user.login || "").toLowerCase() === username
+                      )
+                    )
+                ).size}
+              </span>
             </div>
             <div className="reports-submetric-box">
               <span className="reports-submetric-label">Sessions Completed</span>
