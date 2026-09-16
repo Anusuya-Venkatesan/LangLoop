@@ -743,7 +743,90 @@ export default function LanguageManagement({
           </div>
         </div>
       </section>
-{/* ====================================================================
+
+      {/* ====================================================================
+          31. DIFFICULTY DISTRIBUTION & 33. DISTRIBUTION CHART SECTION
+          ==================================================================== */}
+      <section className="lang-analytics-panel" aria-label={isTamil ? "பாடத்திட்ட பகிர்வு பகுப்பாய்வு" : "Curriculum Distribution Analytics"}>
+        <div className="lang-panel-header">
+          <div>
+            <h2 className="lang-panel-title">{isTamil ? "நிலையின் அடிப்படையில் மொழிகள்" : "Languages by Difficulty"}</h2>
+            <p className="lang-panel-desc">
+              {isTamil
+                ? "நேரடி தரவுத்தள பதிவுகளிலிருந்து கணக்கிடப்பட்ட நிகழ்நேர பாடத்திட்ட பகிர்வு"
+                : "Real-time curriculum distribution calculated from live database records"}
+            </p>
+          </div>
+          <span className="lang-panel-meta">
+            {totalLanguagesCount} {isTamil ? "செயலில் உள்ள தடங்கள்" : "Active Tracks"}
+          </span>
+        </div>
+
+        {/* Segmented Progress Track */}
+        <div className="lang-distribution-bar-wrapper">
+          <div className="lang-distribution-track">
+            <div
+              className="lang-distribution-segment beginner"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(beginnerCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`${isTamil ? "தொடக்கநிலை" : "Beginner"}: ${beginnerCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
+            />
+            <div
+              className="lang-distribution-segment intermediate"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(intermediateCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`${isTamil ? "இடைநிலை" : "Intermediate"}: ${intermediateCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
+            />
+            <div
+              className="lang-distribution-segment advanced"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(advancedCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`${isTamil ? "மேம்பட்ட நிலை" : "Advanced"}: ${advancedCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
+            />
+          </div>
+
+          {/* Real Metrics Legend */}
+          <div className="lang-distribution-legend">
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot beginner" />
+                <span>{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
+              </div>
+              <div className="lang-legend-val">
+                {beginnerCount}
+              </div>
+              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : beginnerCount === 1 ? "track" : "tracks"}</div>
+            </div>
+
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot intermediate" />
+                <span>{isTamil ? "இடைநிலை" : "Intermediate"}</span>
+              </div>
+              <div className="lang-legend-val">
+                {intermediateCount}
+              </div>
+              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : intermediateCount === 1 ? "track" : "tracks"}</div>
+            </div>
+
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot advanced" />
+                <span>{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
+              </div>
+              <div className="lang-legend-val">
+                {advancedCount}
+              </div>
+              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : advancedCount === 1 ? "track" : "tracks"}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
           10. LANGUAGE TRACK TABLE
           ==================================================================== */}
       <section className="lang-mgmt-table-card" aria-label={isTamil ? "மொழிப் பாடத்திட்டங்கள் மேலாண்மை அட்டவணை" : "Language Tracks Management Table"}>
@@ -1003,6 +1086,18 @@ export default function LanguageManagement({
 
                         {isMenuOpen && (
                           <div className="lang-action-dropdown-menu" role="menu">
+                            <button
+                              type="button"
+                              className="lang-action-dropdown-item"
+                              onClick={() => handleOpenDrawer(track)}
+                              role="menuitem"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                              <span>{isTamil ? "விவரங்களைக் காண்க" : "View Details"}</span>
+                            </button>
                             <button
                               type="button"
                               className="lang-action-dropdown-item"
