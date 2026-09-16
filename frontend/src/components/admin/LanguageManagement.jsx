@@ -137,6 +137,10 @@ export default function LanguageManagement({
   const [assignModalError, setAssignModalError] = useState("");
   const [assignModalSuccess, setAssignModalSuccess] = useState("");
 
+  // Delete Language Track State
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
   const filterRef = useRef(null);
   const searchInputRef = useRef(null);
 
@@ -173,6 +177,7 @@ export default function LanguageManagement({
   const loadPlatformData = async () => {
     setLoading(true);
     setFetchError("");
+    setDeleteError("");
 
     try {
       const [langRes, deckRes, sessRes, linguistRes] = await Promise.all([
@@ -515,6 +520,52 @@ export default function LanguageManagement({
     }
   };
 
+  // Delete a language track using the backend REST API.
+  const handleDeleteTrack = async (track) => {
+    if (!track?.id || deleteSubmitting) return;
+
+    const languageName = track.languageName || track.name || "this language";
+
+    const confirmed = window.confirm(
+      isTamil
+        ? `இந்த "${languageName}" மொழிப் பாடத்திட்டத்தை நீக்க விரும்புகிறீர்களா? இந்த செயலை மீட்டெடுக்க முடியாது.`
+        : `Delete the "${languageName}" language track? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setDeleteSubmitting(true);
+    setDeleteError("");
+
+    try {
+      await api.delete(`/languages/${track.id}`);
+
+      // Close any UI currently showing the deleted track.
+      setDrawerOpen(false);
+      setSelectedTrackForDrawer(null);
+      setActiveActionMenuTrackId(null);
+
+      // Reload from the backend so the KPI/table data stay real.
+      await loadPlatformData();
+
+      if (onRefreshParent) onRefreshParent();
+    } catch (err) {
+      console.error("Language track delete error:", err);
+
+      const message =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        (isTamil
+          ? "மொழிப் பாடத்திட்டத்தை நீக்க முடியவில்லை. இந்த மொழியுடன் தொடர்புடைய தரவை முதலில் சரிபார்க்கவும்."
+          : "Unable to delete this language track. Check whether related data is preventing deletion.");
+
+      setDeleteError(message);
+      setActiveActionMenuTrackId(null);
+    } finally {
+      setDeleteSubmitting(false);
+    }
+  };
+
   // Open Drawer for a specific language track
   const handleOpenDrawer = (track) => {
     setSelectedTrackForDrawer(track);
@@ -620,6 +671,22 @@ export default function LanguageManagement({
       </header>
 
       {/* 36. Error State Banner */}
+      {deleteError && (
+        <div className="lang-error-banner" role="alert">
+          <div className="lang-error-content">
+            <span className="lang-error-icon">⚠️</span>
+            <span>{deleteError}</span>
+          </div>
+          <button
+            type="button"
+            className="lang-btn-glass-sm"
+            onClick={() => setDeleteError("")}
+          >
+            {isTamil ? "மூடு" : "Dismiss"}
+          </button>
+        </div>
+      )}
+
       {fetchError && (
         <div className="lang-error-banner" role="alert">
           <div className="lang-error-content">
@@ -679,7 +746,11 @@ export default function LanguageManagement({
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
               </svg>
             </div>
-
+            <span className="lang-stat-pill">
+              {totalLanguagesCount > 0
+                ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
+                : "0%"}
+            </span>
           </div>
           <div className="lang-stat-info">
             <span className="lang-stat-label">{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
@@ -704,7 +775,11 @@ export default function LanguageManagement({
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
               </svg>
             </div>
-
+            <span className="lang-stat-pill">
+              {totalLanguagesCount > 0
+                ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
+                : "0%"}
+            </span>
           </div>
           <div className="lang-stat-info">
             <span className="lang-stat-label">{isTamil ? "இடைநிலை" : "Intermediate"}</span>
@@ -730,7 +805,11 @@ export default function LanguageManagement({
                 <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
               </svg>
             </div>
-
+            <span className="lang-stat-pill">
+              {totalLanguagesCount > 0
+                ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}% ${isTamil ? "பங்கு" : "Share"}`
+                : "0%"}
+            </span>
           </div>
           <div className="lang-stat-info">
             <span className="lang-stat-label">{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
@@ -740,88 +819,6 @@ export default function LanguageManagement({
             <p className="lang-stat-subtext">
               {isTamil ? "முழுத் தேர்ச்சி மற்றும் சிக்கலான வெளிப்பாடுகள்" : "Mastery & complex expressions"}
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-          31. DIFFICULTY DISTRIBUTION & 33. DISTRIBUTION CHART SECTION
-          ==================================================================== */}
-      <section className="lang-analytics-panel" aria-label={isTamil ? "பாடத்திட்ட பகிர்வு பகுப்பாய்வு" : "Curriculum Distribution Analytics"}>
-        <div className="lang-panel-header">
-          <div>
-            <h2 className="lang-panel-title">{isTamil ? "நிலையின் அடிப்படையில் மொழிகள்" : "Languages by Difficulty"}</h2>
-            <p className="lang-panel-desc">
-              {isTamil
-                ? "நேரடி தரவுத்தள பதிவுகளிலிருந்து கணக்கிடப்பட்ட நிகழ்நேர பாடத்திட்ட பகிர்வு"
-                : "Real-time curriculum distribution calculated from live database records"}
-            </p>
-          </div>
-          <span className="lang-panel-meta">
-            {totalLanguagesCount} {isTamil ? "செயலில் உள்ள தடங்கள்" : "Active Tracks"}
-          </span>
-        </div>
-
-        {/* Segmented Progress Track */}
-        <div className="lang-distribution-bar-wrapper">
-          <div className="lang-distribution-track">
-            <div
-              className="lang-distribution-segment beginner"
-              style={{
-                width: totalLanguagesCount > 0 ? `${(beginnerCount / totalLanguagesCount) * 100}%` : "0%",
-              }}
-              title={`${isTamil ? "தொடக்கநிலை" : "Beginner"}: ${beginnerCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
-            />
-            <div
-              className="lang-distribution-segment intermediate"
-              style={{
-                width: totalLanguagesCount > 0 ? `${(intermediateCount / totalLanguagesCount) * 100}%` : "0%",
-              }}
-              title={`${isTamil ? "இடைநிலை" : "Intermediate"}: ${intermediateCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
-            />
-            <div
-              className="lang-distribution-segment advanced"
-              style={{
-                width: totalLanguagesCount > 0 ? `${(advancedCount / totalLanguagesCount) * 100}%` : "0%",
-              }}
-              title={`${isTamil ? "மேம்பட்ட நிலை" : "Advanced"}: ${advancedCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
-            />
-          </div>
-
-          {/* Real Metrics Legend */}
-          <div className="lang-distribution-legend">
-            <div className="lang-legend-item">
-              <div className="lang-legend-label">
-                <span className="lang-legend-dot beginner" />
-                <span>{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
-              </div>
-              <div className="lang-legend-val">
-                {beginnerCount}
-              </div>
-              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : beginnerCount === 1 ? "track" : "tracks"}</div>
-            </div>
-
-            <div className="lang-legend-item">
-              <div className="lang-legend-label">
-                <span className="lang-legend-dot intermediate" />
-                <span>{isTamil ? "இடைநிலை" : "Intermediate"}</span>
-              </div>
-              <div className="lang-legend-val">
-                {intermediateCount}
-              </div>
-              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : intermediateCount === 1 ? "track" : "tracks"}</div>
-            </div>
-
-            <div className="lang-legend-item">
-              <div className="lang-legend-label">
-                <span className="lang-legend-dot advanced" />
-                <span>{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
-              </div>
-              <div className="lang-legend-val">
-                {advancedCount}
-              </div>
-              <div className="lang-legend-sub">{isTamil ? "மொழித் தடங்கள்" : advancedCount === 1 ? "track" : "tracks"}</div>
-            </div>
           </div>
         </div>
       </section>
@@ -1111,6 +1108,23 @@ export default function LanguageManagement({
                                 <line x1="23" y1="11" x2="17" y2="11" />
                               </svg>
                               <span>{isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="lang-action-dropdown-item"
+                              onClick={() => handleDeleteTrack(track)}
+                              role="menuitem"
+                              disabled={deleteSubmitting}
+                              style={{ color: "#f87171" }}
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6l-1 14H6L5 6" />
+                                <path d="M10 11v5M14 11v5" />
+                                <path d="M9 6V4h6v2" />
+                              </svg>
+                              <span>{isTamil ? "மொழியை நீக்கவும்" : "Delete Language"}</span>
                             </button>
                           </div>
                         )}
