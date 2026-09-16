@@ -256,7 +256,6 @@
 
 
 
-
 package com.example.demo.service;
 
 import com.example.demo.entity.LanguageTrack;
@@ -316,6 +315,206 @@ public class LanguageServiceImpl implements LanguageService {
 
 
     // =========================================================
+    // DELETE LANGUAGE
+    // =========================================================
+    //
+    // IMPORTANT:
+    //
+    // learner_languages.language_track_id
+    //        ↓
+    // language_tracks.id
+    //
+    // We MUST remove learner enrollment rows first.
+    //
+    // Also study_decks.language_id references language_tracks.id,
+    // so those references are changed to NULL before deleting
+    // the language.
+    //
+    // We do NOT delete the study decks or flashcards.
+    // =========================================================
+
+    @Override
+    @Transactional
+    public void deleteLanguage(Long trackId) {
+
+        if (trackId == null) {
+            throw new RuntimeException(
+                    "Language track ID is required"
+            );
+        }
+
+        // -----------------------------------------------------
+        // 1. Find the language track
+        // -----------------------------------------------------
+
+        LanguageTrack track =
+                languageTrackRepository.findById(trackId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Language track not found with id: "
+                                                + trackId
+                                )
+                        );
+
+        String languageName = track.getLanguageName();
+
+        System.out.println(
+                "=============================================="
+        );
+        System.out.println(
+                "DELETE LANGUAGE REQUEST"
+        );
+        System.out.println(
+                "Track ID: " + trackId
+        );
+        System.out.println(
+                "Language: " + languageName
+        );
+        System.out.println(
+                "=============================================="
+        );
+
+
+        // -----------------------------------------------------
+        // 2. Delete learner enrollments
+        // -----------------------------------------------------
+        //
+        // This removes rows from:
+        //
+        // learner_languages
+        //
+        // where:
+        //
+        // language_track_id = trackId
+        //
+        // This is the foreign key that caused your MySQL error.
+        // -----------------------------------------------------
+
+        int deletedEnrollments =
+                entityManager.createNativeQuery(
+                        """
+                        DELETE FROM learner_languages
+                        WHERE language_track_id = :trackId
+                        """
+                )
+                .setParameter("trackId", trackId)
+                .executeUpdate();
+
+        System.out.println(
+                "Deleted learner enrollment rows: "
+                        + deletedEnrollments
+        );
+
+
+        // -----------------------------------------------------
+        // 3. Flush the DELETE immediately
+        // -----------------------------------------------------
+
+        entityManager.flush();
+
+
+        // -----------------------------------------------------
+        // 4. Remove language references from study_decks
+        // -----------------------------------------------------
+        //
+        // study_decks.language_id references language_tracks.id.
+        //
+        // We set language_id to NULL.
+        //
+        // We DO NOT delete the deck.
+        // We DO NOT delete flashcards.
+        // -----------------------------------------------------
+
+        int detachedDecks =
+                entityManager.createNativeQuery(
+                        """
+                        UPDATE study_decks
+                        SET language_id = NULL
+                        WHERE language_id = :trackId
+                        """
+                )
+                .setParameter("trackId", trackId)
+                .executeUpdate();
+
+        System.out.println(
+                "Detached study decks: "
+                        + detachedDecks
+        );
+
+
+        // -----------------------------------------------------
+        // 5. Flush the deck update
+        // -----------------------------------------------------
+
+        entityManager.flush();
+
+
+        // -----------------------------------------------------
+        // 6. Clear Hibernate persistence context
+        // -----------------------------------------------------
+        //
+        // Prevents Hibernate from keeping stale references to
+        // the deleted LearnerLanguage / LanguageTrack objects.
+        // -----------------------------------------------------
+
+        entityManager.clear();
+
+
+        // -----------------------------------------------------
+        // 7. Delete the language track itself
+        // -----------------------------------------------------
+
+        int deletedLanguage =
+                entityManager.createNativeQuery(
+                        """
+                        DELETE FROM language_tracks
+                        WHERE id = :trackId
+                        """
+                )
+                .setParameter("trackId", trackId)
+                .executeUpdate();
+
+
+        // -----------------------------------------------------
+        // 8. Verify deletion
+        // -----------------------------------------------------
+
+        if (deletedLanguage == 0) {
+
+            throw new RuntimeException(
+                    "Language track could not be deleted. ID: "
+                            + trackId
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // 9. Final flush
+        // -----------------------------------------------------
+
+        entityManager.flush();
+        entityManager.clear();
+
+
+        System.out.println(
+                "=============================================="
+        );
+        System.out.println(
+                "LANGUAGE DELETED SUCCESSFULLY"
+        );
+        System.out.println(
+                "Track ID: " + trackId
+        );
+        System.out.println(
+                "Language: " + languageName
+        );
+        System.out.println(
+                "=============================================="
+        );
+    }
+
+
+    // =========================================================
     // ASSIGN LINGUIST
     // =========================================================
 
@@ -326,25 +525,39 @@ public class LanguageServiceImpl implements LanguageService {
             Long linguistId
     ) {
 
-        LanguageTrack track = languageTrackRepository.findById(trackId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Language track not found with id: " + trackId
-                        )
-                );
+        if (trackId == null) {
+            throw new RuntimeException(
+                    "Language track ID is required"
+            );
+        }
 
-        SystemUser linguist = systemUserRepository.findById(linguistId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Linguist not found with id: " + linguistId
-                        )
-                );
+        if (linguistId == null) {
+            throw new RuntimeException(
+                    "Linguist ID is required"
+            );
+        }
 
-        /*
-         * Make sure the selected user is actually a LINGUIST.
-         *
-         * This assumes SystemUser has getRole().
-         */
+        // Find language track
+        LanguageTrack track =
+                languageTrackRepository.findById(trackId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Language track not found with id: "
+                                                + trackId
+                                )
+                        );
+
+        // Find linguist
+        SystemUser linguist =
+                systemUserRepository.findById(linguistId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Linguist not found with id: "
+                                                + linguistId
+                                )
+                        );
+
+        // Optional role validation
         if (linguist.getRole() == null ||
                 !"LINGUIST".equalsIgnoreCase(
                         linguist.getRole()
@@ -355,245 +568,21 @@ public class LanguageServiceImpl implements LanguageService {
             );
         }
 
+        // Assign linguist
         track.setUser(linguist);
 
-        return languageTrackRepository.save(track);
-    }
+        LanguageTrack savedTrack =
+                languageTrackRepository.save(track);
 
-
-    // =========================================================
-    // DELETE LANGUAGE TRACK
-    // =========================================================
-    //
-    // IMPORTANT:
-    //
-    // We DO NOT delete decks or flashcards.
-    //
-    // We first remove rows that directly reference the
-    // language track.
-    //
-    // 1. learner_languages -> delete enrollment rows
-    //
-    // 2. study_decks -> set language_id to NULL
-    //
-    // 3. language_tracks -> delete the language
-    //
-    // This prevents the foreign-key constraint error.
-    // =========================================================
-
-    // @Override
-    // @Transactional
-    // public void deleteLanguage(Long trackId) {
-
-    //     if (trackId == null) {
-    //         throw new RuntimeException(
-    //                 "Language track ID is required"
-    //         );
-    //     }
-
-    //     // -----------------------------------------------------
-    //     // 1. Make sure the language exists
-    //     // -----------------------------------------------------
-
-    //     LanguageTrack track = languageTrackRepository.findById(trackId)
-    //             .orElseThrow(() ->
-    //                     new RuntimeException(
-    //                             "Language track not found with id: "
-    //                                     + trackId
-    //                     )
-    //             );
-
-
-    //     // -----------------------------------------------------
-    //     // 2. Delete learner enrollment records
-    //     // -----------------------------------------------------
-    //     //
-    //     // learner_languages.language_track_id
-    //     // references language_tracks.id
-    //     //
-    //     // These MUST be removed first.
-    //     // -----------------------------------------------------
-
-    //     learnerLanguageRepository
-    //             .deleteByLanguageTrackId(trackId);
-
-    //     entityManager.flush();
-
-
-    //     // -----------------------------------------------------
-    //     // 3. Detach study decks from this language
-    //     // -----------------------------------------------------
-    //     //
-    //     // study_decks.language_id
-    //     // references language_tracks.id
-    //     //
-    //     // We keep the decks and flashcards.
-    //     // We simply make their language NULL.
-    //     // -----------------------------------------------------
-
-    //     entityManager.createNativeQuery(
-    //             "UPDATE study_decks " +
-    //             "SET language_id = NULL " +
-    //             "WHERE language_id = :trackId"
-    //     )
-    //     .setParameter("trackId", trackId)
-    //     .executeUpdate();
-
-    //     entityManager.flush();
-
-
-    //     // -----------------------------------------------------
-    //     // 4. Delete the language track
-    //     // -----------------------------------------------------
-
-    //     languageTrackRepository.delete(track);
-
-    //     entityManager.flush();
-    // }
-    @Override
-@Transactional
-public void deleteLanguage(Long trackId) {
-
-    if (trackId == null) {
-        throw new RuntimeException(
-                "Language track ID is required"
-        );
-    }
-
-    // =========================================================
-    // 1. CHECK THAT LANGUAGE EXISTS
-    // =========================================================
-
-    LanguageTrack track =
-            languageTrackRepository.findById(trackId)
-                    .orElseThrow(() ->
-                            new RuntimeException(
-                                    "Language track not found with id: "
-                                            + trackId
-                            )
-                    );
-
-    System.out.println(
-            "Deleting language track: "
-                    + trackId
-                    + " - "
-                    + track.getLanguageName()
-    );
-
-
-    // =========================================================
-    // 2. DELETE LEARNER ENROLLMENTS
-    // =========================================================
-    //
-    // This is the FK that was causing your error:
-    //
-    // learner_languages.language_track_id
-    //             ↓
-    // language_tracks.id
-    //
-    // Delete these rows FIRST.
-    // =========================================================
-
-    int deletedEnrollments =
-            learnerLanguageRepository
-                    .deleteAllByLanguageTrackId(trackId);
-
-    System.out.println(
-            "Deleted learner enrollments: "
-                    + deletedEnrollments
-    );
-
-
-    // Force SQL DELETE to execute before continuing.
-    entityManager.flush();
-
-
-    // =========================================================
-    // 3. REMOVE LANGUAGE REFERENCE FROM STUDY DECKS
-    // =========================================================
-    //
-    // A StudyDeck has:
-    //
-    // @ManyToOne
-    // @JoinColumn(name = "language_id")
-    //
-    // language_id can be NULL.
-    //
-    // So we detach the deck from the language instead of
-    // deleting the deck or its flashcards.
-    // =========================================================
-
-    int updatedDecks =
-            entityManager.createNativeQuery(
-                    """
-                    UPDATE study_decks
-                    SET language_id = NULL
-                    WHERE language_id = :trackId
-                    """
-            )
-            .setParameter("trackId", trackId)
-            .executeUpdate();
-
-    System.out.println(
-            "Detached study decks: "
-                    + updatedDecks
-    );
-
-
-    // Force UPDATE to execute.
-    entityManager.flush();
-
-
-    // =========================================================
-    // 4. CLEAR HIBERNATE CACHE
-    // =========================================================
-    //
-    // This is important because Hibernate may still have old
-    // LearnerLanguage objects in its persistence context.
-    // =========================================================
-
-    entityManager.clear();
-
-
-    // =========================================================
-    // 5. DELETE THE LANGUAGE TRACK
-    // =========================================================
-
-    int deletedLanguage =
-            entityManager.createNativeQuery(
-                    """
-                    DELETE FROM language_tracks
-                    WHERE id = :trackId
-                    """
-            )
-            .setParameter("trackId", trackId)
-            .executeUpdate();
-
-
-    // =========================================================
-    // 6. VERIFY
-    // =========================================================
-
-    if (deletedLanguage == 0) {
-        throw new RuntimeException(
-                "Language track could not be deleted. ID: "
+        System.out.println(
+                "Assigned linguist "
+                        + linguist.getUsername()
+                        + " to language track "
                         + trackId
         );
+
+        return savedTrack;
     }
-
-    System.out.println(
-            "Successfully deleted language track: "
-                    + trackId
-    );
-
-
-    entityManager.flush();
-    entityManager.clear();
-}
-
-
-
-
 
 
     // =========================================================
@@ -631,7 +620,7 @@ public void deleteLanguage(Long trackId) {
 
 
         // -----------------------------------------------------
-        // Check duplicate enrollment
+        // Check existing enrollment
         // -----------------------------------------------------
 
         boolean alreadyEnrolled =
@@ -641,36 +630,47 @@ public void deleteLanguage(Long trackId) {
                                 track
                         );
 
+
+        // -----------------------------------------------------
+        // Extra check for existing records
+        // -----------------------------------------------------
+
         if (!alreadyEnrolled) {
 
             List<LearnerLanguage> existingEnrollments =
-                    learnerLanguageRepository.findByLearner(user);
+                    learnerLanguageRepository
+                            .findByLearner(user);
 
             alreadyEnrolled =
                     existingEnrollments.stream()
                             .anyMatch(ll ->
-                                    ll.getLanguageTrack() != null &&
+                                    ll.getLanguageTrack() != null
+                                            &&
+                                    (
                                             (
-                                                    (
-                                                            ll.getLanguageTrack()
-                                                                    .getId() != null &&
-                                                            ll.getLanguageTrack()
-                                                                    .getId()
-                                                                    .equals(
-                                                                            track.getId()
-                                                                    )
-                                                    )
-                                                    ||
-                                                    (
-                                                            ll.getLanguageTrack()
-                                                                    .getLanguageName() != null &&
-                                                            ll.getLanguageTrack()
-                                                                    .getLanguageName()
-                                                                    .equalsIgnoreCase(
-                                                                            track.getLanguageName()
-                                                                    )
-                                                    )
+                                                ll.getLanguageTrack()
+                                                        .getId() != null
+                                                &&
+                                                ll.getLanguageTrack()
+                                                        .getId()
+                                                        .equals(track.getId())
                                             )
+                                            ||
+                                            (
+                                                ll.getLanguageTrack()
+                                                        .getLanguageName()
+                                                        != null
+                                                &&
+                                                track.getLanguageName()
+                                                        != null
+                                                &&
+                                                ll.getLanguageTrack()
+                                                        .getLanguageName()
+                                                        .equalsIgnoreCase(
+                                                                track.getLanguageName()
+                                                        )
+                                            )
+                                    )
                             );
         }
 
@@ -685,16 +685,21 @@ public void deleteLanguage(Long trackId) {
 
 
         // -----------------------------------------------------
-        // Create learner-language relationship
+        // Create enrollment
         // -----------------------------------------------------
 
         LearnerLanguage enrollment =
-                new LearnerLanguage(user, track);
+                new LearnerLanguage(
+                        user,
+                        track
+                );
 
         learnerLanguageRepository.save(enrollment);
 
 
-        // Keep user's in-memory relationships synchronized
+        // -----------------------------------------------------
+        // Keep user collections synchronized
+        // -----------------------------------------------------
 
         if (user.getLearnerLanguages() != null) {
             user.getLearnerLanguages().add(enrollment);
@@ -705,10 +710,15 @@ public void deleteLanguage(Long trackId) {
         }
 
 
-        // Set first language as current language
+        // -----------------------------------------------------
+        // Set current language if none exists
+        // -----------------------------------------------------
 
-        if (user.getLearningLanguage() == null ||
-                user.getLearningLanguage().trim().isEmpty()) {
+        if (user.getLearningLanguage() == null
+                ||
+                user.getLearningLanguage()
+                        .trim()
+                        .isEmpty()) {
 
             user.setLearningLanguage(
                     track.getLanguageName()
@@ -723,7 +733,7 @@ public void deleteLanguage(Long trackId) {
 
 
     // =========================================================
-    // ENROLL BY LANGUAGE NAME
+    // ENROLL LEARNER BY LANGUAGE NAME
     // =========================================================
 
     @Override
@@ -734,7 +744,8 @@ public void deleteLanguage(Long trackId) {
             String username
     ) {
 
-        if (languageName == null ||
+        if (languageName == null
+                ||
                 languageName.trim().isEmpty()) {
 
             throw new RuntimeException(
@@ -742,7 +753,13 @@ public void deleteLanguage(Long trackId) {
             );
         }
 
-        String cleanName = languageName.trim();
+        String cleanName =
+                languageName.trim();
+
+
+        // -----------------------------------------------------
+        // Find existing language tracks
+        // -----------------------------------------------------
 
         List<LanguageTrack> matches =
                 languageTrackRepository
@@ -751,32 +768,41 @@ public void deleteLanguage(Long trackId) {
         LanguageTrack track = null;
 
 
+        // -----------------------------------------------------
         // Try requested level first
+        // -----------------------------------------------------
 
-        if (level != null &&
+        if (level != null
+                &&
                 !level.trim().isEmpty()) {
 
-            track = matches.stream()
-                    .filter(t ->
-                            level.equalsIgnoreCase(
-                                    t.getProficiencyLevel()
+            track =
+                    matches.stream()
+                            .filter(t ->
+                                    level.equalsIgnoreCase(
+                                            t.getProficiencyLevel()
+                                    )
                             )
-                    )
-                    .findFirst()
-                    .orElse(null);
+                            .findFirst()
+                            .orElse(null);
         }
 
 
+        // -----------------------------------------------------
         // Otherwise use first matching track
+        // -----------------------------------------------------
 
-        if (track == null &&
+        if (track == null
+                &&
                 !matches.isEmpty()) {
 
             track = matches.get(0);
         }
 
 
-        // If no track exists, create one
+        // -----------------------------------------------------
+        // If language does not exist, create it
+        // -----------------------------------------------------
 
         if (track == null) {
 
@@ -785,10 +811,13 @@ public void deleteLanguage(Long trackId) {
             track.setLanguageName(cleanName);
 
             track.setProficiencyLevel(
-                    level != null &&
+                    level != null
+                            &&
                             !level.trim().isEmpty()
-                            ? level.toUpperCase()
-                            : "BEGINNER"
+                            ?
+                            level.toUpperCase()
+                            :
+                            "BEGINNER"
             );
 
             track.setIsoCode(
@@ -841,9 +870,14 @@ public void deleteLanguage(Long trackId) {
                 learnerLanguageRepository
                         .findByLearner(user);
 
+
         Set<LanguageTrack> tracks =
                 new LinkedHashSet<>();
 
+
+        // -----------------------------------------------------
+        // Get tracks from actual enrollment records
+        // -----------------------------------------------------
 
         for (LearnerLanguage ll : enrollments) {
 
@@ -855,10 +889,14 @@ public void deleteLanguage(Long trackId) {
         }
 
 
-        // Legacy migration support
+        // -----------------------------------------------------
+        // Legacy migration
+        // -----------------------------------------------------
 
-        if (tracks.isEmpty() &&
-                user.getLearningLanguage() != null &&
+        if (tracks.isEmpty()
+                &&
+                user.getLearningLanguage() != null
+                &&
                 !user.getLearningLanguage()
                         .trim()
                         .isEmpty()) {
@@ -867,20 +905,26 @@ public void deleteLanguage(Long trackId) {
                     user.getLearningLanguage()
                             .trim();
 
+
             List<LanguageTrack> matched =
                     languageTrackRepository
-                            .findByLanguageName(profileLang);
+                            .findByLanguageName(
+                                    profileLang
+                            );
+
 
             if (!matched.isEmpty()) {
 
                 LanguageTrack trackToEnroll =
                         matched.get(0);
 
+
                 LearnerLanguage ll =
                         new LearnerLanguage(
                                 user,
                                 trackToEnroll
                         );
+
 
                 learnerLanguageRepository.save(ll);
 
@@ -894,7 +938,7 @@ public void deleteLanguage(Long trackId) {
 
 
     // =========================================================
-    // GET LEARNER LANGUAGES
+    // GET LEARNER LANGUAGE RECORDS
     // =========================================================
 
     @Override
@@ -955,6 +999,7 @@ public void deleteLanguage(Long trackId) {
                         );
 
 
+        // Delete actual enrollment
         learnerLanguageRepository
                 .deleteByLearnerAndLanguageTrack(
                         user,
@@ -962,11 +1007,13 @@ public void deleteLanguage(Long trackId) {
                 );
 
 
+        // Synchronize in-memory collections
         if (user.getLearnerLanguages() != null) {
 
             user.getLearnerLanguages()
                     .removeIf(ll ->
-                            ll.getLanguageTrack() != null &&
+                            ll.getLanguageTrack() != null
+                                    &&
                             ll.getLanguageTrack()
                                     .getId()
                                     .equals(trackId)
@@ -978,15 +1025,20 @@ public void deleteLanguage(Long trackId) {
 
             user.getEnrolledLanguages()
                     .removeIf(t ->
-                            t.getId() != null &&
-                            t.getId().equals(trackId)
+                            t.getId() != null
+                                    &&
+                            t.getId()
+                                    .equals(trackId)
                     );
         }
 
 
-        // Change current language if required
+        // -----------------------------------------------------
+        // Change current learning language if necessary
+        // -----------------------------------------------------
 
-        if (track.getLanguageName() != null &&
+        if (track.getLanguageName() != null
+                &&
                 track.getLanguageName()
                         .equalsIgnoreCase(
                                 user.getLearningLanguage()
@@ -996,7 +1048,9 @@ public void deleteLanguage(Long trackId) {
                     learnerLanguageRepository
                             .findByLearner(user);
 
-            if (!remaining.isEmpty() &&
+
+            if (!remaining.isEmpty()
+                    &&
                     remaining.get(0)
                             .getLanguageTrack() != null) {
 
@@ -1018,7 +1072,7 @@ public void deleteLanguage(Long trackId) {
 
 
     // =========================================================
-    // CURRENT LEARNING LANGUAGE
+    // GET CURRENT LEARNING LANGUAGE
     // =========================================================
 
     @Override
@@ -1068,7 +1122,8 @@ public void deleteLanguage(Long trackId) {
                         );
 
 
-        if (languageName != null &&
+        if (languageName != null
+                &&
                 !languageName.trim().isEmpty()) {
 
             user.setLearningLanguage(
@@ -1081,30 +1136,75 @@ public void deleteLanguage(Long trackId) {
 
 
     // =========================================================
-    // ISO CODE
+    // DETERMINE ISO CODE
     // =========================================================
 
     private String determineIsoCode(
             String languageName
     ) {
 
-        String n =
-                languageName.toLowerCase();
+        if (languageName == null) {
+            return "en";
+        }
 
-        if (n.contains("english")) return "en";
-        if (n.contains("tamil")) return "ta";
-        if (n.contains("hindi")) return "hi";
-        if (n.contains("malayalam")) return "ml";
-        if (n.contains("spanish") ||
-                n.contains("español")) return "es";
-        if (n.contains("french") ||
-                n.contains("français")) return "fr";
-        if (n.contains("german") ||
-                n.contains("deutsch")) return "de";
-        if (n.contains("japanese")) return "ja";
-        if (n.contains("korean")) return "ko";
-        if (n.contains("chinese")) return "zh";
-        if (n.contains("arabic")) return "ar";
+        String n =
+                languageName
+                        .trim()
+                        .toLowerCase();
+
+
+        if (n.contains("english")) {
+            return "en";
+        }
+
+        if (n.contains("tamil")) {
+            return "ta";
+        }
+
+        if (n.contains("hindi")) {
+            return "hi";
+        }
+
+        if (n.contains("malayalam")) {
+            return "ml";
+        }
+
+        if (n.contains("spanish")
+                ||
+                n.contains("español")) {
+
+            return "es";
+        }
+
+        if (n.contains("french")
+                ||
+                n.contains("français")) {
+
+            return "fr";
+        }
+
+        if (n.contains("german")
+                ||
+                n.contains("deutsch")) {
+
+            return "de";
+        }
+
+        if (n.contains("japanese")) {
+            return "ja";
+        }
+
+        if (n.contains("korean")) {
+            return "ko";
+        }
+
+        if (n.contains("chinese")) {
+            return "zh";
+        }
+
+        if (n.contains("arabic")) {
+            return "ar";
+        }
 
         return "en";
     }
