@@ -575,13 +575,21 @@ export default function LanguageManagement({
 
   // Open Assign Linguist Modal for a specific language track
   const handleOpenAssignModal = (track) => {
+    // Always close the details drawer first.
+    // Otherwise the drawer can remain visible behind/in front of the
+    // Assign Linguist modal depending on the CSS stacking order.
+    setDrawerOpen(false);
+    setSelectedTrackForDrawer(null);
+
     setAssignTrack(track);
-    const existingLinguist = track.user || track.linguist;
-    setSelectedLinguistId(existingLinguist ? String(existingLinguist.id || "") : "");
+    const existingLinguist = track?.user || track?.linguist;
+    setSelectedLinguistId(
+      existingLinguist ? String(existingLinguist.id || "") : ""
+    );
     setAssignModalError("");
     setAssignModalSuccess("");
-    setShowAssignModal(true);
     setActiveActionMenuTrackId(null);
+    setShowAssignModal(true);
   };
 
   // Count active filters
