@@ -214,7 +214,10 @@ export default function AdminDashboard({ initialNav = null }) {
         "/admin/users?role=LINGUIST",
       ];
 
-      const [userResponses, linguistResponses] = await Promise.all([
+      // IMPORTANT: /auth/linguists is the authoritative endpoint for registered
+      // linguists. Do not depend on whether a linguist is already assigned to a
+      // language/deck/session.
+      const [userResponses, linguistResponses, directLinguistsResponse] = await Promise.all([
         Promise.all(
           userEndpointCandidates.map((endpoint) =>
             api.get(endpoint)
@@ -229,6 +232,9 @@ export default function AdminDashboard({ initialNav = null }) {
               .catch(() => [])
           )
         ),
+        api.get("/auth/linguists")
+          .then((res) => extractList(res.data))
+          .catch(() => []),
       ]);
 
       const mergedUsers = [];
@@ -272,7 +278,9 @@ export default function AdminDashboard({ initialNav = null }) {
       const mergedLinguists = [];
       const seenLinguists = new Set();
 
-      [...linguistResponses.flat(), ...userResponses.flat()].forEach((user) => {
+      // Start with the direct backend linguist endpoint so every registered
+      // LINGUIST account appears in the assignment dropdown.
+      [...directLinguistsResponse, ...linguistResponses.flat(), ...userResponses.flat()].forEach((user) => {
         if (!user || typeof user !== "object") return;
 
         const role = normalizeRole(user);
