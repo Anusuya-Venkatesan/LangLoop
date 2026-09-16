@@ -328,16 +328,33 @@ export default function AdminReports({
     return Array.from(usersMap.values());
   }, [propUsers, rawSystemUsers, rawDecks, rawLanguages, rawSessions]);
 
-  const learnerUsers = useMemo(
-    () =>
-      consolidatedUsers.filter((user) => {
-        const role = String(user.role || user.userRole || "")
-          .toUpperCase()
-          .replace(/^ROLE_/, "");
-        return role === "LEARNER";
-      }),
-    [consolidatedUsers]
-  );
+  // Real registered learners. Handle all role shapes used by the backend
+  // (LEARNER, ROLE_LEARNER, roles/authorities arrays, STUDENT, etc.).
+  const learnerUsers = useMemo(() => {
+    const normalizeRole = (value) =>
+      (Array.isArray(value) ? value.join(" ") : String(value || ""))
+        .toUpperCase()
+        .replace(/^ROLE_/, "");
+
+    return consolidatedUsers.filter((user) => {
+      const role = normalizeRole(
+        user.role ||
+        user.userRole ||
+        user.authority ||
+        user.userType ||
+        user.type ||
+        user.roles ||
+        user.authorities
+      );
+
+      return (
+        role.includes("LEARNER") ||
+        role.includes("STUDENT") ||
+        user.isLearner === true ||
+        user.learner === true
+      ) && !role.includes("ADMIN") && !role.includes("LINGUIST");
+    });
+  }, [consolidatedUsers]);
 
   // Date Range Bounds Calculator
   const dateBounds = useMemo(() => {
@@ -1118,26 +1135,19 @@ export default function AdminReports({
           {/* Sub-KPI Row */}
           <div className="reports-table-summary-bar">
             <div className="reports-submetric-box">
-              <span className="reports-submetric-label">Active Learners</span>
+              <span className="reports-submetric-label">Total Learners</span>
               <span className="reports-submetric-value">
-                {new Set(
-                  periodSessions
-                    .map((session) => session.user?.username || session.username || session.userName)
-                    .filter(Boolean)
-                    .map((username) => String(username).toLowerCase())
-                    .filter((username) =>
-                      learnerUsers.some(
-                        (user) =>
-                          String(user.username || user.userName || user.login || "").toLowerCase() === username
-                      )
-                    )
-                ).size}
+                {learnerUsers.length.toLocaleString()}
               </span>
             </div>
             <div className="reports-submetric-box">
               <span className="reports-submetric-label">Sessions Completed</span>
               <span className="reports-submetric-value">
-                {periodSessions.filter((s) => (s.sessionStatus || "").toUpperCase() === "COMPLETED" || !s.sessionStatus).length}
+                {periodSessions.filter(
+                  (s) =>
+                    (s.sessionStatus || "").toUpperCase() === "COMPLETED" ||
+                    !s.sessionStatus
+                ).length.toLocaleString()}
               </span>
             </div>
           </div>
