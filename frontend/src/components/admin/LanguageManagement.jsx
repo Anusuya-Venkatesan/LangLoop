@@ -105,6 +105,7 @@ export default function LanguageManagement({
   const [rawLanguages, setRawLanguages] = useState(initialLanguages || []);
   const [rawDecks, setRawDecks] = useState([]);
   const [rawSessions, setRawSessions] = useState([]);
+  const [rawLinguists, setRawLinguists] = useState([]);
 
   // Search, Filter & Sort State
   const [searchQuery, setSearchQuery] = useState("");
@@ -174,10 +175,11 @@ export default function LanguageManagement({
     setFetchError("");
 
     try {
-      const [langRes, deckRes, sessRes] = await Promise.all([
+      const [langRes, deckRes, sessRes, linguistRes] = await Promise.all([
         api.get("/languages").catch(() => ({ data: [] })),
         api.get("/decks").catch(() => ({ data: [] })),
         api.get("/study").catch(() => api.get("/study/sessions").catch(() => ({ data: [] }))),
+        api.get("/auth/linguists").catch(() => ({ data: [] })),
       ]);
 
       const langList = Array.isArray(langRes.data)
@@ -189,10 +191,14 @@ export default function LanguageManagement({
       const sessList = Array.isArray(sessRes.data)
         ? sessRes.data
         : sessRes.data?.sessions || [];
+      const linguistList = Array.isArray(linguistRes.data)
+        ? linguistRes.data
+        : linguistRes.data?.linguists || linguistRes.data?.users || [];
 
       setRawLanguages(langList);
       setRawDecks(deckList);
       setRawSessions(sessList);
+      setRawLinguists(linguistList);
     } catch (err) {
       console.warn("Language management fetch error:", err);
       setFetchError(
@@ -210,79 +216,59 @@ export default function LanguageManagement({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Discover real linguists from entity relationships (tracks, decks, sessions, availableLinguists)
+  // Load ALL registered linguists directly from the backend.
+  // Do not derive this list from language tracks, decks, or study sessions,
+  // because a registered linguist may not have been assigned yet.
   const realLinguists = useMemo(() => {
     const linguistsMap = new Map();
 
-    // 1. From props if provided
-    if (Array.isArray(availableLinguists)) {
+    rawLinguists.forEach((u) => {
+      if (!u) return;
+
+      const role = String(u.role || "").toUpperCase();
+      if (!role.includes("LINGUIST")) return;
+
+      const id = u.id ?? u.userId;
+      const username = u.username || u.userName;
+      if (id == null && !username) return;
+
+      const key = String(id ?? username);
+      linguistsMap.set(key, {
+        id,
+        username: username || `linguist-${id}`,
+        fullName: u.fullName || u.username || `Linguist ${id}`,
+        email: u.email || "",
+        role: "LINGUIST",
+      });
+    });
+
+    // Parent-provided linguists are only used when the direct backend
+    // endpoint has not returned anything yet. They are still filtered by role.
+    if (linguistsMap.size === 0 && Array.isArray(availableLinguists)) {
       availableLinguists.forEach((u) => {
-        if (u && (u.role || "").toUpperCase().includes("LINGUIST")) {
-          const key = String(u.id || u.username);
-          linguistsMap.set(key, {
-            id: u.id,
-            username: u.username,
-            fullName: u.fullName || u.username,
-            email: u.email || `${u.username}@langloop.com`,
-            role: "LINGUIST",
-          });
-        }
+        if (!u) return;
+        const role = String(u.role || "").toUpperCase();
+        if (!role.includes("LINGUIST")) return;
+
+        const id = u.id ?? u.userId;
+        const username = u.username || u.userName;
+        if (id == null && !username) return;
+
+        const key = String(id ?? username);
+        linguistsMap.set(key, {
+          id,
+          username: username || `linguist-${id}`,
+          fullName: u.fullName || u.username || `Linguist ${id}`,
+          email: u.email || "",
+          role: "LINGUIST",
+        });
       });
     }
 
-    // 2. From Language Tracks
-    rawLanguages.forEach((t) => {
-      const u = t.user || t.linguist;
-      if (u && (u.id || u.username)) {
-        const key = String(u.id || u.username);
-        if (!linguistsMap.has(key)) {
-          linguistsMap.set(key, {
-            id: u.id,
-            username: u.username,
-            fullName: u.fullName || u.username,
-            email: u.email || `${u.username}@langloop.com`,
-            role: "LINGUIST",
-          });
-        }
-      }
-    });
-
-    // 3. From Decks
-    rawDecks.forEach((d) => {
-      const u = d.user;
-      if (u && (u.role || "").toUpperCase().includes("LINGUIST") && (u.id || u.username)) {
-        const key = String(u.id || u.username);
-        if (!linguistsMap.has(key)) {
-          linguistsMap.set(key, {
-            id: u.id,
-            username: u.username,
-            fullName: u.fullName || u.username,
-            email: u.email || `${u.username}@langloop.com`,
-            role: "LINGUIST",
-          });
-        }
-      }
-    });
-
-    // 4. From Sessions
-    rawSessions.forEach((s) => {
-      const u = s.user;
-      if (u && (u.role || "").toUpperCase().includes("LINGUIST") && (u.id || u.username)) {
-        const key = String(u.id || u.username);
-        if (!linguistsMap.has(key)) {
-          linguistsMap.set(key, {
-            id: u.id,
-            username: u.username,
-            fullName: u.fullName || u.username,
-            email: u.email || `${u.username}@langloop.com`,
-            role: "LINGUIST",
-          });
-        }
-      }
-    });
-
-    return Array.from(linguistsMap.values());
-  }, [availableLinguists, rawLanguages, rawDecks, rawSessions]);
+    return Array.from(linguistsMap.values()).sort((a, b) =>
+      String(a.fullName || a.username).localeCompare(String(b.fullName || b.username))
+    );
+  }, [rawLinguists, availableLinguists]);
 
   // Compute Real Statistics Counts from actual language records
   const totalLanguagesCount = rawLanguages.length;
@@ -1533,62 +1519,30 @@ export default function LanguageManagement({
                   {isTamil ? "மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும்" : "Select Linguist"} <span className="lang-required-asterisk">*</span>
                 </label>
 
-                {realLinguists.length > 0 ? (
-                  <select
-                    id="modal-linguist-select"
-                    className="lang-form-select"
-                    value={selectedLinguistId}
-                    onChange={(e) => setSelectedLinguistId(e.target.value)}
-                    disabled={assignModalSubmitting}
-                    required
-                  >
-                    <option value="">{isTamil ? "— பதிவுசெய்த மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும் —" : "— Select a registered linguist —"}</option>
-                    {realLinguists.map((ling) => (
-                      <option key={ling.id || ling.username} value={ling.id}>
-                        {ling.fullName || ling.username} (@{ling.username}) — User ID: {ling.id}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div>
-                    <input
-                      id="modal-linguist-select"
-                      type="number"
-                      className="lang-form-input"
-                      placeholder={isTamil ? "மொழி ஆசிரியர் பயனர் ஐடியை உள்ளிடவும் (எ.கா. 2)" : "Enter Linguist User ID (e.g. 2)"}
-                      value={selectedLinguistId}
-                      onChange={(e) => setSelectedLinguistId(e.target.value)}
-                      disabled={assignModalSubmitting}
-                      required
-                    />
-                    <p style={{ fontSize: "0.74rem", color: "#94a3b8", margin: "6px 0 0" }}>
-                      {isTamil
-                        ? "பதிவுசெய்யப்பட்ட மொழி ஆசிரியர் பயனரின் தரவுத்தள ஐடியை உள்ளிடவும்."
-                        : "Enter the database ID of the registered linguist user."}
-                    </p>
-                  </div>
-                )}
+                <select
+                  id="modal-linguist-select"
+                  className="lang-form-select"
+                  value={selectedLinguistId}
+                  onChange={(e) => setSelectedLinguistId(e.target.value)}
+                  disabled={assignModalSubmitting || realLinguists.length === 0}
+                  required
+                >
+                  <option value="">
+                    {isTamil ? "— பதிவுசெய்த மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும் —" : "— Select a registered linguist —"}
+                  </option>
+                  {realLinguists.map((ling) => (
+                    <option key={ling.id || ling.username} value={ling.id}>
+                      {ling.fullName || ling.username} (@{ling.username}) — User ID: {ling.id}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              {/* Fallback option to type user ID directly if dropdown is displayed */}
-              {realLinguists.length > 0 && (
-                <div style={{ marginTop: "-6px", marginBottom: "6px" }}>
-                  <details style={{ fontSize: "0.76rem", color: "#94a3b8" }}>
-                    <summary style={{ cursor: "pointer", color: "#38bdf8" }}>
-                      {isTamil ? "தனிப்பயன் மொழி ஆசிரியர் பயனர் ஐடியை நேரடியாக உள்ளிடவும்" : "Enter custom Linguist User ID directly"}
-                    </summary>
-                    <div style={{ marginTop: "8px" }}>
-                      <input
-                        type="number"
-                        className="lang-form-input"
-                        placeholder="Linguist User ID"
-                        value={selectedLinguistId}
-                        onChange={(e) => setSelectedLinguistId(e.target.value)}
-                        disabled={assignModalSubmitting}
-                        style={{ height: "36px", fontSize: "0.82rem" }}
-                      />
-                    </div>
-                  </details>
+              {realLinguists.length === 0 && (
+                <div className="lang-modal-info" style={{ marginTop: "8px", color: "#94a3b8", fontSize: "0.78rem" }}>
+                  {isTamil
+                    ? "பதிவுசெய்யப்பட்ட மொழி ஆசிரியர்கள் எவரும் கிடைக்கவில்லை."
+                    : "No registered linguists are available."}
                 </div>
               )}
 
