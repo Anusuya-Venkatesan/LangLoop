@@ -1591,7 +1591,6 @@
 
 
 
-
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import api from "../../services/api";
 import { useLanguage } from "../../utils/translations";
@@ -1689,6 +1688,7 @@ function formatDisplayDate(rawDate) {
 export default function LanguageManagement({
   initialLanguages = null,
   onRefreshParent = null,
+  availableLinguists = [],
 }) {
   const { t, isTamil } = useLanguage();
 
@@ -1697,6 +1697,8 @@ export default function LanguageManagement({
   const [fetchError, setFetchError] = useState("");
   const [rawLanguages, setRawLanguages] = useState(initialLanguages || []);
   const [rawDecks, setRawDecks] = useState([]);
+  const [rawSessions, setRawSessions] = useState([]);
+  const [rawLinguists, setRawLinguists] = useState([]);
 
   // Search, Filter & Sort State
   const [searchQuery, setSearchQuery] = useState("");
@@ -1707,6 +1709,9 @@ export default function LanguageManagement({
 
   // Active Menu & Modal / Drawer State
   const [activeActionMenuTrackId, setActiveActionMenuTrackId] = useState(null);
+  const [selectedTrackForDrawer, setSelectedTrackForDrawer] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   // Add Language Modal State
   const [showAddModal, setShowAddModal] = useState(false);
   const [newLangName, setNewLangName] = useState("");
@@ -1717,10 +1722,16 @@ export default function LanguageManagement({
   const [addModalError, setAddModalError] = useState("");
   const [addModalSuccess, setAddModalSuccess] = useState("");
 
-
-  // Delete Language Track State
+  // Assign Linguist Modal State
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [assignTrack, setAssignTrack] = useState(null);
+  const [selectedLinguistId, setSelectedLinguistId] = useState("");
+  const [assignModalSubmitting, setAssignModalSubmitting] = useState(false);
+  const [assignModalError, setAssignModalError] = useState("");
+  const [assignModalSuccess, setAssignModalSuccess] = useState("");
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [deleteSuccess, setDeleteSuccess] = useState("");
 
   const filterRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -1743,7 +1754,9 @@ export default function LanguageManagement({
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
+        setDrawerOpen(false);
         setShowAddModal(false);
+        setShowAssignModal(false);
         setShowFilterDropdown(false);
         setActiveActionMenuTrackId(null);
       }
@@ -1756,12 +1769,13 @@ export default function LanguageManagement({
   const loadPlatformData = async () => {
     setLoading(true);
     setFetchError("");
-    setDeleteError("");
 
     try {
-      const [langRes, deckRes] = await Promise.all([
+      const [langRes, deckRes, sessRes, linguistRes] = await Promise.all([
         api.get("/languages").catch(() => ({ data: [] })),
         api.get("/decks").catch(() => ({ data: [] })),
+        api.get("/study").catch(() => api.get("/study/sessions").catch(() => ({ data: [] }))),
+        api.get("/auth/linguists").catch(() => ({ data: [] })),
       ]);
 
       const langList = Array.isArray(langRes.data)
@@ -1770,9 +1784,31 @@ export default function LanguageManagement({
       const deckList = Array.isArray(deckRes.data)
         ? deckRes.data
         : deckRes.data?.decks || [];
+      const sessList = Array.isArray(sessRes.data)
+        ? sessRes.data
+        : sessRes.data?.sessions || [];
+      let linguistList = Array.isArray(linguistRes.data)
+        ? linguistRes.data
+        : linguistRes.data?.linguists || linguistRes.data?.users || [];
+
+      // If the dedicated linguist endpoint is unavailable/empty, use the
+      // general users endpoint and filter by role in realLinguists.
+      if (linguistList.length === 0) {
+        try {
+          const usersRes = await api.get("/users");
+          const usersData = usersRes?.data;
+          linguistList = Array.isArray(usersData)
+            ? usersData
+            : usersData?.users || usersData?.content || [];
+        } catch (usersErr) {
+          // Parent-provided availableLinguists remains the final fallback.
+        }
+      }
 
       setRawLanguages(langList);
       setRawDecks(deckList);
+      setRawSessions(sessList);
+      setRawLinguists(linguistList);
     } catch (err) {
       console.warn("Language management fetch error:", err);
       setFetchError(
@@ -1790,6 +1826,71 @@ export default function LanguageManagement({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Load ALL registered linguists directly from the backend.
+  // Do not derive this list from language tracks, decks, or study sessions,
+  // because a registered linguist may not have been assigned yet.
+  const realLinguists = useMemo(() => {
+    const linguistsMap = new Map();
+
+    rawLinguists.forEach((u) => {
+      if (!u) return;
+
+      const role = String(
+        u.role ||
+        u.userRole ||
+        (Array.isArray(u.roles) ? u.roles.join(",") : u.roles) ||
+        (Array.isArray(u.authorities) ? u.authorities.join(",") : u.authorities) ||
+        ""
+      ).toUpperCase();
+      if (!role.includes("LINGUIST")) return;
+
+      const id = u.id ?? u.userId;
+      const username = u.username || u.userName;
+      if (id == null && !username) return;
+
+      const key = String(id ?? username);
+      linguistsMap.set(key, {
+        id,
+        username: username || `linguist-${id}`,
+        fullName: u.fullName || u.username || `Linguist ${id}`,
+        email: u.email || "",
+        role: "LINGUIST",
+      });
+    });
+
+    // Parent-provided linguists are only used when the direct backend
+    // endpoint has not returned anything yet. They are still filtered by role.
+    if (linguistsMap.size === 0 && Array.isArray(availableLinguists)) {
+      availableLinguists.forEach((u) => {
+        if (!u) return;
+        const role = String(
+          u.role ||
+          u.userRole ||
+          (Array.isArray(u.roles) ? u.roles.join(",") : u.roles) ||
+          (Array.isArray(u.authorities) ? u.authorities.join(",") : u.authorities) ||
+          ""
+        ).toUpperCase();
+        if (!role.includes("LINGUIST")) return;
+
+        const id = u.id ?? u.userId;
+        const username = u.username || u.userName;
+        if (id == null && !username) return;
+
+        const key = String(id ?? username);
+        linguistsMap.set(key, {
+          id,
+          username: username || `linguist-${id}`,
+          fullName: u.fullName || u.username || `Linguist ${id}`,
+          email: u.email || "",
+          role: "LINGUIST",
+        });
+      });
+    }
+
+    return Array.from(linguistsMap.values()).sort((a, b) =>
+      String(a.fullName || a.username).localeCompare(String(b.fullName || b.username))
+    );
+  }, [rawLinguists, availableLinguists]);
 
   // Compute Real Statistics Counts from actual language records
   const totalLanguagesCount = rawLanguages.length;
@@ -1975,12 +2076,72 @@ export default function LanguageManagement({
     }
   };
 
-  // Delete a language track using the backend REST API.
+  // Handle Assign Linguist Submission
+  const handleAssignLinguist = async (e) => {
+    e.preventDefault();
+    if (!assignTrack || !selectedLinguistId) {
+      setAssignModalError(
+        isTamil
+          ? "ஒதுக்குவதற்கு ஒரு மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும்."
+          : "Please select a linguist to assign."
+      );
+      return;
+    }
+
+    setAssignModalSubmitting(true);
+    setAssignModalError("");
+    setAssignModalSuccess("");
+
+    try {
+      const trackId = assignTrack.id;
+      await api.post(`/languages/${trackId}/assign/${selectedLinguistId}`);
+
+      setAssignModalSuccess(
+        isTamil
+          ? "மொழி ஆசிரியர் வெற்றிகரமாக ஒதுக்கப்பட்டார்."
+          : "Linguist assigned successfully."
+      );
+
+      // Refetch languages immediately so table shows updated linguist
+      await loadPlatformData();
+      if (onRefreshParent) onRefreshParent();
+
+      // Update drawer if opened on the same track
+      setSelectedTrackForDrawer((prev) => {
+        if (prev && prev.id === trackId) {
+          const found = realLinguists.find((l) => String(l.id) === String(selectedLinguistId));
+          return {
+            ...prev,
+            user: found || { id: selectedLinguistId, username: `Linguist #${selectedLinguistId}` },
+            linguist: found || { id: selectedLinguistId, username: `Linguist #${selectedLinguistId}` },
+          };
+        }
+        return prev;
+      });
+
+      setTimeout(() => {
+        setAssignModalSuccess("");
+        setShowAssignModal(false);
+        setAssignTrack(null);
+        setSelectedLinguistId("");
+      }, 1100);
+    } catch (err) {
+      setAssignModalError(
+        err?.response?.data?.message ||
+          (isTamil
+            ? "மொழி ஆசிரியரை ஒதுக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+            : "Failed to assign linguist. Please try again.")
+      );
+    } finally {
+      setAssignModalSubmitting(false);
+    }
+  };
+
+  // Delete Language Track — real backend delete
   const handleDeleteTrack = async (track) => {
     if (!track?.id || deleteSubmitting) return;
 
     const languageName = track.languageName || track.name || "this language";
-
     const confirmed = window.confirm(
       isTamil
         ? `இந்த "${languageName}" மொழிப் பாடத்திட்டத்தை நீக்க விரும்புகிறீர்களா? இந்த செயலை மீட்டெடுக்க முடியாது.`
@@ -1991,35 +2152,58 @@ export default function LanguageManagement({
 
     setDeleteSubmitting(true);
     setDeleteError("");
+    setDeleteSuccess("");
+    setActiveActionMenuTrackId(null);
 
     try {
       await api.delete(`/languages/${track.id}`);
 
-      // Remove the deleted track immediately after the backend confirms deletion.
+      // Remove it immediately from the local table, then refresh from backend.
       setRawLanguages((previous) =>
         previous.filter((item) => String(item?.id) !== String(track.id))
       );
-      setActiveActionMenuTrackId(null);
 
-      // Refresh from the backend so the page stays synchronized with the database.
+      setDeleteSuccess(
+        isTamil
+          ? `"${languageName}" வெற்றிகரமாக நீக்கப்பட்டது.`
+          : `"${languageName}" deleted successfully.`
+      );
+
       await loadPlatformData();
-
       if (onRefreshParent) onRefreshParent();
+
+      setTimeout(() => setDeleteSuccess(""), 1800);
     } catch (err) {
-      console.error("Language track delete error:", err);
-
-      const message =
+      console.error("Delete language error:", err);
+      setDeleteError(
         err?.response?.data?.message ||
-        err?.response?.data?.error ||
-        (isTamil
-          ? "மொழிப் பாடத்திட்டத்தை நீக்க முடியவில்லை. இந்த மொழியுடன் தொடர்புடைய தரவை முதலில் சரிபார்க்கவும்."
-          : "Unable to delete this language track. Check whether related data is preventing deletion.");
-
-      setDeleteError(message);
-      setActiveActionMenuTrackId(null);
+          err?.response?.data?.error ||
+          (isTamil
+            ? "இந்த மொழிப் பாடத்திட்டத்தை நீக்க முடியவில்லை."
+            : "Unable to delete this language track.")
+      );
+      setTimeout(() => setDeleteError(""), 4000);
     } finally {
       setDeleteSubmitting(false);
     }
+  };
+
+  // Open Drawer for a specific language track
+  const handleOpenDrawer = (track) => {
+    setSelectedTrackForDrawer(track);
+    setDrawerOpen(true);
+    setActiveActionMenuTrackId(null);
+  };
+
+  // Open Assign Linguist Modal for a specific language track
+  const handleOpenAssignModal = (track) => {
+    setAssignTrack(track);
+    const existingLinguist = track.user || track.linguist;
+    setSelectedLinguistId(existingLinguist ? String(existingLinguist.id || "") : "");
+    setAssignModalError("");
+    setAssignModalSuccess("");
+    setShowAssignModal(true);
+    setActiveActionMenuTrackId(null);
   };
 
   // Count active filters
@@ -2034,6 +2218,16 @@ export default function LanguageManagement({
 
   return (
     <div className="admin-languages-page">
+      {deleteError && (
+        <div className="lang-modal-error-banner" role="alert" style={{ margin: "12px 24px 0" }}>
+          ⚠️ {deleteError}
+        </div>
+      )}
+      {deleteSuccess && (
+        <div className="lang-modal-success-banner" role="status" style={{ margin: "12px 24px 0" }}>
+          ✓ {deleteSuccess}
+        </div>
+      )}
       {/* ====================================================================
           3. PAGE HEADER & 4. HEADER ANIMATION
           ==================================================================== */}
@@ -2109,22 +2303,6 @@ export default function LanguageManagement({
       </header>
 
       {/* 36. Error State Banner */}
-      {deleteError && (
-        <div className="lang-error-banner" role="alert">
-          <div className="lang-error-content">
-            <span className="lang-error-icon">⚠️</span>
-            <span>{deleteError}</span>
-          </div>
-          <button
-            type="button"
-            className="lang-btn-glass-sm"
-            onClick={() => setDeleteError("")}
-          >
-            {isTamil ? "மூடு" : "Dismiss"}
-          </button>
-        </div>
-      )}
-
       {fetchError && (
         <div className="lang-error-banner" role="alert">
           <div className="lang-error-content">
@@ -2257,6 +2435,88 @@ export default function LanguageManagement({
             <p className="lang-stat-subtext">
               {isTamil ? "முழுத் தேர்ச்சி மற்றும் சிக்கலான வெளிப்பாடுகள்" : "Mastery & complex expressions"}
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          31. DIFFICULTY DISTRIBUTION & 33. DISTRIBUTION CHART SECTION
+          ==================================================================== */}
+      <section className="lang-analytics-panel" aria-label={isTamil ? "பாடத்திட்ட பகிர்வு பகுப்பாய்வு" : "Curriculum Distribution Analytics"}>
+        <div className="lang-panel-header">
+          <div>
+            <h2 className="lang-panel-title">{isTamil ? "நிலையின் அடிப்படையில் மொழிகள்" : "Languages by Difficulty"}</h2>
+            <p className="lang-panel-desc">
+              {isTamil
+                ? "நேரடி தரவுத்தள பதிவுகளிலிருந்து கணக்கிடப்பட்ட நிகழ்நேர பாடத்திட்ட பகிர்வு"
+                : "Real-time curriculum distribution calculated from live database records"}
+            </p>
+          </div>
+          <span className="lang-panel-meta">
+            {totalLanguagesCount} {isTamil ? "செயலில் உள்ள தடங்கள்" : "Active Tracks"}
+          </span>
+        </div>
+
+        {/* Segmented Progress Track */}
+        <div className="lang-distribution-bar-wrapper">
+          <div className="lang-distribution-track">
+            <div
+              className="lang-distribution-segment beginner"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(beginnerCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`${isTamil ? "தொடக்கநிலை" : "Beginner"}: ${beginnerCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
+            />
+            <div
+              className="lang-distribution-segment intermediate"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(intermediateCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`${isTamil ? "இடைநிலை" : "Intermediate"}: ${intermediateCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
+            />
+            <div
+              className="lang-distribution-segment advanced"
+              style={{
+                width: totalLanguagesCount > 0 ? `${(advancedCount / totalLanguagesCount) * 100}%` : "0%",
+              }}
+              title={`${isTamil ? "மேம்பட்ட நிலை" : "Advanced"}: ${advancedCount} ${isTamil ? "தடங்கள்" : "tracks"}`}
+            />
+          </div>
+
+          {/* Real Metrics Legend */}
+          <div className="lang-distribution-legend">
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot beginner" />
+                <span>{isTamil ? "தொடக்கநிலை" : "Beginner"}</span>
+              </div>
+              <div className="lang-legend-val">
+                {totalLanguagesCount > 0 ? `${Math.round((beginnerCount / totalLanguagesCount) * 100)}%` : "0%"}
+              </div>
+              <div className="lang-legend-sub">{beginnerCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
+            </div>
+
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot intermediate" />
+                <span>{isTamil ? "இடைநிலை" : "Intermediate"}</span>
+              </div>
+              <div className="lang-legend-val">
+                {totalLanguagesCount > 0 ? `${Math.round((intermediateCount / totalLanguagesCount) * 100)}%` : "0%"}
+              </div>
+              <div className="lang-legend-sub">{intermediateCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
+            </div>
+
+            <div className="lang-legend-item">
+              <div className="lang-legend-label">
+                <span className="lang-legend-dot advanced" />
+                <span>{isTamil ? "மேம்பட்ட நிலை" : "Advanced"}</span>
+              </div>
+              <div className="lang-legend-val">
+                {totalLanguagesCount > 0 ? `${Math.round((advancedCount / totalLanguagesCount) * 100)}%` : "0%"}
+              </div>
+              <div className="lang-legend-sub">{advancedCount} {isTamil ? "தடங்கள்" : "tracks"}</div>
+            </div>
           </div>
         </div>
       </section>
@@ -2442,6 +2702,7 @@ export default function LanguageManagement({
                       key={track.id || `${name}-${idx}`}
                       className="lang-table-row"
                       style={{ animationDelay: `${idx * 40}ms` }}
+                      onClick={() => handleOpenDrawer(track)}
                     >
                       {/* 11. Language Name & Flag */}
                       <td>
@@ -2483,10 +2744,26 @@ export default function LanguageManagement({
                             <span className="lang-linguist-name" title={linguistName}>
                               {linguistName}
                             </span>
+                            <button
+                              type="button"
+                              className="lang-assign-inline-btn"
+                              onClick={() => handleOpenAssignModal(track)}
+                              title={isTamil ? "மொழி ஆசிரியரை மாற்றவும்" : "Change Linguist"}
+                            >
+                              {isTamil ? "மாற்று" : "Change"}
+                            </button>
                           </div>
                         ) : (
                           <div className="lang-linguist-unassigned">
                             <span className="lang-unassigned-label">{isTamil ? "மொழி ஆசிரியர் ஒதுக்கப்படவில்லை" : "No Linguist Assigned"}</span>
+                            <button
+                              type="button"
+                              className="lang-assign-inline-btn"
+                              onClick={() => handleOpenAssignModal(track)}
+                              title={isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}
+                            >
+                              {isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}
+                            </button>
                           </div>
                         )}
                       </td>
@@ -2515,16 +2792,28 @@ export default function LanguageManagement({
                             <button
                               type="button"
                               className="lang-action-dropdown-item"
+                              onClick={() => handleOpenAssignModal(track)}
+                              role="menuitem"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="8.5" cy="7" r="4" />
+                                <line x1="20" y1="8" x2="20" y2="14" />
+                                <line x1="23" y1="11" x2="17" y2="11" />
+                              </svg>
+                              <span>{isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="lang-action-dropdown-item lang-delete-action"
                               onClick={() => handleDeleteTrack(track)}
                               role="menuitem"
                               disabled={deleteSubmitting}
-                              style={{ color: "#f87171" }}
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6l-1 14H6L5 6" />
-                                <path d="M10 11v5M14 11v5" />
-                                <path d="M9 6V4h6v2" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                               </svg>
                               <span>{isTamil ? "மொழியை நீக்கவும்" : "Delete Language"}</span>
                             </button>
@@ -2539,6 +2828,170 @@ export default function LanguageManagement({
           </div>
         )}
       </section>
+
+      {/* ====================================================================
+          28. & 29. LANGUAGE DETAILS DRAWER
+          ==================================================================== */}
+      {drawerOpen && selectedTrackForDrawer && (
+        <div
+          className="lang-drawer-backdrop"
+          onClick={() => setDrawerOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drawer-title"
+        >
+          <div className="lang-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="lang-drawer-header">
+              <h3 id="drawer-title" className="lang-drawer-title">
+                {isTamil ? "மொழிப் பாடத்திட்ட விவரங்கள்" : "Language Track Details"}
+              </h3>
+              <button
+                type="button"
+                className="lang-drawer-close-btn"
+                onClick={() => setDrawerOpen(false)}
+                aria-label={isTamil ? "விவரங்கள் பேனலை மூடு" : "Close details drawer"}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="lang-drawer-content">
+              {/* Profile Card inside Drawer */}
+              <div className="lang-drawer-hero-card">
+                <div className="lang-drawer-flag">
+                  {getLanguageFlag(selectedTrackForDrawer.isoCode, selectedTrackForDrawer.languageName || selectedTrackForDrawer.name)}
+                </div>
+                <h4 className="lang-drawer-lang-name">
+                  {selectedTrackForDrawer.languageName || selectedTrackForDrawer.name}
+                </h4>
+                <div className="lang-drawer-hero-badges">
+                  <span className="lang-iso-badge">
+                    ISO: {(selectedTrackForDrawer.isoCode || "EN").toUpperCase()}
+                  </span>
+                  <span className={`lang-level-pill ${normalizeLevel(selectedTrackForDrawer.proficiencyLevel || selectedTrackForDrawer.difficultyLevel || selectedTrackForDrawer.level).toLowerCase()}`}>
+                    <span className="lang-level-dot" />
+                    {formatLevelDisplay(selectedTrackForDrawer.proficiencyLevel || selectedTrackForDrawer.difficultyLevel || selectedTrackForDrawer.level, isTamil)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Information Grid */}
+              <div className="lang-drawer-info-grid">
+                <div className="lang-drawer-info-box">
+                  <span className="lang-drawer-info-label">{isTamil ? "தட எண்" : "Track ID"}</span>
+                  <span className="lang-drawer-info-val">#{selectedTrackForDrawer.id || "—"}</span>
+                </div>
+
+                <div className="lang-drawer-info-box">
+                  <span className="lang-drawer-info-label">{isTamil ? "உருவாக்கப்பட்ட தேதி" : "Created Date"}</span>
+                  <span className="lang-drawer-info-val">{formatDisplayDate(selectedTrackForDrawer.createdAt)}</span>
+                </div>
+
+                <div className="lang-drawer-info-box full-width">
+                  <span className="lang-drawer-info-label">{isTamil ? "விளக்கம்" : "Description"}</span>
+                  <p className="lang-drawer-desc-val">
+                    {selectedTrackForDrawer.description || "—"}
+                  </p>
+                </div>
+              </div>
+
+              {/* 30. Linguist Assignment Section inside Drawer */}
+              <div className="lang-drawer-section">
+                <h5 className="lang-drawer-section-title">{isTamil ? "மொழி ஆசிரியர் ஒதுக்கீடு" : "Linguist Assignment"}</h5>
+                {selectedTrackForDrawer.user || selectedTrackForDrawer.linguist ? (
+                  <div className="lang-drawer-linguist-card">
+                    <div className="lang-drawer-linguist-info">
+                      <div className="lang-drawer-avatar">
+                        {(
+                          selectedTrackForDrawer.user?.fullName?.[0] ||
+                          selectedTrackForDrawer.user?.username?.[0] ||
+                          selectedTrackForDrawer.linguist?.fullName?.[0] ||
+                          selectedTrackForDrawer.linguist?.username?.[0] ||
+                          "L"
+                        ).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="lang-drawer-linguist-name">
+                          {selectedTrackForDrawer.user?.fullName ||
+                            selectedTrackForDrawer.user?.username ||
+                            selectedTrackForDrawer.linguist?.fullName ||
+                            selectedTrackForDrawer.linguist?.username}
+                        </div>
+                        <div className="lang-drawer-linguist-role">
+                          {isTamil ? "ஒதுக்கப்பட்ட மொழித் தலைவர்" : "Assigned Language Lead"}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="lang-btn-secondary-sm"
+                      onClick={() => handleOpenAssignModal(selectedTrackForDrawer)}
+                    >
+                      {isTamil ? "மறுஒதுக்கீடு செய்க" : "Reassign"}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="lang-drawer-unassigned-card">
+                    <div className="lang-drawer-unassigned-msg">
+                      <span className="lang-unassigned-icon">⚠️</span>
+                      <div>
+                        <div style={{ color: "#f87171", fontWeight: 600, fontSize: "0.85rem" }}>
+                          {isTamil ? "மொழி ஆசிரியர் ஒதுக்கப்படவில்லை" : "No Linguist Assigned"}
+                        </div>
+                        <div style={{ color: "#94a3b8", fontSize: "0.75rem" }}>
+                          {isTamil ? "இந்தத் தடத்தை மேற்பார்வையிட மொழி நிபுணரை ஒதுக்குங்கள்." : "Allocate a language specialist to oversee this track."}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="lang-btn-primary-sm"
+                      onClick={() => handleOpenAssignModal(selectedTrackForDrawer)}
+                    >
+                      {isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Related Decks Metric (Only if real decks match) */}
+              {rawDecks.length > 0 && (
+                <div className="lang-drawer-section">
+                  <h5 className="lang-drawer-section-title">{isTamil ? "தொடர்புடைய படிப்பு தொகுதிகள்" : "Associated Study Modules"}</h5>
+                  {(() => {
+                    const matchDecks = rawDecks.filter((d) => {
+                      const deckLang = (d.language?.name || d.language?.languageName || d.languageName || d.language || "").toLowerCase();
+                      const trackLang = (selectedTrackForDrawer.languageName || selectedTrackForDrawer.name || "").toLowerCase();
+                      return deckLang && trackLang && deckLang.includes(trackLang);
+                    });
+
+                    if (matchDecks.length === 0) {
+                      return (
+                        <p style={{ fontSize: "0.82rem", color: "#64748b", margin: "4px 0" }}>
+                          {isTamil ? "இந்தத் தடத்துடன் நேரடியாக இணைக்கப்பட்ட அடுக்குகள் எதுவும் இல்லை." : "No published decks linked directly to this track."}
+                        </p>
+                      );
+                    }
+
+                    return (
+                      <div className="lang-drawer-decks-list">
+                        {matchDecks.slice(0, 4).map((d) => (
+                          <div key={d.id} className="lang-drawer-deck-item">
+                            <span style={{ fontWeight: 600, color: "#e2e8f0" }}>📚 {d.title}</span>
+                            <span style={{ fontSize: "0.74rem", color: "#38bdf8" }}>
+                              {d.flashcards?.length || d.cardCount || 0} {isTamil ? "அட்டைகள்" : "cards"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ====================================================================
           18. & 19. ADD LANGUAGE MODAL
@@ -2686,6 +3139,137 @@ export default function LanguageManagement({
         </div>
       )}
 
+      {/* ====================================================================
+          24. & 25. ASSIGN LINGUIST MODAL
+          ==================================================================== */}
+      {showAssignModal && assignTrack && (
+        <div
+          className="lang-modal-backdrop"
+          onClick={() => {
+            if (!assignModalSubmitting) setShowAssignModal(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assign-modal-title"
+        >
+          <div className="lang-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="lang-modal-header">
+              <div>
+                <h3 id="assign-modal-title" className="lang-modal-title">
+                  {isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist"}
+                </h3>
+                <p className="lang-modal-subtitle">
+                  {isTamil
+                    ? "இந்தத் தடத்தை நிர்வகிக்கவும் மேற்பார்வையிடவும் சரிபார்க்கப்பட்ட மொழிப் பொறுப்பாளரை ஒதுக்கவும்."
+                    : "Assign a verified language curator to manage and supervise this track."}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="lang-modal-close-btn"
+                disabled={assignModalSubmitting}
+                onClick={() => setShowAssignModal(false)}
+                aria-label={isTamil ? "உரையாடலை மூடு" : "Close dialog"}
+              >
+                ✕
+              </button>
+            </div>
+
+            {assignModalError && (
+              <div className="lang-modal-error-banner" role="alert">
+                <span>⚠️ {assignModalError}</span>
+              </div>
+            )}
+
+            {assignModalSuccess && (
+              <div className="lang-modal-success-banner" role="status">
+                <span>✓ {assignModalSuccess}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAssignLinguist} className="lang-modal-form">
+              {/* Selected Language Display */}
+              <div className="lang-selected-track-display">
+                <span className="lang-flag-badge" style={{ fontSize: "1.4rem" }}>
+                  {getLanguageFlag(assignTrack.isoCode, assignTrack.languageName || assignTrack.name)}
+                </span>
+                <div>
+                  <div style={{ fontSize: "0.72rem", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                    {isTamil ? "தேர்ந்தெடுக்கப்பட்ட மொழி" : "Selected Language"}
+                  </div>
+                  <strong style={{ fontSize: "1.05rem", color: "#ffffff" }}>
+                    {assignTrack.languageName || assignTrack.name}
+                  </strong>
+                  <span style={{ fontSize: "0.75rem", color: "#38bdf8", marginLeft: "8px" }}>
+                    (ISO: {(assignTrack.isoCode || "EN").toUpperCase()})
+                  </span>
+                </div>
+              </div>
+
+              {/* Select Linguist Control */}
+              <div className="lang-form-group">
+                <label htmlFor="modal-linguist-select" className="lang-form-label">
+                  {isTamil ? "மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும்" : "Select Linguist"} <span className="lang-required-asterisk">*</span>
+                </label>
+
+                <select
+                  id="modal-linguist-select"
+                  className="lang-form-select"
+                  value={selectedLinguistId}
+                  onChange={(e) => setSelectedLinguistId(e.target.value)}
+                  disabled={assignModalSubmitting || realLinguists.length === 0}
+                  required
+                >
+                  <option value="">
+                    {isTamil ? "— பதிவுசெய்த மொழி ஆசிரியரைத் தேர்ந்தெடுக்கவும் —" : "— Select a registered linguist —"}
+                  </option>
+                  {realLinguists.map((ling) => (
+                    <option key={ling.id || ling.username} value={ling.id}>
+                      {ling.fullName || ling.username} (@{ling.username}) — User ID: {ling.id}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {realLinguists.length === 0 && (
+                <div className="lang-modal-info" style={{ marginTop: "8px", color: "#94a3b8", fontSize: "0.78rem" }}>
+                  {isTamil
+                    ? "பதிவுசெய்யப்பட்ட மொழி ஆசிரியர்கள் எவரும் கிடைக்கவில்லை."
+                    : "No registered linguists are available."}
+                </div>
+              )}
+
+              <div className="lang-modal-footer">
+                <button
+                  type="button"
+                  className="lang-btn-glass"
+                  disabled={assignModalSubmitting}
+                  onClick={() => setShowAssignModal(false)}
+                >
+                  {isTamil ? "ரத்து செய்" : "Cancel"}
+                </button>
+                {/* 22. Duplicate submission protection */}
+                <button
+                  type="submit"
+                  className="lang-btn-primary"
+                  disabled={assignModalSubmitting || !selectedLinguistId}
+                >
+                  {assignModalSubmitting
+                    ? (isTamil ? "ஒதுக்குகிறது..." : "Assigning...")
+                    : (isTamil ? "மொழி ஆசிரியர் ஒதுக்கவும்" : "Assign Linguist")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
+
+// /* Language management action refinements */
+// .lang-action-dropdown-menu { z-index: 9999 !important; }
+// .lang-action-dropdown-item.lang-delete-action { color: #f87171 !important; }
+// .lang-action-dropdown-item.lang-delete-action:hover { color: #fecaca !important; background: rgba(239, 68, 68, 0.10) !important; }
+// .lang-action-dropdown-item:disabled { opacity: 0.55; cursor: not-allowed; }
