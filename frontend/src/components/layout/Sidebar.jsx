@@ -11,7 +11,6 @@
 //     { id: "decks", label: "My Decks", path: "/decks", icon: "decks" },
 //     { id: "study", label: "Study", path: "/study", icon: "study", badge: "Active" },
 //     { id: "progress", label: "Progress", path: "/dashboard/progress", icon: "progress" },
-//     { id: "analytics", label: "Analytics", path: "/dashboard/analytics", icon: "analytics" },
 //     { id: "languages", label: "Languages", path: "/languages", icon: "languages" },
 //   ],
 //   LINGUIST: [
@@ -309,13 +308,6 @@
 //       if (item.id === "languages") {
 //         return location.pathname.startsWith("/languages");
 //       }
-//       if (item.id === "analytics") {
-//         return (
-//           location.pathname === "/dashboard/analytics" ||
-//           location.pathname === "/analytics" ||
-//           (location.pathname === "/dashboard" && location.hash === "#analytics")
-//         );
-//       }
 //     }
 
 //     if (normalizedRole === "LINGUIST") {
@@ -411,8 +403,6 @@
 //         navigate("/dashboard/progress");
 //       } else if (item.id === "languages") {
 //         navigate("/languages");
-//       } else if (item.id === "analytics") {
-//         navigate("/dashboard/analytics");
 //       }
 //     } else if (normalizedRole === "LINGUIST") {
 //       if (item.id === "dashboard") {
@@ -692,9 +682,6 @@
 // }
 
 
-
-
-
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -722,7 +709,6 @@ const NAV_CONFIGS = {
     { id: "languages", label: "Languages", icon: "languages" },
     { id: "decks", label: "My Decks", icon: "decks" },
     { id: "linguists", label: "Linguists", icon: "linguists" },
-    { id: "analytics", label: "Analytics", icon: "analytics" },
     { id: "reports", label: "Reports", icon: "reports" },
   ],
 };
@@ -1020,13 +1006,6 @@ export default function Sidebar({
       if (item.id === "flashcards") {
         return activeNav === "flashcards" || location.pathname.startsWith("/flashcards") || location.pathname.startsWith("/linguist/flashcards");
       }
-      if (item.id === "analytics") {
-        return (
-          activeNav === "analytics" ||
-          location.pathname.startsWith("/linguist/analytics") ||
-          (location.pathname === "/analytics" && !activeNav)
-        );
-      }
     }
 
     if (normalizedRole === "ADMIN") {
@@ -1110,8 +1089,6 @@ export default function Sidebar({
         navigate("/decks");
       } else if (item.id === "flashcards") {
         navigate("/flashcards");
-      } else if (item.id === "analytics") {
-        navigate("/linguist/analytics");
       } else {
         navigate("/dashboard");
       }
