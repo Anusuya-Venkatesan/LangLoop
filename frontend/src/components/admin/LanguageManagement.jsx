@@ -3268,8 +3268,8 @@ export default function LanguageManagement({
 }
 
 
-// /* Language management action refinements */
-// .lang-action-dropdown-menu { z-index: 9999 !important; }
-// .lang-action-dropdown-item.lang-delete-action { color: #f87171 !important; }
-// .lang-action-dropdown-item.lang-delete-action:hover { color: #fecaca !important; background: rgba(239, 68, 68, 0.10) !important; }
-// .lang-action-dropdown-item:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Language management action refinements */
+.lang-action-dropdown-menu { z-index: 9999 !important; }
+.lang-action-dropdown-item.lang-delete-action { color: #f87171 !important; }
+.lang-action-dropdown-item.lang-delete-action:hover { color: #fecaca !important; background: rgba(239, 68, 68, 0.10) !important; }
+.lang-action-dropdown-item:disabled { opacity: 0.55; cursor: not-allowed; }
