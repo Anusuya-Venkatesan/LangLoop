@@ -381,75 +381,219 @@ public class LanguageServiceImpl implements LanguageService {
     // This prevents the foreign-key constraint error.
     // =========================================================
 
+    // @Override
+    // @Transactional
+    // public void deleteLanguage(Long trackId) {
+
+    //     if (trackId == null) {
+    //         throw new RuntimeException(
+    //                 "Language track ID is required"
+    //         );
+    //     }
+
+    //     // -----------------------------------------------------
+    //     // 1. Make sure the language exists
+    //     // -----------------------------------------------------
+
+    //     LanguageTrack track = languageTrackRepository.findById(trackId)
+    //             .orElseThrow(() ->
+    //                     new RuntimeException(
+    //                             "Language track not found with id: "
+    //                                     + trackId
+    //                     )
+    //             );
+
+
+    //     // -----------------------------------------------------
+    //     // 2. Delete learner enrollment records
+    //     // -----------------------------------------------------
+    //     //
+    //     // learner_languages.language_track_id
+    //     // references language_tracks.id
+    //     //
+    //     // These MUST be removed first.
+    //     // -----------------------------------------------------
+
+    //     learnerLanguageRepository
+    //             .deleteByLanguageTrackId(trackId);
+
+    //     entityManager.flush();
+
+
+    //     // -----------------------------------------------------
+    //     // 3. Detach study decks from this language
+    //     // -----------------------------------------------------
+    //     //
+    //     // study_decks.language_id
+    //     // references language_tracks.id
+    //     //
+    //     // We keep the decks and flashcards.
+    //     // We simply make their language NULL.
+    //     // -----------------------------------------------------
+
+    //     entityManager.createNativeQuery(
+    //             "UPDATE study_decks " +
+    //             "SET language_id = NULL " +
+    //             "WHERE language_id = :trackId"
+    //     )
+    //     .setParameter("trackId", trackId)
+    //     .executeUpdate();
+
+    //     entityManager.flush();
+
+
+    //     // -----------------------------------------------------
+    //     // 4. Delete the language track
+    //     // -----------------------------------------------------
+
+    //     languageTrackRepository.delete(track);
+
+    //     entityManager.flush();
+    // }
     @Override
-    @Transactional
-    public void deleteLanguage(Long trackId) {
+@Transactional
+public void deleteLanguage(Long trackId) {
 
-        if (trackId == null) {
-            throw new RuntimeException(
-                    "Language track ID is required"
-            );
-        }
-
-        // -----------------------------------------------------
-        // 1. Make sure the language exists
-        // -----------------------------------------------------
-
-        LanguageTrack track = languageTrackRepository.findById(trackId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Language track not found with id: "
-                                        + trackId
-                        )
-                );
-
-
-        // -----------------------------------------------------
-        // 2. Delete learner enrollment records
-        // -----------------------------------------------------
-        //
-        // learner_languages.language_track_id
-        // references language_tracks.id
-        //
-        // These MUST be removed first.
-        // -----------------------------------------------------
-
-        learnerLanguageRepository
-                .deleteByLanguageTrackId(trackId);
-
-        entityManager.flush();
-
-
-        // -----------------------------------------------------
-        // 3. Detach study decks from this language
-        // -----------------------------------------------------
-        //
-        // study_decks.language_id
-        // references language_tracks.id
-        //
-        // We keep the decks and flashcards.
-        // We simply make their language NULL.
-        // -----------------------------------------------------
-
-        entityManager.createNativeQuery(
-                "UPDATE study_decks " +
-                "SET language_id = NULL " +
-                "WHERE language_id = :trackId"
-        )
-        .setParameter("trackId", trackId)
-        .executeUpdate();
-
-        entityManager.flush();
-
-
-        // -----------------------------------------------------
-        // 4. Delete the language track
-        // -----------------------------------------------------
-
-        languageTrackRepository.delete(track);
-
-        entityManager.flush();
+    if (trackId == null) {
+        throw new RuntimeException(
+                "Language track ID is required"
+        );
     }
+
+    // =========================================================
+    // 1. CHECK THAT LANGUAGE EXISTS
+    // =========================================================
+
+    LanguageTrack track =
+            languageTrackRepository.findById(trackId)
+                    .orElseThrow(() ->
+                            new RuntimeException(
+                                    "Language track not found with id: "
+                                            + trackId
+                            )
+                    );
+
+    System.out.println(
+            "Deleting language track: "
+                    + trackId
+                    + " - "
+                    + track.getLanguageName()
+    );
+
+
+    // =========================================================
+    // 2. DELETE LEARNER ENROLLMENTS
+    // =========================================================
+    //
+    // This is the FK that was causing your error:
+    //
+    // learner_languages.language_track_id
+    //             ↓
+    // language_tracks.id
+    //
+    // Delete these rows FIRST.
+    // =========================================================
+
+    int deletedEnrollments =
+            learnerLanguageRepository
+                    .deleteAllByLanguageTrackId(trackId);
+
+    System.out.println(
+            "Deleted learner enrollments: "
+                    + deletedEnrollments
+    );
+
+
+    // Force SQL DELETE to execute before continuing.
+    entityManager.flush();
+
+
+    // =========================================================
+    // 3. REMOVE LANGUAGE REFERENCE FROM STUDY DECKS
+    // =========================================================
+    //
+    // A StudyDeck has:
+    //
+    // @ManyToOne
+    // @JoinColumn(name = "language_id")
+    //
+    // language_id can be NULL.
+    //
+    // So we detach the deck from the language instead of
+    // deleting the deck or its flashcards.
+    // =========================================================
+
+    int updatedDecks =
+            entityManager.createNativeQuery(
+                    """
+                    UPDATE study_decks
+                    SET language_id = NULL
+                    WHERE language_id = :trackId
+                    """
+            )
+            .setParameter("trackId", trackId)
+            .executeUpdate();
+
+    System.out.println(
+            "Detached study decks: "
+                    + updatedDecks
+    );
+
+
+    // Force UPDATE to execute.
+    entityManager.flush();
+
+
+    // =========================================================
+    // 4. CLEAR HIBERNATE CACHE
+    // =========================================================
+    //
+    // This is important because Hibernate may still have old
+    // LearnerLanguage objects in its persistence context.
+    // =========================================================
+
+    entityManager.clear();
+
+
+    // =========================================================
+    // 5. DELETE THE LANGUAGE TRACK
+    // =========================================================
+
+    int deletedLanguage =
+            entityManager.createNativeQuery(
+                    """
+                    DELETE FROM language_tracks
+                    WHERE id = :trackId
+                    """
+            )
+            .setParameter("trackId", trackId)
+            .executeUpdate();
+
+
+    // =========================================================
+    // 6. VERIFY
+    // =========================================================
+
+    if (deletedLanguage == 0) {
+        throw new RuntimeException(
+                "Language track could not be deleted. ID: "
+                        + trackId
+        );
+    }
+
+    System.out.println(
+            "Successfully deleted language track: "
+                    + trackId
+    );
+
+
+    entityManager.flush();
+    entityManager.clear();
+}
+
+
+
+
 
 
     // =========================================================
