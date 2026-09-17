@@ -133,8 +133,9 @@
 //   const [languages, setLanguages] = useState([]);
 //   const [decks, setDecks] = useState([]);
 //   const [sessions, setSessions] = useState([]);
-//   const [users, setUsers] = useState([]);
-//   const [linguistUsers, setLinguistUsers] = useState([]);
+//   // Authoritative registered users from the backend.
+//   // This is required so learners with no decks/sessions still appear.
+//   const [registeredUsers, setRegisteredUsers] = useState([]);
 //   const [linguistStats, setLinguistStats] = useState(null);
 //   const [progressStats, setProgressStats] = useState(null);
 
@@ -153,7 +154,6 @@
 //   const [assignLinguistId, setAssignLinguistId] = useState("");
 
 
-
 //   // Fetch real data on component mount
 //   const loadAdminData = async () => {
 //     setLoading(true);
@@ -167,151 +167,40 @@
 //         : langRes.data?.languages || [];
 //       setLanguages(langList);
 
-//       // 2. System Users
-//       // Load the real user records. Keep a dedicated linguist list as well,
-//       // because some backend deployments return only a subset from /users.
-//       const extractList = (data) => {
-//         if (Array.isArray(data)) return data;
-
-//         const candidates = [
-//           data?.users,
-//           data?.linguists,
-//           data?.data,
-//           data?.content,
-//           data?.items,
-//           data?.results,
-//           data?.data?.users,
-//           data?.data?.linguists,
-//           data?.data?.content,
-//           data?.data?.items,
-//           data?.data?.results,
-//         ];
-
-//         for (const value of candidates) {
-//           if (Array.isArray(value)) return value;
+//       // 2. Registered System Users
+//       // Use the same authoritative endpoint as UserManagement so learners
+//       // are not lost just because they have no deck or study session yet.
+//       let registeredUserList = [];
+//       try {
+//         const userRes = await api.get("/auth/users");
+//         const data = userRes?.data;
+//         registeredUserList = Array.isArray(data)
+//           ? data
+//           : data?.users ||
+//             data?.content ||
+//             data?.data ||
+//             data?.items ||
+//             [];
+//       } catch (primaryUserError) {
+//         try {
+//           const userRes = await api.get("/users");
+//           const data = userRes?.data;
+//           registeredUserList = Array.isArray(data)
+//             ? data
+//             : data?.users ||
+//               data?.content ||
+//               data?.data ||
+//               data?.items ||
+//               [];
+//         } catch (fallbackUserError) {
+//           registeredUserList = [];
 //         }
-
-//         return [];
-//       };
-
-//       const userEndpointCandidates = [
-//         "/users",
-//         "/admin/users",
-//         "/users/learners",
-//         "/users/linguists",
-//         "/admin/users/learners",
-//         "/admin/users/linguists",
-//       ];
-
-//       const linguistEndpointCandidates = [
-//         "/users/linguists",
-//         "/admin/users/linguists",
-//         "/linguists",
-//         "/admin/linguists",
-//         "/users?role=LINGUIST",
-//         "/users?roles=LINGUIST",
-//         "/users?userRole=LINGUIST",
-//         "/admin/users?role=LINGUIST",
-//       ];
-
-//       // IMPORTANT: /auth/linguists is the authoritative endpoint for registered
-//       // linguists. Do not depend on whether a linguist is already assigned to a
-//       // language/deck/session.
-//       const [userResponses, linguistResponses, directLinguistsResponse] = await Promise.all([
-//         Promise.all(
-//           userEndpointCandidates.map((endpoint) =>
-//             api.get(endpoint)
-//               .then((res) => extractList(res.data))
-//               .catch(() => [])
-//           )
-//         ),
-//         Promise.all(
-//           linguistEndpointCandidates.map((endpoint) =>
-//             api.get(endpoint)
-//               .then((res) => extractList(res.data))
-//               .catch(() => [])
-//           )
-//         ),
-//         api.get("/auth/linguists")
-//           .then((res) => extractList(res.data))
-//           .catch(() => []),
-//       ]);
-
-//       const mergedUsers = [];
-//       const seenUsers = new Set();
-
-//       [...userResponses.flat(), ...linguistResponses.flat()].forEach((user) => {
-//         if (!user || typeof user !== "object") return;
-
-//         const key = String(
-//           user.id ??
-//           user.userId ??
-//           user.username ??
-//           user.userName ??
-//           user.email ??
-//           ""
-//         ).trim();
-
-//         if (!key || seenUsers.has(key)) return;
-//         seenUsers.add(key);
-//         mergedUsers.push(user);
-//       });
-
-//       const normalizeRole = (user) => {
-//         const rawRole =
-//           Array.isArray(user?.roles)
-//             ? user.roles.join(" ")
-//             : Array.isArray(user?.authorities)
-//               ? user.authorities.join(" ")
-//               : (
-//                   user?.role ||
-//                   user?.userRole ||
-//                   user?.authority ||
-//                   user?.userType ||
-//                   user?.type ||
-//                   ""
-//                 );
-
-//         return String(rawRole).toUpperCase().replace(/^ROLE_/, "");
-//       };
-
-//       const mergedLinguists = [];
-//       const seenLinguists = new Set();
-
-//       // Start with the direct backend linguist endpoint so every registered
-//       // LINGUIST account appears in the assignment dropdown.
-//       [...directLinguistsResponse, ...linguistResponses.flat(), ...userResponses.flat()].forEach((user) => {
-//         if (!user || typeof user !== "object") return;
-
-//         const role = normalizeRole(user);
-
-//         const isLinguist =
-//           role.includes("LINGUIST") ||
-//           user?.isLinguist === true ||
-//           user?.linguist === true;
-
-//         if (!isLinguist || role.includes("ADMIN")) return;
-
-//         const key = String(
-//           user.id ??
-//           user.userId ??
-//           user.username ??
-//           user.userName ??
-//           user.email ??
-//           ""
-//         ).trim();
-
-//         if (!key || seenLinguists.has(key)) return;
-//         seenLinguists.add(key);
-
-//         mergedLinguists.push({
-//           ...user,
-//           role: "LINGUIST",
-//         });
-//       });
-
-//       setUsers(mergedUsers);
-//       setLinguistUsers(mergedLinguists);
+//       }
+//       setRegisteredUsers(
+//         Array.isArray(registeredUserList)
+//           ? registeredUserList.filter((u) => u && typeof u === "object")
+//           : []
+//       );
 
 //       // 3. Decks
 //       const deckRes = await api.get("/decks").catch(() => ({ data: [] }));
@@ -320,15 +209,15 @@
 //         : deckRes.data?.decks || [];
 //       setDecks(deckList);
 
-//       // 3. Linguist Analytics
+//       // 4. Linguist Analytics
 //       const lRes = await api.get("/analytics/linguist").catch(() => ({ data: null }));
 //       setLinguistStats(lRes.data);
 
-//       // 4. Progress Analytics
+//       // 5. Progress Analytics
 //       const pRes = await api.get("/analytics/progress").catch(() => ({ data: null }));
 //       setProgressStats(pRes.data);
 
-//       // 5. Study Sessions
+//       // 6. Study Sessions
 //       let sessionList = [];
 //       try {
 //         const sRes = await api.get("/study/sessions");
@@ -366,209 +255,156 @@
 //       : (linguistStats?.totalFlashcards || progressStats?.totalFlashcards || 0);
 //   }, [decks, linguistStats, progressStats]);
 
-//   // Aggregate Real System Users across entities (Sessions, Decks, Tracks, Auth)
+//   // ================================================================
+//   // REAL REGISTERED USERS
+//   // ================================================================
+//   // The database SystemUser list is the primary source of truth.
+//   // Decks, language tracks and sessions are used only to enrich records
+//   // when an older backend response does not contain all user fields.
 //   const systemUsers = useMemo(() => {
 //     const usersMap = new Map();
 
-//     // 1. Current Authenticated Admin
-//     const currentUsername =
-//       reduxUser?.username ||
-//       storedUser?.username ||
-//       localStorage.getItem("username") ||
-//       "admin";
+//     const normalizeRole = (user) => {
+//       const rawRole =
+//         (Array.isArray(user?.roles) ? user.roles.join(" ") : "") ||
+//         (Array.isArray(user?.authorities) ? user.authorities.join(" ") : "") ||
+//         user?.role ||
+//         user?.userRole ||
+//         user?.authority ||
+//         user?.userType ||
+//         user?.type ||
+//         "";
 
-//     usersMap.set(currentUsername, {
-//       id: reduxUser?.id || storedUser?.id || 1,
-//       username: currentUsername,
-//       fullName: adminName,
-//       email: reduxUser?.email || storedUser?.email || "admin@langloop.com",
-//       role: "ADMIN",
-//       nativeLanguage: reduxUser?.nativeLanguage || storedUser?.nativeLanguage || "Tamil",
-//       learningLanguage: reduxUser?.learningLanguage || storedUser?.learningLanguage || null,
-//       createdAt: reduxUser?.createdAt || storedUser?.createdAt || null,
-//       status: "Active",
-//       lastActive: "Just now",
-//     });
+//       const roleText = String(rawRole).toUpperCase();
 
-//     // 2. From actual SystemUser records
-//     // This is the authoritative source for learners/linguists. It prevents
-//     // a learner from disappearing just because they have no deck/session yet.
-//     users.forEach((u) => {
-//       const username = u?.username || u?.userName || u?.login;
-//       if (!username) return;
+//       if (roleText.includes("ADMIN")) return "ADMIN";
+//       if (roleText.includes("LINGUIST")) return "LINGUIST";
+//       if (roleText.includes("LEARNER")) return "LEARNER";
 
-//       const rawRole = Array.isArray(u?.roles) ? u.roles.join(" ") :
-//         Array.isArray(u?.authorities) ? u.authorities.join(" ") :
-//         (u?.role || u?.userRole || u?.authority || u?.userType || u?.type || "");
-//       const normalizedRole = String(rawRole ||
-//         (u?.isLinguist ? "LINGUIST" : u?.isLearner ? "LEARNER" : ""))
-//         .toUpperCase();
+//       if (user?.isLinguist === true) return "LINGUIST";
+//       if (user?.isLearner === true) return "LEARNER";
 
-//       usersMap.set(username, {
-//         id: u?.id || `user-${username}`,
-//         username,
-//         fullName: u?.fullName || u?.name || username,
-//         email: u?.email || `${username}@langloop.com`,
-//         role: normalizedRole,
-//         nativeLanguage: u?.nativeLanguage || null,
-//         learningLanguage: u?.learningLanguage || null,
-//         createdAt: u?.createdAt || u?.registrationDate || u?.registeredAt || null,
-//         status: u?.status || (u?.active === false ? "Inactive" : "Active"),
-//         lastActive: u?.lastActive || "Recent",
+//       return "";
+//     };
+
+//     const userKey = (user) =>
+//       String(
+//         user?.id ??
+//         user?.userId ??
+//         user?.username ??
+//         user?.userName ??
+//         user?.login ??
+//         ""
+//       ).trim();
+
+//     const addUser = (user, fallbackRole = "") => {
+//       if (!user || typeof user !== "object") return;
+
+//       const username = String(
+//         user.username ||
+//         user.userName ||
+//         user.login ||
+//         ""
+//       ).trim();
+
+//       const key = userKey(user) || username;
+//       if (!key) return;
+
+//       const role = normalizeRole(user) || fallbackRole;
+//       if (!role) return;
+
+//       const normalized = {
+//         id: user.id ?? user.userId ?? key,
+//         username: username || key,
+//         fullName: user.fullName || user.name || username || key,
+//         email: user.email || "",
+//         role,
+//         nativeLanguage: user.nativeLanguage || null,
+//         learningLanguage: user.learningLanguage || null,
+//         createdAt:
+//           user.createdAt ||
+//           user.registrationDate ||
+//           user.registeredAt ||
+//           null,
+//         status:
+//           user.status ||
+//           (user.active === false ? "Inactive" : "Active"),
+//         lastActive: user.lastActive || null,
+//       };
+
+//       const existing = usersMap.get(key);
+
+//       if (!existing) {
+//         usersMap.set(key, normalized);
+//         return;
+//       }
+
+//       usersMap.set(key, {
+//         ...existing,
+//         ...normalized,
+//         username: normalized.username || existing.username,
+//         fullName: normalized.fullName || existing.fullName,
+//         email: normalized.email || existing.email,
+//         nativeLanguage: normalized.nativeLanguage || existing.nativeLanguage,
+//         learningLanguage:
+//           normalized.learningLanguage || existing.learningLanguage,
+//         createdAt: normalized.createdAt || existing.createdAt,
+//         status: normalized.status || existing.status,
+//         lastActive: normalized.lastActive || existing.lastActive,
+//         role: normalized.role || existing.role,
 //       });
-//     });
+//     };
 
-//     // 3. From Decks
-//     decks.forEach((d) => {
-//       if (d.user && d.user.username) {
-//         const u = d.user;
-//         if (!usersMap.has(u.username)) {
-//           usersMap.set(u.username, {
-//             id: u.id || `u-${u.username}`,
-//             username: u.username,
-//             fullName: u.fullName || u.username,
-//             email: u.email || `${u.username}@langloop.com`,
-//             role: (u.role || "LEARNER").toUpperCase(),
-//             nativeLanguage: u.nativeLanguage || null,
-//             learningLanguage: u.learningLanguage || null,
-//             createdAt: u.createdAt || null,
-//             status: "Active",
-//             lastActive: "Recent",
-//           });
-//         } else {
-//           const existing = usersMap.get(u.username);
-//           if (u.nativeLanguage && !existing.nativeLanguage) existing.nativeLanguage = u.nativeLanguage;
-//           if (u.learningLanguage && !existing.learningLanguage) existing.learningLanguage = u.learningLanguage;
-//           if (u.createdAt && !existing.createdAt) existing.createdAt = u.createdAt;
-//         }
+//     // 1. AUTHORITATIVE DATABASE USERS
+//     registeredUsers.forEach((user) => addUser(user));
+
+//     // 2. Enrich from actual decks.
+//     decks.forEach((deck) => {
+//       const owner = deck?.user || deck?.owner || deck?.createdBy;
+//       if (owner) {
+//         addUser(owner, normalizeRole(owner) || "LEARNER");
 //       }
 //     });
 
-//     // 3. From Language Tracks
-//     languages.forEach((t) => {
-//       const ling = t.user || t.linguist;
-//       if (ling && ling.username) {
-//         if (!usersMap.has(ling.username)) {
-//           usersMap.set(ling.username, {
-//             id: ling.id || `l-${ling.username}`,
-//             username: ling.username,
-//             fullName: ling.fullName || ling.username,
-//             email: ling.email || `${ling.username}@langloop.com`,
-//             role: "LINGUIST",
-//             nativeLanguage: ling.nativeLanguage || null,
-//             learningLanguage: ling.learningLanguage || null,
-//             createdAt: ling.createdAt || null,
-//             status: "Active",
-//             lastActive: "Active today",
-//           });
-//         } else {
-//           const existing = usersMap.get(ling.username);
-//           if (ling.nativeLanguage && !existing.nativeLanguage) existing.nativeLanguage = ling.nativeLanguage;
-//           if (ling.learningLanguage && !existing.learningLanguage) existing.learningLanguage = ling.learningLanguage;
-//           if (ling.createdAt && !existing.createdAt) existing.createdAt = ling.createdAt;
-//         }
+//     // 3. Enrich from actual language-track assignments.
+//     languages.forEach((track) => {
+//       const linguist = track?.user || track?.linguist;
+//       if (linguist) {
+//         addUser(linguist, "LINGUIST");
 //       }
 //     });
 
-//     // 4. From Study Sessions
-//     sessions.forEach((s) => {
-//       if (s.user && s.user.username) {
-//         const u = s.user;
-//         const rawDate = s.sessionDate || s.startTime || s.createdAt;
-//         let formattedDate = "Recent";
-//         if (rawDate) {
-//           const d = Array.isArray(rawDate)
-//             ? new Date(rawDate[0], rawDate[1] - 1, rawDate[2])
-//             : new Date(rawDate);
-//           formattedDate = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-//         }
-//         if (!usersMap.has(u.username)) {
-//           usersMap.set(u.username, {
-//             id: u.id || `s-${u.username}`,
-//             username: u.username,
-//             fullName: u.fullName || u.username,
-//             email: u.email || `${u.username}@langloop.com`,
-//             role: (u.role || "LEARNER").toUpperCase(),
-//             nativeLanguage: u.nativeLanguage || null,
-//             learningLanguage: u.learningLanguage || null,
-//             createdAt: u.createdAt || null,
-//             status: "Active",
-//             lastActive: formattedDate,
-//           });
-//         } else {
-//           const existing = usersMap.get(u.username);
-//           if (existing.lastActive === "Recent" && formattedDate !== "Recent") {
-//             existing.lastActive = formattedDate;
-//           }
-//           if (u.nativeLanguage && !existing.nativeLanguage) existing.nativeLanguage = u.nativeLanguage;
-//           if (u.learningLanguage && !existing.learningLanguage) existing.learningLanguage = u.learningLanguage;
-//           if (u.createdAt && !existing.createdAt) existing.createdAt = u.createdAt;
-//         }
+//     // 4. Enrich from actual recorded study sessions.
+//     sessions.forEach((session) => {
+//       const sessionUser = session?.user || session?.learner;
+//       if (sessionUser) {
+//         addUser(sessionUser, "LEARNER");
 //       }
 //     });
+
+//     // 5. Keep the currently authenticated admin only when the real user
+//     // endpoint did not already provide that account.
+//     const currentAdmin = reduxUser || storedUser;
+//     const currentAdminRole = normalizeRole(currentAdmin);
+//     if (currentAdmin && currentAdminRole === "ADMIN") {
+//       addUser(currentAdmin, "ADMIN");
+//     }
 
 //     return Array.from(usersMap.values());
-//   }, [adminName, reduxUser, storedUser, users, decks, languages, sessions]);
+//   }, [
+//     registeredUsers,
+//     decks,
+//     languages,
+//     sessions,
+//     reduxUser,
+//     storedUser,
+//   ]);
 
 //   // Exact real metrics
 //   const totalUsersCount = systemUsers.length;
 //   const learnersCount = systemUsers.filter((u) => u.role.includes("LEARNER")).length;
 //   const linguistsCount = systemUsers.filter((u) => u.role.includes("LINGUIST")).length;
 //   const adminsCount = systemUsers.filter((u) => u.role.includes("ADMIN")).length;
-
-//   // Only real users whose backend role is LINGUIST can be assigned to a track.
-//   const availableLinguists = useMemo(() => {
-//     const merged = new Map();
-
-//     [...linguistUsers, ...systemUsers].forEach((user) => {
-//       if (!user) return;
-
-//       const role = String(
-//         Array.isArray(user?.roles)
-//           ? user.roles.join(" ")
-//           : Array.isArray(user?.authorities)
-//             ? user.authorities.join(" ")
-//             : (
-//                 user?.role ||
-//                 user?.userRole ||
-//                 user?.authority ||
-//                 user?.userType ||
-//                 user?.type ||
-//                 ""
-//               )
-//       ).toUpperCase();
-
-//       const isLinguist =
-//         role.includes("LINGUIST") ||
-//         user?.isLinguist === true ||
-//         user?.linguist === true;
-
-//       if (!isLinguist || role.includes("ADMIN")) return;
-
-//       const id = user?.id ?? user?.userId;
-//       const username = user?.username || user?.userName || user?.login || user?.email;
-
-//       if (id === null || id === undefined || id === "") return;
-//       if (!username) return;
-
-//       const key = String(id);
-//       if (!merged.has(key)) {
-//         merged.set(key, {
-//           ...user,
-//           id,
-//           username,
-//           fullName: user?.fullName || user?.name || username,
-//           role: "LINGUIST",
-//         });
-//       }
-//     });
-
-//     return Array.from(merged.values()).sort((a, b) =>
-//       String(a?.fullName || a?.username || "").localeCompare(
-//         String(b?.fullName || b?.username || "")
-//       )
-//     );
-//   }, [linguistUsers, systemUsers]);
 //   const languagesCount = languages.length || linguistStats?.tracksCount || 0;
 //   const decksCount = decks.length || linguistStats?.totalDecks || progressStats?.totalDecks || 0;
 //   const flashcardsCount = computedFlashcardsCount;
@@ -694,7 +530,7 @@
 //   const handleAssignLinguistSubmit = async (e) => {
 //     e.preventDefault();
 //     if (!assignTrackId || !assignLinguistId) {
-//       setModalError("Please select both a Language Track and a Linguist.");
+//       setModalError("Please select both a Language Track and enter a Linguist User ID.");
 //       return;
 //     }
 
@@ -812,57 +648,15 @@
 //   }, [sessions]);
 
 //   const activeLearnersFromSessions = useMemo(() => {
-//     const normalizeRole = (value) => String(
-//       Array.isArray(value) ? value.join(" ") : (value || "")
-//     ).toUpperCase();
-
-//     const isLearner = (user) => {
-//       const role = normalizeRole(
-//         user?.role || user?.userRole || user?.authority || user?.userType || user?.type || user?.roles || user?.authorities
-//       );
-//       return (role.includes("LEARNER") || role.includes("STUDENT") || user?.isLearner === true || user?.learner === true)
-//         && !role.includes("ADMIN")
-//         && !role.includes("LINGUIST");
-//     };
-
-//     // Primary source: real registered learner accounts. A learner is considered
-//     // active unless the backend explicitly marks that account inactive.
-//     const registeredActiveLearners = new Set();
-//     users.forEach((user) => {
-//       if (!isLearner(user)) return;
-//       if (user?.active === false || String(user?.status || "").toUpperCase() === "INACTIVE") return;
-//       const key = user?.id ?? user?.userId ?? user?.username ?? user?.userName ?? user?.email;
-//       if (key !== undefined && key !== null && key !== "") registeredActiveLearners.add(String(key));
-//     });
-
-//     if (registeredActiveLearners.size > 0) return registeredActiveLearners.size;
-
-//     // Secondary source: learner identities embedded in recorded sessions.
-//     const sessionLearners = new Set();
+//     const usernames = new Set();
 //     sessions.forEach((session) => {
-//       const user = session?.user || session?.learner || session?.student;
-//       if (user && !isLearner(user)) return;
-//       const role = normalizeRole(user?.role || user?.userRole || user?.authority || user?.userType || user?.type);
-//       if (role.includes("ADMIN") || role.includes("LINGUIST")) return;
-//       const key = user?.id ?? user?.userId ?? user?.username ?? user?.userName ?? session?.userId ?? session?.learnerId ?? session?.studentId;
-//       if (key !== undefined && key !== null && key !== "") sessionLearners.add(String(key));
+//       const user = session.user;
+//       if (!user?.username) return;
+//       const role = String(user.role || "LEARNER").toUpperCase();
+//       if (role.includes("LEARNER")) usernames.add(user.username);
 //     });
-//     if (sessionLearners.size > 0) return sessionLearners.size;
-
-//     // Final fallback: use an explicit aggregate returned by a real analytics API.
-//     const aggregateCandidates = [
-//       progressStats?.activeLearners,
-//       progressStats?.activeLearnerCount,
-//       progressStats?.uniqueLearners,
-//       progressStats?.uniqueLearnerCount,
-//       linguistStats?.activeLearners,
-//       linguistStats?.activeLearnerCount,
-//       linguistStats?.uniqueLearners,
-//       linguistStats?.uniqueLearnerCount,
-//     ];
-//     const aggregate = aggregateCandidates.find((value) => Number.isFinite(Number(value)) && Number(value) >= 0);
-//     return aggregate !== undefined ? Number(aggregate) : 0;
-//   }, [sessions, users, progressStats, linguistStats]);
+//     return usernames.size;
+//   }, [sessions]);
 
 //   // Real language insights: deck and card counts derived from the loaded language/deck records.
 //   const languageInsights = useMemo(() => {
@@ -913,73 +707,29 @@
 //   }, [decks, sessions]);
 
 //   const recentUsers = useMemo(() => {
-//     const merged = new Map();
+//     return systemUsers
+//       .filter((user) => {
+//         const role = String(user.role || "").toUpperCase();
+//         return role === "LEARNER" || role === "LINGUIST";
+//       })
+//       .sort((a, b) => {
+//         const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+//         const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
 
-//     // Prefer registered SystemUser records first.
-//     users.forEach((user) => {
-//       const rawRole = Array.isArray(user?.roles) ? user.roles.join(" ") :
-//         Array.isArray(user?.authorities) ? user.authorities.join(" ") :
-//         (user?.role || user?.userRole || user?.authority || user?.userType || user?.type || "");
-//       const role = String(rawRole ||
-//         (user?.isLinguist ? "LINGUIST" : user?.isLearner ? "LEARNER" : ""))
-//         .toUpperCase();
-//       if (!role.includes("LEARNER") && !role.includes("LINGUIST") && !role.includes("STUDENT")) return;
+//         // Newest real registration first. If createdAt is unavailable,
+//         // keep the order stable instead of inventing a date.
+//         if (!Number.isNaN(bTime) && !Number.isNaN(aTime) && bTime !== aTime) {
+//           return bTime - aTime;
+//         }
 
-//       const username = user?.username || user?.userName || user?.login || user?.email;
-//       if (!username) return;
-//       merged.set(String(username).toLowerCase(), {
-//         id: user?.id || user?.userId || `user-${username}`,
-//         username,
-//         fullName: user?.fullName || user?.name || username,
-//         role: role.includes("LINGUIST") ? "LINGUIST" : "LEARNER",
-//         status: user?.status || (user?.active === false ? "Inactive" : "Active"),
-//         createdAt: user?.createdAt || user?.registrationDate || user?.registeredAt || null,
+//         if (!Number.isNaN(bTime) && bTime > 0 && aTime === 0) return -1;
+//         if (!Number.isNaN(aTime) && aTime > 0 && bTime === 0) return 1;
+
+//         return String(a.fullName || a.username || "").localeCompare(
+//           String(b.fullName || b.username || "")
+//         );
 //       });
-//     });
-
-//     // If a session exposes a real learner/linguist object, use it as an additional
-//     // source so recently active accounts are not lost when the user-list DTO is thin.
-//     sessions.forEach((session) => {
-//       const user = session?.user || session?.learner || session?.student;
-//       if (!user) return;
-//       const rawRole = Array.isArray(user?.roles) ? user.roles.join(" ") :
-//         Array.isArray(user?.authorities) ? user.authorities.join(" ") :
-//         (user?.role || user?.userRole || user?.authority || user?.userType || user?.type || "LEARNER");
-//       const role = String(rawRole).toUpperCase();
-//       if (role.includes("ADMIN")) return;
-//       if (!role.includes("LEARNER") && !role.includes("LINGUIST") && !role.includes("STUDENT")) return;
-//       const username = user?.username || user?.userName || user?.login || user?.email;
-//       if (!username) return;
-//       const key = String(username).toLowerCase();
-//       if (!merged.has(key)) {
-//         merged.set(key, {
-//           id: user?.id || user?.userId || `session-${username}`,
-//           username,
-//           fullName: user?.fullName || user?.name || username,
-//           role: role.includes("LINGUIST") ? "LINGUIST" : "LEARNER",
-//           status: user?.status || "Active",
-//           createdAt: user?.createdAt || session?.createdAt || session?.startTime || null,
-//         });
-//       }
-//     });
-
-//     // Finally include linguists surfaced through language-track ownership.
-//     systemUsers.forEach((user) => {
-//       const role = String(user?.role || "").toUpperCase();
-//       if (!role.includes("LEARNER") && !role.includes("LINGUIST")) return;
-//       const username = user?.username;
-//       if (!username) return;
-//       const key = String(username).toLowerCase();
-//       if (!merged.has(key)) merged.set(key, user);
-//     });
-
-//     return Array.from(merged.values()).sort((a, b) => {
-//       const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-//       const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-//       if (bDate !== aDate) return bDate - aDate;
-//       return String(b.id ?? "").localeCompare(String(a.id ?? ""), undefined, { numeric: true });
-//     });
-//   }, [users, sessions, systemUsers]);
+//   }, [systemUsers]);
 
 //   return (
 //     <div className="admin-dashboard-container">
@@ -1695,20 +1445,12 @@
 //             </section>
 
 //             {/* ================================================================
-//                 QUICK ACTIONS + PLATFORM ACTIVITY + RECENT USERS
+//                 12. SYSTEM HEALTH & 13. QUICK ACTIONS ROW (2 COLUMNS)
 //                 ================================================================ */}
 //             <section className="admin-content-section">
-//               <div
-//                 className="admin-dashboard-activity-layout"
-//                 style={{
-//                   display: "grid",
-//                   gridTemplateColumns: "minmax(0, 2fr) minmax(330px, 1fr)",
-//                   gap: "18px",
-//                   alignItems: "stretch",
-//                 }}
-//               >
-//                 <div style={{ display: "flex", flexDirection: "column", gap: "18px", minWidth: 0 }}>
-// <div className="admin-glass-panel">
+//               <div className="admin-grid-two-col">
+//                 {/* 13. QUICK ACTIONS CARD */}
+//                 <div className="admin-glass-panel">
 //                   <div className="admin-panel-header">
 //                     <div className="admin-panel-title-block">
 //                       <h2 className="admin-panel-title">{isTamil ? "விரைவு செயல்கள்" : "Quick Actions"}</h2>
@@ -1837,11 +1579,17 @@
 //                     </div>
 //                   </div>
 //                 </div>
-// <div className="admin-glass-panel">
+//               </div>
+//             </section>
+
+//             {/* 15. PLATFORM ACTIVITY */}
+//             <section className="admin-content-section">
+//               <div className="admin-grid-two-col">
+//                 <div className="admin-glass-panel">
 //                   <div className="admin-panel-header">
 //                     <div className="admin-panel-title-block">
 //                       <h2 className="admin-panel-title">{isTamil ? "தள செயல்பாடு" : "Platform Activity"}</h2>
-//                       <p className="admin-panel-subtitle">{isTamil ? "உண்மையான பயனர் மற்றும் படிப்பு செயல்பாட்டு தரவு" : "Real learner and study activity data"}</p>
+//                       <p className="admin-panel-subtitle">{isTamil ? "பதிவான படிப்பு அமர்வுகளின் உண்மையான தரவு" : "Real data from recorded study sessions"}</p>
 //                     </div>
 //                   </div>
 
@@ -1874,18 +1622,76 @@
 //                   </div>
 
 //                   <div style={{ marginTop: "14px", fontSize: "0.75rem", color: "#94a3b8" }}>
-//                     {isTamil
-//                       ? `${activeLearnersFromSessions} செயலில் உள்ள கற்பவர்கள் · ${completedSessionsCount} பதிவு செய்யப்பட்ட படிப்பு அமர்வுகள்.`
-//                       : `${activeLearnersFromSessions} active learner${activeLearnersFromSessions === 1 ? "" : "s"} · ${completedSessionsCount} recorded study session${completedSessionsCount === 1 ? "" : "s"}.`}
+//                     {sessions.length === 0
+//                       ? (isTamil ? "பதிவான படிப்பு செயல்பாடு எதுவும் இல்லை." : "No recorded study activity yet.")
+//                       : (isTamil
+//                         ? `${activeLearnersFromSessions} கற்பவர்கள் ${completedSessionsCount} படிப்பு அமர்வுகளை பதிவு செய்துள்ளனர்.`
+//                         : `${activeLearnersFromSessions} learner${activeLearnersFromSessions === 1 ? "" : "s"} recorded ${completedSessionsCount} study session${completedSessionsCount === 1 ? "" : "s"}.`)}
 //                   </div>
 //                 </div>
+//               </div>
+//             </section>
+
+//             {/* ================================================================
+//                 16. POPULAR LANGUAGES & 17. RECENT USERS (2 COLUMNS)
+//                 ================================================================ */}
+//             <section className="admin-content-section">
+//               <div className="admin-grid-two-col">
+//                 {/* 16. POPULAR LANGUAGES */}
+//                 <div className="admin-glass-panel">
+//                   <div className="admin-panel-header">
+//                     <div className="admin-panel-title-block">
+//                       <h2 className="admin-panel-title">{isTamil ? "பிரபலமான மொழிகள்" : "Popular Languages"}</h2>
+//                       <p className="admin-panel-subtitle">{isTamil ? "உண்மையான தொகுப்பு மற்றும் அட்டை தரவின் அடிப்படையில்" : "Based on real deck and flashcard data"}</p>
+//                     </div>
+//                   </div>
+
+//                   {languageInsights.length === 0 ? (
+//                     <div className="admin-empty-state">
+//                       <span className="admin-empty-icon">🌐</span>
+//                       <p className="admin-empty-title">{isTamil ? "மொழி தரவு இல்லை" : "No language data"}</p>
+//                       <p className="admin-empty-subtext">{isTamil ? "மொழி பாதைகள் உருவாக்கப்பட்டதும் இங்கே உண்மையான தரவு தோன்றும்." : "Real language insights will appear when language tracks are available."}</p>
+//                     </div>
+//                   ) : (
+//                     <>
+//                       {languageInsights[0] && (
+//                         <div style={{ marginBottom: "14px", padding: "10px 12px", borderRadius: "10px", background: "rgba(99,102,241,0.10)", border: "1px solid rgba(129,140,248,0.16)", color: "#cbd5e1", fontSize: "0.78rem" }}>
+//                           {isTamil
+//                             ? `${languageInsights[0].name} தற்போது ${languageInsights[0].deckCount} தொகுப்புகள் மற்றும் ${languageInsights[0].cardCount} அட்டைகளுடன் முன்னிலையில் உள்ளது.`
+//                             : `${languageInsights[0].name} leads the current catalog with ${languageInsights[0].deckCount} deck${languageInsights[0].deckCount === 1 ? "" : "s"} and ${languageInsights[0].cardCount} card${languageInsights[0].cardCount === 1 ? "" : "s"}.`}
+//                         </div>
+//                       )}
+
+//                       <div className="admin-languages-list">
+//                         {languageInsights.slice(0, 5).map(({ lang, name, deckCount, cardCount }) => {
+//                           const iso = lang.isoCode || "xx";
+//                           return (
+//                             <div className="admin-lang-row" key={lang.id || name}>
+//                               <div className="admin-lang-info">
+//                                 <span className="admin-lang-flag">{getLanguageFlag(name, iso)}</span>
+//                                 <div className="admin-lang-names">
+//                                   <span className="admin-lang-name">{name}</span>
+//                                   <span className="admin-lang-level">{lang.proficiencyLevel || lang.difficultyLevel || "—"}</span>
+//                                 </div>
+//                               </div>
+//                               <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
+//                                 <span className="admin-lang-meta">{deckCount} {isTamil ? "தொகுப்புகள்" : `deck${deckCount === 1 ? "" : "s"}`}</span>
+//                                 <span className="admin-lang-meta">{cardCount} {isTamil ? "அட்டைகள்" : `card${cardCount === 1 ? "" : "s"}`}</span>
+//                               </div>
+//                             </div>
+//                           );
+//                         })}
+//                       </div>
+//                     </>
+//                   )}
 //                 </div>
-//                 <div style={{ minWidth: 0, display: "flex" }}>
-// <div className="admin-glass-panel">
+
+//                 {/* 17. RECENT USERS */}
+//                 <div className="admin-glass-panel">
 //                   <div className="admin-panel-header">
 //                     <div className="admin-panel-title-block">
 //                       <h2 className="admin-panel-title">{isTamil ? "சமீபத்திய பயனர்கள்" : "Recent Users"}</h2>
-//                       <p className="admin-panel-subtitle">{isTamil ? "கற்பவர்கள் மற்றும் மொழியாளர்கள் மட்டும்" : "Learners and linguists only"}</p>
+//                       <p className="admin-panel-subtitle">{isTamil ? "கற்பவர்கள் மற்றும் மொழியாளர்கள் மட்டும்" : "Registered learners and linguists only"}</p>
 //                     </div>
 //                   </div>
 
@@ -1936,78 +1742,77 @@
 //                       </table>
 //                     </div>
 //                   )}
-//                 </div>                </div>
+//                 </div>
 //               </div>
 //             </section>
 
 //             {/* ================================================================
-//                 POPULAR LANGUAGES + TOP PERFORMING DECKS
+//                 18. RECENT CONTENT & 19. TOP PERFORMING DECKS & 20. PROMOTIONAL CARD
+//                 (3 COLUMNS)
 //                 ================================================================ */}
 //             <section className="admin-content-section">
-//               <div
-//                 className="admin-grid-two-col"
-//                 style={{
-//                   display: "grid",
-//                   gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
-//                   gap: "18px",
-//                   alignItems: "stretch",
-//                 }}
-//               >
-//                 {/* POPULAR LANGUAGES */}
+//               <div className="admin-grid-three-col">
+//                 {/* 18. RECENT CONTENT */}
 //                 <div className="admin-glass-panel">
 //                   <div className="admin-panel-header">
 //                     <div className="admin-panel-title-block">
-//                       <h2 className="admin-panel-title">{isTamil ? "பிரபலமான மொழிகள்" : "Popular Languages"}</h2>
-//                       <p className="admin-panel-subtitle">{isTamil ? "உண்மையான தொகுப்பு மற்றும் அட்டை தரவின் அடிப்படையில்" : "Based on real deck and flashcard data"}</p>
+//                       <h2 className="admin-panel-title">{isTamil ? "எனது தொகுப்புகள் மற்றும் உள்ளடக்கம்" : "My Decks & Content"}</h2>
+//                       <p className="admin-panel-subtitle">{isTamil ? "சமீபத்திய படிப்புத் தொகுப்புகள் & அட்டைகள்" : "Latest study decks & flashcards"}</p>
 //                     </div>
+//                     <button
+//                       type="button"
+//                       className="admin-panel-view-all"
+//                       onClick={() => navigate("/decks")}
+//                     >
+//                       {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
+//                     </button>
 //                   </div>
 
-//                   {languageInsights.length === 0 ? (
+//                   {decks.length === 0 ? (
 //                     <div className="admin-empty-state">
-//                       <span className="admin-empty-icon">🌐</span>
-//                       <p className="admin-empty-title">{isTamil ? "மொழி தரவு இல்லை" : "No language data"}</p>
-//                       <p className="admin-empty-subtext">{isTamil ? "மொழி பாதைகள் உருவாக்கப்பட்டதும் இங்கே உண்மையான தரவு தோன்றும்." : "Real language insights will appear when language tracks are available."}</p>
+//                       <span className="admin-empty-icon">📚</span>
+//                       <p className="admin-empty-title">{isTamil ? "உள்ளடக்க தொகுப்புகள் எதுவும் உருவாக்கப்படவில்லை" : "No content decks created"}</p>
+//                       <p className="admin-empty-subtext">{isTamil ? "ஃப்ளாஷ்கார்டுகளைப் பகிர படிப்புத் தொகுப்பை வெளியிடவும்." : "Publish a study deck to begin sharing flashcards."}</p>
+//                       <button
+//                         type="button"
+//                         className="admin-btn-primary"
+//                         onClick={() => navigate("/decks/create")}
+//                       >
+//                         {isTamil ? "+ தொகுப்பை உருவாக்கவும்" : "+ Create Deck"}
+//                       </button>
 //                     </div>
 //                   ) : (
-//                     <>
-//                       {languageInsights[0] && (
-//                         <div style={{ marginBottom: "14px", padding: "10px 12px", borderRadius: "10px", background: "rgba(99,102,241,0.10)", border: "1px solid rgba(129,140,248,0.16)", color: "#cbd5e1", fontSize: "0.78rem" }}>
-//                           {isTamil
-//                             ? `${languageInsights[0].name} தற்போது ${languageInsights[0].deckCount} தொகுப்புகள் மற்றும் ${languageInsights[0].cardCount} அட்டைகளுடன் முன்னிலையில் உள்ளது.`
-//                             : `${languageInsights[0].name} leads the current catalog with ${languageInsights[0].deckCount} deck${languageInsights[0].deckCount === 1 ? "" : "s"} and ${languageInsights[0].cardCount} card${languageInsights[0].cardCount === 1 ? "" : "s"}.`}
-//                           <div style={{ marginTop: "5px", color: "#94a3b8", fontSize: "0.72rem" }}>
-//                             {isTamil
-//                               ? `${languages.length} மொழிகள், ${decks.length} தொகுப்புகள் மற்றும் ${computedFlashcardsCount} ஃப்ளாஷ்கார்டுகள் தற்போது தளத்தில் உள்ளன.`
-//                               : `${languages.length} languages, ${decks.length} decks, and ${computedFlashcardsCount} flashcards are currently in the catalog.`}
+//                     <div className="admin-content-cards-grid" style={{ gridTemplateColumns: "1fr" }}>
+//                       {decks.slice(0, 3).map((deck, idx) => (
+//                         <div
+//                           className="admin-deck-card"
+//                           key={deck.id || idx}
+//                           onClick={() => navigate(`/decks/${deck.id}`)}
+//                           role="button"
+//                           tabIndex={0}
+//                         >
+//                           <div
+//                             className="admin-deck-thumb-header"
+//                             style={{ backgroundImage: `url(${getDeckThumb(deck, idx)})` }}
+//                           >
+//                             <span className="admin-deck-badge-vis">
+//                               {deck.visibility || "PUBLIC"}
+//                             </span>
+//                           </div>
+//                           <div className="admin-deck-card-body">
+//                             <h3 className="admin-deck-card-title">{deck.title}</h3>
+//                             <div className="admin-deck-card-meta">
+//                               <span>📚 {isTamil ? `${deck.flashcards?.length || deck.cardCount || 0} அட்டைகள்` : `${deck.flashcards?.length || deck.cardCount || 0} cards`}</span>
+//                               <span>{isTamil ? "உருவாக்கியவர்" : "By"} {deck.user?.username || "Admin"}</span>
+//                             </div>
 //                           </div>
 //                         </div>
-//                       )}
-
-//                       <div className="admin-languages-list">
-//                         {languageInsights.slice(0, 5).map(({ lang, name, deckCount, cardCount }) => {
-//                           const iso = lang.isoCode || "xx";
-//                           return (
-//                             <div className="admin-lang-row" key={lang.id || name}>
-//                               <div className="admin-lang-info">
-//                                 <span className="admin-lang-flag">{getLanguageFlag(name, iso)}</span>
-//                                 <div className="admin-lang-names">
-//                                   <span className="admin-lang-name">{name}</span>
-//                                   <span className="admin-lang-level">{lang.proficiencyLevel || lang.difficultyLevel || "—"}</span>
-//                                 </div>
-//                               </div>
-//                               <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
-//                                 <span className="admin-lang-meta">{deckCount} {isTamil ? "தொகுப்புகள்" : `deck${deckCount === 1 ? "" : "s"}`}</span>
-//                                 <span className="admin-lang-meta">{cardCount} {isTamil ? "அட்டைகள்" : `card${cardCount === 1 ? "" : "s"}`}</span>
-//                               </div>
-//                             </div>
-//                           );
-//                         })}
-//                       </div>
-//                     </>
+//                       ))}
+//                     </div>
 //                   )}
 //                 </div>
 
-//                 {/* TOP PERFORMING DECKS — RIGHT SIDE OF POPULAR LANGUAGES */}
+//                 {/* 19. TOP PERFORMING DECKS */}
 //                 <div className="admin-glass-panel">
 //                   <div className="admin-panel-header">
 //                     <div className="admin-panel-title-block">
@@ -2024,105 +1829,32 @@
 //                     </div>
 //                   ) : (
 //                     <div className="admin-top-decks-list">
-//                       {topPerformingDecks.slice(0, 5).map(({ deck, sessionsCount, cardsReviewed }, idx) => {
-//                         const maxCards = Math.max(1, topPerformingDecks[0].cardsReviewed || 0);
-//                         const progressWidth = cardsReviewed > 0
-//                           ? Math.max(8, Math.min(100, Math.round((cardsReviewed / maxCards) * 100)))
-//                           : Math.max(8, Math.min(100, Math.round((sessionsCount / Math.max(1, topPerformingDecks[0].sessionsCount || 1)) * 100)));
-//                         return (
-//                           <div
-//                             className="admin-top-deck-row"
-//                             key={deck.id || idx}
-//                             onClick={() => navigate(`/decks/${deck.id}`)}
-//                             role="button"
-//                             tabIndex={0}
-//                           >
-//                             <div className="admin-top-deck-info" style={{ flex: 1 }}>
-//                               <span className="admin-top-deck-title">{deck.title || deck.name || "Untitled Deck"}</span>
-//                               <div className="admin-top-deck-progress-track">
-//                                 <div className="admin-top-deck-progress-fill" style={{ width: `${progressWidth}%` }} />
-//                               </div>
-//                               <span style={{ fontSize: "0.68rem", color: "#64748b" }}>
-//                                 {sessionsCount} {isTamil ? "அமர்வுகள்" : `study session${sessionsCount === 1 ? "" : "s"}`} · {cardsReviewed} {isTamil ? "மதிப்பாய்வு அட்டைகள்" : `card${cardsReviewed === 1 ? "" : "s"} reviewed`}
-//                               </span>
+//                       {topPerformingDecks.slice(0, 4).map(({ deck, sessionsCount, cardsReviewed }, idx) => (
+//                         <div
+//                           className="admin-top-deck-row"
+//                           key={deck.id || idx}
+//                           onClick={() => navigate(`/decks/${deck.id}`)}
+//                           role="button"
+//                           tabIndex={0}
+//                         >
+//                           <div className="admin-top-deck-info" style={{ flex: 1 }}>
+//                             <span className="admin-top-deck-title">{deck.title || deck.name || "Untitled Deck"}</span>
+//                             <div className="admin-top-deck-progress-track">
+//                               <div
+//                                 className="admin-top-deck-progress-fill"
+//                                 style={{ width: `${Math.max(8, Math.min(100, (cardsReviewed / Math.max(1, topPerformingDecks[0].cardsReviewed || 1)) * 100))}%` }}
+//                               />
 //                             </div>
-//                             <span className="admin-top-deck-stat">{cardsReviewed}</span>
+//                             <span style={{ fontSize: "0.68rem", color: "#64748b" }}>
+//                               {sessionsCount} {isTamil ? "அமர்வுகள்" : `study session${sessionsCount === 1 ? "" : "s"}`} · {cardsReviewed} {isTamil ? "மதிப்பாய்வு அட்டைகள்" : `card${cardsReviewed === 1 ? "" : "s"} reviewed`}
+//                             </span>
 //                           </div>
-//                         );
-//                       })}
+//                           <span className="admin-top-deck-stat">{cardsReviewed}</span>
+//                         </div>
+//                       ))}
 //                     </div>
 //                   )}
 //                 </div>
-//               </div>
-//             </section>
-
-//             {/* ================================================================
-//                 MY DECKS & CONTENT — LANDSCAPE CARDS
-//                 ================================================================ */}
-//             <section className="admin-content-section">
-//               <div className="admin-glass-panel">
-//                 <div className="admin-panel-header">
-//                   <div className="admin-panel-title-block">
-//                     <h2 className="admin-panel-title">{isTamil ? "எனது தொகுப்புகள் மற்றும் உள்ளடக்கம்" : "My Decks & Content"}</h2>
-//                     <p className="admin-panel-subtitle">{isTamil ? "சமீபத்திய படிப்புத் தொகுப்புகள் & அட்டைகள்" : "Latest study decks & flashcards"}</p>
-//                   </div>
-//                   <button type="button" className="admin-panel-view-all" onClick={() => navigate("/decks")}>
-//                     {isTamil ? "அனைத்தையும் பார்க்கவும் →" : "View All →"}
-//                   </button>
-//                 </div>
-
-//                 {decks.length === 0 ? (
-//                   <div className="admin-empty-state">
-//                     <span className="admin-empty-icon">📚</span>
-//                     <p className="admin-empty-title">{isTamil ? "உள்ளடக்க தொகுப்புகள் எதுவும் உருவாக்கப்படவில்லை" : "No content decks created"}</p>
-//                     <p className="admin-empty-subtext">{isTamil ? "ஃப்ளாஷ்கார்டுகளைப் பகிர படிப்புத் தொகுப்பை வெளியிடவும்." : "Publish a study deck to begin sharing flashcards."}</p>
-//                     <button type="button" className="admin-btn-primary" onClick={() => navigate("/decks/create")}>
-//                       {isTamil ? "+ தொகுப்பை உருவாக்கவும்" : "+ Create Deck"}
-//                     </button>
-//                   </div>
-//                 ) : (
-//                   <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "12px" }}>
-//                     {decks.slice(0, 4).map((deck, idx) => (
-//                       <div
-//                         className="admin-deck-card"
-//                         key={deck.id || idx}
-//                         onClick={() => navigate(`/decks/${deck.id}`)}
-//                         role="button"
-//                         tabIndex={0}
-//                         style={{
-//                           display: "grid",
-//                           gridTemplateColumns: "minmax(220px, 30%) minmax(0, 1fr)",
-//                           minHeight: "150px",
-//                           overflow: "hidden",
-//                         }}
-//                       >
-//                         <div
-//                           className="admin-deck-thumb-header"
-//                           style={{
-//                             backgroundImage: `url(${getDeckThumb(deck, idx)})`,
-//                             minHeight: "150px",
-//                             height: "100%",
-//                           }}
-//                         >
-//                           <span className="admin-deck-badge-vis">{deck.visibility || "PUBLIC"}</span>
-//                         </div>
-//                         <div className="admin-deck-card-body" style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "18px 20px" }}>
-//                           <h3 className="admin-deck-card-title">{deck.title || deck.name || "Untitled Deck"}</h3>
-//                           <p style={{ margin: "7px 0 14px", color: "#94a3b8", fontSize: "0.78rem", lineHeight: 1.5 }}>
-//                             {deck.description || (isTamil ? "படிப்பிற்கான மொழி உள்ளடக்கத் தொகுப்பு." : "Language learning content deck.")}
-//                           </p>
-//                           <div className="admin-deck-card-meta" style={{ display: "flex", gap: "18px", flexWrap: "wrap" }}>
-//                             <span>📚 {Array.isArray(deck.flashcards) ? deck.flashcards.length : (deck.cardCount || deck.flashcardCount || 0)} {isTamil ? "அட்டைகள்" : "cards"}</span>
-//                             <span>{isTamil ? "உருவாக்கியவர்" : "By"} {deck.user?.username || deck.owner?.username || "Admin"}</span>
-//                             {deck.language?.name || deck.language?.languageName || deck.languageName ? (
-//                               <span>🌐 {deck.language?.name || deck.language?.languageName || deck.languageName}</span>
-//                             ) : null}
-//                           </div>
-//                         </div>
-//                       </div>
-//                     ))}
-//                   </div>
-//                 )}
 //               </div>
 //             </section>
 //           </>
@@ -2323,62 +2055,28 @@
 //                   value={assignTrackId}
 //                   onChange={(e) => setAssignTrackId(e.target.value)}
 //                   required
-//                   style={{
-//                     width: "100%",
-//                     backgroundColor: "#1a263d",
-//                     color: "#f8fafc",
-//                     border: "1px solid #334155",
-//                     colorScheme: "dark",
-//                   }}
 //                 >
-//                   <option value="" style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}>
-//                     -- Choose Language Track --
-//                   </option>
+//                   <option value="">-- Choose Language Track --</option>
 //                   {languages.map((track) => (
-//                     <option
-//                       key={track.id}
-//                       value={track.id}
-//                       style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}
-//                     >
-//                       {track.languageName || track.name} ({track.proficiencyLevel || track.difficultyLevel || "Beginner"}) - ID #{track.id}
+//                     <option key={track.id} value={track.id}>
+//                       {track.languageName || track.name} ({track.proficiencyLevel || "Beginner"}) - ID #{track.id}
 //                     </option>
 //                   ))}
 //                 </select>
 //               </div>
 
 //               <div className="admin-form-group">
-//                 <label className="admin-form-label">Linguist *</label>
-//                 <select
-//                   className="admin-form-select"
+//                 <label className="admin-form-label">Linguist User ID *</label>
+//                 <input
+//                   type="text"
+//                   className="admin-form-input"
+//                   placeholder="Enter Linguist User ID (e.g. 2)"
 //                   value={assignLinguistId}
 //                   onChange={(e) => setAssignLinguistId(e.target.value)}
 //                   required
-//                   disabled={availableLinguists.length === 0}
-//                   style={{
-//                     width: "100%",
-//                     backgroundColor: "#1a263d",
-//                     color: "#f8fafc",
-//                     border: "1px solid #334155",
-//                     colorScheme: "dark",
-//                   }}
-//                 >
-//                   <option value="" style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}>
-//                     {availableLinguists.length > 0 ? "-- Select Linguist --" : "No linguists available"}
-//                   </option>
-//                   {availableLinguists.map((linguist) => (
-//                     <option
-//                       key={linguist.id}
-//                       value={String(linguist.id)}
-//                       style={{ backgroundColor: "#1a263d", color: "#f8fafc" }}
-//                     >
-//                       {linguist.fullName || linguist.username || `Linguist #${linguist.id}`} (ID: {linguist.id})
-//                     </option>
-//                   ))}
-//                 </select>
-//                 <span style={{ fontSize: "0.7rem", color: "#94a3b8", marginTop: "5px", display: "block" }}>
-//                   {availableLinguists.length > 0
-//                     ? `${availableLinguists.length} linguist${availableLinguists.length === 1 ? "" : "s"} available`
-//                     : "No real LINGUIST users were found."}
+//                 />
+//                 <span style={{ fontSize: "0.7rem", color: "#94a3b8" }}>
+//                   Available linguists: {systemUsers.filter(u => u.role.includes("LINGUIST")).map(u => `${u.fullName} (ID: ${u.id})`).join(", ") || "User ID 2 (linguist)"}
 //                 </span>
 //               </div>
 
@@ -2405,6 +2103,13 @@
 //     </div>
 //   );
 // }
+
+
+
+
+
+
+
 
 
 
@@ -2819,7 +2524,43 @@ export default function AdminDashboard({ initialNav = null }) {
   const totalUsersCount = systemUsers.length;
   const learnersCount = systemUsers.filter((u) => u.role.includes("LEARNER")).length;
   const linguistsCount = systemUsers.filter((u) => u.role.includes("LINGUIST")).length;
-  const adminsCount = systemUsers.filter((u) => u.role.includes("ADMIN")).length;
+
+  // Count UNIQUE administrator accounts only.
+  // The dashboard can receive the currently authenticated admin from
+  // localStorage/Redux as well as from the registered-users endpoint.
+  // Use stable identity fields so the same admin is never counted twice.
+  const adminsCount = useMemo(() => {
+    const uniqueAdmins = new Map();
+
+    systemUsers
+      .filter((user) => String(user?.role || "").toUpperCase().includes("ADMIN"))
+      .forEach((user) => {
+        const username = String(user?.username || user?.userName || "")
+          .trim()
+          .toLowerCase();
+        const email = String(user?.email || "")
+          .trim()
+          .toLowerCase();
+        const id = String(user?.id || user?.userId || "")
+          .trim()
+          .toLowerCase();
+
+        // Prefer username/email because the same authenticated account can
+        // have different representations/IDs between Redux and the API.
+        const identity = username
+          ? `username:${username}`
+          : email
+            ? `email:${email}`
+            : id
+              ? `id:${id}`
+              : null;
+
+        if (identity) uniqueAdmins.set(identity, user);
+      });
+
+    return uniqueAdmins.size;
+  }, [systemUsers]);
+
   const languagesCount = languages.length || linguistStats?.tracksCount || 0;
   const decksCount = decks.length || linguistStats?.totalDecks || progressStats?.totalDecks || 0;
   const flashcardsCount = computedFlashcardsCount;
