@@ -1,3 +1,4 @@
+
 // import React, { useState } from "react";
 // import { Link, useNavigate } from "react-router-dom";
 // import api from "../../services/api";
@@ -98,24 +99,35 @@
 //     setLoading(true);
 
 //     try {
+//       // Language preferences are required only for learners.
+//       // Linguists register without native/learning language fields.
 //       const registerData = {
 //         username: formData.username.trim(),
 //         fullName: formData.username.trim(),
 //         email: formData.email.trim(),
 //         password: formData.password,
 //         role: formData.role,
-//         nativeLanguage: formData.nativeLanguage,
-//         learningLanguage: formData.learningLanguage,
+//         ...(formData.role === "LEARNER"
+//           ? {
+//               nativeLanguage: formData.nativeLanguage,
+//               learningLanguage: formData.learningLanguage,
+//             }
+//           : {}),
 //       };
 
 //       await api.post("/auth/register", registerData);
 
-//       if (formData.nativeLanguage) {
-//         localStorage.setItem("langloop_native_language", formData.nativeLanguage);
-//       }
-//       if (formData.learningLanguage) {
-//         localStorage.setItem("langloop_learning_language", formData.learningLanguage);
-//         localStorage.setItem("langloop_current_learning_language", formData.learningLanguage);
+//       if (formData.role === "LEARNER") {
+//         if (formData.nativeLanguage) {
+//           localStorage.setItem("langloop_native_language", formData.nativeLanguage);
+//         }
+//         if (formData.learningLanguage) {
+//           localStorage.setItem("langloop_learning_language", formData.learningLanguage);
+//           localStorage.setItem(
+//             "langloop_current_learning_language",
+//             formData.learningLanguage
+//           );
+//         }
 //       }
 
 //       navigate("/login");
@@ -510,70 +522,74 @@
 //                 </div>
 //               </div>
 
-//               {/* 16. Native Language & 17. Learning Language (Side by side on desktop) */}
-//               <div className="form-two-column-grid">
-//                 {/* Native Language */}
-//                 <div className="login-input-group">
-//                   <label htmlFor="nativeLanguage" className="login-input-label">
-//                     Native Language
-//                   </label>
-//                   <div className="input-with-icon-wrapper">
-//                     <span className="input-leading-icon" aria-hidden="true">
-//                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-//                         <circle cx="12" cy="12" r="10" />
-//                         <line x1="2" y1="12" x2="22" y2="12" />
-//                         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-//                       </svg>
-//                     </span>
-//                     <select
-//                       id="nativeLanguage"
-//                       name="nativeLanguage"
-//                       className="cinematic-input cinematic-select"
-//                       value={formData.nativeLanguage}
-//                       onChange={handleChange}
-//                     >
-//                       <option value="English">English</option>
-//                       <option value="Tamil">Tamil</option>
-//                       <option value="Spanish">Spanish</option>
-//                       <option value="French">French</option>
-//                       <option value="German">German</option>
-//                       <option value="Hindi">Hindi</option>
-//                       <option value="Italian">Italian</option>
-//                       <option value="Japanese">Japanese</option>
-//                     </select>
-//                   </div>
-//                 </div>
+//               {formData.role === "LEARNER" && (
+//                 <>
+//                               {/* 16. Native Language & 17. Learning Language (Side by side on desktop) */}
+//                               <div className="form-two-column-grid">
+//                                 {/* Native Language */}
+//                                 <div className="login-input-group">
+//                                   <label htmlFor="nativeLanguage" className="login-input-label">
+//                                     Native Language
+//                                   </label>
+//                                   <div className="input-with-icon-wrapper">
+//                                     <span className="input-leading-icon" aria-hidden="true">
+//                                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+//                                         <circle cx="12" cy="12" r="10" />
+//                                         <line x1="2" y1="12" x2="22" y2="12" />
+//                                         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+//                                       </svg>
+//                                     </span>
+//                                     <select
+//                                       id="nativeLanguage"
+//                                       name="nativeLanguage"
+//                                       className="cinematic-input cinematic-select"
+//                                       value={formData.nativeLanguage}
+//                                       onChange={handleChange}
+//                                     >
+//                                       <option value="English">English</option>
+//                                       <option value="Tamil">Tamil</option>
+//                                       <option value="Spanish">Spanish</option>
+//                                       <option value="French">French</option>
+//                                       <option value="German">German</option>
+//                                       <option value="Hindi">Hindi</option>
+//                                       <option value="Italian">Italian</option>
+//                                       <option value="Japanese">Japanese</option>
+//                                     </select>
+//                                   </div>
+//                                 </div>
 
-//                 {/* Learning Language */}
-//                 <div className="login-input-group">
-//                   <label htmlFor="learningLanguage" className="login-input-label">
-//                     Learning Language
-//                   </label>
-//                   <div className="input-with-icon-wrapper">
-//                     <span className="input-leading-icon" aria-hidden="true">
-//                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-//                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-//                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-//                       </svg>
-//                     </span>
-//                     <select
-//                       id="learningLanguage"
-//                       name="learningLanguage"
-//                       className="cinematic-input cinematic-select"
-//                       value={formData.learningLanguage}
-//                       onChange={handleChange}
-//                     >
-//                       <option value="Spanish">Spanish</option>
-//                       <option value="French">French</option>
-//                       <option value="German">German</option>
-//                       <option value="Italian">Italian</option>
-//                       <option value="Japanese">Japanese</option>
-//                       <option value="English">English</option>
-//                       <option value="Tamil">Tamil</option>
-//                     </select>
-//                   </div>
-//                 </div>
-//               </div>
+//                                 {/* Learning Language */}
+//                                 <div className="login-input-group">
+//                                   <label htmlFor="learningLanguage" className="login-input-label">
+//                                     Learning Language
+//                                   </label>
+//                                   <div className="input-with-icon-wrapper">
+//                                     <span className="input-leading-icon" aria-hidden="true">
+//                                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+//                                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+//                                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+//                                       </svg>
+//                                     </span>
+//                                     <select
+//                                       id="learningLanguage"
+//                                       name="learningLanguage"
+//                                       className="cinematic-input cinematic-select"
+//                                       value={formData.learningLanguage}
+//                                       onChange={handleChange}
+//                                     >
+//                                       <option value="Spanish">Spanish</option>
+//                                       <option value="French">French</option>
+//                                       <option value="German">German</option>
+//                                       <option value="Italian">Italian</option>
+//                                       <option value="Japanese">Japanese</option>
+//                                       <option value="English">English</option>
+//                                       <option value="Tamil">Tamil</option>
+//                                     </select>
+//                                   </div>
+//                                 </div>
+//                               </div>
+//                 </>
+//               )}
 
 //               {/* 15. Role */}
 //               <div className="login-input-group">
@@ -597,7 +613,6 @@
 //                   >
 //                     <option value="LEARNER">Learner</option>
 //                     <option value="LINGUIST">Linguist</option>
-//                     <option value="ADMIN">Admin</option>
 //                   </select>
 //                 </div>
 //               </div>
@@ -690,6 +705,7 @@
 // }
 
 // export default Register;
+
 
 
 
@@ -1244,13 +1260,6 @@ function Register() {
                                       onChange={handleChange}
                                     >
                                       <option value="English">English</option>
-                                      <option value="Tamil">Tamil</option>
-                                      <option value="Spanish">Spanish</option>
-                                      <option value="French">French</option>
-                                      <option value="German">German</option>
-                                      <option value="Hindi">Hindi</option>
-                                      <option value="Italian">Italian</option>
-                                      <option value="Japanese">Japanese</option>
                                     </select>
                                   </div>
                                 </div>
@@ -1274,13 +1283,9 @@ function Register() {
                                       value={formData.learningLanguage}
                                       onChange={handleChange}
                                     >
-                                      <option value="Spanish">Spanish</option>
-                                      <option value="French">French</option>
-                                      <option value="German">German</option>
-                                      <option value="Italian">Italian</option>
-                                      <option value="Japanese">Japanese</option>
-                                      <option value="English">English</option>
                                       <option value="Tamil">Tamil</option>
+                                      <option value="English">English</option>
+                                      <option value="Malayalam">Malayalam</option>
                                     </select>
                                   </div>
                                 </div>
